@@ -30,6 +30,8 @@ mod cospi;
 pub use cospi::cr_cospif16;
 mod erf;
 pub use erf::cr_erff16;
+mod erfc;
+pub use erfc::cr_erfcf16;
 mod exp;
 pub use exp::cr_expf16;
 mod exp10;

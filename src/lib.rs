@@ -1243,7 +1243,7 @@ impl Function {
                     shape: Vec::from(table.shape()),
                 },
                 Table::F64(table) => Type::ArrayF64 {
-                    shape: Vec::from(table.shape()),
+                    shape: TableShapeVec::Array(Vec::from(table.shape())),
                 },
             };
             variables.insert(String::from(name), ty);
@@ -1307,7 +1307,7 @@ pub enum Type {
     ArrayF16 { shape: Vec<usize> },
     ArrayF32 { shape: Vec<usize> },
     SliceF32,
-    ArrayF64 { shape: Vec<usize> },
+    ArrayF64 { shape: TableShapeVec },
 }
 
 impl Type {
@@ -1654,9 +1654,9 @@ impl TypedExpression for ExpressionF64 {
             AnyExpression::F16(expr) => Some(Self::F64FromF16(Box::new(expr))),
             AnyExpression::F32(expr) => Some(Self::F64FromF32(Box::new(expr))),
             AnyExpression::F64(expr) => Some(expr),
+            AnyExpression::I32(expr) => Some(Self::F64FromI32(Box::new(expr))),
             AnyExpression::U16(_)
             | AnyExpression::U32(_)
-            | AnyExpression::I32(_)
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
             | AnyExpression::TableU16(_)
@@ -2747,7 +2747,7 @@ pub enum VariableDeclaration {
     TableF16 { name: String, shape: Vec<usize> },
     TableF32 { name: String, shape: Vec<usize> },
     SliceF32 { name: String },
-    TableF64 { name: String, shape: Vec<usize> },
+    TableF64 { name: String, shape: TableShapeVec },
 }
 
 pub enum VariableAssignment {
@@ -2902,10 +2902,27 @@ impl VariableAssignment {
                 _ => None,
             },
             Type::ArrayF64 { shape } => match AnyExpression::parse(rhs, variables, functions)? {
-                AnyExpression::TableF64(table) if table.shape() == shape => Some(Self::TableF64 {
-                    name: String::from(name),
-                    expr: Box::new(table.constant_fold()),
-                }),
+                AnyExpression::TableF64(table)
+                    if match (table.shape(), shape) {
+                        (TableShapeRef::Array(expr_shape), TableShapeVec::Array(type_shape)) => {
+                            expr_shape == type_shape
+                        }
+                        (TableShapeRef::Array(expr_shape), TableShapeVec::Slice(type_shape)) => {
+                            &expr_shape[1..] == type_shape
+                        }
+                        (TableShapeRef::Slice(_expr_shape), TableShapeVec::Array(_type_shape)) => {
+                            false
+                        }
+                        (TableShapeRef::Slice(expr_shape), TableShapeVec::Slice(type_shape)) => {
+                            expr_shape == type_shape
+                        }
+                    } =>
+                {
+                    Some(Self::TableF64 {
+                        name: String::from(name),
+                        expr: Box::new(table.constant_fold()),
+                    })
+                }
                 _ => None,
             },
         }
@@ -3772,12 +3789,13 @@ impl AnyExpression {
                     index: Box::new(index),
                 })),
             },
-            Self::TableF64(table) => match &table.shape()[1..] {
-                [] => Some(Self::F64(ExpressionF64::Index {
+            Self::TableF64(table) => match table.shape().ndim() {
+                0 => None,
+                1 => Some(Self::F64(ExpressionF64::Index {
                     table: Box::new(table),
                     index: Box::new(index),
                 })),
-                [_, _rest @ ..] => Some(Self::TableF64(ExpressionTableF64::Index {
+                _ => Some(Self::TableF64(ExpressionTableF64::Index {
                     table: Box::new(table),
                     index: Box::new(index),
                 })),
@@ -3882,7 +3900,7 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionI64::I64FromU32(Box::new(rhs))),
             })),
-            (Self::TableF64(lhs), Self::I32(rhs)) if lhs.shape().len() == 1 => {
+            (Self::TableF64(lhs), Self::I32(rhs)) if lhs.shape().ndim() == 1 => {
                 Some(Self::TableF64(ExpressionTableF64::SliceFrom {
                     table: Box::new(lhs),
                     start: Box::new(ExpressionUsize::I32AsUsize(Box::new(rhs))),
@@ -5029,7 +5047,7 @@ pub enum ExpressionTableF64 {
     Constant(ndarray::Array<f64, IxDyn>),
     Identifier {
         name: String,
-        shape: Vec<usize>,
+        shape: TableShapeVec,
     },
     Index {
         table: Box<Self>,
@@ -5041,14 +5059,56 @@ pub enum ExpressionTableF64 {
     },
 }
 
-impl ExpressionTableF64 {
-    fn shape(&self) -> &[usize] {
+#[derive(Copy, Clone)]
+enum TableShapeRef<'a> {
+    Array(&'a [usize]),
+    Slice(&'a [usize]),
+}
+
+impl TableShapeRef<'_> {
+    fn into_vec(self) -> TableShapeVec {
         match self {
-            Self::Constant(array) => array.shape(),
-            Self::Identifier { shape, .. } => shape.as_slice(),
-            Self::Index { table, .. } => &table.shape()[1..],
-            // FIXME: this is not true, but start may not be constant
-            Self::SliceFrom { table, .. } => table.shape(),
+            Self::Array(shape) => TableShapeVec::Array(Vec::from(shape)),
+            Self::Slice(shape) => TableShapeVec::Slice(Vec::from(shape)),
+        }
+    }
+
+    fn ndim(self) -> usize {
+        match self {
+            Self::Array(shape) => shape.len(),
+            Self::Slice(shape) => shape.len() + 1,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub enum TableShapeVec {
+    Array(Vec<usize>),
+    Slice(Vec<usize>),
+}
+
+impl TableShapeVec {
+    fn as_ref(&self) -> TableShapeRef<'_> {
+        match self {
+            Self::Array(shape) => TableShapeRef::Array(shape.as_slice()),
+            Self::Slice(shape) => TableShapeRef::Slice(shape.as_slice()),
+        }
+    }
+}
+
+impl ExpressionTableF64 {
+    fn shape(&self) -> TableShapeRef<'_> {
+        match self {
+            Self::Constant(array) => TableShapeRef::Array(array.shape()),
+            Self::Identifier { shape, .. } => shape.as_ref(),
+            Self::Index { table, .. } => match table.shape() {
+                TableShapeRef::Array(shape) => TableShapeRef::Array(&shape[1..]),
+                TableShapeRef::Slice(shape) => TableShapeRef::Array(shape),
+            },
+            Self::SliceFrom { table, .. } => match table.shape() {
+                TableShapeRef::Array(shape) => TableShapeRef::Slice(&shape[1..]),
+                TableShapeRef::Slice(shape) => TableShapeRef::Slice(shape),
+            },
         }
     }
 
@@ -5855,13 +5915,13 @@ impl VariableDeclaration {
                         variables.insert(
                             varname.clone(),
                             Type::ArrayF64 {
-                                shape: Vec::from(array.shape()),
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
                         statements.push(PortedStatement::VariableDeclaration(
                             VariableDeclaration::TableF64 {
                                 name: varname.clone(),
-                                shape: Vec::from(array.shape()),
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         ));
                         statements.push(PortedStatement::VariableAssignment(
@@ -6131,20 +6191,20 @@ impl VariableDeclaration {
                                     return None;
                                 };
 
-                                if expr.shape().len() != 1 {
+                                if expr.shape().ndim() != 1 {
                                     return None;
                                 }
 
                                 variables.insert(
                                     varname.clone(),
                                     Type::ArrayF64 {
-                                        shape: Vec::from(expr.shape()),
+                                        shape: expr.shape().into_vec(),
                                     },
                                 );
                                 statements.push(PortedStatement::VariableDeclaration(
                                     VariableDeclaration::TableF64 {
                                         name: varname.clone(),
-                                        shape: Vec::from(expr.shape()),
+                                        shape: expr.shape().into_vec(),
                                     },
                                 ));
                                 statements.push(PortedStatement::VariableAssignment(

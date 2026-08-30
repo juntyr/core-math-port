@@ -53,7 +53,6 @@ fn port_f16() {
             "atan2",    // Function::F64, out pointer return (next-4)
             "atan2pi",  // Function::F64, out pointer return (next-5)
             "compound", // fp flags, out pointer return
-            "erfc",     // array variable type after slice from
             "lgamma",   // Function::F64, in pointer (next-2)
             "pow",      // fp flags
             "sincos",   // out pointer return (next-3)
@@ -284,7 +283,7 @@ impl RustPort {
                     writer.write_fmt(format_args!("const {name}: &"))?;
                     Self::write_type(
                         &Type::ArrayF64 {
-                            shape: Vec::from(array.shape()),
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
                         },
                         writer,
                     )?;
@@ -519,12 +518,21 @@ impl RustPort {
             }
             Type::SliceF32 => writer.write_str("[f32]"),
             Type::ArrayF64 { shape } => {
-                for _ in shape {
+                if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
                 }
-                writer.write_str("f64")?;
-                for s in shape.iter().rev() {
-                    writer.write_fmt(format_args!("; {s}]"))?;
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for _ in shape {
+                        writer.write_char('[')?;
+                    }
+                    writer.write_str("f64")?;
+                    for s in shape.iter().rev() {
+                        writer.write_fmt(format_args!("; {s}]"))?;
+                    }
+                }
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char(']')?;
                 }
                 Ok(())
             }
