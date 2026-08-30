@@ -271,7 +271,7 @@ impl RustPort {
                     writer.write_fmt(format_args!("const {name}: &"))?;
                     Self::write_type(
                         &Type::ArrayF32 {
-                            shape: Vec::from(array.shape()),
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
                         },
                         writer,
                     )?;
@@ -507,16 +507,24 @@ impl RustPort {
                 Ok(())
             }
             Type::ArrayF32 { shape } => {
-                for _ in shape {
+                if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
                 }
-                writer.write_str("f32")?;
-                for s in shape.iter().rev() {
-                    writer.write_fmt(format_args!("; {s}]"))?;
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for _ in shape {
+                        writer.write_char('[')?;
+                    }
+                    writer.write_str("f32")?;
+                    for s in shape.iter().rev() {
+                        writer.write_fmt(format_args!("; {s}]"))?;
+                    }
+                }
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char(']')?;
                 }
                 Ok(())
             }
-            Type::SliceF32 => writer.write_str("[f32]"),
             Type::ArrayF64 { shape } => {
                 if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
@@ -774,11 +782,6 @@ impl RustPort {
                     },
                     writer,
                 )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::SliceF32 { name } => {
-                writer.write_fmt(format_args!("let mut {name}: &"))?;
-                Self::write_type(&Type::SliceF32, writer)?;
                 writer.write_char(';')
             }
             VariableDeclaration::TableF64 { name, shape } => {
