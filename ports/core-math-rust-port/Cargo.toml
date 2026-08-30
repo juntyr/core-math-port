@@ -1,0 +1,17 @@
+[package]
+name = "core-math-rust-port"
+version = "0.1.0"
+edition = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+rust-version = { workspace = true }
+
+[features]
+default = ["f16"]
+f16 = []
+
+[dependencies]
+
+[dev-dependencies]
+core-math = { workspace = true, features = ["f16"] }

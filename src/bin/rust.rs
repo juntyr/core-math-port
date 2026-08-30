@@ -1,0 +1,1777 @@
+#![feature(f16)]
+
+use std::{
+    fmt::{self, Write},
+    fs,
+    path::Path,
+    process::Command,
+};
+
+use core_math_port::*;
+use ndarray::{ArrayView, Axis, IxDyn};
+
+fn main() {
+    port_f16();
+}
+
+fn port_f16() {
+    let mut git = Command::new("git");
+    git.current_dir("core-math");
+    git.arg("rev-parse");
+    git.arg("HEAD");
+    let commit = String::from_utf8(git.output().unwrap().stdout).unwrap();
+    let commit = commit.trim();
+
+    let mut paths = Vec::new();
+    for entry in std::fs::read_dir("core-math/src/binary16").unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().into_string().unwrap();
+        let mut filename = name.clone();
+        filename.push_str("f16.c");
+        let path = entry.path().join(filename);
+
+        if path.exists() {
+            paths.push((path, name));
+        }
+    }
+    paths.sort();
+
+    let mut module = String::new();
+    write!(
+        module,
+        "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+    )
+    .unwrap();
+
+    'skip: for (path, name) in paths {
+        if [
+            "atan2",    // Function::F64, out pointer return (next-4)
+            "atan2pi",  // Function::F64, out pointer return (next-5)
+            "compound", // fp flags, out pointer return
+            "erfc",     // array variable type after slice from
+            "lgamma",   // Function::F64, in pointer (next-2)
+            "pow",      // fp flags
+            "sincos",   // out pointer return (next-3)
+            "tgamma",   // __builtin_roundeven, for loop (next-1)
+        ]
+        .contains(&name.as_str())
+        {
+            continue 'skip;
+        }
+
+        let source = std::fs::read_to_string(&path).unwrap();
+        let port = Port::port(source.as_str());
+        let mut ported = String::new();
+        write!(
+            ported,
+            "\
+// Automatically ported from
+// https://gitlab.inria.fr/core-math/core-math/-/blob/{commit}/src/binary16/{name}/{name}f16.c
+// using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        RustPort::write(&port, &mut ported).unwrap();
+
+        if ["hypot"].contains(&name.as_str()) {
+            writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn exhaustive() {{
+        for b1 in 0..=u16::MAX {{
+            for b2 in 0..=u16::MAX {{
+                let x1 = f16::from_bits(b1);
+                let x2 = f16::from_bits(b2);
+                let y1 = super::cr_{name}f16(x1, x2);
+                let y2 = core_math::{name}f16(x1, x2);
+                assert_eq!(
+                    y1.to_bits(),
+                    y2.to_bits(),
+                    \"{name}f16({{x1}} @ {{b1:#04x}}, {{x2}} @ {{b2:#04x}}) = ({{y1}} @ {{y1b:#04x}}) vs ({{y2}} @ {{y2b:#04x}})\",
+                    y1b = y1.to_bits(),
+                    y2b = y2.to_bits()
+                );
+            }}
+        }}
+    }}
+}}
+").unwrap();
+        } else {
+            writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn exhaustive() {{
+        for b in 0..=u16::MAX {{
+            let x = f16::from_bits(b);
+            let y1 = super::cr_{name}f16(x);
+            let y2 = core_math::{name}f16(x);
+            assert_eq!(
+                y1.to_bits(),
+                y2.to_bits(),
+                \"{name}f16({{x}} @ {{b:#04x}}) = ({{y1}} @ {{y1b:#04x}}) vs ({{y2}} @ {{y2b:#04x}})\",
+                y1b = y1.to_bits(),
+                y2b = y2.to_bits()
+            );
+        }}
+    }}
+}}
+").unwrap();
+        }
+
+        writeln!(module, "mod {name};").unwrap();
+        writeln!(module, "pub use {name}::cr_{name}f16;").unwrap();
+
+        fs::write(
+            Path::new("ports/core-math-rust-port/src/f16").join(format!("{name}.rs")),
+            ported,
+        )
+        .unwrap();
+    }
+
+    fs::write(
+        Path::new("ports/core-math-rust-port/src/f16/mod.rs"),
+        module,
+    )
+    .unwrap();
+
+    for _ in 0..2 {
+        let mut cargo = Command::new("cargo");
+        cargo.arg("fix");
+        cargo.arg("--allow-dirty");
+        cargo.arg("-p");
+        cargo.arg("core-math-rust-port");
+        cargo.arg("--all-features");
+        cargo.status().unwrap();
+
+        let mut cargo = Command::new("cargo");
+        cargo.arg("clippy");
+        cargo.arg("--fix");
+        cargo.arg("--allow-dirty");
+        cargo.arg("-p");
+        cargo.arg("core-math-rust-port");
+        cargo.arg("--all-features");
+        cargo.status().unwrap();
+    }
+
+    let mut cargo = Command::new("cargo");
+    cargo.arg("fmt");
+    cargo.arg("-p");
+    cargo.arg("core-math-rust-port");
+    cargo.status().unwrap();
+}
+
+trait RustPortWritable {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result;
+}
+
+impl RustPortWritable for ExpressionF16 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_f16(self, writer)
+    }
+}
+
+impl RustPortWritable for ExpressionF32 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_f32(self, writer)
+    }
+}
+
+struct RustPort;
+
+impl RustPort {
+    pub fn write_any<T: RustPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
+        x.write(writer)
+    }
+
+    pub fn write(port: &Port, writer: &mut impl fmt::Write) -> fmt::Result {
+        for (name, table) in &port.tables {
+            match table {
+                Table::U16(array) => {
+                    writer.write_fmt(format_args!("const {name}: &"))?;
+                    Self::write_type(
+                        &Type::ArrayU16 {
+                            shape: Vec::from(array.shape()),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str(" = &")?;
+                    Self::write_array_u16(array.view(), writer)?;
+                    writer.write_str(";\n")?;
+                }
+                Table::I32(array) => {
+                    writer.write_fmt(format_args!("const {name}: &"))?;
+                    Self::write_type(
+                        &Type::ArrayI32 {
+                            shape: Vec::from(array.shape()),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str(" = &")?;
+                    Self::write_array_i32(array.view(), writer)?;
+                    writer.write_str(";\n")?;
+                }
+                Table::F16(array) => {
+                    writer.write_fmt(format_args!("const {name}: &"))?;
+                    Self::write_type(
+                        &Type::ArrayF16 {
+                            shape: Vec::from(array.shape()),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str(" = &")?;
+                    Self::write_array_f16(array.view(), writer)?;
+                    writer.write_str(";\n")?;
+                }
+                Table::F32(array) => {
+                    writer.write_fmt(format_args!("const {name}: &"))?;
+                    Self::write_type(
+                        &Type::ArrayF32 {
+                            shape: Vec::from(array.shape()),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str(" = &")?;
+                    Self::write_array_f32(array.view(), writer)?;
+                    writer.write_str(";\n")?;
+                }
+                Table::F64(array) => {
+                    writer.write_fmt(format_args!("const {name}: &"))?;
+                    Self::write_type(
+                        &Type::ArrayF64 {
+                            shape: Vec::from(array.shape()),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str(" = &")?;
+                    Self::write_array_f64(array.view(), writer)?;
+                    writer.write_str(";\n")?;
+                }
+            }
+        }
+
+        for (name, function) in &port.functions {
+            if name.starts_with("cr_") {
+                writer.write_str("pub ")?;
+            }
+            writer.write_fmt(format_args!("fn {name}("))?;
+            match function {
+                Function::F16 { parameters, .. } | Function::F32 { parameters, .. } => {
+                    for (i, (name, ty)) in parameters.iter().enumerate() {
+                        if i > 0 {
+                            writer.write_str(", ")?;
+                        }
+                        writer.write_fmt(format_args!("{name}: "))?;
+                        Self::write_type(ty, writer)?;
+                    }
+                }
+            }
+            match function {
+                Function::F16 { statements, .. } => {
+                    writer.write_str(") -> f16 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::F32 { statements, .. } => {
+                    writer.write_str(") -> f32 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+            }
+            writer.write_str("}\n")?;
+        }
+
+        Ok(())
+    }
+
+    fn write_f16(x: f16, writer: &mut impl fmt::Write) -> fmt::Result {
+        if x.is_nan() {
+            return writer.write_fmt(format_args!("f16::from_bits({})/*{x}*/", x.to_bits()));
+        }
+        if x == f16::INFINITY {
+            return writer.write_str("f16::INFINITY");
+        }
+        if x == f16::NEG_INFINITY {
+            return writer.write_str("f16::NEG_INFINITY");
+        }
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_f16")
+    }
+
+    fn write_f32(x: f32, writer: &mut impl fmt::Write) -> fmt::Result {
+        if x.is_nan() {
+            return writer.write_fmt(format_args!("f32::from_bits({})/*{x}*/", x.to_bits()));
+        }
+        if x == f32::INFINITY {
+            return writer.write_str("f32::INFINITY");
+        }
+        if x == f32::NEG_INFINITY {
+            return writer.write_str("f32::NEG_INFINITY");
+        }
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_f32")
+    }
+
+    fn write_f64(x: f64, writer: &mut impl fmt::Write) -> fmt::Result {
+        if x.is_nan() {
+            return writer.write_fmt(format_args!("f64::from_bits({})/*{x}*/", x.to_bits()));
+        }
+        if x == f64::INFINITY {
+            return writer.write_str("f64::INFINITY");
+        }
+        if x == f64::NEG_INFINITY {
+            return writer.write_str("f64::NEG_INFINITY");
+        }
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_f64")
+    }
+
+    fn write_u16(x: u16, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_u16")
+    }
+
+    fn write_u32(x: u32, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_u32")
+    }
+
+    fn write_i32(x: i32, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_i32")
+    }
+
+    fn write_u64(x: u64, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_u64")
+    }
+
+    fn write_i64(x: i64, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_i64")
+    }
+
+    fn write_usize(x: usize, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_usize")
+    }
+
+    fn write_bool(x: bool, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))
+    }
+
+    fn write_type(ty: &Type, writer: &mut impl fmt::Write) -> fmt::Result {
+        match ty {
+            Type::F16 => writer.write_str("f16"),
+            Type::F32 => writer.write_str("f32"),
+            Type::F64 => writer.write_str("f64"),
+            Type::U16 => writer.write_str("u16"),
+            Type::U32 => writer.write_str("u32"),
+            Type::I32 => writer.write_str("i32"),
+            Type::U64 => writer.write_str("u64"),
+            Type::I64 => writer.write_str("i64"),
+            Type::ArrayU16 { shape } => {
+                for _ in shape {
+                    writer.write_char('[')?;
+                }
+                writer.write_str("u16")?;
+                for s in shape.iter().rev() {
+                    writer.write_fmt(format_args!("; {s}]"))?;
+                }
+                Ok(())
+            }
+            Type::ArrayI32 { shape } => {
+                for _ in shape {
+                    writer.write_char('[')?;
+                }
+                writer.write_str("i32")?;
+                for s in shape.iter().rev() {
+                    writer.write_fmt(format_args!("; {s}]"))?;
+                }
+                Ok(())
+            }
+            Type::ArrayF16 { shape } => {
+                for _ in shape {
+                    writer.write_char('[')?;
+                }
+                writer.write_str("f16")?;
+                for s in shape.iter().rev() {
+                    writer.write_fmt(format_args!("; {s}]"))?;
+                }
+                Ok(())
+            }
+            Type::ArrayF32 { shape } => {
+                for _ in shape {
+                    writer.write_char('[')?;
+                }
+                writer.write_str("f32")?;
+                for s in shape.iter().rev() {
+                    writer.write_fmt(format_args!("; {s}]"))?;
+                }
+                Ok(())
+            }
+            Type::SliceF32 => writer.write_str("[f32]"),
+            Type::ArrayF64 { shape } => {
+                for _ in shape {
+                    writer.write_char('[')?;
+                }
+                writer.write_str("f64")?;
+                for s in shape.iter().rev() {
+                    writer.write_fmt(format_args!("; {s}]"))?;
+                }
+                Ok(())
+            }
+        }
+    }
+
+    fn write_array_u16<'a>(
+        array: ArrayView<'a, u16, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_u16(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_u16(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
+    fn write_array_i32<'a>(
+        array: ArrayView<'a, i32, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_i32(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_i32(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
+    fn write_array_f16<'a>(
+        array: ArrayView<'a, f16, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_f16(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_f16(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
+    fn write_array_f32<'a>(
+        array: ArrayView<'a, f32, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_f32(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_f32(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
+    fn write_array_f64<'a>(
+        array: ArrayView<'a, f64, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_f64(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_f64(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
+    fn write_statement<T: TypedExpression + RustPortWritable>(
+        statement: &PortedStatement<T>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match statement {
+            PortedStatement::VariableDeclaration(declaration) => {
+                Self::write_variable_declaration(declaration, writer)
+            }
+            PortedStatement::VariableAssignment(assignment) => {
+                Self::write_variable_assignment(assignment, writer)
+            }
+            PortedStatement::Scope(statements) => {
+                writer.write_str("{\n")?;
+                for statement in statements {
+                    Self::write_statement(statement, writer)?;
+                    writer.write_char('\n')?;
+                }
+                writer.write_char('}')
+            }
+            PortedStatement::If {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" {\n")?;
+                for statement in then {
+                    Self::write_statement(statement, writer)?;
+                    writer.write_char('\n')?;
+                }
+                if let Some(r#else) = r#else {
+                    writer.write_str("} else {\n")?;
+                    for statement in r#else {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                writer.write_char('}')
+            }
+            PortedStatement::Return(expr) => {
+                writer.write_str("return ")?;
+                Self::write_any(&**expr, writer)?;
+                writer.write_char(';')
+            }
+            PortedStatement::MatchI32 { expression, cases } => {
+                writer.write_str("match ")?;
+                Self::write_expression_i32(expression, writer)?;
+                writer.write_str("{\n")?;
+                for (case, branch) in cases {
+                    Self::write_i32(*case, writer)?;
+                    writer.write_str(" => {\n")?;
+                    for statement in branch {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                    writer.write_str("},\n")?;
+                }
+                writer.write_str("_ => (),\n}")
+            }
+        }
+    }
+
+    fn write_variable_declaration(
+        declaration: &VariableDeclaration,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match declaration {
+            VariableDeclaration::F16 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: f16;"))
+            }
+            VariableDeclaration::F32 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: f32;"))
+            }
+            VariableDeclaration::F64 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: f64;"))
+            }
+            VariableDeclaration::U16 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: u16;"))
+            }
+            VariableDeclaration::U32 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: u32;"))
+            }
+            VariableDeclaration::I32 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: i32;"))
+            }
+            VariableDeclaration::U64 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: u64;"))
+            }
+            VariableDeclaration::I64 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: i64;"))
+            }
+            VariableDeclaration::TableU16 { name, shape } => {
+                writer.write_fmt(format_args!("let mut {name}: &"))?;
+                Self::write_type(
+                    &Type::ArrayU16 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )?;
+                writer.write_char(';')
+            }
+            VariableDeclaration::TableI32 { name, shape } => {
+                writer.write_fmt(format_args!("let mut {name}: &"))?;
+                Self::write_type(
+                    &Type::ArrayI32 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )?;
+                writer.write_char(';')
+            }
+            VariableDeclaration::TableF16 { name, shape } => {
+                writer.write_fmt(format_args!("let mut {name}: &"))?;
+                Self::write_type(
+                    &Type::ArrayF16 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )?;
+                writer.write_char(';')
+            }
+            VariableDeclaration::TableF32 { name, shape } => {
+                writer.write_fmt(format_args!("let mut {name}: &"))?;
+                Self::write_type(
+                    &Type::ArrayF32 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )?;
+                writer.write_char(';')
+            }
+            VariableDeclaration::SliceF32 { name } => {
+                writer.write_fmt(format_args!("let mut {name}: &"))?;
+                Self::write_type(&Type::SliceF32, writer)?;
+                writer.write_char(';')
+            }
+            VariableDeclaration::TableF64 { name, shape } => {
+                writer.write_fmt(format_args!("let mut {name}: &"))?;
+                Self::write_type(
+                    &Type::ArrayF64 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )?;
+                writer.write_char(';')
+            }
+        }
+    }
+
+    fn write_variable_assignment(
+        assignment: &VariableAssignment,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match assignment {
+            VariableAssignment::F16 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_f16(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::F32 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::F64 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::U16 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::U32 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::I32 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::U64 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::I64 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::TableU16 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_table_u16(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::TableI32 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_table_i32(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::TableF16 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_table_f16(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::TableF32 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_table_f32(expr, writer)?;
+                writer.write_char(';')
+            }
+            VariableAssignment::TableF64 { name, expr } => {
+                writer.write_fmt(format_args!("{name} = "))?;
+                Self::write_expression_table_f64(expr, writer)?;
+                writer.write_char(';')
+            }
+        }
+    }
+
+    fn write_any_expression(expr: &AnyExpression, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            AnyExpression::Bool(expr) => Self::write_expression_bool(expr, writer),
+            AnyExpression::F16(expr) => Self::write_expression_f16(expr, writer),
+            AnyExpression::F32(expr) => Self::write_expression_f32(expr, writer),
+            AnyExpression::F64(expr) => Self::write_expression_f64(expr, writer),
+            AnyExpression::U16(expr) => Self::write_expression_u16(expr, writer),
+            AnyExpression::U32(expr) => Self::write_expression_u32(expr, writer),
+            AnyExpression::I32(expr) => Self::write_expression_i32(expr, writer),
+            AnyExpression::U64(expr) => Self::write_expression_u64(expr, writer),
+            AnyExpression::I64(expr) => Self::write_expression_i64(expr, writer),
+            AnyExpression::TableF16(expr) => Self::write_expression_table_f16(expr, writer),
+            AnyExpression::TableF32(expr) => Self::write_expression_table_f32(expr, writer),
+            AnyExpression::TableF64(expr) => Self::write_expression_table_f64(expr, writer),
+            AnyExpression::TableU16(expr) => Self::write_expression_table_u16(expr, writer),
+            AnyExpression::TableI32(expr) => Self::write_expression_table_i32(expr, writer),
+        }
+    }
+
+    fn write_expression_f16(expr: &ExpressionF16, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionF16::Constant(value) => Self::write_f16(*value, writer),
+            ExpressionF16::Identifier(name) => writer.write_str(name),
+            ExpressionF16::F16FromBits(expr) => {
+                writer.write_str("f16::from_bits(")?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF16::F32AsF16(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_str(") as f16")
+            }
+            ExpressionF16::F64AsF16(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_str(") as f16")
+            }
+            ExpressionF16::I32AsF16(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str(") as f16")
+            }
+            ExpressionF16::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_f16(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_f16(r#else, writer)?;
+                writer.write_str(" }")
+            }
+            ExpressionF16::Subtract { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") - (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF16::Add { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") + (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF16::Divide { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") / (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF16::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_f16(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+            ExpressionF16::Negate(expr) => {
+                writer.write_str("-(")?;
+                Self::write_expression_f16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF16::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
+            }
+        }
+    }
+
+    fn write_expression_f32(expr: &ExpressionF32, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionF32::Constant(value) => Self::write_f32(*value, writer),
+            ExpressionF32::Identifier(name) => writer.write_str(name),
+            ExpressionF32::F32FromBits(expr) => {
+                writer.write_str("f32::from_bits(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::F32FromF16(expr) => {
+                writer.write_str("f32::from(")?;
+                Self::write_expression_f16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::F64AsF32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_str(") as f32")
+            }
+            ExpressionF32::I32AsF32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str(") as f32")
+            }
+            ExpressionF32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_f32(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_f32(r#else, writer)?;
+                writer.write_str(" }")
+            }
+            ExpressionF32::Divide { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") / (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") * (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Subtract { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") - (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Add { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") + (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::FusedMultiplyAdd { a, b, c } => {
+                writer.write_str("f32::mul_add(")?;
+                Self::write_expression_f32(a, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f32(b, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f32(c, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Copysign { left, right } => {
+                writer.write_str("f32::copysign(")?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Negate(expr) => {
+                writer.write_str("-(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Sqrt(expr) => {
+                writer.write_str("f32::sqrt(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Cbrt(expr) => {
+                writer.write_str("f32::cbrt(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Abs(expr) => {
+                writer.write_str("f32::abs(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Floor(expr) => {
+                writer.write_str("f32::floor(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_f32(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+            ExpressionF32::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
+            }
+        }
+    }
+
+    fn write_expression_f64(expr: &ExpressionF64, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionF64::Constant(value) => Self::write_f64(*value, writer),
+            ExpressionF64::Identifier(name) => writer.write_str(name),
+            ExpressionF64::F64FromBits(expr) => {
+                writer.write_str("f64::from_bits(")?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::F64FromF16(expr) => {
+                writer.write_str("f64::from(")?;
+                Self::write_expression_f16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::F64FromF32(expr) => {
+                writer.write_str("f64::from(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::F64FromI32(expr) => {
+                writer.write_str("f64::from(")?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::I64AsF64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_str(") as f64")
+            }
+            ExpressionF64::Negate(expr) => {
+                writer.write_str("-(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Sqrt(expr) => {
+                writer.write_str("f64::sqrt(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Floor(expr) => {
+                writer.write_str("f64::floor(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") * (")?;
+                Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Divide { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") / (")?;
+                Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Add { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") + (")?;
+                Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Subtract { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") - (")?;
+                Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::FusedMultiplyAdd { a, b, c } => {
+                writer.write_str("f64::mul_add(")?;
+                Self::write_expression_f64(a, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f64(b, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f64(c, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Copysign { left, right } => {
+                writer.write_str("f64::copysign(")?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_f64(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
+    fn write_expression_u16(expr: &ExpressionU16, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionU16::Constant(value) => Self::write_u16(*value, writer),
+            ExpressionU16::Identifier(name) => writer.write_str(name),
+            ExpressionU16::U32AsU16(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_str(") as u16")
+            }
+            ExpressionU16::I32AsU16(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str(") as u16")
+            }
+            ExpressionU16::F16ToBits(expr) => {
+                writer.write_str("f16::to_bits(")?;
+                Self::write_expression_f16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU16::BinaryAnd { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") & (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU16::BinaryOr { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") | (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU16::ShiftLeft { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") << (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU16::ShiftRight { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") >> (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU16::Modulo { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") % (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU16::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_u16(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
+    fn write_expression_u32(expr: &ExpressionU32, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionU32::Constant(value) => Self::write_u32(*value, writer),
+            ExpressionU32::Identifier(name) => writer.write_str(name),
+            ExpressionU32::U32FromU16(expr) => {
+                writer.write_str("u32::from(")?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::I32AsU32(expr) => {
+                writer.write_str("i32::cast_unsigned(")?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::F32ToBits(expr) => {
+                writer.write_str("f32::to_bits(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::F32AsU32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_str(") as u32")
+            }
+            ExpressionU32::BinaryNot(expr) => {
+                writer.write_str("!(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::BinaryAnd { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") & (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::BinaryOr { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") | (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::ShiftLeft { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") << (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::ShiftRight { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") >> (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::Add { left, right } => {
+                writer.write_str("u32::wrapping_add(")?; // FIXME
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::Subtract { left, right } => {
+                writer.write_str("u32::wrapping_sub(")?; // FIXME
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::Modulo { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") % (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_u32(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_u32(r#else, writer)?;
+                writer.write_str(" }")
+            }
+        }
+    }
+
+    fn write_expression_i32(expr: &ExpressionI32, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionI32::Constant(value) => Self::write_i32(*value, writer),
+            ExpressionI32::Identifier(name) => writer.write_str(name),
+            ExpressionI32::U32AsI32(expr) => {
+                writer.write_str("u32::cast_signed(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::I32FromBool(expr) => {
+                writer.write_str("i32::from(")?;
+                Self::write_expression_bool(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::I32FromU16(expr) => {
+                writer.write_str("i32::from(")?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::F32AsI32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_str(") as i32")
+            }
+            ExpressionI32::BinaryAnd { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") & (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::BinaryOr { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") | (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::ShiftLeft { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") << (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::ShiftRight { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") >> (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::Add { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") + (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::Subtract { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") - (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::Divide { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") / (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::Modulo { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") % (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_i32(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
+    fn write_expression_u64(expr: &ExpressionU64, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionU64::Constant(value) => Self::write_u64(*value, writer),
+            ExpressionU64::Identifier(name) => writer.write_str(name),
+            ExpressionU64::F64ToBits(expr) => {
+                writer.write_str("f64::to_bits(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::I32AsU64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str(") as u64")
+            }
+            ExpressionU64::I64AsU64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_str(") as u64")
+            }
+            ExpressionU64::ShiftLeft { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") << (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::ShiftRight { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") >> (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+        }
+    }
+
+    fn write_expression_i64(expr: &ExpressionI64, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionI64::Constant(value) => Self::write_i64(*value, writer),
+            ExpressionI64::Identifier(name) => writer.write_str(name),
+            ExpressionI64::I64FromBool(expr) => {
+                writer.write_str("i64::from(")?;
+                Self::write_expression_bool(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::I64FromI32(expr) => {
+                writer.write_str("i64::from(")?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::I64FromU32(expr) => {
+                writer.write_str("i64::from(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::U64AsI64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_str(") as i64")
+            }
+            ExpressionI64::BinaryAnd { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") & (")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::ShiftLeft { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") << (")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::ShiftRight { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") >> (")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::Add { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") + (")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+        }
+    }
+
+    fn write_expression_usize(expr: &ExpressionUsize, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionUsize::Constant(value) => Self::write_usize(*value, writer),
+            ExpressionUsize::UsizeFromU16(expr) => {
+                writer.write_str("usize::from(")?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionUsize::U32AsUsize(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_str(") as usize")
+            }
+            ExpressionUsize::I32AsUsize(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str(") as usize")
+            }
+            ExpressionUsize::I64AsUsize(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_str(") as usize")
+            }
+        }
+    }
+
+    fn write_expression_bool(expr: &ExpressionBool, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionBool::Constant(value) => Self::write_bool(*value, writer),
+            ExpressionBool::Greater(Greater::F16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Greater(Greater::U16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Greater(Greater::U32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Greater(Greater::I32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(GreaterOrEqual::F32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(GreaterOrEqual::U16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(GreaterOrEqual::U32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(GreaterOrEqual::I32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Less::F32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Less::U16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Less::U32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Less::I32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::F32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::U16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::U32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::I32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Equals::F32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Equals::U16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Equals::U32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Equals::I32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::NotEqual(NotEqual::U32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::NotEqual(NotEqual::I32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LogicalAnd { lhs, rhs } => {
+                writer.write_char('(')?;
+                Self::write_expression_bool(lhs, writer)?;
+                writer.write_str(") && (")?;
+                Self::write_expression_bool(rhs, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LogicalOr { lhs, rhs } => {
+                writer.write_char('(')?;
+                Self::write_expression_bool(lhs, writer)?;
+                writer.write_str(") || (")?;
+                Self::write_expression_bool(rhs, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Likely(expr) => {
+                writer.write_str("::core::hint::likely(")?;
+                Self::write_expression_bool(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Unlikely(expr) => {
+                writer.write_str("::core::hint::unlikely(")?;
+                Self::write_expression_bool(expr, writer)?;
+                writer.write_char(')')
+            }
+        }
+    }
+
+    fn write_expression_table_u16(
+        expr: &ExpressionTableU16,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableU16::Constant(value) => {
+                writer.write_char('&')?;
+                Self::write_array_u16(value.view(), writer)
+            }
+            ExpressionTableU16::Identifier { name, .. } => writer.write_str(name),
+            ExpressionTableU16::Index { table, index } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_u16(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
+    fn write_expression_table_i32(
+        expr: &ExpressionTableI32,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableI32::Constant(value) => {
+                writer.write_char('&')?;
+                Self::write_array_i32(value.view(), writer)
+            }
+            ExpressionTableI32::Identifier { name, .. } => writer.write_str(name),
+            ExpressionTableI32::Index { table, index } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_i32(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
+    fn write_expression_table_f16(
+        expr: &ExpressionTableF16,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableF16::Constant(value) => {
+                writer.write_char('&')?;
+                Self::write_array_f16(value.view(), writer)
+            }
+            ExpressionTableF16::Identifier { name, .. } => writer.write_str(name),
+            ExpressionTableF16::Index { table, index } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_f16(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+            ExpressionTableF16::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_table_f16(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_table_f16(r#else, writer)?;
+                writer.write_str(" }")
+            }
+        }
+    }
+
+    fn write_expression_table_f32(
+        expr: &ExpressionTableF32,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableF32::Constant(value) => {
+                writer.write_char('&')?;
+                Self::write_array_f32(value.view(), writer)
+            }
+            ExpressionTableF32::Identifier { name, .. } => writer.write_str(name),
+            ExpressionTableF32::Index { table, index } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_f32(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+            ExpressionTableF32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_table_f32(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_table_f32(r#else, writer)?;
+                writer.write_str(" }")
+            }
+        }
+    }
+
+    fn write_expression_table_f64(
+        expr: &ExpressionTableF64,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableF64::Constant(value) => {
+                writer.write_char('&')?;
+                Self::write_array_f64(value.view(), writer)
+            }
+            ExpressionTableF64::Identifier { name, .. } => writer.write_str(name),
+            ExpressionTableF64::Index { table, index } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_f64(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+            ExpressionTableF64::SliceFrom { table, start } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_f64(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(start, writer)?;
+                writer.write_str("..]")
+            }
+        }
+    }
+}
