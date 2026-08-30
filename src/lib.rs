@@ -4524,7 +4524,7 @@ impl ExpressionU16 {
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
-                    (left, right) => Self::ShiftRight {
+                    (left, right) => Self::ShiftLeft {
                         left: Box::new(left),
                         right: Box::new(right),
                     },
@@ -4650,7 +4650,7 @@ impl ExpressionU32 {
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
-                    (left, right) => Self::ShiftRight {
+                    (left, right) => Self::ShiftLeft {
                         left: Box::new(left),
                         right: Box::new(right),
                     },
@@ -4798,7 +4798,7 @@ impl ExpressionI32 {
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
-                    (left, right) => Self::ShiftRight {
+                    (left, right) => Self::ShiftLeft {
                         left: Box::new(left),
                         right: Box::new(right),
                     },
@@ -4888,7 +4888,7 @@ impl ExpressionU64 {
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
-                    (left, right) => Self::ShiftRight {
+                    (left, right) => Self::ShiftLeft {
                         left: Box::new(left),
                         right: Box::new(right),
                     },
@@ -4951,7 +4951,7 @@ impl ExpressionI64 {
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
-                    (left, right) => Self::ShiftRight {
+                    (left, right) => Self::ShiftLeft {
                         left: Box::new(left),
                         right: Box::new(right),
                     },

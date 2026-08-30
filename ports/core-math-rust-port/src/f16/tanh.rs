@@ -8209,7 +8209,7 @@ pub fn cr_tanhf16(x: f16) -> f16 {
     let u: u16 = f16::to_bits(v);
     let au: u16 = ((i32::from(u)) & (32767_i32)) as u16;
     let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) >> (5_i32)) & ((i32::from(u)) & (31_i32))) as u16;
+    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) & ((i32::from(u)) & (31_i32))) as u16;
     if (i32::from(au)) >= (17538_i32) {
         if (i32::from(au)) >= (31744_i32) {
             return (if (i32::from(au)) > (31744_i32) {

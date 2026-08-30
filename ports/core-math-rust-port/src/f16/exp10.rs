@@ -4108,7 +4108,7 @@ pub fn cr_exp10f16(x: f16) -> f16 {
     let v: f16 = x;
     let u: u16 = f16::to_bits(v);
     let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) >> (5_i32)) & ((i32::from(u)) & (31_i32))) as u16;
+    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) & ((i32::from(u)) & (31_i32))) as u16;
     (((T1)[usize::from(i1)]) * ((T2)[usize::from(i2)])) as f16
 }
 #[cfg(test)]

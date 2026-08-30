@@ -8223,7 +8223,7 @@ pub fn cr_tanpif16(x: f16) -> f16 {
         let e: i32 = (i32::from(au)) >> (10_i32);
         if (i32::from((au) & ((M)[((e) - (14_i32)) as usize]))) == (0_i32) {
             let b: i32 = i32::from(
-                ((e) >= (26_i32)) || (((i32::from(au)) & ((1_i32) >> ((25_i32) - (e)))) == (0_i32)),
+                ((e) >= (26_i32)) || (((i32::from(au)) & ((1_i32) << ((25_i32) - (e)))) == (0_i32)),
             );
             let c: i32 = i32::from((au) == (u));
             return (if (b) == (c) { 0_f32 } else { -0_f32 }) as f16;
@@ -8231,7 +8231,7 @@ pub fn cr_tanpif16(x: f16) -> f16 {
             if (i32::from((au) & ((M)[((e) - (13_i32)) as usize]))) == (0_i32) {
                 let b: i32 = i32::from(
                     ((e) == (14_i32))
-                        || (((i32::from(au)) & ((1_i32) >> ((25_i32) - (e)))) == (0_i32)),
+                        || (((i32::from(au)) & ((1_i32) << ((25_i32) - (e)))) == (0_i32)),
                 );
                 let c: i32 = i32::from((au) == (u));
                 return (if (b) == (c) {
@@ -8246,7 +8246,7 @@ pub fn cr_tanpif16(x: f16) -> f16 {
         return -0_f16;
     }
     let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) >> (5_i32)) & ((i32::from(u)) & (31_i32))) as u16;
+    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) & ((i32::from(u)) & (31_i32))) as u16;
     let s: f32 = f32::mul_add(
         (S1)[usize::from(i1)],
         (C2)[usize::from(i2)],
