@@ -243,9 +243,9 @@ pub fn cr_log10p1f16(x: f16) -> f16 {
     let au: u32 = (u) & (2147483647_u32);
     if (u) >= (3212836864_u32) {
         if (u) == (3212836864_u32) {
-            return ((-1_f32) / (0_f32)) as f16;
+            return ((-1_f32) / ::core::hint::black_box(0_f32)) as f16;
         }
-        return ((0_f32) / (0_f32)) as f16;
+        return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
     if ::core::hint::unlikely(((au) >> (23_u32)) == (255_u32)) {
         return (x) + (x);

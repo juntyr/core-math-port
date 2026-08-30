@@ -142,13 +142,13 @@ pub fn cr_acoshf16(x: f16) -> f16 {
         if ((u) == (2139095040_u32)) || (((au) & (8388607_u32)) != (0_u32)) {
             return (x) + (x);
         }
-        return ((0_f32) / (0_f32)) as f16;
+        return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
     if ((u) >= (2147483648_u32)) || ((au) <= (1065353216_u32)) {
         if (u) == (1065353216_u32) {
             return 0_f16;
         }
-        return ((0_f32) / (0_f32)) as f16;
+        return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
     let i: i32 = u32::cast_signed(u32::wrapping_sub((au) >> (23_u32), 127_u32));
     let t: f32 = v;

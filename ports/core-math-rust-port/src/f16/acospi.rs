@@ -40,7 +40,7 @@ pub fn cr_acospif16(x: f16) -> f16 {
         if (((au) >> (23_u32)) == (1023_u32)) && (((au) & (8388607_u32)) != (0_u32)) {
             return x;
         }
-        return ((0_f32) / (0_f32)) as f16;
+        return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
     let mut t: f32;
     t = v;

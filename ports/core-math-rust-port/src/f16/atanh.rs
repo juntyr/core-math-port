@@ -1042,7 +1042,7 @@ pub fn cr_atanhf16(x: f16) -> f16 {
         if (au) > (2139095040_u32) {
             return (x) + (x);
         }
-        return ((0_f32) / (0_f32)) as f16;
+        return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
     let t: f32 = v;
     let neg: i32 = u32::cast_signed((u) >> (31_u32));

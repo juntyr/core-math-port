@@ -8212,7 +8212,7 @@ pub fn cr_cospif16(x: f16) -> f16 {
             return (if ((31744_i32) < (i32::from(u))) && ((i32::from(u)) < (32256_i32)) {
                 f32::from((x) + (x))
             } else {
-                (0_f32) / (0_f32)
+                (0_f32) / ::core::hint::black_box(0_f32)
             }) as f16;
         }
         return (if (i32::from(u)) < (25600_i32) {

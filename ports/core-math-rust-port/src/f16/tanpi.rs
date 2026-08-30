@@ -8213,7 +8213,7 @@ pub fn cr_tanpif16(x: f16) -> f16 {
             return (if ((31744_i32) < (i32::from(au))) && ((i32::from(au)) < (32256_i32)) {
                 f32::from((x) + (x))
             } else {
-                (0_f32) / (0_f32)
+                (0_f32) / ::core::hint::black_box(0_f32)
             }) as f16;
         }
         let M: &[u16; 17] = &[
@@ -8235,9 +8235,9 @@ pub fn cr_tanpif16(x: f16) -> f16 {
                 );
                 let c: i32 = i32::from((au) == (u));
                 return (if (b) == (c) {
-                    (1_f32) / (0_f32)
+                    (1_f32) / ::core::hint::black_box(0_f32)
                 } else {
-                    (-1_f32) / (0_f32)
+                    (-1_f32) / ::core::hint::black_box(0_f32)
                 }) as f16;
             }
         }

@@ -838,7 +838,11 @@ impl RustPort {
             ExpressionF16::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
-                writer.write_str(") / (")?;
+                writer.write_str(") / ")?;
+                if let ExpressionF16::Constant(0.0) = &**right {
+                    writer.write_str("::core::hint::black_box")?;
+                }
+                writer.write_char('(')?;
                 Self::write_expression_f16(right, writer)?;
                 writer.write_char(')')
             }
@@ -908,7 +912,11 @@ impl RustPort {
             ExpressionF32::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
-                writer.write_str(") / (")?;
+                writer.write_str(") / ")?;
+                if let ExpressionF32::Constant(0.0) = &**right {
+                    writer.write_str("::core::hint::black_box")?;
+                }
+                writer.write_char('(')?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
@@ -1049,7 +1057,11 @@ impl RustPort {
             ExpressionF64::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
-                writer.write_str(") / (")?;
+                writer.write_str(") / ")?;
+                if let ExpressionF64::Constant(0.0) = &**right {
+                    writer.write_str("::core::hint::black_box")?;
+                }
+                writer.write_char('(')?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
