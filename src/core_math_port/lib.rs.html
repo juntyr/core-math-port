@@ -4524,7 +4524,7 @@
 <a href=#4524 id=4524 data-nosnippet>4524</a>            <span class="self">Self</span>::<a href="#4474-4477">ShiftLeft</a> { left, right } =&gt; {
 <a href=#4525 id=4525 data-nosnippet>4525</a>                <span class="kw">match </span>(<a href="#4524">left</a>.<a href="#4493-4564">constant_fold</a>(), <a href="#4524">right</a>.<a href="#4493-4564">constant_fold</a>()) {
 <a href=#4526 id=4526 data-nosnippet>4526</a>                    (<span class="self">Self</span>::<a href="#4461">Constant</a>(left), <span class="self">Self</span>::<a href="#4461">Constant</a>(right)) =&gt; <span class="self">Self</span>::<a href="#4461">Constant</a>(<a href="#4526">left</a> &lt;&lt; <a href="#4526">right</a>),
-<a href=#4527 id=4527 data-nosnippet>4527</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4478-4481">ShiftRight</a> {
+<a href=#4527 id=4527 data-nosnippet>4527</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4474-4477">ShiftLeft</a> {
 <a href=#4528 id=4528 data-nosnippet>4528</a>                        left: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4527">left</a>),
 <a href=#4529 id=4529 data-nosnippet>4529</a>                        right: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4527">right</a>),
 <a href=#4530 id=4530 data-nosnippet>4530</a>                    },
@@ -4650,7 +4650,7 @@
 <a href=#4650 id=4650 data-nosnippet>4650</a>            <span class="self">Self</span>::<a href="#4583-4586">ShiftLeft</a> { left, right } =&gt; {
 <a href=#4651 id=4651 data-nosnippet>4651</a>                <span class="kw">match </span>(<a href="#4650">left</a>.<a href="#4611-4707">constant_fold</a>(), <a href="#4650">right</a>.<a href="#4611-4707">constant_fold</a>()) {
 <a href=#4652 id=4652 data-nosnippet>4652</a>                    (<span class="self">Self</span>::<a href="#4568">Constant</a>(left), <span class="self">Self</span>::<a href="#4568">Constant</a>(right)) =&gt; <span class="self">Self</span>::<a href="#4568">Constant</a>(<a href="#4652">left</a> &lt;&lt; <a href="#4652">right</a>),
-<a href=#4653 id=4653 data-nosnippet>4653</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4587-4590">ShiftRight</a> {
+<a href=#4653 id=4653 data-nosnippet>4653</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4583-4586">ShiftLeft</a> {
 <a href=#4654 id=4654 data-nosnippet>4654</a>                        left: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4653">left</a>),
 <a href=#4655 id=4655 data-nosnippet>4655</a>                        right: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4653">right</a>),
 <a href=#4656 id=4656 data-nosnippet>4656</a>                    },
@@ -4798,7 +4798,7 @@
 <a href=#4798 id=4798 data-nosnippet>4798</a>            <span class="self">Self</span>::<a href="#4725-4728">ShiftLeft</a> { left, right } =&gt; {
 <a href=#4799 id=4799 data-nosnippet>4799</a>                <span class="kw">match </span>(<a href="#4798">left</a>.<a href="#4756-4859">constant_fold</a>(), <a href="#4798">right</a>.<a href="#4756-4859">constant_fold</a>()) {
 <a href=#4800 id=4800 data-nosnippet>4800</a>                    (<span class="self">Self</span>::<a href="#4711">Constant</a>(left), <span class="self">Self</span>::<a href="#4711">Constant</a>(right)) =&gt; <span class="self">Self</span>::<a href="#4711">Constant</a>(<a href="#4800">left</a> &lt;&lt; <a href="#4800">right</a>),
-<a href=#4801 id=4801 data-nosnippet>4801</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4729-4732">ShiftRight</a> {
+<a href=#4801 id=4801 data-nosnippet>4801</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4725-4728">ShiftLeft</a> {
 <a href=#4802 id=4802 data-nosnippet>4802</a>                        left: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4801">left</a>),
 <a href=#4803 id=4803 data-nosnippet>4803</a>                        right: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4801">right</a>),
 <a href=#4804 id=4804 data-nosnippet>4804</a>                    },
@@ -4888,7 +4888,7 @@
 <a href=#4888 id=4888 data-nosnippet>4888</a>            <span class="self">Self</span>::<a href="#4868">ShiftLeft</a> { left, right } =&gt; {
 <a href=#4889 id=4889 data-nosnippet>4889</a>                <span class="kw">match </span>(<a href="#4888">left</a>.<a href="#4873-4906">constant_fold</a>(), <a href="#4888">right</a>.<a href="#4873-4906">constant_fold</a>()) {
 <a href=#4890 id=4890 data-nosnippet>4890</a>                    (<span class="self">Self</span>::<a href="#4863">Constant</a>(left), <span class="self">Self</span>::<a href="#4863">Constant</a>(right)) =&gt; <span class="self">Self</span>::<a href="#4863">Constant</a>(<a href="#4890">left</a> &lt;&lt; <a href="#4890">right</a>),
-<a href=#4891 id=4891 data-nosnippet>4891</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4869">ShiftRight</a> {
+<a href=#4891 id=4891 data-nosnippet>4891</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4868">ShiftLeft</a> {
 <a href=#4892 id=4892 data-nosnippet>4892</a>                        left: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4891">left</a>),
 <a href=#4893 id=4893 data-nosnippet>4893</a>                        right: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4891">right</a>),
 <a href=#4894 id=4894 data-nosnippet>4894</a>                    },
@@ -4951,7 +4951,7 @@
 <a href=#4951 id=4951 data-nosnippet>4951</a>            <span class="self">Self</span>::<a href="#4917">ShiftLeft</a> { left, right } =&gt; {
 <a href=#4952 id=4952 data-nosnippet>4952</a>                <span class="kw">match </span>(<a href="#4951">left</a>.<a href="#4923-4976">constant_fold</a>(), <a href="#4951">right</a>.<a href="#4923-4976">constant_fold</a>()) {
 <a href=#4953 id=4953 data-nosnippet>4953</a>                    (<span class="self">Self</span>::<a href="#4910">Constant</a>(left), <span class="self">Self</span>::<a href="#4910">Constant</a>(right)) =&gt; <span class="self">Self</span>::<a href="#4910">Constant</a>(<a href="#4953">left</a> &lt;&lt; <a href="#4953">right</a>),
-<a href=#4954 id=4954 data-nosnippet>4954</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4918">ShiftRight</a> {
+<a href=#4954 id=4954 data-nosnippet>4954</a>                    (left, right) =&gt; <span class="self">Self</span>::<a href="#4917">ShiftLeft</a> {
 <a href=#4955 id=4955 data-nosnippet>4955</a>                        left: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4954">left</a>),
 <a href=#4956 id=4956 data-nosnippet>4956</a>                        right: <a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html">Box</a>::<a href="https://doc.rust-lang.org/nightly/alloc/boxed/struct.Box.html#method.new">new</a>(<a href="#4954">right</a>),
 <a href=#4957 id=4957 data-nosnippet>4957</a>                    },
