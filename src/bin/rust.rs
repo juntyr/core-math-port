@@ -65,7 +65,7 @@ fn port_f16() {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let port = Port::port(source.as_str());
+        let port = Port::parse(source.as_str());
         let mut ported = String::new();
         write!(
             ported,
@@ -186,6 +186,42 @@ impl RustPortWritable for ExpressionF32 {
     }
 }
 
+impl RustPortWritable for ExpressionF64 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_f64(self, writer)
+    }
+}
+
+impl RustPortWritable for ExpressionU16 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_u16(self, writer)
+    }
+}
+
+impl RustPortWritable for ExpressionU32 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_u32(self, writer)
+    }
+}
+
+impl RustPortWritable for ExpressionI32 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_i32(self, writer)
+    }
+}
+
+impl RustPortWritable for ExpressionU64 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_u64(self, writer)
+    }
+}
+
+impl RustPortWritable for ExpressionI64 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_i64(self, writer)
+    }
+}
+
 struct RustPort;
 
 impl RustPort {
@@ -265,7 +301,14 @@ impl RustPort {
             }
             writer.write_fmt(format_args!("fn {name}("))?;
             match function {
-                Function::F16 { parameters, .. } | Function::F32 { parameters, .. } => {
+                Function::F16 { parameters, .. }
+                | Function::F32 { parameters, .. }
+                | Function::F64 { parameters, .. }
+                | Function::U16 { parameters, .. }
+                | Function::U32 { parameters, .. }
+                | Function::I32 { parameters, .. }
+                | Function::U64 { parameters, .. }
+                | Function::I64 { parameters, .. } => {
                     for (i, (name, ty)) in parameters.iter().enumerate() {
                         if i > 0 {
                             writer.write_str(", ")?;
@@ -285,6 +328,48 @@ impl RustPort {
                 }
                 Function::F32 { statements, .. } => {
                     writer.write_str(") -> f32 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::F64 { statements, .. } => {
+                    writer.write_str(") -> f64 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::U16 { statements, .. } => {
+                    writer.write_str(") -> u16 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::U32 { statements, .. } => {
+                    writer.write_str(") -> u32 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::I32 { statements, .. } => {
+                    writer.write_str(") -> i32 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::U64 { statements, .. } => {
+                    writer.write_str(") -> u64 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::I64 { statements, .. } => {
+                    writer.write_str(") -> i64 {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
@@ -1102,6 +1187,17 @@ impl RustPort {
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
             }
+            ExpressionF64::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
+            }
         }
     }
 
@@ -1165,6 +1261,17 @@ impl RustPort {
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
+            }
+            ExpressionU16::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
             }
         }
     }
@@ -1260,6 +1367,17 @@ impl RustPort {
                 Self::write_expression_u32(r#else, writer)?;
                 writer.write_str(" }")
             }
+            ExpressionU32::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
+            }
         }
     }
 
@@ -1350,6 +1468,17 @@ impl RustPort {
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
             }
+            ExpressionI32::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
+            }
         }
     }
 
@@ -1384,6 +1513,17 @@ impl RustPort {
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") >> (")?;
                 Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
                 writer.write_char(')')
             }
         }
@@ -1439,6 +1579,17 @@ impl RustPort {
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") + (")?;
                 Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::FunctionCall { name, arguments } => {
+                writer.write_str(name)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
                 writer.write_char(')')
             }
         }

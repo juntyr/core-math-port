@@ -1,5 +1,5 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/0311b824d1ead2fbe6c1ddf9544aaee78c7686e1/src/binary16/sin/sinf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/d350cca6c3c22d4b5e57f6f0073869fc67627e38/src/binary16/sin/sinf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -8223,7 +8223,7 @@ pub fn cr_sinf16(x: f16) -> f16 {
         }) as f16;
     }
     let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) & ((i32::from(u)) & (31_i32))) as u16;
+    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
     let res: f32 = f32::mul_add(
         (S1)[usize::from(i1)],
         (C2)[usize::from(i2)],

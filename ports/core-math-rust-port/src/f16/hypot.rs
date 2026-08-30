@@ -1,13 +1,27 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/0311b824d1ead2fbe6c1ddf9544aaee78c7686e1/src/binary16/hypot/hypotf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/d350cca6c3c22d4b5e57f6f0073869fc67627e38/src/binary16/hypot/hypotf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+fn is_qnan(u: u16) -> i32 {
+    i32::from((32256_i32) <= ((i32::from(u)) & (32767_i32)))
+}
+fn is_inf(u: u16) -> i32 {
+    i32::from(((i32::from(u)) == (31744_i32)) || ((i32::from(u)) == (64512_i32)))
+}
 pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
+    let sx: f16 = x;
+    let sy: f16 = y;
     let tx: f64 = f64::from(x);
     let ty: f64 = f64::from(y);
     let ret: f64 = f64::sqrt(((tx) * (tx)) + ((ty) * (ty)));
+    if ((is_inf(f16::to_bits(sx))) != (0_i32)) && ((is_qnan(f16::to_bits(sy))) != (0_i32)) {
+        return ((tx) * (tx)) as f16;
+    }
+    if ((is_inf(f16::to_bits(sy))) != (0_i32)) && ((is_qnan(f16::to_bits(sx))) != (0_i32)) {
+        return ((ty) * (ty)) as f16;
+    }
     (ret) as f16
 }
 #[cfg(test)]
