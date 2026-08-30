@@ -384,7 +384,10 @@ impl RustPort {
 
     fn write_f16(x: f16, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
-            return writer.write_fmt(format_args!("f16::from_bits({})/*{x}*/", x.to_bits()));
+            return writer.write_fmt(format_args!(
+                "::core::hint::black_box(f16::from_bits({}))/*{x}*/",
+                x.to_bits()
+            ));
         }
         if x == f16::INFINITY {
             return writer.write_str("f16::INFINITY");
@@ -398,7 +401,10 @@ impl RustPort {
 
     fn write_f32(x: f32, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
-            return writer.write_fmt(format_args!("f32::from_bits({})/*{x}*/", x.to_bits()));
+            return writer.write_fmt(format_args!(
+                "::core::hint::black_box(f32::from_bits({}))/*{x}*/",
+                x.to_bits()
+            ));
         }
         if x == f32::INFINITY {
             return writer.write_str("f32::INFINITY");
@@ -412,7 +418,10 @@ impl RustPort {
 
     fn write_f64(x: f64, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
-            return writer.write_fmt(format_args!("f64::from_bits({})/*{x}*/", x.to_bits()));
+            return writer.write_fmt(format_args!(
+                "::core::hint::black_box(f64::from_bits({}))/*{x}*/",
+                x.to_bits()
+            ));
         }
         if x == f64::INFINITY {
             return writer.write_str("f64::INFINITY");

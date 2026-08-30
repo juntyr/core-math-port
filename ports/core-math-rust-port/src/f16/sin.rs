@@ -997,38 +997,38 @@ const S1: &[f32; 2048] = &[
     0.28281853_f32,
     0.4313029_f32,
     0.5688784_f32,
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
     -0_f32,
     -0.0000019073484_f32,
     -0.0000038146968_f32,
@@ -2021,38 +2021,38 @@ const S1: &[f32; 2048] = &[
     -0.28281853_f32,
     -0.4313029_f32,
     -0.5688784_f32,
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
 ];
 const C1: &[f32; 2048] = &[
     1_f32,
@@ -3047,38 +3047,38 @@ const C1: &[f32; 2048] = &[
     -0.95917344_f32,
     -0.9022072_f32,
     -0.8224216_f32,
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
     1_f32,
     1_f32,
     1_f32,
@@ -4071,38 +4071,38 @@ const C1: &[f32; 2048] = &[
     -0.95917344_f32,
     -0.9022072_f32,
     -0.8224216_f32,
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2139095041), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
-    f32::from_bits(2143289344), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
+    ::core::hint::black_box(f32::from_bits(2143289344)), /*NaN*/
 ];
 const S2: &[f32; 2048] = &[
     0_f32,
