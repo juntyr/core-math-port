@@ -2626,7 +2626,7 @@ impl<T: TypedExpression> PortedStatement<T> {
             ..
         } = node;
 
-        let expression = ExpressionI32::parse(expression, variables, functions)?;
+        let expression = ExpressionI32::parse(expression, variables, functions)?.constant_fold();
 
         let Node {
             node: Statement::Compound(blocks),
@@ -2640,7 +2640,7 @@ impl<T: TypedExpression> PortedStatement<T> {
         let mut case = None;
         let mut branch = Vec::new();
 
-        for block in blocks {
+        'next: for block in blocks {
             let Node {
                 node: BlockItem::Statement(statement),
                 ..
@@ -2649,56 +2649,62 @@ impl<T: TypedExpression> PortedStatement<T> {
                 return None;
             };
 
-            match case {
-                Some(case_) => {
-                    if let Node {
-                        node: Statement::Break,
-                        ..
-                    } = statement
-                    {
-                        cases.insert(case_, std::mem::take(&mut branch));
-                        case = None;
-                    } else if let Some(PortedStatement::Return(_)) = branch.last() {
-                        cases.insert(case_, std::mem::take(&mut branch));
-                        case = None;
-                        continue;
-                    } else {
+            'retry: loop {
+                match case {
+                    Some(case_) => {
+                        if let Node {
+                            node: Statement::Break,
+                            ..
+                        } = statement
+                        {
+                            cases.insert(case_, std::mem::take(&mut branch));
+                            case = None;
+                            continue 'next;
+                        } else if let Some(PortedStatement::Return(_)) = branch.last() {
+                            cases.insert(case_, std::mem::take(&mut branch));
+                            case = None;
+                            continue 'retry;
+                        } else {
+                            Self::parse_statement(statement, variables, &mut branch, functions)?;
+                            continue 'next;
+                        }
+                    }
+                    None => {
+                        if !branch.is_empty() {
+                            return None;
+                        }
+
+                        let Node {
+                            node:
+                                Statement::Labeled(Node {
+                                    node:
+                                        LabeledStatement {
+                                            label:
+                                                Node {
+                                                    node: Label::Case(expr),
+                                                    ..
+                                                },
+                                            statement,
+                                        },
+                                    ..
+                                }),
+                            ..
+                        } = statement
+                        else {
+                            return None;
+                        };
+
+                        let expr = ExpressionI32::parse(expr, variables, functions)?;
+                        let ExpressionI32::Constant(value) = expr else {
+                            return None;
+                        };
+
+                        case = Some(value);
+
                         Self::parse_statement(statement, variables, &mut branch, functions)?;
+
+                        continue 'next;
                     }
-                }
-                None => {
-                    if !branch.is_empty() {
-                        return None;
-                    }
-
-                    let Node {
-                        node:
-                            Statement::Labeled(Node {
-                                node:
-                                    LabeledStatement {
-                                        label:
-                                            Node {
-                                                node: Label::Case(expr),
-                                                ..
-                                            },
-                                        statement,
-                                    },
-                                ..
-                            }),
-                        ..
-                    } = statement
-                    else {
-                        return None;
-                    };
-
-                    let expr = ExpressionI32::parse(expr, variables, functions)?;
-                    let ExpressionI32::Constant(value) = expr else {
-                        return None;
-                    };
-
-                    case = Some(value);
-
-                    Self::parse_statement(statement, variables, &mut branch, functions)?;
                 }
             }
         }
@@ -2719,7 +2725,7 @@ impl<T: TypedExpression> PortedStatement<T> {
         }
 
         statements.push(PortedStatement::MatchI32 {
-            expression: Box::new(expression.constant_fold()),
+            expression: Box::new(expression),
             cases,
         });
 
