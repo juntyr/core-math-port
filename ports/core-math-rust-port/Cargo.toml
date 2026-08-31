@@ -8,6 +8,7 @@ license = { workspace = true }
 rust-version = { workspace = true }
 
 [features]
+default = ["f16"]
 f16 = []
 
 [dependencies]

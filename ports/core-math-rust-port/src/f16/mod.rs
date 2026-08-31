@@ -46,6 +46,8 @@ mod expm1;
 pub use expm1::cr_expm1f16;
 mod hypot;
 pub use hypot::cr_hypotf16;
+mod lgamma;
+pub use lgamma::cr_lgammaf16;
 mod log;
 pub use log::cr_logf16;
 mod log10;

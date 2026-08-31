@@ -50,13 +50,12 @@ fn port_f16() {
 
     'skip: for (path, name) in paths {
         if [
-            "atan2",    // Function::F64, out pointer return (next-4)
-            "atan2pi",  // Function::F64, out pointer return (next-5)
+            "atan2",    // Function::F64, out pointer return (next-3)
+            "atan2pi",  // Function::F64, out pointer return (next-4)
             "compound", // fp flags, out pointer return
-            "lgamma",   // Function::F64, in pointer (next-2)
-            "pow",      // fp flags
-            "sincos",   // out pointer return (next-3)
-            "tgamma",   // __builtin_roundeven, for loop (next-1)
+            "pow",    // fp flags
+            "sincos", // out pointer return (next-2)
+            "tgamma", // __builtin_roundeven, for loop (next-1)
         ]
         .contains(&name.as_str())
         {
@@ -235,7 +234,7 @@ impl RustPort {
                     writer.write_fmt(format_args!("const {name}: &"))?;
                     Self::write_type(
                         &Type::ArrayU16 {
-                            shape: Vec::from(array.shape()),
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
                         },
                         writer,
                     )?;
@@ -247,7 +246,7 @@ impl RustPort {
                     writer.write_fmt(format_args!("const {name}: &"))?;
                     Self::write_type(
                         &Type::ArrayI32 {
-                            shape: Vec::from(array.shape()),
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
                         },
                         writer,
                     )?;
@@ -259,7 +258,7 @@ impl RustPort {
                     writer.write_fmt(format_args!("const {name}: &"))?;
                     Self::write_type(
                         &Type::ArrayF16 {
-                            shape: Vec::from(array.shape()),
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
                         },
                         writer,
                     )?;
@@ -312,7 +311,26 @@ impl RustPort {
                         if i > 0 {
                             writer.write_str(", ")?;
                         }
+                        if let Type::F16
+                        | Type::F32
+                        | Type::F64
+                        | Type::U16
+                        | Type::U32
+                        | Type::I32
+                        | Type::U64
+                        | Type::I64 = ty
+                        {
+                            writer.write_str("mut ")?;
+                        }
                         writer.write_fmt(format_args!("{name}: "))?;
+                        if let Type::ArrayF16 { .. }
+                        | Type::ArrayF32 { .. }
+                        | Type::ArrayF64 { .. }
+                        | Type::ArrayU16 { .. }
+                        | Type::ArrayI32 { .. } = ty
+                        {
+                            writer.write_char('&')?;
+                        }
                         Self::write_type(ty, writer)?;
                     }
                 }
@@ -477,32 +495,59 @@ impl RustPort {
             Type::U64 => writer.write_str("u64"),
             Type::I64 => writer.write_str("i64"),
             Type::ArrayU16 { shape } => {
-                for _ in shape {
+                if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
                 }
-                writer.write_str("u16")?;
-                for s in shape.iter().rev() {
-                    writer.write_fmt(format_args!("; {s}]"))?;
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for _ in shape {
+                        writer.write_char('[')?;
+                    }
+                    writer.write_str("u16")?;
+                    for s in shape.iter().rev() {
+                        writer.write_fmt(format_args!("; {s}]"))?;
+                    }
+                }
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char(']')?;
                 }
                 Ok(())
             }
             Type::ArrayI32 { shape } => {
-                for _ in shape {
+                if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
                 }
-                writer.write_str("i32")?;
-                for s in shape.iter().rev() {
-                    writer.write_fmt(format_args!("; {s}]"))?;
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for _ in shape {
+                        writer.write_char('[')?;
+                    }
+                    writer.write_str("i32")?;
+                    for s in shape.iter().rev() {
+                        writer.write_fmt(format_args!("; {s}]"))?;
+                    }
+                }
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char(']')?;
                 }
                 Ok(())
             }
             Type::ArrayF16 { shape } => {
-                for _ in shape {
+                if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
                 }
-                writer.write_str("f16")?;
-                for s in shape.iter().rev() {
-                    writer.write_fmt(format_args!("; {s}]"))?;
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for _ in shape {
+                        writer.write_char('[')?;
+                    }
+                    writer.write_str("f16")?;
+                    for s in shape.iter().rev() {
+                        writer.write_fmt(format_args!("; {s}]"))?;
+                    }
+                }
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char(']')?;
                 }
                 Ok(())
             }
@@ -940,6 +985,13 @@ impl RustPort {
                 Self::write_expression_f16(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionF16::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") * (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionF16::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
@@ -1367,6 +1419,13 @@ impl RustPort {
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU32::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") * (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU32::Modulo { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
@@ -1409,6 +1468,11 @@ impl RustPort {
                 writer.write_str("u32::cast_signed(")?;
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionI32::U64AsI32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_str(") as i32")
             }
             ExpressionI32::I32FromBool(expr) => {
                 writer.write_str("i32::from(")?;
@@ -1535,6 +1599,32 @@ impl RustPort {
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU64::BinaryNot(expr) => {
+                writer.write_str("!(")?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::BinaryAnd { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") & (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::BinaryOr { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") | (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::Subtract { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") - (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU64::FunctionCall { name, arguments } => {
                 writer.write_str(name)?;
                 writer.write_char('(')?;
@@ -1649,6 +1739,13 @@ impl RustPort {
                 Self::write_expression_f16(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Greater(Greater::F32 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Greater(Greater::U16 { left, right }) => {
