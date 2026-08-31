@@ -40,7 +40,7 @@ fn as_sinpi(mut x: f64) -> f64 {
 fn as_ln(x: f64) -> f64 {
     let mut t: f64;
     t = x;
-    let e: i32 = (((f64::to_bits(t)) >> (52_u64)) - (1023_u64)) as i32;
+    let e: i32 = (u64::wrapping_sub((f64::to_bits(t)) >> (52_u64), 1023_u64)) as i32;
     let c: &[f64; 8] = &[
         0.9999999999999756_f64,
         -0.4999999999895039_f64,

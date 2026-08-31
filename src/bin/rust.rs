@@ -53,9 +53,9 @@ fn port_f16() {
             "atan2",    // Function::F64, out pointer return (next-3)
             "atan2pi",  // Function::F64, out pointer return (next-4)
             "compound", // fp flags, out pointer return
-            "pow",    // fp flags
-            "sincos", // out pointer return (next-2)
-            "tgamma", // __builtin_roundeven, for loop (next-1)
+            "pow",      // fp flags
+            "sincos",   // out pointer return (next-2)
+            "tgamma",   // __builtin_roundeven, for loop (next-1)
         ]
         .contains(&name.as_str())
         {
@@ -1619,9 +1619,9 @@ impl RustPort {
                 writer.write_char(')')
             }
             ExpressionU64::Subtract { left, right } => {
-                writer.write_char('(')?;
+                writer.write_str("u64::wrapping_sub(")?; // FIXME
                 Self::write_expression_u64(left, writer)?;
-                writer.write_str(") - (")?;
+                writer.write_str(", ")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
