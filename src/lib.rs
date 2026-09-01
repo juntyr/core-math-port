@@ -4,10 +4,10 @@
 
 use lang_c::{
     ast::{
-        ArrayDeclarator, ArraySize, BinaryOperator, BinaryOperatorExpression, BlockItem,
+        ArrayDeclarator, ArraySize, Attribute, BinaryOperator, BinaryOperatorExpression, BlockItem,
         CallExpression, CastExpression, ConditionalExpression, Constant, Declaration,
         DeclarationSpecifier, Declarator, DeclaratorKind, DerivedDeclarator, Designator, Ellipsis,
-        Expression, ExternalDeclaration, Float, FloatBase, FloatFormat, FloatSuffix,
+        Expression, Extension, ExternalDeclaration, Float, FloatBase, FloatFormat, FloatSuffix,
         FunctionDeclarator, FunctionDefinition, FunctionSpecifier, Identifier, IfStatement,
         InitDeclarator, Initializer, InitializerListItem, Integer, IntegerBase, IntegerSize,
         IntegerSuffix, Label, LabeledStatement, MemberExpression, MemberOperator,
@@ -85,7 +85,7 @@ impl Port {
         }
 
         let config = Config {
-            flavor: lang_c::driver::Flavor::StdC11,
+            flavor: lang_c::driver::Flavor::GnuC11,
             ..Default::default()
         };
 
@@ -1094,50 +1094,80 @@ impl Function {
         functions: &mut VecMap<String, Self>,
         tables: &VecMap<String, Table>,
     ) -> Option<()> {
-        let ([
-            Node {
-                node: DeclarationSpecifier::TypeSpecifier(ty),
-                ..
-            },
-        ]
-        | [
-            Node {
-                node:
-                    DeclarationSpecifier::StorageClass(Node {
-                        node: StorageClassSpecifier::Static,
+        let ty = match node.node.specifiers.as_slice() {
+            [
+                Node {
+                    node: DeclarationSpecifier::TypeSpecifier(ty),
+                    ..
+                },
+            ]
+            | [
+                Node {
+                    node:
+                        DeclarationSpecifier::StorageClass(Node {
+                            node: StorageClassSpecifier::Static,
+                            ..
+                        }),
+                    ..
+                },
+                Node {
+                    node: DeclarationSpecifier::TypeSpecifier(ty),
+                    ..
+                },
+            ]
+            | [
+                Node {
+                    node:
+                        DeclarationSpecifier::StorageClass(Node {
+                            node: StorageClassSpecifier::Static,
+                            ..
+                        }),
+                    ..
+                },
+                Node {
+                    node:
+                        DeclarationSpecifier::Function(Node {
+                            node: FunctionSpecifier::Inline,
+                            ..
+                        }),
+                    ..
+                },
+                Node {
+                    node: DeclarationSpecifier::TypeSpecifier(ty),
+                    ..
+                },
+            ] => ty,
+            [
+                Node {
+                    node:
+                        DeclarationSpecifier::StorageClass(Node {
+                            node: StorageClassSpecifier::Static,
+                            ..
+                        }),
+                    ..
+                },
+                Node {
+                    node: DeclarationSpecifier::Extension(extensions),
+                    ..
+                },
+                Node {
+                    node: DeclarationSpecifier::TypeSpecifier(ty),
+                    ..
+                },
+            ] => match extensions.as_slice() {
+                [
+                    Node {
+                        node:
+                            Extension::Attribute(Attribute {
+                                name: Node { node: name, .. },
+                                arguments,
+                            }),
                         ..
-                    }),
-                ..
+                    },
+                ] if name == "noinline" && arguments.is_empty() => ty,
+                _ => return None,
             },
-            Node {
-                node: DeclarationSpecifier::TypeSpecifier(ty),
-                ..
-            },
-        ]
-        | [
-            Node {
-                node:
-                    DeclarationSpecifier::StorageClass(Node {
-                        node: StorageClassSpecifier::Static,
-                        ..
-                    }),
-                ..
-            },
-            Node {
-                node:
-                    DeclarationSpecifier::Function(Node {
-                        node: FunctionSpecifier::Inline,
-                        ..
-                    }),
-                ..
-            },
-            Node {
-                node: DeclarationSpecifier::TypeSpecifier(ty),
-                ..
-            },
-        ]) = node.node.specifiers.as_slice()
-        else {
-            return None;
+            _ => return None,
         };
 
         let return_ty = Type::parse(ty)?;
@@ -1777,6 +1807,10 @@ impl TypedExpression for ExpressionF64 {
             Self::Sqrt(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(value.sqrt()),
                 expr => Self::Sqrt(Box::new(expr)),
+            },
+            Self::Abs(expr) => match expr.constant_fold() {
+                Self::Constant(value) => Self::Constant(value.abs()),
+                expr => Self::Abs(Box::new(expr)),
             },
             Self::Floor(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(value.floor()),
@@ -4647,6 +4681,7 @@ impl AnyExpression {
             "__builtin_sqrt" => Self::parse_sqrt_f64(arguments, variables, functions),
             "cbrtf" => Self::parse_cbrt_f32(arguments, variables, functions),
             "__builtin_fabsf" => Self::parse_abs_f32(arguments, variables, functions),
+            "__builtin_fabs" => Self::parse_abs_f64(arguments, variables, functions),
             "__builtin_copysignf" => Self::parse_copysign_f32(arguments, variables, functions),
             "__builtin_copysign" => Self::parse_copysign_f64(arguments, variables, functions),
             "__builtin_floorf" => Self::parse_floor_f32(arguments, variables, functions),
@@ -4774,6 +4809,18 @@ impl AnyExpression {
         };
         let x = ExpressionF32::parse(x, variables, functions)?;
         Some(Self::F32(ExpressionF32::Abs(Box::new(x))))
+    }
+
+    fn parse_abs_f64(
+        args: &[Node<Expression>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [x] = args else {
+            return None;
+        };
+        let x = ExpressionF64::parse(x, variables, functions)?;
+        Some(Self::F64(ExpressionF64::Abs(Box::new(x))))
     }
 
     fn parse_copysign_f32(
@@ -5201,6 +5248,7 @@ pub enum ExpressionF64 {
     I64AsF64(Box<ExpressionI64>),
     Negate(Box<Self>),
     Sqrt(Box<Self>),
+    Abs(Box<Self>),
     Floor(Box<Self>),
     Multiply {
         left: Box<Self>,

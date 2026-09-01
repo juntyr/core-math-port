@@ -11,17 +11,52 @@ use core_math_port::*;
 use ndarray::{ArrayView, Axis, IxDyn};
 
 fn main() {
-    port_f16();
+    let commit = compute_core_math_commit();
+
+    port_f16(&commit);
+    port_f32(&commit);
+    port_f64(&commit);
+
+    run_cargo_fix_format();
 }
 
-fn port_f16() {
+fn compute_core_math_commit() -> String {
     let mut git = Command::new("git");
     git.current_dir("core-math");
     git.arg("rev-parse");
     git.arg("HEAD");
     let commit = String::from_utf8(git.output().unwrap().stdout).unwrap();
-    let commit = commit.trim();
+    String::from(commit.trim())
+}
 
+fn run_cargo_fix_format() {
+    for _ in 0..2 {
+        let mut cargo = Command::new("cargo");
+        cargo.arg("fix");
+        cargo.arg("--allow-dirty");
+        cargo.arg("-p");
+        cargo.arg("core-math-rust-port");
+        cargo.arg("--all-features");
+        cargo.status().unwrap();
+
+        let mut cargo = Command::new("cargo");
+        cargo.arg("clippy");
+        cargo.arg("--fix");
+        cargo.arg("--allow-dirty");
+        cargo.arg("-p");
+        cargo.arg("core-math-rust-port");
+        cargo.arg("--all-features");
+        cargo.status().unwrap();
+    }
+
+    let mut cargo = Command::new("cargo");
+    cargo.arg("fmt");
+    cargo.arg("-p");
+    cargo.arg("core-math-rust-port");
+    cargo.status().unwrap();
+}
+
+fn port_f16(commit: &str) {
     let mut paths = Vec::new();
     for entry in std::fs::read_dir("core-math/src/binary16").unwrap() {
         let entry = entry.unwrap();
@@ -141,31 +176,174 @@ mod tests {{
         module,
     )
     .unwrap();
+}
 
-    for _ in 0..2 {
-        let mut cargo = Command::new("cargo");
-        cargo.arg("fix");
-        cargo.arg("--allow-dirty");
-        cargo.arg("-p");
-        cargo.arg("core-math-rust-port");
-        cargo.arg("--all-features");
-        cargo.status().unwrap();
+fn port_f32(commit: &str) {
+    let mut paths = Vec::new();
+    for entry in std::fs::read_dir("core-math/src/binary32").unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().into_string().unwrap();
+        let mut filename = name.clone();
+        filename.push_str("f.c");
+        let path = entry.path().join(filename);
 
-        let mut cargo = Command::new("cargo");
-        cargo.arg("clippy");
-        cargo.arg("--fix");
-        cargo.arg("--allow-dirty");
-        cargo.arg("-p");
-        cargo.arg("core-math-rust-port");
-        cargo.arg("--all-features");
-        cargo.status().unwrap();
+        if path.exists() {
+            paths.push((path, name));
+        }
+    }
+    paths.sort();
+
+    let mut module = String::new();
+    write!(
+        module,
+        "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+    )
+    .unwrap();
+
+    'skip: for (path, name) in paths {
+        if [
+            "acosh", "acospi", "asinh", "asinpi", "atan", "atan2", "atan2pi", "atanh", "atanpi",
+            "cbrt", "compound", "cos", "cosh", "cospi", "exp", "exp10", "exp10m1", "exp2",
+            "exp2m1", "expm1", "hypot", "lgamma", "log", "log10", "log10p1", "log1p", "log2",
+            "log2p1", "pow", "rsqrt", "sin", "sincos", "sinh", "sinpi", "tan", "tanpi", "tgamma",
+        ]
+        .contains(&name.as_str())
+        {
+            continue 'skip;
+        }
+
+        let source = std::fs::read_to_string(&path).unwrap();
+        let port = Port::parse(source.as_str());
+        let mut ported = String::new();
+        write!(
+            ported,
+            "\
+// Automatically ported from
+// https://gitlab.inria.fr/core-math/core-math/-/blob/{commit}/src/binary32/{name}/{name}f.c
+// using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        RustPort::write(&port, &mut ported).unwrap();
+
+        writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn exhaustive() {{
+        for b in 0..=u32::MAX {{
+            let x = f32::from_bits(b);
+            let y1 = super::cr_{name}f(x);
+            let y2 = core_math::{name}f(x);
+            assert_eq!(
+                y1.to_bits(),
+                y2.to_bits(),
+                \"{name}f({{x}} @ {{b:#08x}}) = ({{y1}} @ {{y1b:#08x}}) vs ({{y2}} @ {{y2b:#08x}})\",
+                y1b = y1.to_bits(),
+                y2b = y2.to_bits()
+            );
+        }}
+    }}
+}}
+").unwrap();
+
+        writeln!(module, "mod {name};").unwrap();
+        writeln!(module, "pub use {name}::cr_{name}f;").unwrap();
+
+        fs::write(
+            Path::new("ports/core-math-rust-port/src/f32").join(format!("{name}.rs")),
+            ported,
+        )
+        .unwrap();
     }
 
-    let mut cargo = Command::new("cargo");
-    cargo.arg("fmt");
-    cargo.arg("-p");
-    cargo.arg("core-math-rust-port");
-    cargo.status().unwrap();
+    fs::write(
+        Path::new("ports/core-math-rust-port/src/f32/mod.rs"),
+        module,
+    )
+    .unwrap();
+}
+
+fn port_f64(commit: &str) {
+    let mut paths = Vec::new();
+    for entry in std::fs::read_dir("core-math/src/binary64").unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().into_string().unwrap();
+        let mut filename = name.clone();
+        filename.push_str(".c");
+        let path = entry.path().join(filename);
+
+        if path.exists() {
+            paths.push((path, name));
+        }
+    }
+    paths.sort();
+
+    let mut module = String::new();
+    write!(
+        module,
+        "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+    )
+    .unwrap();
+
+    'skip: for (path, name) in paths {
+        if [
+            "acos", "acosh", "acospi", "asin", "asinh", "asinpi", "atan", "atan2", "atan2pi",
+            "atanh", "atanpi", "cbrt", "cos", "cosh", "cospi", "erf", "erfc", "exp", "exp10",
+            "exp10m1", "exp2", "exp2m1", "expm1", "hypot", "lgamma", "log", "log10", "log10p1",
+            "log1p", "log2", "log2p1", "pow", "rsqrt", "sin", "sincos", "sinh", "sinpi", "tan",
+            "tanh", "tanpi", "tgamma",
+        ]
+        .contains(&name.as_str())
+        {
+            continue 'skip;
+        }
+
+        let source = std::fs::read_to_string(&path).unwrap();
+        let port = Port::parse(source.as_str());
+        let mut ported = String::new();
+        write!(
+            ported,
+            "\
+// Automatically ported from
+// https://gitlab.inria.fr/core-math/core-math/-/blob/{commit}/src/binary64/{name}/{name}.c
+// using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        RustPort::write(&port, &mut ported).unwrap();
+
+        writeln!(module, "mod {name};").unwrap();
+        writeln!(module, "pub use {name}::cr_{name};").unwrap();
+
+        fs::write(
+            Path::new("ports/core-math-rust-port/src/f64").join(format!("{name}.rs")),
+            ported,
+        )
+        .unwrap();
+    }
+
+    fs::write(
+        Path::new("ports/core-math-rust-port/src/f64/mod.rs"),
+        module,
+    )
+    .unwrap();
 }
 
 trait RustPortWritable {
@@ -1196,6 +1374,11 @@ impl RustPort {
             }
             ExpressionF64::Sqrt(expr) => {
                 writer.write_str("f64::sqrt(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::Abs(expr) => {
+                writer.write_str("f64::abs(")?;
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_char(')')
             }
