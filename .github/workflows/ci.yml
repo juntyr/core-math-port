@@ -102,11 +102,11 @@ jobs:
         cc: [gcc, clang]
         rust:
           # - version: "1.87"
-          #   exclude-features: f16
+          #   features: ""
           # - version: stable
-          #   exclude-features: f16
+          #   features: ""
           - version: nightly
-            exclude-features: default
+            features: --all-features
         lock: [Cargo.lock, Cargo.lock.min]
         exclude:
           - os: ubuntu-24.04-arm
@@ -135,9 +135,6 @@ jobs:
           profile: minimal
           override: true
 
-      - name: Install power tools
-        uses: taiki-e/install-action@cargo-hack
-
       - name: Download the Cargo lockfiles
         uses: actions/download-artifact@v8
         with:
@@ -147,24 +144,15 @@ jobs:
         run: mv ${{ matrix.lock }} Cargo.lock
         if: ${{ matrix.lock != 'Cargo.lock' }}
 
-      - name: Test the powerset (debug)
+      - name: Test with overflow checks
         run: |
-          cargo hack test --all \
-            --feature-powerset \
-            --exclude-features ${{ matrix.rust.exclude-features }} \
-            --keep-going
-        env:
-          CC: ${{ matrix.cc }}
-
-      - name: Test the powerset (release)
-        run: |
-          cargo hack test --all \
+          cargo test --all \
             --release \
-            --feature-powerset \
-            --exclude-features ${{ matrix.rust.exclude-features }} \
+            ${{ matrix.rust.features }} \
             --keep-going
         env:
           CC: ${{ matrix.cc }}
+          RUSTFLAGS: -C overflow-checks=on
 
   fmt:
     name: Rustfmt
