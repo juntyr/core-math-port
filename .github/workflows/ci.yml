@@ -149,7 +149,7 @@ jobs:
           cargo test --all \
             --release \
             ${{ matrix.rust.features }} \
-            --keep-going
+            --no-fail-fast
         env:
           CC: ${{ matrix.cc }}
           RUSTFLAGS: -C overflow-checks=on
