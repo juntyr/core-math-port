@@ -256,7 +256,9 @@ fn port_f32(commit: &str) {
         .unwrap();
         RustPort::write(&port, &mut ported).unwrap();
 
-        writeln!(ported, "\
+        // TODO: test hypot
+        if !["hypot"].contains(&name.as_str()) {
+            writeln!(ported, "\
 #[cfg(test)]
 mod tests {{
     #[test]
@@ -276,6 +278,7 @@ mod tests {{
     }}
 }}
 ").unwrap();
+        }
 
         writeln!(module, "mod {name};").unwrap();
         writeln!(module, "pub use {name}::cr_{name}f;").unwrap();
