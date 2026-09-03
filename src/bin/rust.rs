@@ -207,19 +207,37 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acosh", "acospi", "asinpi", "atan2", "atan2pi", "cbrt", "compound", "cos", "cosh",
-            "cospi", "exp", "exp10", "exp10m1", "exp2", "exp2m1", "expm1", "hypot", "lgamma",
-            "log", "log10", "log10p1", "log1p", "log2", "log2p1", "pow", "rsqrt", "sin", "sincos",
-            "sinh", "sinpi", "tan", "tanpi", "tgamma",
+            "acosh",    // fp flags
+            "acospi",   // fp flags
+            "asinpi",   // fp flags
+            "atan2",    // out pointer return
+            "atan2pi",  // out pointer return
+            "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
+            "compound", // parser failure
+            "cos",      // parser failure
+            "cosh",     // int literal that needs to auto-coerce to i64 to parse
+            "cospi",    // fp flags
+            "exp",      // int literal that needs to auto-coerce to i64 to parse
+            "exp10",    // int literal that needs to auto-coerce to i64 to parse
+            "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
+            "lgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "log10",    // fp flags
+            "log10p1",  // fp flags
+            "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "pow",      // parser failure
+            "rsqrt",    // fp flags
+            "sin",      // parser failure
+            "sincos",   // parser failure
+            "sinh",     // int literal that needs to auto-coerce to i64 to parse
+            "sinpi",    // fp flags
+            "tan",      // parser failure
+            "tanpi",    // fp flags
+            "tgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
         ]
         .contains(&name.as_str())
-            && name != "???"
         {
             continue 'skip;
         }
-
-        // try next: cbrt, exp10m1, exp2, exp2m1, expm1, hypot, lgamma, log, log2, log2p1, sinh, tgamma
-        // try after: cosh, exp, exp10
 
         let source = std::fs::read_to_string(&path).unwrap();
         let port = Port::parse(source.as_str());
@@ -1422,6 +1440,22 @@ impl RustPort {
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionF32::FMin { left, right } => {
+                // fmin ignores NaNs
+                writer.write_str("f32::min(")?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::FMax { left, right } => {
+                // fmax ignores NaNs
+                writer.write_str("f32::max(")?;
+                Self::write_expression_f32(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionF32::Negate(expr) => {
                 writer.write_str("-(")?;
                 Self::write_expression_f32(expr, writer)?;
@@ -1517,6 +1551,11 @@ impl RustPort {
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionF64::RoundTiesEven(expr) => {
+                writer.write_str("f64::round_ties_even(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionF64::Multiply { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
@@ -1560,6 +1599,14 @@ impl RustPort {
             }
             ExpressionF64::Copysign { left, right } => {
                 writer.write_str("f64::copysign(")?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::FMax { left, right } => {
+                // fmax ignores NaNs
+                writer.write_str("f64::max(")?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f64(right, writer)?;
@@ -1685,6 +1732,11 @@ impl RustPort {
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_str(") as u32")
             }
+            ExpressionU32::U64AsU32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_str(") as u32")
+            }
             ExpressionU32::BinaryNot(expr) => {
                 writer.write_str("!(")?;
                 Self::write_expression_u32(expr, writer)?;
@@ -1736,6 +1788,13 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") * (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::Divide { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") / (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
@@ -1818,6 +1877,13 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") | (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI32::BinaryXor { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") ^ (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
@@ -1908,6 +1974,11 @@ impl RustPort {
                 Self::write_expression_i64(expr, writer)?;
                 writer.write_str(") as u64")
             }
+            ExpressionU64::U64FromU32(expr) => {
+                writer.write_str("u64::from(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU64::ShiftLeft { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
@@ -1993,6 +2064,11 @@ impl RustPort {
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_str(") as i64")
             }
+            ExpressionI64::F64AsI64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_str(") as i64")
+            }
             ExpressionI64::BinaryAnd { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
@@ -2025,6 +2101,13 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") + (")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::Subtract { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") - (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
@@ -2071,6 +2154,11 @@ impl RustPort {
     fn write_expression_bool(expr: &ExpressionBool, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionBool::Constant(value) => Self::write_bool(*value, writer),
+            ExpressionBool::Not(expr) => {
+                writer.write_str("!(")?;
+                Self::write_expression_bool(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionBool::Greater(Greater::F16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
@@ -2083,6 +2171,13 @@ impl RustPort {
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Greater(Greater::F64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Greater(Greater::U16 { left, right }) => {
@@ -2104,6 +2199,13 @@ impl RustPort {
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Greater(Greater::U64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::GreaterOrEqual(GreaterOrEqual::F32 { left, right }) => {
@@ -2139,6 +2241,13 @@ impl RustPort {
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Less::F64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Less(Less::U16 { left, right }) => {
@@ -2202,6 +2311,13 @@ impl RustPort {
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Equals::F64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Equals(Equals::U16 { left, right }) => {
