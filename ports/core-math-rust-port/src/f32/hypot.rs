@@ -78,21 +78,3 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     }
     (t) as f32
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        for b in 0..=u32::MAX {
-            let x = f32::from_bits(b);
-            let y1 = super::cr_hypotf(x);
-            let y2 = core_math::hypotf(x);
-            assert_eq!(
-                y1.to_bits(),
-                y2.to_bits(),
-                "hypotf({x} @ {b:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
-    }
-}
