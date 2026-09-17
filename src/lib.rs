@@ -275,7 +275,7 @@ impl UInt16_32_64_128 {
         }
 
         match (ity, signed, rest, name.as_str()) {
-            (TypeSpecifier::Short, false, [], "uint16_t")
+            (TypeSpecifier::Short, false, [], "uint16_t" | "ushort")
             | (TypeSpecifier::Int, false, [], "uint32_t")
             | (TypeSpecifier::Int, true, [], "int32_t")
             | (
@@ -361,8 +361,26 @@ impl UInt16_32_64_128 {
                 }),
                 true,
                 [],
+                "ushort",
+            ) if name == "uint16_t" => (),
+            (
+                TypeSpecifier::TypedefName(Node {
+                    node: Identifier { name },
+                    ..
+                }),
+                true,
+                [],
                 "u64",
             ) if name == "uint64_t" => (),
+            (
+                TypeSpecifier::TypedefName(Node {
+                    node: Identifier { name },
+                    ..
+                }),
+                true,
+                [],
+                "i64",
+            ) if name == "int64_t" => (),
             _ => return None,
         };
 
@@ -1685,7 +1703,7 @@ impl Type {
                 "uint32_t" => Type::U32,
                 "int32_t" => Type::I32,
                 "uint64_t" | "u64" => Type::U64,
-                "int64_t" => Type::I64,
+                "int64_t" | "i64" => Type::I64,
                 _ => return None,
             },
             Node {

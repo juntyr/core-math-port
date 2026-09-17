@@ -324,11 +324,47 @@ fn port_f64(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acos", "acosh", "acospi", "asin", "asinh", "asinpi", "atan", "atan2", "atan2pi",
-            "atanh", "atanpi", "cbrt", "cos", "cosh", "cospi", "erf", "erfc", "exp", "exp10",
-            "exp10m1", "exp2", "exp2m1", "expm1", "hypot", "lgamma", "log", "log10", "log10p1",
-            "log1p", "log2", "log2p1", "pow", "rsqrt", "sin", "sincos", "sinh", "sinpi", "tan",
-            "tanh", "tanpi", "tgamma",
+            "acos",    // out pointer return
+            "acosh",   // out pointer return
+            "acospi",  // int8_t type
+            "asin",    // out pointer return
+            "asinh",   // out pointer return
+            "asinpi",  // uint8_t type
+            "atan",    // out pointer return
+            "atan2",   // include of local file
+            "atan2pi", // include of local file
+            "atanh",   // out pointer return
+            "atanpi",  // out pointer return
+            "cbrt",    // uint8_t type
+            "cos",     // typedef union {...} dint64_t;
+            "cosh",    // function declaration before definition, sizeof
+            "cospi",   // out pointer return
+            "erf",     // scalar constants
+            "erfc",    // out pointer return
+            "exp",     // out pointer return
+            "exp10",   // out pointer return
+            "exp10m1", // out pointer return
+            "exp2",    // out pointer return
+            "exp2m1",  // out pointer return
+            "expm1",   // out pointer return
+            "hypot",   // fexcept_t parser failure
+            "lgamma",  // out pointer return
+            "log",     // include of local file
+            "log10",   // include of local file
+            "log10p1", // include of local file
+            "log1p",   // out pointer return
+            "log2",    // out pointer return
+            "log2p1",  // include of local file
+            "pow",     // fexcept_t parser failure
+            "rsqrt",   // uint8_t type
+            "sin",     // typedef union {...} dint64_t;
+            "sincos",  // typedef union {...} dint64_t;
+            "sinh",    // out pointer return
+            "sinpi",   // out pointer return
+            "tan",     // typedef union {...} dint64_t;
+            "tanh",    // function declaration before definition
+            "tanpi",   // out pointer return
+            "tgamma",  // out pointer return
         ]
         .contains(&name.as_str())
         {
