@@ -213,8 +213,8 @@ fn port_f32(commit: &str) {
             "atan2",    // out pointer return
             "atan2pi",  // out pointer return
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
-            "compound", // parser failure
-            "cos",      // parser failure
+            "compound", // fexcept_t parser failure
+            "cos",      // out pointer return
             "cosh",     // int literal that needs to auto-coerce to i64 to parse
             "cospi",    // fp flags
             "exp",      // int literal that needs to auto-coerce to i64 to parse
@@ -224,13 +224,13 @@ fn port_f32(commit: &str) {
             "log10",    // fp flags
             "log10p1",  // fp flags
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "pow",      // parser failure
+            "pow",      // fexcept_t parser failure
             "rsqrt",    // fp flags
-            "sin",      // parser failure
-            "sincos",   // parser failure
+            "sin",      // out pointer return
+            "sincos",   // out pointer return
             "sinh",     // int literal that needs to auto-coerce to i64 to parse
             "sinpi",    // fp flags
-            "tan",      // parser failure
+            "tan",      // out pointer return
             "tanpi",    // fp flags
             "tgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
         ]

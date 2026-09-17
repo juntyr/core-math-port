@@ -16,7 +16,7 @@ use lang_c::{
         TS18661FloatFormat, TS18661FloatType, TypeName, TypeQualifier, TypeSpecifier,
         UnaryOperator, UnaryOperatorExpression,
     },
-    driver::{Config, parse_preprocessed},
+    driver::{Config, SyntaxError, parse_preprocessed},
     span::Node,
     visit::Visit,
 };
@@ -76,6 +76,12 @@ pub enum Table {
 impl Port {
     pub fn parse(source: &str) -> Self {
         let mut preprocessed = String::with_capacity(source.len());
+        preprocessed.push_str("#define _BitInt(x) __int##x\n");
+        preprocessed.push_str("#define __int8 char\n");
+        preprocessed.push_str("#define __int16 short\n");
+        preprocessed.push_str("#define __int32 int\n");
+        preprocessed.push_str("#define __int64 long long\n");
+        preprocessed.push_str("#define __int128 long long long\n");
         for line in source.lines() {
             if line.starts_with("#include") {
                 continue;
@@ -118,11 +124,25 @@ impl Port {
 
         let parsed = match parse_preprocessed(&config, preprocessed.clone()) {
             Ok(parsed) => parsed,
-            Err(err) => {
+            Err(SyntaxError {
+                line,
+                column,
+                expected,
+                ..
+            }) => {
                 eprintln!("===");
-                eprintln!("{preprocessed}");
+                for (i, linestr) in preprocessed.lines().enumerate() {
+                    eprintln!("{i:03} | {linestr}", i = i + 1);
+                    if (i + 1) == line {
+                        eprintln!(
+                            "      {empty:column$}^: expected {expected:?}",
+                            empty = "",
+                            column = column - 1
+                        );
+                    }
+                }
                 eprintln!("===");
-                panic!("{err:?}");
+                panic!("failed to parse");
             }
         };
 
@@ -131,7 +151,7 @@ impl Port {
 
         for node in &parsed.unit.0 {
             match &node.node {
-                ExternalDeclaration::Declaration(x) if UInt16_32_64::parse(x).is_some() => {
+                ExternalDeclaration::Declaration(x) if UInt16_32_64_128::parse(x).is_some() => {
                     // typedef unsigned short uint16_t;
                     // typedef unsigned int uint32_t;
                     // typedef unsigned long long uint64_t;
@@ -168,9 +188,9 @@ impl Port {
     }
 }
 
-struct UInt16_32_64;
+struct UInt16_32_64_128;
 
-impl UInt16_32_64 {
+impl UInt16_32_64_128 {
     fn parse(node: &Node<Declaration>) -> Option<Self> {
         let (ity, signed, rest) = match node.node.specifiers.as_slice() {
             [
@@ -286,6 +306,52 @@ impl UInt16_32_64 {
                     },
                 ],
                 "int64_t",
+            )
+            | (
+                TypeSpecifier::Long,
+                false,
+                [
+                    Node {
+                        node:
+                            DeclarationSpecifier::TypeSpecifier(Node {
+                                node: TypeSpecifier::Long,
+                                ..
+                            }),
+                        ..
+                    },
+                    Node {
+                        node:
+                            DeclarationSpecifier::TypeSpecifier(Node {
+                                node: TypeSpecifier::Long,
+                                ..
+                            }),
+                        ..
+                    },
+                ],
+                "u128",
+            )
+            | (
+                TypeSpecifier::Long,
+                true,
+                [
+                    Node {
+                        node:
+                            DeclarationSpecifier::TypeSpecifier(Node {
+                                node: TypeSpecifier::Long,
+                                ..
+                            }),
+                        ..
+                    },
+                    Node {
+                        node:
+                            DeclarationSpecifier::TypeSpecifier(Node {
+                                node: TypeSpecifier::Long,
+                                ..
+                            }),
+                        ..
+                    },
+                ],
+                "i128",
             ) => (),
             (
                 TypeSpecifier::TypedefName(Node {
