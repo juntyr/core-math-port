@@ -76,3 +76,5 @@ mod tanh;
 pub use tanh::cr_tanhf16;
 mod tanpi;
 pub use tanpi::cr_tanpif16;
+mod tgamma;
+pub use tgamma::cr_tgammaf16;

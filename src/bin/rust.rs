@@ -85,12 +85,11 @@ fn port_f16(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "atan2",    // Function::F64, out pointer return (next-3)
-            "atan2pi",  // Function::F64, out pointer return (next-4)
+            "atan2",    // Function::F64, out pointer return (next-2)
+            "atan2pi",  // Function::F64, out pointer return (next-3)
             "compound", // fp flags, out pointer return
             "pow",      // fp flags
-            "sincos",   // out pointer return (next-2)
-            "tgamma",   // __builtin_roundeven, for loop (next-1)
+            "sincos",   // out pointer return (next-1)
         ]
         .contains(&name.as_str())
         {
@@ -1136,6 +1135,16 @@ impl RustPort {
                 }
                 writer.write_str("_ => (),\n}")
             }
+            PortedStatement::Loop { condition, body } => {
+                writer.write_str("while ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" {\n")?;
+                for statement in body {
+                    Self::write_statement(statement, writer)?;
+                    writer.write_char('\n')?;
+                }
+                writer.write_char('}')
+            }
         }
     }
 
@@ -1977,6 +1986,11 @@ impl RustPort {
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_str(") as i32")
             }
+            ExpressionI32::F64AsI32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_str(") as i32")
+            }
             ExpressionI32::BinaryAnd { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
@@ -2411,6 +2425,13 @@ impl RustPort {
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::F64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::LessOrEqual(LessOrEqual::U16 { left, right }) => {

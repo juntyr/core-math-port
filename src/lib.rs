@@ -8,10 +8,10 @@ use lang_c::{
         CallExpression, CastExpression, ConditionalExpression, Constant, Declaration,
         DeclarationSpecifier, Declarator, DeclaratorKind, DerivedDeclarator, Designator, Ellipsis,
         Expression, Extension, ExternalDeclaration, Float, FloatBase, FloatFormat, FloatSuffix,
-        FunctionDeclarator, FunctionDefinition, FunctionSpecifier, Identifier, IfStatement,
-        InitDeclarator, Initializer, InitializerListItem, Integer, IntegerBase, IntegerSize,
-        IntegerSuffix, Label, LabeledStatement, MemberExpression, MemberOperator,
-        ParameterDeclaration, SpecifierQualifier, Statement, StorageClassSpecifier,
+        ForInitializer, ForStatement, FunctionDeclarator, FunctionDefinition, FunctionSpecifier,
+        Identifier, IfStatement, InitDeclarator, Initializer, InitializerListItem, Integer,
+        IntegerBase, IntegerSize, IntegerSuffix, Label, LabeledStatement, MemberExpression,
+        MemberOperator, ParameterDeclaration, SpecifierQualifier, Statement, StorageClassSpecifier,
         StructDeclaration, StructDeclarator, StructField, StructKind, StructType, SwitchStatement,
         TS18661FloatFormat, TS18661FloatType, TypeName, TypeQualifier, TypeSpecifier,
         UnaryOperator, UnaryOperatorExpression,
@@ -2471,9 +2471,9 @@ impl TypedExpression for ExpressionI32 {
             AnyExpression::U32(expr) => Some(Self::U32AsI32(Box::new(expr))),
             AnyExpression::I32(expr) => Some(expr),
             AnyExpression::F32(expr) => Some(Self::F32AsI32(Box::new(expr))),
+            AnyExpression::F64(expr) => Some(Self::F64AsI32(Box::new(expr))),
             AnyExpression::U64(expr) => Some(Self::U64AsI32(Box::new(expr))),
             AnyExpression::F16(_)
-            | AnyExpression::F64(_)
             | AnyExpression::I64(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableI32(_)
@@ -2513,6 +2513,10 @@ impl TypedExpression for ExpressionI32 {
             Self::F32AsI32(expr) => match expr.constant_fold() {
                 ExpressionF32::Constant(value) => Self::Constant(value as i32),
                 expr => Self::F32AsI32(Box::new(expr)),
+            },
+            Self::F64AsI32(expr) => match expr.constant_fold() {
+                ExpressionF64::Constant(value) => Self::Constant(value as i32),
+                expr => Self::F64AsI32(Box::new(expr)),
             },
             Self::BinaryAnd { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
@@ -3081,6 +3085,10 @@ pub enum PortedStatement<T: TypedExpression> {
         expression: Box<ExpressionI32>,
         cases: VecMap<i32, Vec<Self>>,
     },
+    Loop {
+        condition: Box<ExpressionBool>,
+        body: Vec<Self>,
+    },
 }
 
 impl<T: TypedExpression> PortedStatement<T> {
@@ -3113,6 +3121,9 @@ impl<T: TypedExpression> PortedStatement<T> {
                 }
                 None => None,
             },
+            Statement::Expression(Some(x)) => {
+                Self::parse_expression_statement(x, variables, statements, functions)
+            }
             Statement::If(x) => Self::parse_if(x, variables, statements, functions),
             Statement::Return(Some(x)) => {
                 statements.push(Self::Return(Box::new(
@@ -3120,45 +3131,109 @@ impl<T: TypedExpression> PortedStatement<T> {
                 )));
                 Some(())
             }
-            Statement::Expression(Some(x)) => match &**x {
+            Statement::For(x) => Self::parse_for_loop(x, variables, statements, functions),
+            Statement::Switch(x) => Self::parse_switch(x, variables, statements, functions),
+            _ => None,
+        }
+    }
+
+    fn parse_statement_as_scope(
+        node: &Node<Statement>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Vec<Self>> {
+        let mut statements = Vec::with_capacity(1);
+        let mut variables = variables.clone();
+        match Self::parse_statement(node, &mut variables, &mut statements, functions) {
+            Some(()) => (),
+            None => {
+                let mut printed = String::new();
+                let mut printer = lang_c::print::Printer::new(&mut printed);
+                printer.visit_statement(&node.node, &node.span);
+                unimplemented!("{printed}");
+            }
+        }
+        if let [Self::Scope(scope)] = statements.as_mut_slice() {
+            return Some(std::mem::take(scope));
+        };
+        Some(statements)
+    }
+
+    fn parse_scope_with_bootstrap(
+        block: &Vec<Node<BlockItem>>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+        bootstrap: impl FnOnce(&mut Vec<Self>, &mut VecMap<String, Type>),
+    ) -> Option<Vec<Self>> {
+        let mut scope_variables = variables.clone();
+        let mut scope = Vec::with_capacity(block.len());
+        bootstrap(&mut scope, &mut scope_variables);
+        for node in block {
+            match Self::parse(node, &mut scope_variables, &mut scope, functions) {
+                Some(()) => (),
+                None => {
+                    let mut printed = String::new();
+                    let mut printer = lang_c::print::Printer::new(&mut printed);
+                    printer.visit_block_item(&node.node, &node.span);
+                    unimplemented!("{printed}");
+                }
+            }
+        }
+        Some(scope)
+    }
+
+    fn parse_scope(
+        block: &Vec<Node<BlockItem>>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Vec<Self>> {
+        Self::parse_scope_with_bootstrap(block, variables, functions, |_, _| ())
+    }
+
+    fn parse_expression_statement(
+        node: &Node<Expression>,
+        variables: &VecMap<String, Type>,
+        statements: &mut Vec<Self>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<()> {
+        match node {
+            Node {
+                node: Expression::BinaryOperator(x),
+                ..
+            } => match &**x {
                 Node {
-                    node: Expression::BinaryOperator(x),
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::Assign,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
                     ..
-                } => match &**x {
-                    Node {
-                        node:
-                            BinaryOperatorExpression {
-                                operator:
-                                    Node {
-                                        node: BinaryOperator::Assign,
-                                        ..
-                                    },
-                                lhs,
-                                rhs,
-                            },
-                        ..
-                    } => {
-                        statements.push(Self::VariableAssignment(VariableAssignment::parse(
-                            lhs, rhs, variables, functions,
-                        )?));
-                        Some(())
-                    }
-                    Node {
-                        node:
-                            BinaryOperatorExpression {
-                                operator:
-                                    Node {
-                                        node: BinaryOperator::AssignPlus,
-                                        ..
-                                    },
-                                lhs,
-                                rhs,
-                            },
-                        ..
-                    } => {
-                        statements.push(Self::VariableAssignment(match VariableAssignment::parse(
-                            lhs, rhs, variables, functions,
-                        )? {
+                } => {
+                    statements.push(Self::VariableAssignment(VariableAssignment::parse(
+                        lhs, rhs, variables, functions,
+                    )?));
+                    Some(())
+                }
+                Node {
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::AssignPlus,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
+                    ..
+                } => {
+                    statements.push(Self::VariableAssignment(
+                        match VariableAssignment::parse(lhs, rhs, variables, functions)? {
                             VariableAssignment::F16 { name, expr } => VariableAssignment::F16 {
                                 name: name.clone(),
                                 expr: Box::new(ExpressionF16::Add {
@@ -3215,25 +3290,25 @@ impl<T: TypedExpression> PortedStatement<T> {
                             | VariableAssignment::TableU16 { .. }
                             | VariableAssignment::TableI32 { .. }
                             | VariableAssignment::TableU64 { .. } => return None,
-                        }));
-                        Some(())
-                    }
-                    Node {
-                        node:
-                            BinaryOperatorExpression {
-                                operator:
-                                    Node {
-                                        node: BinaryOperator::AssignMinus,
-                                        ..
-                                    },
-                                lhs,
-                                rhs,
-                            },
-                        ..
-                    } => {
-                        statements.push(Self::VariableAssignment(match VariableAssignment::parse(
-                            lhs, rhs, variables, functions,
-                        )? {
+                        },
+                    ));
+                    Some(())
+                }
+                Node {
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::AssignMinus,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
+                    ..
+                } => {
+                    statements.push(Self::VariableAssignment(
+                        match VariableAssignment::parse(lhs, rhs, variables, functions)? {
                             VariableAssignment::F16 { name, expr } => VariableAssignment::F16 {
                                 name: name.clone(),
                                 expr: Box::new(ExpressionF16::Subtract {
@@ -3284,25 +3359,25 @@ impl<T: TypedExpression> PortedStatement<T> {
                             | VariableAssignment::TableU16 { .. }
                             | VariableAssignment::TableI32 { .. }
                             | VariableAssignment::TableU64 { .. } => return None,
-                        }));
-                        Some(())
-                    }
-                    Node {
-                        node:
-                            BinaryOperatorExpression {
-                                operator:
-                                    Node {
-                                        node: BinaryOperator::AssignMultiply,
-                                        ..
-                                    },
-                                lhs,
-                                rhs,
-                            },
-                        ..
-                    } => {
-                        statements.push(Self::VariableAssignment(match VariableAssignment::parse(
-                            lhs, rhs, variables, functions,
-                        )? {
+                        },
+                    ));
+                    Some(())
+                }
+                Node {
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::AssignMultiply,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
+                    ..
+                } => {
+                    statements.push(Self::VariableAssignment(
+                        match VariableAssignment::parse(lhs, rhs, variables, functions)? {
                             VariableAssignment::F16 { name, expr } => VariableAssignment::F16 {
                                 name: name.clone(),
                                 expr: Box::new(ExpressionF16::Multiply {
@@ -3341,25 +3416,25 @@ impl<T: TypedExpression> PortedStatement<T> {
                             | VariableAssignment::TableU16 { .. }
                             | VariableAssignment::TableI32 { .. }
                             | VariableAssignment::TableU64 { .. } => return None,
-                        }));
-                        Some(())
-                    }
-                    Node {
-                        node:
-                            BinaryOperatorExpression {
-                                operator:
-                                    Node {
-                                        node: BinaryOperator::AssignBitwiseAnd,
-                                        ..
-                                    },
-                                lhs,
-                                rhs,
-                            },
-                        ..
-                    } => {
-                        statements.push(Self::VariableAssignment(match VariableAssignment::parse(
-                            lhs, rhs, variables, functions,
-                        )? {
+                        },
+                    ));
+                    Some(())
+                }
+                Node {
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::AssignBitwiseAnd,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
+                    ..
+                } => {
+                    statements.push(Self::VariableAssignment(
+                        match VariableAssignment::parse(lhs, rhs, variables, functions)? {
                             VariableAssignment::F16 { name, expr } => match *expr {
                                 ExpressionF16::F16FromBits(expr) => VariableAssignment::F16 {
                                     name: name.clone(),
@@ -3443,25 +3518,25 @@ impl<T: TypedExpression> PortedStatement<T> {
                             | VariableAssignment::TableU16 { .. }
                             | VariableAssignment::TableI32 { .. }
                             | VariableAssignment::TableU64 { .. } => return None,
-                        }));
-                        Some(())
-                    }
-                    Node {
-                        node:
-                            BinaryOperatorExpression {
-                                operator:
-                                    Node {
-                                        node: BinaryOperator::AssignShiftLeft,
-                                        ..
-                                    },
-                                lhs,
-                                rhs,
-                            },
-                        ..
-                    } => {
-                        statements.push(Self::VariableAssignment(match VariableAssignment::parse(
-                            lhs, rhs, variables, functions,
-                        )? {
+                        },
+                    ));
+                    Some(())
+                }
+                Node {
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::AssignShiftLeft,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
+                    ..
+                } => {
+                    statements.push(Self::VariableAssignment(
+                        match VariableAssignment::parse(lhs, rhs, variables, functions)? {
                             VariableAssignment::U16 { name, expr } => VariableAssignment::U16 {
                                 name: name.clone(),
                                 expr: Box::new(ExpressionU16::ShiftLeft {
@@ -3506,25 +3581,25 @@ impl<T: TypedExpression> PortedStatement<T> {
                             | VariableAssignment::TableU16 { .. }
                             | VariableAssignment::TableI32 { .. }
                             | VariableAssignment::TableU64 { .. } => return None,
-                        }));
-                        Some(())
-                    }
-                    Node {
-                        node:
-                            BinaryOperatorExpression {
-                                operator:
-                                    Node {
-                                        node: BinaryOperator::AssignShiftRight,
-                                        ..
-                                    },
-                                lhs,
-                                rhs,
-                            },
-                        ..
-                    } => {
-                        statements.push(Self::VariableAssignment(match VariableAssignment::parse(
-                            lhs, rhs, variables, functions,
-                        )? {
+                        },
+                    ));
+                    Some(())
+                }
+                Node {
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::AssignShiftRight,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
+                    ..
+                } => {
+                    statements.push(Self::VariableAssignment(
+                        match VariableAssignment::parse(lhs, rhs, variables, functions)? {
                             VariableAssignment::U16 { name, expr } => VariableAssignment::U16 {
                                 name: name.clone(),
                                 expr: Box::new(ExpressionU16::ShiftRight {
@@ -3569,6 +3644,59 @@ impl<T: TypedExpression> PortedStatement<T> {
                             | VariableAssignment::TableU16 { .. }
                             | VariableAssignment::TableI32 { .. }
                             | VariableAssignment::TableU64 { .. } => return None,
+                        },
+                    ));
+                    Some(())
+                }
+                _ => None,
+            },
+            Node {
+                node: Expression::UnaryOperator(x),
+                ..
+            } => match &**x {
+                Node {
+                    node:
+                        UnaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: UnaryOperator::PostDecrement,
+                                    ..
+                                },
+                            operand,
+                        },
+                    ..
+                } => match AnyExpression::parse(operand, variables, functions)? {
+                    AnyExpression::I32(ExpressionI32::Identifier(x)) => {
+                        statements.push(Self::VariableAssignment(VariableAssignment::I32 {
+                            name: x.clone(),
+                            expr: Box::new(ExpressionI32::Subtract {
+                                left: Box::new(ExpressionI32::Identifier(x)),
+                                right: Box::new(ExpressionI32::Constant(1)),
+                            }),
+                        }));
+                        Some(())
+                    }
+                    _ => None,
+                },
+                Node {
+                    node:
+                        UnaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: UnaryOperator::PostIncrement,
+                                    ..
+                                },
+                            operand,
+                        },
+                    ..
+                } => match AnyExpression::parse(operand, variables, functions)? {
+                    AnyExpression::I32(ExpressionI32::Identifier(x)) => {
+                        statements.push(Self::VariableAssignment(VariableAssignment::I32 {
+                            name: x.clone(),
+                            expr: Box::new(ExpressionI32::Add {
+                                left: Box::new(ExpressionI32::Identifier(x)),
+                                right: Box::new(ExpressionI32::Constant(1)),
+                            }),
                         }));
                         Some(())
                     }
@@ -3576,62 +3704,17 @@ impl<T: TypedExpression> PortedStatement<T> {
                 },
                 _ => None,
             },
-            Statement::Switch(x) => Self::parse_switch(x, variables, statements, functions),
+            Node {
+                node: Expression::Comma(xs),
+                ..
+            } => {
+                for x in &**xs {
+                    Self::parse_expression_statement(x, variables, statements, functions)?;
+                }
+                Some(())
+            }
             _ => None,
         }
-    }
-
-    fn parse_statement_as_scope(
-        node: &Node<Statement>,
-        variables: &VecMap<String, Type>,
-        functions: &VecMap<String, Function>,
-    ) -> Option<Vec<Self>> {
-        let mut statements = Vec::with_capacity(1);
-        let mut variables = variables.clone();
-        match Self::parse_statement(node, &mut variables, &mut statements, functions) {
-            Some(()) => (),
-            None => {
-                let mut printed = String::new();
-                let mut printer = lang_c::print::Printer::new(&mut printed);
-                printer.visit_statement(&node.node, &node.span);
-                unimplemented!("{printed}");
-            }
-        }
-        if let [Self::Scope(scope)] = statements.as_mut_slice() {
-            return Some(std::mem::take(scope));
-        };
-        Some(statements)
-    }
-
-    fn parse_scope_with_bootstrap(
-        block: &Vec<Node<BlockItem>>,
-        variables: &VecMap<String, Type>,
-        functions: &VecMap<String, Function>,
-        bootstrap: impl FnOnce(&mut Vec<Self>, &mut VecMap<String, Type>),
-    ) -> Option<Vec<Self>> {
-        let mut scope_variables = variables.clone();
-        let mut scope = Vec::with_capacity(block.len());
-        bootstrap(&mut scope, &mut scope_variables);
-        for node in block {
-            match Self::parse(node, &mut scope_variables, &mut scope, functions) {
-                Some(()) => (),
-                None => {
-                    let mut printed = String::new();
-                    let mut printer = lang_c::print::Printer::new(&mut printed);
-                    printer.visit_block_item(&node.node, &node.span);
-                    unimplemented!("{printed}");
-                }
-            }
-        }
-        Some(scope)
-    }
-
-    fn parse_scope(
-        block: &Vec<Node<BlockItem>>,
-        variables: &VecMap<String, Type>,
-        functions: &VecMap<String, Function>,
-    ) -> Option<Vec<Self>> {
-        Self::parse_scope_with_bootstrap(block, variables, functions, |_, _| ())
     }
 
     fn parse_if(
@@ -3807,6 +3890,74 @@ impl<T: TypedExpression> PortedStatement<T> {
             expression: Box::new(expression),
             cases,
         });
+
+        Some(())
+    }
+
+    fn parse_for_loop(
+        node: &Node<ForStatement>,
+        variables: &VecMap<String, Type>,
+        statements: &mut Vec<Self>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<()> {
+        let Node {
+            node:
+                ForStatement {
+                    initializer,
+                    condition,
+                    step,
+                    statement,
+                },
+            ..
+        } = node;
+
+        let mut scope = Vec::new();
+        let mut variables_scope = variables.clone();
+
+        match &initializer.node {
+            ForInitializer::Empty => (),
+            ForInitializer::Declaration(x) => {
+                VariableDeclaration::parse(x, &mut variables_scope, &mut scope, functions)?
+            }
+            ForInitializer::Expression(x) => {
+                Self::parse_expression_statement(x, &variables_scope, &mut scope, functions)?
+            }
+            ForInitializer::StaticAssert(_) => return None,
+        };
+
+        let Some(condition) = condition else {
+            return None;
+        };
+
+        let condition = match AnyExpression::parse(condition, &variables_scope, functions)? {
+            AnyExpression::Bool(condition) => condition,
+            AnyExpression::U32(condition) => ExpressionBool::NotEqual(NotEqual::U32 {
+                left: Box::new(condition),
+                right: Box::new(ExpressionU32::Constant(0)),
+            }),
+            AnyExpression::I32(condition) => ExpressionBool::NotEqual(NotEqual::I32 {
+                left: Box::new(condition),
+                right: Box::new(ExpressionI32::Constant(0)),
+            }),
+            _ => return None,
+        }
+        .constant_fold();
+
+        let mut loop_scope = Vec::new();
+        let mut loop_variables = variables_scope.clone();
+        Self::parse_statement(statement, &mut loop_variables, &mut loop_scope, functions)?;
+
+        // TODO: this only works as long as break and continue aren't supported
+        if let Some(step) = step {
+            Self::parse_expression_statement(step, &loop_variables, &mut loop_scope, functions)?;
+        }
+
+        scope.push(PortedStatement::Loop {
+            condition: Box::new(condition),
+            body: loop_scope,
+        });
+
+        statements.push(PortedStatement::Scope(scope));
 
         Some(())
     }
@@ -6063,6 +6214,7 @@ pub enum ExpressionI32 {
     I32FromBool(Box<ExpressionBool>),
     I32FromU16(Box<ExpressionU16>),
     F32AsI32(Box<ExpressionF32>),
+    F64AsI32(Box<ExpressionF64>),
     BinaryAnd {
         left: Box<Self>,
         right: Box<Self>,
@@ -6828,6 +6980,17 @@ impl ExpressionBool {
                     }),
                 }
             }
+            Self::LessOrEqual(LessOrEqual::F64 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionF64::Constant(left), ExpressionF64::Constant(right)) => {
+                        Self::Constant(left <= right)
+                    }
+                    (left, right) => Self::LessOrEqual(LessOrEqual::F64 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
             Self::LessOrEqual(LessOrEqual::U16 { left, right }) => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (ExpressionU16::Constant(left), ExpressionU16::Constant(right)) => {
@@ -7255,6 +7418,10 @@ pub enum LessOrEqual {
         left: Box<ExpressionF32>,
         right: Box<ExpressionF32>,
     },
+    F64 {
+        left: Box<ExpressionF64>,
+        right: Box<ExpressionF64>,
+    },
     U16 {
         left: Box<ExpressionU16>,
         right: Box<ExpressionU16>,
@@ -7281,6 +7448,10 @@ impl LessOrEqual {
 
         match (lhs, rhs) {
             (AnyExpression::F32(lhs), AnyExpression::F32(rhs)) => Some(Self::F32 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::F64(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             }),
