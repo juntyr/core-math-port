@@ -64,6 +64,8 @@ mod rsqrt;
 pub use rsqrt::cr_rsqrtf16;
 mod sin;
 pub use sin::cr_sinf16;
+mod sincos;
+pub use sincos::cr_sincosf16;
 mod sinh;
 pub use sinh::cr_sinhf16;
 mod sinpi;
