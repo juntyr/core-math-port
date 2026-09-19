@@ -236,11 +236,9 @@ fn port_f32(commit: &str) {
             "acosh",    // fp flags
             "acospi",   // fp flags
             "asinpi",   // fp flags
-            "atan2",    // out pointer return
-            "atan2pi",  // out pointer return
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
             "compound", // fexcept_t parser failure
-            "cos",      // out pointer return
+            "cos",      // out pointer return (next-1)
             "cospi",    // fp flags
             "exp10",    // f32 table that parses as i32 table
             "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
@@ -250,11 +248,11 @@ fn port_f32(commit: &str) {
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
             "pow",      // fexcept_t parser failure
             "rsqrt",    // fp flags
-            "sin",      // out pointer return
-            "sincos",   // out pointer return
+            "sin",      // out pointer return (next-2)
+            "sincos",   // out pointer return (next-3)
             "sinh",     // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sinpi",    // fp flags
-            "tan",      // out pointer return
+            "tan",      // out pointer return (next-4)
             "tanpi",    // fp flags
             "tgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
         ]
