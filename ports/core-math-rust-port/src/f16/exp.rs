@@ -4105,10 +4105,14 @@ const T2: &[f32; 2048] = &[
     ::core::hint::black_box(f32::from_bits(2139348992)), /*NaN*/
 ];
 pub fn cr_expf16(x: f16) -> f16 {
-    let v: f16 = x;
-    let u: u16 = f16::to_bits(v);
-    let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
+    let mut v: f16 = 0.0;
+    v = x;
+    let mut u: u16 = 0;
+    u = f16::to_bits(v);
+    let mut i1: u16 = 0;
+    i1 = ((i32::from(u)) >> (5_i32)) as u16;
+    let mut i2: u16 = 0;
+    i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
     (((T1)[usize::from(i1)]) * ((T2)[usize::from(i2)])) as f16
 }
 #[cfg(test)]

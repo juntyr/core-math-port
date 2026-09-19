@@ -38,12 +38,18 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
         ],
         [-1_f32, 0.000000014901161_f32],
     ];
-    let iln10h: f64 = 53.15084946155548_f64;
-    let iln10l: f64 = 0.00000005664231660889386_f64;
-    let t: f32 = x;
-    let z: f64 = f64::from(x);
-    let ux: u32 = f32::to_bits(t);
-    let ax: u32 = (ux) & (2147483647_u32);
+    let mut iln10h: f64 = 0.0;
+    iln10h = 53.15084946155548_f64;
+    let mut iln10l: f64 = 0.0;
+    iln10l = 0.00000005664231660889386_f64;
+    let mut t: f32 = 0.0;
+    t = x;
+    let mut z: f64 = 0.0;
+    z = f64::from(x);
+    let mut ux: u32 = 0;
+    ux = f32::to_bits(t);
+    let mut ax: u32 = 0;
+    ax = (ux) & (2147483647_u32);
     if ::core::hint::unlikely((ux) > (3237008113_u32)) {
         if (ax) > (2139095040_u32) {
             return (x) + (x);
@@ -61,8 +67,9 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
             ((&(q)[0_usize])[0_usize]) + ((&(q)[0_usize])[1_usize])
         } else {
             if ::core::hint::unlikely((ax) < (1032439300_u32)) {
-                let z2: f64 = (z) * (z);
-                let mut r: f64;
+                let mut z2: f64 = 0.0;
+                z2 = (z) * (z);
+                let mut r: f64 = 0.0;
                 if ::core::hint::unlikely((ax) < (1024860923_u32)) {
                     if ::core::hint::unlikely((ax) < (1015772835_u32)) {
                         if ::core::hint::unlikely((ax) < (1003285764_u32)) {
@@ -188,7 +195,8 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
                 (r) as f32
             } else {
                 if ::core::hint::unlikely(((ux) << (11_u32)) == (0_u32)) {
-                    let k: u32 = u32::wrapping_sub((ux) >> (21_u32), 508_u32);
+                    let mut k: u32 = 0;
+                    k = u32::wrapping_sub((ux) >> (21_u32), 508_u32);
                     if (k) <= (11_u32) {
                         if (k) == (0_u32) {
                             return 9_f32;
@@ -213,25 +221,35 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
                         }
                     }
                 }
-                let a: f64 = (iln10h) * (z);
-                let ia: f64 = f64::floor(a);
-                let h: f64 = ((a) - (ia)) + ((iln10l) * (z));
-                let i: i64 = (ia) as i64;
-                let j: i64 = (i) & (15_i64);
-                let mut e: i64;
+                let mut a: f64 = 0.0;
+                a = (iln10h) * (z);
+                let mut ia: f64 = 0.0;
+                ia = f64::floor(a);
+                let mut h: f64 = 0.0;
+                h = ((a) - (ia)) + ((iln10l) * (z));
+                let mut i: i64 = 0;
+                i = (ia) as i64;
+                let mut j: i64 = 0;
+                j = (i) & (15_i64);
+                let mut e: i64 = 0;
                 e = (i) - (j);
                 e >>= 4_i64;
-                let mut s: f64;
+                let mut s: f64 = 0.0;
                 s = (tb)[(j) as usize];
-                let su: f64 = f64::from_bits((((e) + (1023_i64)) << (52_i64)) as u64);
+                let mut su: f64 = 0.0;
+                su = f64::from_bits((((e) + (1023_i64)) << (52_i64)) as u64);
                 s *= su;
-                let h2: f64 = (h) * (h);
-                let mut c0: f64;
+                let mut h2: f64 = 0.0;
+                h2 = (h) * (h);
+                let mut c0: f64 = 0.0;
                 c0 = ((c)[0_usize]) + ((h) * ((c)[1_usize]));
-                let c2: f64 = ((c)[2_usize]) + ((h) * ((c)[3_usize]));
-                let c4: f64 = ((c)[4_usize]) + ((h) * ((c)[5_usize]));
+                let mut c2: f64 = 0.0;
+                c2 = ((c)[2_usize]) + ((h) * ((c)[3_usize]));
+                let mut c4: f64 = 0.0;
+                c4 = ((c)[4_usize]) + ((h) * ((c)[5_usize]));
                 c0 += (h2) * ((c2) + ((h2) * (c4)));
-                let w: f64 = (s) * (h);
+                let mut w: f64 = 0.0;
+                w = (s) * (h);
                 (((s) - (1_f64)) + ((w) * (c0))) as f32
             }
         }

@@ -8205,11 +8205,14 @@ const C2: &[f32; 2048] = &[
     0_f32,
 ];
 pub fn cr_sincosf16(x: f16, s: &mut f16, c: &mut f16) {
-    let v: f16 = x;
-    let u: u16 = f16::to_bits(v);
-    let m: u16 = ((i32::from(u)) & (32767_i32)) as u16;
-    let i1: u16;
-    let i2: u16;
+    let mut v: f16 = 0.0;
+    v = x;
+    let mut u: u16 = 0;
+    u = f16::to_bits(v);
+    let mut m: u16 = 0;
+    m = ((i32::from(u)) & (32767_i32)) as u16;
+    let mut i1: u16 = 0;
+    let mut i2: u16 = 0;
     match i32::from(m) {
         25996_i32 => {
             *s = (if (x) > (0_f16) {

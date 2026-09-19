@@ -5,10 +5,14 @@
 // DO NOT EDIT
 
 pub fn cr_tanhf(x: f32) -> f32 {
-    let z: f64 = f64::from(x);
-    let t: f32 = x;
-    let ux: u32 = f32::to_bits(t);
-    let e: i32 = u32::cast_signed(((ux) >> (23_u32)) & (255_u32));
+    let mut z: f64 = 0.0;
+    z = f64::from(x);
+    let mut t: f32 = 0.0;
+    t = x;
+    let mut ux: u32 = 0;
+    ux = f32::to_bits(t);
+    let mut e: i32 = 0;
+    e = u32::cast_signed(((ux) >> (23_u32)) & (255_u32));
     if ::core::hint::unlikely((e) == (255_i32)) {
         if ((ux) << (9_u32)) != (0_u32) {
             return (x) + (x);
@@ -21,18 +25,23 @@ pub fn cr_tanhf(x: f32) -> f32 {
             if ::core::hint::unlikely(((ux) << (1_u32)) == (0_u32)) {
                 return x;
             }
-            let res: f32 = f32::mul_add(-(x), f32::abs(x), x);
+            let mut res: f32 = 0.0;
+            res = f32::mul_add(-(x), f32::abs(x), x);
             return res;
         }
-        let x2: f32 = (x) * (x);
+        let mut x2: f32 = 0.0;
+        x2 = (x) * (x);
         return f32::mul_add(x, (-0.33333334_f32) * (x2), x);
     }
     if ((ux) << (1_u32)) > (2183158118_u32) {
         return (f32::copysign(1_f32, x)) - (f32::copysign(0.000000029802322_f32, x));
     }
-    let z2: f64 = (z) * (z);
-    let z4: f64 = (z2) * (z2);
-    let z8: f64 = (z4) * (z4);
+    let mut z2: f64 = 0.0;
+    z2 = (z) * (z);
+    let mut z4: f64 = 0.0;
+    z4 = (z2) * (z2);
+    let mut z8: f64 = 0.0;
+    z8 = (z4) * (z4);
     let cn: &[f64; 8] = &[
         1_f64,
         0.14869591254532963_f64,
@@ -53,25 +62,30 @@ pub fn cr_tanhf(x: f32) -> f32 {
         0.000000000035204157099784045_f64,
         0.000000000000012726168760182741_f64,
     ];
-    let mut n0: f64;
+    let mut n0: f64 = 0.0;
     n0 = ((cn)[0_usize]) + ((z2) * ((cn)[1_usize]));
-    let n2: f64 = ((cn)[2_usize]) + ((z2) * ((cn)[3_usize]));
-    let mut n4: f64;
+    let mut n2: f64 = 0.0;
+    n2 = ((cn)[2_usize]) + ((z2) * ((cn)[3_usize]));
+    let mut n4: f64 = 0.0;
     n4 = ((cn)[4_usize]) + ((z2) * ((cn)[5_usize]));
-    let n6: f64 = ((cn)[6_usize]) + ((z2) * ((cn)[7_usize]));
+    let mut n6: f64 = 0.0;
+    n6 = ((cn)[6_usize]) + ((z2) * ((cn)[7_usize]));
     n0 += (z4) * (n2);
     n4 += (z4) * (n6);
     n0 += (z8) * (n4);
-    let mut d0: f64;
+    let mut d0: f64 = 0.0;
     d0 = ((cd)[0_usize]) + ((z2) * ((cd)[1_usize]));
-    let d2: f64 = ((cd)[2_usize]) + ((z2) * ((cd)[3_usize]));
-    let mut d4: f64;
+    let mut d2: f64 = 0.0;
+    d2 = ((cd)[2_usize]) + ((z2) * ((cd)[3_usize]));
+    let mut d4: f64 = 0.0;
     d4 = ((cd)[4_usize]) + ((z2) * ((cd)[5_usize]));
-    let d6: f64 = ((cd)[6_usize]) + ((z2) * ((cd)[7_usize]));
+    let mut d6: f64 = 0.0;
+    d6 = ((cd)[6_usize]) + ((z2) * ((cd)[7_usize]));
     d0 += (z4) * (d2);
     d4 += (z4) * (d6);
     d0 += (z8) * (d4);
-    let r: f64 = ((z) * (n0)) / (d0);
+    let mut r: f64 = 0.0;
+    r = ((z) * (n0)) / (d0);
     (r) as f32
 }
 #[cfg(test)]

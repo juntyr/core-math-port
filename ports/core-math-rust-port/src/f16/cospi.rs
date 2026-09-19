@@ -8205,8 +8205,10 @@ const C2: &[f32; 2048] = &[
     0_f32,
 ];
 pub fn cr_cospif16(x: f16) -> f16 {
-    let v: f16 = x;
-    let u: u16 = ((i32::from(f16::to_bits(v))) & (32767_i32)) as u16;
+    let mut v: f16 = 0.0;
+    v = x;
+    let mut u: u16 = 0;
+    u = ((i32::from(f16::to_bits(v))) & (32767_i32)) as u16;
     if (i32::from(u)) >= (24576_i32) {
         if (i32::from(u)) >= (31744_i32) {
             return (if ((31744_i32) < (i32::from(u))) && ((i32::from(u)) < (32256_i32)) {
@@ -8236,9 +8238,12 @@ pub fn cr_cospif16(x: f16) -> f16 {
     if (i32::from(u)) <= (7988_i32) {
         return (f32::mul_add((-4.934802_f32) * (f32::from(x)), f32::from(x), 1_f32)) as f16;
     }
-    let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
-    let res: f32 = f32::mul_add(
+    let mut i1: u16 = 0;
+    i1 = ((i32::from(u)) >> (5_i32)) as u16;
+    let mut i2: u16 = 0;
+    i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
+    let mut res: f32 = 0.0;
+    res = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],
         ((S1)[usize::from(i1)]) * ((S2)[usize::from(i2)]),

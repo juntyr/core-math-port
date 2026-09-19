@@ -14,7 +14,7 @@ use lang_c::{
         MemberOperator, ParameterDeclaration, SpecifierQualifier, Statement, StorageClassSpecifier,
         StructDeclaration, StructDeclarator, StructField, StructKind, StructType, SwitchStatement,
         TS18661FloatFormat, TS18661FloatType, TypeName, TypeQualifier, TypeSpecifier,
-        UnaryOperator, UnaryOperatorExpression,
+        UnaryOperator, UnaryOperatorExpression, WhileStatement,
     },
     driver::{Config, SyntaxError, parse_preprocessed},
     span::Node,
@@ -700,53 +700,12 @@ impl Table {
             return None;
         }
 
-        let mut shape = Vec::new();
-
-        for derived in derived.as_slice() {
-            let Node {
-                node:
-                    DerivedDeclarator::Array(Node {
-                        node: ArrayDeclarator { qualifiers, size },
-                        ..
-                    }),
-                ..
-            } = derived
-            else {
-                return None;
-            };
-
-            if !qualifiers.is_empty() {
-                return None;
-            }
-
-            let size = match size {
-                ArraySize::Unknown => None,
-                ArraySize::VariableExpression(expr) => {
-                    match AnyExpression::parse(expr, &VecMap::new(), &VecMap::new())? {
-                        AnyExpression::U32(ExpressionU32::Constant(value)) => value.try_into().ok(),
-                        AnyExpression::I32(ExpressionI32::Constant(value)) => value.try_into().ok(),
-                        _ => return None,
-                    }
-                }
-                ArraySize::StaticExpression(_) | ArraySize::VariableUnknown => return None,
-            };
-
-            shape.push(size);
-        }
-
-        let shape = match shape.as_slice() {
-            [None, rest @ ..] => {
-                let mut shape = Vec::with_capacity(1 + rest.len());
-                shape.push(initializers.len());
-                for s in rest {
-                    let Some(s) = s else {
-                        return None;
-                    };
-                    shape.push(*s);
-                }
+        let shape = match Self::parse_shape(derived.as_slice())? {
+            TableShapeVec::Slice(mut shape) => {
+                shape.insert(0, initializers.len());
                 shape
             }
-            _ => shape.into_iter().collect::<Option<Vec<usize>>>()?,
+            TableShapeVec::Array(shape) => shape,
         };
 
         match ty {
@@ -814,6 +773,50 @@ impl Table {
                 Some(())
             }
             _ => None,
+        }
+    }
+
+    fn parse_shape(derived: &[Node<DerivedDeclarator>]) -> Option<TableShapeVec> {
+        let mut shape = Vec::new();
+
+        for derived in derived {
+            let Node {
+                node:
+                    DerivedDeclarator::Array(Node {
+                        node: ArrayDeclarator { qualifiers, size },
+                        ..
+                    }),
+                ..
+            } = derived
+            else {
+                return None;
+            };
+
+            if !qualifiers.is_empty() {
+                return None;
+            }
+
+            let size = match size {
+                ArraySize::Unknown => None,
+                ArraySize::VariableExpression(expr) => {
+                    match AnyExpression::parse(expr, &VecMap::new(), &VecMap::new())? {
+                        AnyExpression::U32(ExpressionU32::Constant(value)) => value.try_into().ok(),
+                        AnyExpression::I32(ExpressionI32::Constant(value)) => value.try_into().ok(),
+                        _ => return None,
+                    }
+                }
+                ArraySize::StaticExpression(_) | ArraySize::VariableUnknown => return None,
+            };
+
+            shape.push(size);
+        }
+
+        if shape.first() == Some(&None) {
+            let shape = shape.into_iter().skip(1).collect::<Option<Vec<usize>>>()?;
+            Some(TableShapeVec::Slice(shape))
+        } else {
+            let shape = shape.into_iter().collect::<Option<Vec<usize>>>()?;
+            Some(TableShapeVec::Array(shape))
         }
     }
 
@@ -1581,6 +1584,23 @@ impl Function {
                 ) if qualifiers.is_empty() => Type::ArrayF64 {
                     shape: TableShapeVec::Slice(Vec::new()),
                 },
+                (
+                    Type::F64,
+                    true,
+                    [
+                        Node {
+                            node:
+                                DerivedDeclarator::Array(Node {
+                                    node: ArrayDeclarator { .. },
+                                    ..
+                                }),
+                            ..
+                        },
+                        ..,
+                    ],
+                ) => Type::ArrayF64 {
+                    shape: Table::parse_shape(derived.as_slice())?,
+                },
                 (_, true, _) => return None,
             };
 
@@ -2134,7 +2154,7 @@ impl TypedExpression for ExpressionF64 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) => self,
             Self::F64FromBits(expr) => match expr.constant_fold() {
                 ExpressionU64::Constant(value) => Self::Constant(f64::from_bits(value)),
                 expr => Self::F64FromBits(Box::new(expr)),
@@ -2373,13 +2393,13 @@ impl TypedExpression for ExpressionU32 {
         functions: &VecMap<String, Function>,
     ) -> Option<Self> {
         match AnyExpression::parse(node, variables, functions)? {
+            AnyExpression::Bool(expr) => Some(Self::U32FromBool(Box::new(expr))),
             AnyExpression::U16(expr) => Some(Self::U32FromU16(Box::new(expr))),
             AnyExpression::U32(expr) => Some(expr),
             AnyExpression::I32(expr) => Some(Self::I32AsU32(Box::new(expr))),
             AnyExpression::F32(expr) => Some(Self::F32AsU32(Box::new(expr))),
             AnyExpression::U64(expr) => Some(Self::U64AsU32(Box::new(expr))),
-            AnyExpression::Bool(_)
-            | AnyExpression::F16(_)
+            AnyExpression::F16(_)
             | AnyExpression::F64(_)
             | AnyExpression::I64(_)
             | AnyExpression::TableU16(_)
@@ -2394,6 +2414,10 @@ impl TypedExpression for ExpressionU32 {
     fn constant_fold(self) -> Self {
         match self {
             Self::Constant(_) | Self::Identifier(_) => self,
+            Self::U32FromBool(expr) => match expr.constant_fold() {
+                ExpressionBool::Constant(value) => Self::Constant(u32::from(value)),
+                expr => Self::U32FromBool(Box::new(expr)),
+            },
             Self::U32FromU16(expr) => match expr.constant_fold() {
                 ExpressionU16::Constant(value) => Self::Constant(u32::from(value)),
                 expr => Self::U32FromU16(Box::new(expr)),
@@ -2546,7 +2570,7 @@ impl TypedExpression for ExpressionI32 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::PreDecrement(_) => self,
             Self::U32AsI32(expr) => match expr.constant_fold() {
                 ExpressionU32::Constant(value) => Self::Constant(value.cast_signed()),
                 expr => Self::U32AsI32(Box::new(expr)),
@@ -3192,6 +3216,7 @@ impl<T: TypedExpression> PortedStatement<T> {
                 Some(())
             }
             Statement::For(x) => Self::parse_for_loop(x, variables, statements, functions),
+            Statement::While(x) => Self::parse_while_loop(x, variables, statements, functions),
             Statement::Switch(x) => Self::parse_switch(x, variables, statements, functions),
             _ => None,
         }
@@ -4018,6 +4043,45 @@ impl<T: TypedExpression> PortedStatement<T> {
 
         Some(())
     }
+
+    fn parse_while_loop(
+        node: &Node<WhileStatement>,
+        variables: &VecMap<String, Type>,
+        statements: &mut Vec<Self>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<()> {
+        let Node {
+            node:
+                WhileStatement {
+                    expression,
+                    statement,
+                },
+            ..
+        } = node;
+
+        let condition = match AnyExpression::parse(expression, variables, functions)? {
+            AnyExpression::Bool(condition) => condition,
+            AnyExpression::U32(condition) => ExpressionBool::NotEqual(NotEqual::U32 {
+                left: Box::new(condition),
+                right: Box::new(ExpressionU32::Constant(0)),
+            }),
+            AnyExpression::I32(condition) => ExpressionBool::NotEqual(NotEqual::I32 {
+                left: Box::new(condition),
+                right: Box::new(ExpressionI32::Constant(0)),
+            }),
+            _ => return None,
+        }
+        .constant_fold();
+
+        let body = Self::parse_statement_as_scope(statement, variables, functions)?;
+
+        statements.push(PortedStatement::Loop {
+            condition: Box::new(condition),
+            body,
+        });
+
+        Some(())
+    }
 }
 
 pub enum VariableDeclaration {
@@ -4517,6 +4581,10 @@ impl AnyExpression {
                         node: UnaryOperator::Complement,
                         ..
                     } => Self::parse_unary_complement(operand, variables, functions),
+                    Node {
+                        node: UnaryOperator::PreDecrement,
+                        ..
+                    } => Self::parse_pre_decrement(operand, variables, functions),
                     _ => None,
                 }
             }
@@ -5210,6 +5278,10 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
+            (Self::U32(lhs), Self::I32(rhs)) => Some(Self::U32(ExpressionU32::Multiply {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU32::I32AsU32(Box::new(rhs))),
+            })),
             _ => None,
         }
     }
@@ -5666,6 +5738,21 @@ impl AnyExpression {
         }
     }
 
+    fn parse_pre_decrement(
+        expr: &Node<Expression>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let expr = Self::parse(expr, variables, functions)?;
+
+        match expr {
+            AnyExpression::I32(ExpressionI32::Identifier(name)) => {
+                Some(AnyExpression::I32(ExpressionI32::PreDecrement(name)))
+            }
+            _ => None,
+        }
+    }
+
     fn parse_f16_32_64_to_bits(
         node: &Node<MemberExpression>,
         variables: &VecMap<String, Type>,
@@ -5808,7 +5895,39 @@ impl AnyExpression {
                         }
                         AnyExpression::TableU64(expr)
                     }
-                    Type::Out(_) => return None,
+                    Type::Out(ty) => {
+                        let arg = match arg {
+                            Node {
+                                node: Expression::UnaryOperator(unop),
+                                ..
+                            } => match &**unop {
+                                Node {
+                                    node:
+                                        UnaryOperatorExpression {
+                                            operator:
+                                                Node {
+                                                    node: UnaryOperator::Address,
+                                                    ..
+                                                },
+                                            operand,
+                                        },
+                                    ..
+                                } => operand,
+                                _ => return None,
+                            },
+                            _ => return None,
+                        };
+
+                        match &**ty {
+                            Type::F64 => match ExpressionF64::parse(arg, variables, functions)? {
+                                ExpressionF64::Identifier(name) => {
+                                    AnyExpression::F64(ExpressionF64::AsMut(name))
+                                }
+                                _ => return None,
+                            },
+                            _ => return None,
+                        }
+                    }
                 });
             }
             return match function {
@@ -6256,6 +6375,7 @@ pub enum ExpressionU16 {
 pub enum ExpressionU32 {
     Constant(u32),
     Identifier(String),
+    U32FromBool(Box<ExpressionBool>),
     U32FromU16(Box<ExpressionU16>),
     I32AsU32(Box<ExpressionI32>),
     F32ToBits(Box<ExpressionF32>),
@@ -6347,6 +6467,7 @@ pub enum ExpressionI32 {
         left: Box<Self>,
         right: Box<Self>,
     },
+    PreDecrement(String),
     Divide {
         left: Box<Self>,
         right: Box<Self>,
@@ -6559,6 +6680,7 @@ pub enum ExpressionF32 {
 pub enum ExpressionF64 {
     Constant(f64),
     Identifier(String),
+    AsMut(String),
     F64FromBits(Box<ExpressionU64>),
     F64FromF16(Box<ExpressionF16>),
     F64FromF32(Box<ExpressionF32>),
@@ -7128,6 +7250,17 @@ impl ExpressionBool {
                     }),
                 }
             }
+            Self::LessOrEqual(LessOrEqual::U64 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionU64::Constant(left), ExpressionU64::Constant(right)) => {
+                        Self::Constant(left <= right)
+                    }
+                    (left, right) => Self::LessOrEqual(LessOrEqual::U64 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
             Self::Equals(Equals::F32 { left, right }) => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (ExpressionF32::Constant(left), ExpressionF32::Constant(right)) => {
@@ -7313,6 +7446,10 @@ impl Greater {
             (AnyExpression::F64(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
+            }),
+            (AnyExpression::F64(lhs), AnyExpression::I32(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF64::F64FromI32(Box::new(rhs))),
             }),
             (AnyExpression::U16(lhs), AnyExpression::U16(rhs)) => Some(Self::U16 {
                 left: Box::new(lhs),
@@ -7538,6 +7675,10 @@ pub enum LessOrEqual {
         left: Box<ExpressionI32>,
         right: Box<ExpressionI32>,
     },
+    U64 {
+        left: Box<ExpressionU64>,
+        right: Box<ExpressionU64>,
+    },
 }
 
 impl LessOrEqual {
@@ -7586,6 +7727,14 @@ impl LessOrEqual {
             (AnyExpression::I32(lhs), AnyExpression::I32(rhs)) => Some(Self::I32 {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
+            }),
+            (AnyExpression::U64(lhs), AnyExpression::U64(rhs)) => Some(Self::U64 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::U64(lhs), AnyExpression::I32(rhs)) => Some(Self::U64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::I32AsU64(Box::new(rhs))),
             }),
             _ => None,
         }

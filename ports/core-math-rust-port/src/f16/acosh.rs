@@ -135,9 +135,12 @@ const P: &[[f32; 6]; 16] = &[
     ],
 ];
 pub fn cr_acoshf16(x: f16) -> f16 {
-    let v: f32 = f32::from(x);
-    let u: u32 = f32::to_bits(v);
-    let au: u32 = (u) & (2147483647_u32);
+    let mut v: f32 = 0.0;
+    v = f32::from(x);
+    let mut u: u32 = 0;
+    u = f32::to_bits(v);
+    let mut au: u32 = 0;
+    au = (u) & (2147483647_u32);
     if (au) >= (2139095040_u32) {
         if ((u) == (2139095040_u32)) || (((au) & (8388607_u32)) != (0_u32)) {
             return (x) + (x);
@@ -150,16 +153,21 @@ pub fn cr_acoshf16(x: f16) -> f16 {
         }
         return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
-    let i: i32 = u32::cast_signed(u32::wrapping_sub((au) >> (23_u32), 127_u32));
-    let t: f32 = v;
-    let tt: f32 = (t) * (t);
+    let mut i: i32 = 0;
+    i = u32::cast_signed(u32::wrapping_sub((au) >> (23_u32), 127_u32));
+    let mut t: f32 = 0.0;
+    t = v;
+    let mut tt: f32 = 0.0;
+    tt = (t) * (t);
     let p: &[f32; 6] = &(P)[(i) as usize];
-    let c4: f32 = f32::mul_add((p)[5_usize], t, (p)[4_usize]);
-    let mut c2: f32;
+    let mut c4: f32 = 0.0;
+    c4 = f32::mul_add((p)[5_usize], t, (p)[4_usize]);
+    let mut c2: f32 = 0.0;
     c2 = f32::mul_add((p)[3_usize], t, (p)[2_usize]);
     c2 = f32::mul_add(c4, tt, c2);
-    let c0: f32 = f32::mul_add((p)[1_usize], t, (p)[0_usize]);
-    let mut y: f32;
+    let mut c0: f32 = 0.0;
+    c0 = f32::mul_add((p)[1_usize], t, (p)[0_usize]);
+    let mut y: f32 = 0.0;
     y = f32::mul_add(c2, tt, c0);
     if (i) < (5_i32) {
         y *= f32::sqrt((t) - (1_f32));

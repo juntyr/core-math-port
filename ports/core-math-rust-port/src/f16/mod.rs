@@ -16,6 +16,8 @@ mod asinpi;
 pub use asinpi::cr_asinpif16;
 mod atan;
 pub use atan::cr_atanf16;
+mod atan2;
+pub use atan2::cr_atan2f16;
 mod atanh;
 pub use atanh::cr_atanhf16;
 mod atanpi;

@@ -2091,12 +2091,18 @@ const T3: &[f32; 1024] = &[
     128.06255_f32,
 ];
 pub fn cr_rsqrtf16(x: f16) -> f16 {
-    let v: f16 = x;
-    let u: u16 = f16::to_bits(v);
-    let i1: u16 = ((i32::from(u)) >> (10_i32)) as u16;
-    let i2: u16 = ((i32::from(u)) & (1023_i32)) as u16;
-    let nan: f16 = ::core::hint::black_box(f16::from_bits(31745))/*NaN*/;
-    let minus_inf: f16 = f16::NEG_INFINITY;
+    let mut v: f16 = 0.0;
+    v = x;
+    let mut u: u16 = 0;
+    u = f16::to_bits(v);
+    let mut i1: u16 = 0;
+    i1 = ((i32::from(u)) >> (10_i32)) as u16;
+    let mut i2: u16 = 0;
+    i2 = ((i32::from(u)) & (1023_i32)) as u16;
+    let mut nan: f16 = 0.0;
+    nan = ::core::hint::black_box(f16::from_bits(31745))/*NaN*/;
+    let mut minus_inf: f16 = 0.0;
+    minus_inf = f16::NEG_INFINITY;
     if ((i32::from(u)) >> (15_i32)) != (0_i32) {
         return if (i32::from(u)) == (32768_i32) {
             minus_inf

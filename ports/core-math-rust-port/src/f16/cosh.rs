@@ -8205,14 +8205,19 @@ const C2: &[f32; 2048] = &[
     ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
 ];
 pub fn cr_coshf16(x: f16) -> f16 {
-    let v: f16 = x;
-    let u: u16 = ((i32::from(f16::to_bits(v))) & (32767_i32)) as u16;
-    let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
+    let mut v: f16 = 0.0;
+    v = x;
+    let mut u: u16 = 0;
+    u = ((i32::from(f16::to_bits(v))) & (32767_i32)) as u16;
+    let mut i1: u16 = 0;
+    i1 = ((i32::from(u)) >> (5_i32)) as u16;
+    let mut i2: u16 = 0;
+    i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
     if (i32::from(u)) == (0_i32) {
         return 1_f16;
     }
-    let res: f32 = f32::mul_add(
+    let mut res: f32 = 0.0;
+    res = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],
         ((S1)[usize::from(i1)]) * ((S2)[usize::from(i2)]),

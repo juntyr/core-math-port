@@ -4105,10 +4105,13 @@ const T2: &[f32; 2048] = &[
     ::core::hint::black_box(f32::from_bits(2139348992)), /*NaN*/
 ];
 pub fn cr_exp2m1f16(x: f16) -> f16 {
-    let v: f16 = x;
-    let u: u16 = f16::to_bits(v);
-    let au: u16 = ((i32::from(u)) & (32767_i32)) as u16;
-    let res: f32;
+    let mut v: f16 = 0.0;
+    v = x;
+    let mut u: u16 = 0;
+    u = f16::to_bits(v);
+    let mut au: u16 = 0;
+    au = ((i32::from(u)) & (32767_i32)) as u16;
+    let mut res: f32 = 0.0;
     if (i32::from(au)) < (10240_i32) {
         if (i32::from(au)) <= (8636_i32) {
             if (i32::from(u)) == (4492_i32) {
@@ -4127,16 +4130,22 @@ pub fn cr_exp2m1f16(x: f16) -> f16 {
                 return -0.0000463_f16;
             }
         }
-        let t: f32 = f32::from(x);
-        let c: f32 = (0.6931472_f32) * (t);
-        let d: f32 = f32::mul_add(c, (0.33333334_f32) * (c), c);
+        let mut t: f32 = 0.0;
+        t = f32::from(x);
+        let mut c: f32 = 0.0;
+        c = (0.6931472_f32) * (t);
+        let mut d: f32 = 0.0;
+        d = f32::mul_add(c, (0.33333334_f32) * (c), c);
         res = f32::mul_add(d, (0.5_f32) * (c), c);
         return (res) as f16;
     }
-    let i1: u16 = ((i32::from(u)) >> (5_i32)) as u16;
-    let i2: u16 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
+    let mut i1: u16 = 0;
+    i1 = ((i32::from(u)) >> (5_i32)) as u16;
+    let mut i2: u16 = 0;
+    i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
     res = f32::mul_add((T1)[usize::from(i1)], (T2)[usize::from(i2)], -1_f32);
-    let y: f16 = (res) as f16;
+    let mut y: f16 = 0.0;
+    y = (res) as f16;
     y
 }
 #[cfg(test)]

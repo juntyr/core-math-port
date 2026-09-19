@@ -567,14 +567,19 @@ pub fn cr_erff(x: f32) -> f32 {
             0.000006694478865307504_f64,
         ],
     ];
-    let ax: f32 = f32::abs(x);
-    let t: f32 = ax;
-    let ux: u32 = f32::to_bits(t);
-    let s: f64 = f64::from(x);
-    let mut z: f64;
+    let mut ax: f32 = 0.0;
+    ax = f32::abs(x);
+    let mut t: f32 = 0.0;
+    t = ax;
+    let mut ux: u32 = 0;
+    ux = f32::to_bits(t);
+    let mut s: f64 = 0.0;
+    s = f64::from(x);
+    let mut z: f64 = 0.0;
     z = f64::from(ax);
     if ::core::hint::unlikely((ux) > (1081791556_u32)) {
-        let os: f32 = f32::copysign(1_f32, x);
+        let mut os: f32 = 0.0;
+        os = f32::copysign(1_f32, x);
         if (ux) > (2139095040_u32) {
             return (x) + (x);
         }
@@ -583,8 +588,10 @@ pub fn cr_erff(x: f32) -> f32 {
         }
         return (os) - ((0.000000029802322_f32) * (os));
     }
-    let v: f64 = f64::floor((16_f64) * (z));
-    let i: u32 = ((16_f32) * (ax)) as u32;
+    let mut v: f64 = 0.0;
+    v = f64::floor((16_f64) * (z));
+    let mut i: u32 = 0;
+    i = ((16_f32) * (ax)) as u32;
     if ::core::hint::unlikely((ux) < (1054867456_u32)) {
         let c: &[f64; 8] = &[
             1.1283791670955126_f64,
@@ -596,15 +603,20 @@ pub fn cr_erff(x: f32) -> f32 {
             0.00012018447509482211_f64,
             -0.000013721145267025539_f64,
         ];
-        let z2: f64 = (s) * (s);
-        let z4: f64 = (z2) * (z2);
-        let z8: f64 = (z4) * (z4);
-        let mut c0: f64;
+        let mut z2: f64 = 0.0;
+        z2 = (s) * (s);
+        let mut z4: f64 = 0.0;
+        z4 = (z2) * (z2);
+        let mut z8: f64 = 0.0;
+        z8 = (z4) * (z4);
+        let mut c0: f64 = 0.0;
         c0 = ((c)[0_usize]) + ((z2) * ((c)[1_usize]));
-        let c2: f64 = ((c)[2_usize]) + ((z2) * ((c)[3_usize]));
-        let mut c4: f64;
+        let mut c2: f64 = 0.0;
+        c2 = ((c)[2_usize]) + ((z2) * ((c)[3_usize]));
+        let mut c4: f64 = 0.0;
         c4 = ((c)[4_usize]) + ((z2) * ((c)[5_usize]));
-        let c6: f64 = ((c)[6_usize]) + ((z2) * ((c)[7_usize]));
+        let mut c6: f64 = 0.0;
+        c6 = ((c)[6_usize]) + ((z2) * ((c)[7_usize]));
         c0 += (z4) * (c2);
         c4 += (z4) * (c6);
         c0 += (z8) * (c4);
@@ -612,14 +624,18 @@ pub fn cr_erff(x: f32) -> f32 {
     }
     z = ((z) - (0.03125_f64)) - ((0.0625_f64) * (v));
     let c: &[f64; 8] = &(C)[(u32::wrapping_sub(i, 7_u32)) as usize];
-    let z2: f64 = (z) * (z);
-    let z4: f64 = (z2) * (z2);
-    let mut c0: f64;
+    let mut z2: f64 = 0.0;
+    z2 = (z) * (z);
+    let mut z4: f64 = 0.0;
+    z4 = (z2) * (z2);
+    let mut c0: f64 = 0.0;
     c0 = ((c)[0_usize]) + ((z) * ((c)[1_usize]));
-    let c2: f64 = ((c)[2_usize]) + ((z) * ((c)[3_usize]));
-    let mut c4: f64;
+    let mut c2: f64 = 0.0;
+    c2 = ((c)[2_usize]) + ((z) * ((c)[3_usize]));
+    let mut c4: f64 = 0.0;
     c4 = ((c)[4_usize]) + ((z) * ((c)[5_usize]));
-    let c6: f64 = ((c)[6_usize]) + ((z) * ((c)[7_usize]));
+    let mut c6: f64 = 0.0;
+    c6 = ((c)[6_usize]) + ((z) * ((c)[7_usize]));
     c0 += (z2) * (c2);
     c4 += (z2) * (c6);
     c0 += (z4) * (c4);

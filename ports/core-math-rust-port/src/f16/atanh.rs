@@ -1031,11 +1031,15 @@ const T1: &[f32; 1024] = &[
     4.158761_f32,
 ];
 pub fn cr_atanhf16(x: f16) -> f16 {
-    let v: f32 = f32::from(x);
-    let u: u32 = f32::to_bits(v);
-    let au: u32 = (u) & (2147483647_u32);
+    let mut v: f32 = 0.0;
+    v = f32::from(x);
+    let mut u: u32 = 0;
+    u = f32::to_bits(v);
+    let mut au: u32 = 0;
+    au = (u) & (2147483647_u32);
     if (au) >= (1065353216_u32) {
-        let inf: f32 = f32::INFINITY;
+        let mut inf: f32 = 0.0;
+        inf = f32::INFINITY;
         if (au) == (1065353216_u32) {
             return (if (au) == (u) { inf } else { -(inf) }) as f16;
         }
@@ -1044,12 +1048,16 @@ pub fn cr_atanhf16(x: f16) -> f16 {
         }
         return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
-    let t: f32 = v;
-    let neg: i32 = u32::cast_signed((u) >> (31_u32));
+    let mut t: f32 = 0.0;
+    t = v;
+    let mut neg: i32 = 0;
+    neg = u32::cast_signed((u) >> (31_u32));
     let Neg: &[f32; 2] = &[1_f32, -1_f32];
-    let s: f32 = (Neg)[(neg) as usize];
+    let mut s: f32 = 0.0;
+    s = (Neg)[(neg) as usize];
     if (au) >= (1056964608_u32) {
-        let i: i32 = u32::cast_signed((u32::wrapping_sub(au, 1056964608_u32)) >> (13_u32));
+        let mut i: i32 = 0;
+        i = u32::cast_signed((u32::wrapping_sub(au, 1056964608_u32)) >> (13_u32));
         return ((s) * ((T1)[(i) as usize])) as f16;
     }
     if (au) <= (1021870080_u32) {
@@ -1069,11 +1077,13 @@ pub fn cr_atanhf16(x: f16) -> f16 {
         0.09548944_f32,
         0.15805486_f32,
     ];
-    let tt: f32 = (t) * (t);
-    let c9: f32 = f32::mul_add((p)[5_usize], tt, (p)[4_usize]);
-    let mut c5: f32;
+    let mut tt: f32 = 0.0;
+    tt = (t) * (t);
+    let mut c9: f32 = 0.0;
+    c9 = f32::mul_add((p)[5_usize], tt, (p)[4_usize]);
+    let mut c5: f32 = 0.0;
     c5 = f32::mul_add((p)[3_usize], tt, (p)[2_usize]);
-    let mut c1: f32;
+    let mut c1: f32 = 0.0;
     c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
     c5 = f32::mul_add(c9, (tt) * (tt), c5);
     c1 = f32::mul_add(c5, (tt) * (tt), c1);

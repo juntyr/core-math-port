@@ -7,9 +7,11 @@
 const P0: &[f32; 3] = &[1_f32, 0.1665927_f32, 0.07895797_f32];
 const P1: &[f32; 4] = &[1_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_f32];
 pub fn cr_asinf16(x: f16) -> f16 {
-    let v: f32 = f32::from(x);
-    let u: u32 = f32::to_bits(v);
-    let mut au: u32;
+    let mut v: f32 = 0.0;
+    v = f32::from(x);
+    let mut u: u32 = 0;
+    u = f32::to_bits(v);
+    let mut au: u32 = 0;
     au = (u) & (2147483647_u32);
     if (au) >= (1065353216_u32) {
         if (au) == (1065353216_u32) {
@@ -24,21 +26,24 @@ pub fn cr_asinf16(x: f16) -> f16 {
         }
         return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
-    let mut t: f32;
+    let mut t: f32 = 0.0;
     t = v;
-    let c1: f32;
-    let c5: f32;
-    let mut y: f32;
-    let reduce: i32 = i32::from((au) >= (1056964608_u32));
+    let mut tt: f32 = 0.0;
+    let mut c1: f32 = 0.0;
+    let mut c5: f32 = 0.0;
+    let mut y: f32 = 0.0;
+    let mut reduce: i32 = 0;
+    reduce = i32::from((au) >= (1056964608_u32));
     if (reduce) != (0_i32) {
         if ((u) >> (31_u32)) != (0_u32) {
             t = -(t);
         }
         t = f32::sqrt(((1_f32) - (t)) * (0.5_f32));
-        let w: f32 = t;
+        let mut w: f32 = 0.0;
+        w = t;
         au = (f32::to_bits(w)) & (2147483647_u32);
     }
-    let tt: f32 = (t) * (t);
+    tt = (t) * (t);
     if (au) < (1048576000_u32) {
         if ((au) <= (1027112960_u32)) && ((reduce) == (0_i32)) {
             if (au) == (0_u32) {

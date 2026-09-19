@@ -5,9 +5,12 @@
 // DO NOT EDIT
 
 pub fn cr_tgammaf16(xf16: f16) -> f16 {
-    let x: f32 = f32::from(xf16);
-    let t: f32 = x;
-    let ax: u32 = (f32::to_bits(t)) << (1_u32);
+    let mut x: f32 = 0.0;
+    x = f32::from(xf16);
+    let mut t: f32 = 0.0;
+    t = x;
+    let mut ax: u32 = 0;
+    ax = (f32::to_bits(t)) << (1_u32);
     if ::core::hint::unlikely((ax) >= (4278190080_u32)) {
         if (ax) == (4278190080_u32) {
             if ((f32::to_bits(t)) >> (31_u32)) != (0_u32) {
@@ -17,20 +20,25 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
         }
         return ((x) + (x)) as f16;
     }
-    let mut z: f64;
+    let mut z: f64 = 0.0;
     z = f64::from(x);
     if ::core::hint::unlikely((ax) <= (1862270976_u32)) {
-        let d: f64 = (((0.9890559953279725_f64) - ((0.9074790760808863_f64) * (z))) * (z))
+        let mut d: f64 = 0.0;
+        d = (((0.9890559953279725_f64) - ((0.9074790760808863_f64) * (z))) * (z))
             - (0.5772156649015329_f64);
-        let f: f64 = ((1_f64) / (z)) + (d);
-        let r: f16 = (f) as f16;
+        let mut f: f64 = 0.0;
+        f = ((1_f64) / (z)) + (d);
+        let mut r: f16 = 0.0;
+        r = (f) as f16;
         return r;
     }
-    let fx: f32 = f32::floor(x);
+    let mut fx: f32 = 0.0;
+    fx = f32::floor(x);
     if ::core::hint::unlikely((x) >= (9.2265625_f32)) {
         return f16::INFINITY;
     }
-    let k: i32 = (fx) as i32;
+    let mut k: i32 = 0;
+    k = (fx) as i32;
     if ::core::hint::unlikely((fx) == (x)) {
         if (x) == (0_f32) {
             return ((1_f32) / (x)) as f16;
@@ -38,12 +46,12 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
         if (x) < (0_f32) {
             return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
         }
-        let mut t0: f64;
+        let mut t0: f64 = 0.0;
         t0 = 1_f64;
-        let mut x0: f64;
+        let mut x0: f64 = 0.0;
         x0 = 1_f64;
         {
-            let mut i: i32;
+            let mut i: i32 = 0;
             i = 1_i32;
             while (i) < (k) {
                 t0 *= x0;
@@ -79,14 +87,21 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
         0.00000018260131876052383_f64,
         -0.00000004919948895618967_f64,
     ];
-    let m: f64 = (z) - (2.875_f64);
-    let i: f64 = f64::round_ties_even(m);
-    let step: f64 = f64::copysign(1_f64, i);
-    let d: f64 = (m) - (i);
-    let d2: f64 = (d) * (d);
-    let d4: f64 = (d2) * (d2);
-    let d8: f64 = (d4) * (d4);
-    let mut f: f64;
+    let mut m: f64 = 0.0;
+    m = (z) - (2.875_f64);
+    let mut i: f64 = 0.0;
+    i = f64::round_ties_even(m);
+    let mut step: f64 = 0.0;
+    step = f64::copysign(1_f64, i);
+    let mut d: f64 = 0.0;
+    d = (m) - (i);
+    let mut d2: f64 = 0.0;
+    d2 = (d) * (d);
+    let mut d4: f64 = 0.0;
+    d4 = (d2) * (d2);
+    let mut d8: f64 = 0.0;
+    d8 = (d4) * (d4);
+    let mut f: f64 = 0.0;
     f = (((((c)[0_usize]) + ((d) * ((c)[1_usize])))
         + ((d2) * (((c)[2_usize]) + ((d) * ((c)[3_usize])))))
         + ((d4)
@@ -98,14 +113,15 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
                 + ((d4)
                     * ((((c)[12_usize]) + ((d) * ((c)[13_usize])))
                         + ((d2) * (((c)[14_usize]) + ((d) * ((c)[15_usize]))))))));
-    let jm: i32 = (f64::abs(i)) as i32;
-    let mut w: f64;
+    let mut jm: i32 = 0;
+    jm = (f64::abs(i)) as i32;
+    let mut w: f64 = 0.0;
     w = 1_f64;
     if (jm) != (0_i32) {
         z -= (0.5_f64) + ((step) * (0.5_f64));
         w = z;
         {
-            let mut j: i32;
+            let mut j: i32 = 0;
             j = (jm) - (1_i32);
             while (j) != (0_i32) {
                 {
@@ -120,7 +136,8 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
         w = (1_f64) / (w);
     }
     f *= w;
-    let r: f16 = (f) as f16;
+    let mut r: f16 = 0.0;
+    r = (f) as f16;
     r
 }
 #[cfg(test)]

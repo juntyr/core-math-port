@@ -32,9 +32,12 @@ const P3: &[f32; 5] = &[
     0.022133447_f32,
 ];
 pub fn cr_atanf16(x: f16) -> f16 {
-    let v: f32 = f32::from(x);
-    let u: u32 = f32::to_bits(v);
-    let au: u32 = (u) & (2147483647_u32);
+    let mut v: f32 = 0.0;
+    v = f32::from(x);
+    let mut u: u32 = 0;
+    u = f32::to_bits(v);
+    let mut au: u32 = 0;
+    au = (u) & (2147483647_u32);
     if (au) >= (2139095040_u32) {
         if (au) == (2139095040_u32) {
             return (if (u) == (2139095040_u32) {
@@ -45,23 +48,27 @@ pub fn cr_atanf16(x: f16) -> f16 {
         }
         return (x) + (x);
     }
-    let mut t: f32;
+    let mut t: f32 = 0.0;
     t = v;
-    let neg: i32 = u32::cast_signed((u) >> (31_u32));
+    let mut neg: i32 = 0;
+    neg = u32::cast_signed((u) >> (31_u32));
     let Neg: &[f32; 2] = &[1_f32, -1_f32];
-    let s: f32 = (Neg)[(neg) as usize];
+    let mut s: f32 = 0.0;
+    s = (Neg)[(neg) as usize];
     t *= s;
-    let reduce: i32 = i32::from((au) > (1065353216_u32));
+    let mut reduce: i32 = 0;
+    reduce = i32::from((au) > (1065353216_u32));
     if (reduce) != (0_i32) {
         t = (1_f32) / (t);
     }
     let p: &[f32];
-    let mut y: f32;
-    let mut c1: f32;
-    let c2: f32;
-    let c3: f32;
-    let c5: f32;
-    let tt: f32 = (t) * (t);
+    let mut y: f32 = 0.0;
+    let mut c1: f32 = 0.0;
+    let mut c2: f32 = 0.0;
+    let mut c3: f32 = 0.0;
+    let mut c5: f32 = 0.0;
+    let mut tt: f32 = 0.0;
+    tt = (t) * (t);
     if (t) <= (0.25_f32) {
         if ((reduce) == (0_i32)) && ((t) <= (0.028396606_f32)) {
             if (au) == (0_u32) {
