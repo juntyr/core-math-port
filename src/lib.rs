@@ -7483,6 +7483,10 @@ impl Greater {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             }),
+            (AnyExpression::U64(lhs), AnyExpression::I64(rhs)) => Some(Self::U64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::I64AsU64(Box::new(rhs))),
+            }),
             _ => None,
         }
     }

@@ -85,7 +85,6 @@ fn port_f16(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "atan2pi",  // Function::F64, out pointer return (next)
             "compound", // fp flags, out pointer return
             "pow",      // fp flags
         ]

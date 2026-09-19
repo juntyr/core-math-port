@@ -18,6 +18,8 @@ mod atan;
 pub use atan::cr_atanf16;
 mod atan2;
 pub use atan2::cr_atan2f16;
+mod atan2pi;
+pub use atan2pi::cr_atan2pif16;
 mod atanh;
 pub use atanh::cr_atanhf16;
 mod atanpi;
