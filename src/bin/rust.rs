@@ -238,7 +238,7 @@ fn port_f32(commit: &str) {
             "asinpi",   // fp flags
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
             "compound", // fexcept_t parser failure
-            "cos",      // out pointer return (next-1)
+            "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "cospi",    // fp flags
             "exp10",    // f32 table that parses as i32 table
             "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
@@ -248,13 +248,13 @@ fn port_f32(commit: &str) {
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
             "pow",      // fexcept_t parser failure
             "rsqrt",    // fp flags
-            "sin",      // out pointer return (next-2)
-            "sincos",   // out pointer return (next-3)
-            "sinh",     // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "sinpi",    // fp flags
-            "tan",      // out pointer return (next-4)
-            "tanpi",    // fp flags
-            "tgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "sin",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "sincos", // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
+            "sinh",   // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "sinpi",  // fp flags
+            "tan",    // fp flags
+            "tanpi",  // fp flags
+            "tgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
         ]
         .contains(&name.as_str())
         {
@@ -778,6 +778,11 @@ impl RustPort {
         writer.write_str("_i64")
     }
 
+    fn write_u128(x: u128, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_str("_u128")
+    }
+
     fn write_usize(x: usize, writer: &mut impl fmt::Write) -> fmt::Result {
         writer.write_fmt(format_args!("{x}"))?;
         writer.write_str("_usize")
@@ -797,6 +802,7 @@ impl RustPort {
             Type::I32 => writer.write_str("i32"),
             Type::U64 => writer.write_str("u64"),
             Type::I64 => writer.write_str("i64"),
+            Type::U128 => writer.write_str("u128"),
             Type::ArrayU16 { shape } => {
                 if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
@@ -1246,6 +1252,11 @@ impl RustPort {
                 Self::write_identifier(name, writer)?;
                 writer.write_str(": i64 = 0;")
             }
+            VariableDeclaration::U128 { name } => {
+                writer.write_str("let mut ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": u128 = 0;")
+            }
             VariableDeclaration::TableU16 { name, shape } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
@@ -1353,6 +1364,7 @@ impl RustPort {
             AnyExpression::I32(expr) => Self::write_expression_i32(expr, writer),
             AnyExpression::U64(expr) => Self::write_expression_u64(expr, writer),
             AnyExpression::I64(expr) => Self::write_expression_i64(expr, writer),
+            AnyExpression::U128(expr) => Self::write_expression_u128(expr, writer),
             AnyExpression::TableF16(expr) => Self::write_expression_table_f16(expr, writer),
             AnyExpression::TableF32(expr) => Self::write_expression_table_f32(expr, writer),
             AnyExpression::TableF64(expr) => Self::write_expression_table_f64(expr, writer),
@@ -1952,6 +1964,10 @@ impl RustPort {
         match expr {
             ExpressionI32::Constant(value) => Self::write_i32(*value, writer),
             ExpressionI32::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionI32::AsMut(name) => {
+                writer.write_str("&mut ")?;
+                Self::write_identifier(name, writer)
+            }
             ExpressionI32::U32AsI32(expr) => {
                 writer.write_str("u32::cast_signed(")?;
                 Self::write_expression_u32(expr, writer)?;
@@ -1960,6 +1976,11 @@ impl RustPort {
             ExpressionI32::U64AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
+                writer.write_str(") as i32")
+            }
+            ExpressionI32::I64AsI32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(expr, writer)?;
                 writer.write_str(") as i32")
             }
             ExpressionI32::I32FromBool(expr) => {
@@ -2102,6 +2123,11 @@ impl RustPort {
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU64::U128AsU64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(expr, writer)?;
+                writer.write_str(") as u64")
+            }
             ExpressionU64::ShiftLeft { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
@@ -2213,6 +2239,13 @@ impl RustPort {
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionI64::BinaryXor { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") ^ (")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionI64::ShiftLeft { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
@@ -2255,6 +2288,44 @@ impl RustPort {
                     }
                     Self::write_any_expression(arg, writer)?;
                 }
+                writer.write_char(')')
+            }
+        }
+    }
+
+    fn write_expression_u128(expr: &ExpressionU128, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionU128::Constant(value) => Self::write_u128(*value, writer),
+            ExpressionU128::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionU128::I32AsU128(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str(") as u128")
+            }
+            ExpressionU128::U128FromU64(expr) => {
+                writer.write_str("u128::from(")?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU128::ShiftRight { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") >> (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU128::Add { left, right } => {
+                writer.write_str("u128::wrapping_add(")?; // FIXME
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU128::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") * (")?;
+                Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
         }
