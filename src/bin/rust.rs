@@ -86,7 +86,7 @@ fn port_f16(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "compound", // fp flags, out pointer return
-            "pow",      // fp flags
+                       // "pow",      // fp flags
         ]
         .contains(&name.as_str())
         {
@@ -487,6 +487,12 @@ impl RustPortWritable for ExpressionI64 {
     }
 }
 
+impl RustPortWritable for ExpressionFloatingException {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_floating_exception(self, writer)
+    }
+}
+
 struct RustPort;
 
 impl RustPort {
@@ -495,9 +501,90 @@ impl RustPort {
     }
 
     pub fn write(port: &Port, writer: &mut impl fmt::Write) -> fmt::Result {
-        for (name, table) in &port.tables {
-            match table {
-                Table::U16(array) => {
+        for (name, constant) in &port.constants {
+            match constant {
+                ConstantExpression::F16(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::F16, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_f16(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::F32(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::F32, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_f32(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::F64(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::F64, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_f64(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::U16(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::U16, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_u16(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::U32(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::U32, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_u32(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::I32(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::I32, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_i32(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::U64(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::U64, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_u64(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::I64(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::I64, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_i64(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::U128(x) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": ")?;
+                    Self::write_type(&Type::U128, writer)?;
+                    writer.write_str(" = ")?;
+                    Self::write_u128(*x, writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::TableU16(array) => {
                     writer.write_str("const ")?;
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": &")?;
@@ -511,7 +598,7 @@ impl RustPort {
                     Self::write_array_u16(array.view(), writer)?;
                     writer.write_str(";\n")?;
                 }
-                Table::I32(array) => {
+                ConstantExpression::TableI32(array) => {
                     writer.write_str("const ")?;
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": &")?;
@@ -525,7 +612,7 @@ impl RustPort {
                     Self::write_array_i32(array.view(), writer)?;
                     writer.write_str(";\n")?;
                 }
-                Table::U64(array) => {
+                ConstantExpression::TableU64(array) => {
                     writer.write_str("const ")?;
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": &")?;
@@ -539,7 +626,7 @@ impl RustPort {
                     Self::write_array_u64(array.view(), writer)?;
                     writer.write_str(";\n")?;
                 }
-                Table::F16(array) => {
+                ConstantExpression::TableF16(array) => {
                     writer.write_str("const ")?;
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": &")?;
@@ -553,7 +640,7 @@ impl RustPort {
                     Self::write_array_f16(array.view(), writer)?;
                     writer.write_str(";\n")?;
                 }
-                Table::F32(array) => {
+                ConstantExpression::TableF32(array) => {
                     writer.write_str("const ")?;
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": &")?;
@@ -567,7 +654,7 @@ impl RustPort {
                     Self::write_array_f32(array.view(), writer)?;
                     writer.write_str(";\n")?;
                 }
-                Table::F64(array) => {
+                ConstantExpression::TableF64(array) => {
                     writer.write_str("const ")?;
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": &")?;
@@ -600,7 +687,8 @@ impl RustPort {
                 | Function::U32 { parameters, .. }
                 | Function::I32 { parameters, .. }
                 | Function::U64 { parameters, .. }
-                | Function::I64 { parameters, .. } => {
+                | Function::I64 { parameters, .. }
+                | Function::FloatingException { parameters, .. } => {
                     for (i, (name, ty)) in parameters.iter().enumerate() {
                         if i > 0 {
                             writer.write_str(", ")?;
@@ -690,6 +778,13 @@ impl RustPort {
                 }
                 Function::I64 { statements, .. } => {
                     writer.write_str(") -> i64 {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::FloatingException { statements, .. } => {
+                    writer.write_str(") {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
@@ -917,6 +1012,7 @@ impl RustPort {
                 }
                 Ok(())
             }
+            Type::FloatingException => writer.write_str("()"),
             Type::Out(ty) => {
                 writer.write_str("&mut ")?;
                 Self::write_type(ty, writer)
@@ -1329,6 +1425,11 @@ impl RustPort {
                 )?;
                 writer.write_char(';')
             }
+            VariableDeclaration::FloatingException { name } => {
+                writer.write_str("let mut ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": () = ();")
+            }
         }
     }
 
@@ -1371,6 +1472,9 @@ impl RustPort {
             AnyExpression::TableU16(expr) => Self::write_expression_table_u16(expr, writer),
             AnyExpression::TableI32(expr) => Self::write_expression_table_i32(expr, writer),
             AnyExpression::TableU64(expr) => Self::write_expression_table_u64(expr, writer),
+            AnyExpression::FloatingException(expr) => {
+                Self::write_expression_floating_exception(expr, writer)
+            }
         }
     }
 
@@ -1643,6 +1747,11 @@ impl RustPort {
                 writer.write_str("f64::from(")?;
                 Self::write_expression_i32(expr, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionF64::U64AsF64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_str(") as f64")
             }
             ExpressionF64::I64AsF64(expr) => {
                 writer.write_char('(')?;
@@ -1957,6 +2066,11 @@ impl RustPort {
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU32::CountTrailingZerosU32(expr) => {
+                writer.write_str("u32::trailing_zeros(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
         }
     }
 
@@ -2172,6 +2286,13 @@ impl RustPort {
                 writer.write_str("u64::wrapping_sub(")?; // FIXME
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(", ")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(" * ")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
@@ -2594,6 +2715,13 @@ impl RustPort {
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionBool::NotEqual(NotEqual::U64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionBool::LogicalAnd { lhs, rhs } => {
                 writer.write_char('(')?;
                 Self::write_expression_bool(lhs, writer)?;
@@ -2770,6 +2898,26 @@ impl RustPort {
                 writer.write_str(")[")?;
                 Self::write_expression_usize(start, writer)?;
                 writer.write_str("..]")
+            }
+        }
+    }
+
+    fn write_expression_floating_exception(
+        expr: &ExpressionFloatingException,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionFloatingException::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionFloatingException::FunctionCall { name, arguments } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
             }
         }
     }
