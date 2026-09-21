@@ -2507,7 +2507,7 @@ impl TypedExpression for ExpressionF64 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => self,
             Self::F64FromBits(expr) => match expr.constant_fold() {
                 ExpressionU64::Constant(value) => Self::Constant(f64::from_bits(value)),
                 expr => Self::F64FromBits(Box::new(expr)),
@@ -2695,13 +2695,15 @@ impl TypedExpression for ExpressionU16 {
                     right: Box::new(right),
                 },
             },
-            Self::BinaryXor { left, right } => match (left.constant_fold(), right.constant_fold()) {
-                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left ^ right),
-                (left, right) => Self::BinaryXor {
-                    left: Box::new(left),
-                    right: Box::new(right),
-                },
-            },
+            Self::BinaryXor { left, right } => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (Self::Constant(left), Self::Constant(right)) => Self::Constant(left ^ right),
+                    (left, right) => Self::BinaryXor {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    },
+                }
+            }
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
@@ -2826,13 +2828,15 @@ impl TypedExpression for ExpressionU32 {
                     right: Box::new(right),
                 },
             },
-            Self::BinaryXor { left, right } => match (left.constant_fold(), right.constant_fold()) {
-                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left ^ right),
-                (left, right) => Self::BinaryXor {
-                    left: Box::new(left),
-                    right: Box::new(right),
-                },
-            },
+            Self::BinaryXor { left, right } => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (Self::Constant(left), Self::Constant(right)) => Self::Constant(left ^ right),
+                    (left, right) => Self::BinaryXor {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    },
+                }
+            }
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
@@ -3176,13 +3180,15 @@ impl TypedExpression for ExpressionU64 {
                     right: Box::new(right),
                 },
             },
-            Self::BinaryXor { left, right } => match (left.constant_fold(), right.constant_fold()) {
-                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left ^ right),
-                (left, right) => Self::BinaryXor {
-                    left: Box::new(left),
-                    right: Box::new(right),
-                },
-            },
+            Self::BinaryXor { left, right } => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (Self::Constant(left), Self::Constant(right)) => Self::Constant(left ^ right),
+                    (left, right) => Self::BinaryXor {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    },
+                }
+            }
             Self::Add { left, right } => match (left.constant_fold(), right.constant_fold()) {
                 (Self::Constant(left), Self::Constant(right)) => Self::Constant(left + right),
                 (left, right) => Self::Add {
@@ -5270,6 +5276,10 @@ impl AnyExpression {
                         node: UnaryOperator::PreDecrement,
                         ..
                     } => Self::parse_pre_decrement(operand, variables, functions),
+                    Node {
+                        node: UnaryOperator::Indirection,
+                        ..
+                    } => Self::parse_indirection(operand, variables),
                     _ => None,
                 }
             }
@@ -6468,6 +6478,31 @@ impl AnyExpression {
         }
     }
 
+    fn parse_indirection(
+        expr: &Node<Expression>,
+        variables: &VecMap<String, Type>,
+    ) -> Option<Self> {
+        let Node {
+            node: Expression::Identifier(identifier),
+            ..
+        } = expr
+        else {
+            return None;
+        };
+        let Node {
+            node: Identifier { name },
+            ..
+        } = &**identifier;
+        let Type::Out(ty) = variables.get(name)? else {
+            return None;
+        };
+
+        match &**ty {
+            Type::F64 => Some(Self::F64(ExpressionF64::Deref(String::from(name)))),
+            _ => return None,
+        }
+    }
+
     fn parse_f16_32_64_to_bits(
         node: &Node<MemberExpression>,
         variables: &VecMap<String, Type>,
@@ -6586,45 +6621,62 @@ impl AnyExpression {
                 Type::FloatingException => AnyExpression::FloatingException(
                     ExpressionFloatingException::parse(arg, variables, functions)?,
                 ),
-                Type::Out(ty) => {
-                    let arg = match arg {
-                        Node {
-                            node: Expression::UnaryOperator(unop),
+                Type::Out(ty) => match arg {
+                    Node {
+                        node: Expression::Identifier(identifier),
+                        ..
+                    } => {
+                        let Node {
+                            node: Identifier { name },
                             ..
-                        } => match &**unop {
-                            Node {
-                                node:
-                                    UnaryOperatorExpression {
-                                        operator:
-                                            Node {
-                                                node: UnaryOperator::Address,
-                                                ..
-                                            },
-                                        operand,
-                                    },
-                                ..
-                            } => operand,
-                            _ => return None,
-                        },
-                        _ => return None,
-                    };
+                        } = &**identifier;
 
-                    match &**ty {
-                        Type::I32 => match ExpressionI32::parse(arg, variables, functions)? {
-                            ExpressionI32::Identifier(name) => {
-                                AnyExpression::I32(ExpressionI32::AsMut(name))
+                        let Type::Out(ty) = variables.get(name)? else {
+                            return None;
+                        };
+                        match &**ty {
+                            Type::F64 => {
+                                AnyExpression::F64(ExpressionF64::Identifier(name.clone())) // not quite correct
                             }
                             _ => return None,
-                        },
-                        Type::F64 => match ExpressionF64::parse(arg, variables, functions)? {
-                            ExpressionF64::Identifier(name) => {
-                                AnyExpression::F64(ExpressionF64::AsMut(name))
-                            }
+                        }
+                    }
+                    Node {
+                        node: Expression::UnaryOperator(unop),
+                        ..
+                    } => match &**unop {
+                        Node {
+                            node:
+                                UnaryOperatorExpression {
+                                    operator:
+                                        Node {
+                                            node: UnaryOperator::Address,
+                                            ..
+                                        },
+                                    operand,
+                                },
+                            ..
+                        } => match &**ty {
+                            Type::I32 => match ExpressionI32::parse(operand, variables, functions)?
+                            {
+                                ExpressionI32::Identifier(name) => {
+                                    AnyExpression::I32(ExpressionI32::AsMut(name))
+                                }
+                                _ => return None,
+                            },
+                            Type::F64 => match ExpressionF64::parse(operand, variables, functions)?
+                            {
+                                ExpressionF64::Identifier(name) => {
+                                    AnyExpression::F64(ExpressionF64::AsMut(name))
+                                }
+                                _ => return None,
+                            },
                             _ => return None,
                         },
                         _ => return None,
-                    }
-                }
+                    },
+                    _ => return None,
+                },
             });
         }
         Some(typed_arguments)
@@ -7467,6 +7519,7 @@ pub enum ExpressionF64 {
     Constant(f64),
     Identifier(String),
     AsMut(String),
+    Deref(String),
     F64FromBits(Box<ExpressionU64>),
     F64FromF16(Box<ExpressionF16>),
     F64FromF32(Box<ExpressionF32>),

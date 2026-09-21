@@ -1739,6 +1739,10 @@ impl RustPort {
                 writer.write_str("&mut ")?;
                 Self::write_identifier(name, writer)
             }
+            ExpressionF64::Deref(name) => {
+                writer.write_char('*')?;
+                Self::write_identifier(name, writer)
+            }
             ExpressionF64::F64FromBits(expr) => {
                 writer.write_str("f64::from_bits(")?;
                 Self::write_expression_u64(expr, writer)?;
