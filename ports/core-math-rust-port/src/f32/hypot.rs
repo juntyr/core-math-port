@@ -90,10 +90,10 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     t = rh;
     if ::core::hint::likely(((f64::to_bits(t)) & (268435455_u64)) == (0_u64)) {
         if (rl) > (0_f64) {
-            t += f64::from_bits((1_i32) as u64);
+            t = f64::from_bits(u64::wrapping_add(f64::to_bits(t), (1_i32) as u64));
         }
         if (rl) < (0_f64) {
-            t -= f64::from_bits((1_i32) as u64);
+            t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), (1_i32) as u64));
         }
     }
     (t) as f32

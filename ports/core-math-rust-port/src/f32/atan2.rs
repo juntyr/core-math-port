@@ -61,9 +61,9 @@ pub fn cr_atan2f_tiny(y: f32, x: f32) -> f32 {
     t = z;
     if ((f64::to_bits(t)) & (268435455_u64)) == (0_u64) {
         if ((z) * (e)) > (0_f64) {
-            t += f64::from_bits((1_i32) as u64);
+            t = f64::from_bits(u64::wrapping_add(f64::to_bits(t), (1_i32) as u64));
         } else {
-            t -= f64::from_bits((1_i32) as u64);
+            t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), (1_i32) as u64));
         }
     }
     let mut res: f32 = 0.0;
@@ -386,7 +386,10 @@ pub fn cr_atan2f(y: f32, x: f32) -> f32 {
             == ((th) - ((th) * (0.0000000000000000008673617379884035_f64)))
         {
             tth = f64::from_bits((f64::to_bits(tth)) & (((2047_i32) as u64) << ((52_i32) as u64)));
-            tth -= f64::from_bits(((24_i32) as u64) << ((52_i32) as u64));
+            tth = f64::from_bits(u64::wrapping_sub(
+                f64::to_bits(tth),
+                ((24_i32) as u64) << ((52_i32) as u64),
+            ));
             if (f64::abs(tm)) > (tth) {
                 tm *= 1.25_f64;
             } else {

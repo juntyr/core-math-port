@@ -85,8 +85,7 @@ fn port_f16(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "compound", // fp flags, out pointer return
-                       // "pow",      // fp flags
+            "compound", // read out pointer return
         ]
         .contains(&name.as_str())
         {
@@ -1300,6 +1299,18 @@ impl RustPort {
                 }
                 writer.write_char('}')
             }
+            PortedStatement::FunctionCall { name, arguments } => {
+                writer.write_str("let _: () = ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_str(");")
+            }
         }
     }
 
@@ -1893,6 +1904,13 @@ impl RustPort {
                 Self::write_expression_u16(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU16::BinaryXor { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") ^ (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU16::ShiftLeft { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(left, writer)?;
@@ -1985,6 +2003,13 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") | (")?;
+                Self::write_expression_u32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::BinaryXor { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(left, writer)?;
+                writer.write_str(") ^ (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
@@ -2272,6 +2297,13 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") | (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU64::BinaryXor { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") ^ (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }

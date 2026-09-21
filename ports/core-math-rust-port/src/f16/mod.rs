@@ -64,6 +64,8 @@ mod log2;
 pub use log2::cr_log2f16;
 mod log2p1;
 pub use log2p1::cr_log2p1f16;
+mod pow;
+pub use pow::cr_powf16;
 mod rsqrt;
 pub use rsqrt::cr_rsqrtf16;
 mod sin;

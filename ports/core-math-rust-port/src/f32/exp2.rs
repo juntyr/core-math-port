@@ -155,9 +155,10 @@ pub fn cr_exp2f(x: f32) -> f32 {
     u = (x) + (196608_f32);
     let mut sv: f64 = 0.0;
     sv = (tb)[((f32::to_bits(u)) & (63_u32)) as usize];
-    sv += f64::from_bits(
+    sv = f64::from_bits(u64::wrapping_add(
+        f64::to_bits(sv),
         (u64::from((f32::to_bits(u)) >> (i32::cast_unsigned(6_i32)))) << ((52_i32) as u64),
-    );
+    ));
     let b: &[f64; 4] = &[
         1_f64,
         0.6931471805202393_f64,
