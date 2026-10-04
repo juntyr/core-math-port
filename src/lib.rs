@@ -84,6 +84,7 @@ pub enum ConstantExpression {
     I64(i64),
     U128(u128),
     TableU16(ndarray::Array<u16, IxDyn>),
+    TableU32(ndarray::Array<u32, IxDyn>),
     TableI32(ndarray::Array<i32, IxDyn>),
     TableU64(ndarray::Array<u64, IxDyn>),
     TableF16(ndarray::Array<f16, IxDyn>),
@@ -833,6 +834,15 @@ impl ConstantExpression {
                 constants.insert(String::from(varname), Self::TableU16(array));
                 Some(())
             }
+            TypeSpecifier::TypedefName(Node {
+                node: Identifier { name },
+                ..
+            }) if name == "uint32_t" => {
+                let mut array = ndarray::Array::from_elem(shape, 0);
+                Self::parse_table_u32_initializer(array.view_mut(), initializers.as_slice())?;
+                constants.insert(String::from(varname), Self::TableU32(array));
+                Some(())
+            }
             TypeSpecifier::Int => {
                 let mut array = ndarray::Array::from_elem(shape, 0);
                 Self::parse_table_i32_initializer(array.view_mut(), initializers.as_slice())?;
@@ -1007,6 +1017,76 @@ impl ConstantExpression {
                     ..
                 } => {
                     Self::parse_table_u16_initializer(array, initializers)?;
+                }
+            }
+        }
+
+        Some(())
+    }
+
+    fn parse_scalar_u32_initializer(initializer: &Node<Initializer>) -> Option<u32> {
+        let Node {
+            node: Initializer::Expression(expr),
+            ..
+        } = initializer
+        else {
+            return None;
+        };
+
+        let variables = VecMap::new();
+        let functions = VecMap::new();
+
+        let expr = ExpressionU32::parse(expr, &variables, &functions)?;
+
+        let ExpressionU32::Constant(value) = expr.constant_fold() else {
+            return None;
+        };
+
+        Some(value)
+    }
+
+    fn parse_table_u32_initializer<'a>(
+        mut array: ArrayViewMut<'a, u32, IxDyn>,
+        initializers: &[Node<InitializerListItem>],
+    ) -> Option<()> {
+        let len = array.shape().first().copied()?;
+
+        if initializers.len() > len {
+            return None;
+        }
+
+        for (
+            array,
+            Node {
+                node:
+                    InitializerListItem {
+                        designation,
+                        initializer,
+                    },
+                ..
+            },
+        ) in array.axis_iter_mut(Axis(0)).zip(initializers)
+        {
+            if !designation.is_empty() {
+                return None;
+            }
+
+            match &**initializer {
+                Node {
+                    node: Initializer::Expression(_),
+                    ..
+                } => {
+                    let Ok(scalar) = array.into_shape_with_order(()) else {
+                        return None;
+                    };
+
+                    *scalar.into_scalar() = Self::parse_scalar_u32_initializer(initializer)?;
+                }
+                Node {
+                    node: Initializer::List(initializers),
+                    ..
+                } => {
+                    Self::parse_table_u32_initializer(array, initializers)?;
                 }
             }
         }
@@ -1716,6 +1796,16 @@ impl Function {
             ] => ty,
             [
                 Node {
+                    node: DeclarationSpecifier::Extension(extensions),
+                    ..
+                },
+                Node {
+                    node: DeclarationSpecifier::TypeSpecifier(ty),
+                    ..
+                },
+            ]
+            | [
+                Node {
                     node:
                         DeclarationSpecifier::StorageClass(Node {
                             node: StorageClassSpecifier::Static,
@@ -1827,6 +1917,25 @@ impl Function {
                         ..
                     },
                 ] if declarator.is_none() && extensions.is_empty() => continue,
+                [
+                    Node {
+                        node: DeclarationSpecifier::Extension(extensions),
+                        ..
+                    },
+                    Node {
+                        node: DeclarationSpecifier::TypeSpecifier(ty),
+                        ..
+                    },
+                ] if matches!(extensions.as_slice(), [Node {
+                    node: Extension::Attribute(Attribute { name: Node {
+                        node: name,
+                        ..
+                    }, arguments }),
+                    ..
+                }] if name == "unused" && arguments.is_empty()) =>
+                {
+                    (ty, false)
+                }
                 [
                     Node {
                         node: DeclarationSpecifier::TypeSpecifier(ty),
@@ -1964,6 +2073,9 @@ impl Function {
                 ConstantExpression::TableU16(table) => Type::ArrayU16 {
                     shape: TableShapeVec::Array(Vec::from(table.shape())),
                 },
+                ConstantExpression::TableU32(table) => Type::ArrayU32 {
+                    shape: TableShapeVec::Array(Vec::from(table.shape())),
+                },
                 ConstantExpression::TableI32(table) => Type::ArrayI32 {
                     shape: TableShapeVec::Array(Vec::from(table.shape())),
                 },
@@ -2068,6 +2180,7 @@ pub enum Type {
     I64,
     U128,
     ArrayU16 { shape: TableShapeVec },
+    ArrayU32 { shape: TableShapeVec },
     ArrayI32 { shape: TableShapeVec },
     ArrayU64 { shape: TableShapeVec },
     ArrayF16 { shape: TableShapeVec },
@@ -2192,6 +2305,7 @@ impl TypedExpression for ExpressionF16 {
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -2307,13 +2421,14 @@ impl TypedExpression for ExpressionF32 {
             AnyExpression::F16(expr) => Some(Self::F32FromF16(Box::new(expr))),
             AnyExpression::F32(expr) => Some(expr),
             AnyExpression::F64(expr) => Some(Self::F64AsF32(Box::new(expr))),
+            AnyExpression::U32(expr) => Some(Self::U32AsF32(Box::new(expr))),
             AnyExpression::I32(expr) => Some(Self::I32AsF32(Box::new(expr))),
             AnyExpression::U16(_)
-            | AnyExpression::U32(_)
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -2337,6 +2452,10 @@ impl TypedExpression for ExpressionF32 {
             Self::F64AsF32(expr) => match expr.constant_fold() {
                 ExpressionF64::Constant(value) => Self::Constant(value as f32),
                 expr => Self::F64AsF32(Box::new(expr)),
+            },
+            Self::U32AsF32(expr) => match expr.constant_fold() {
+                ExpressionU32::Constant(value) => Self::Constant(value as f32),
+                expr => Self::U32AsF32(Box::new(expr)),
             },
             Self::I32AsF32(expr) => match expr.constant_fold() {
                 ExpressionI32::Constant(value) => Self::Constant(value as f32),
@@ -2452,6 +2571,10 @@ impl TypedExpression for ExpressionF32 {
                 Self::Constant(value) => Self::Constant(value.floor()),
                 expr => Self::Floor(Box::new(expr)),
             },
+            Self::RoundTiesAwayFromZero(expr) => match expr.constant_fold() {
+                Self::Constant(value) => Self::Constant(value.round()),
+                expr => Self::RoundTiesAwayFromZero(Box::new(expr)),
+            },
             Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
                 (ExpressionTableF32::Constant(array), ExpressionUsize::Constant(index)) => {
                     match array.index_axis(Axis(0), index).into_shape_with_order(()) {
@@ -2496,6 +2619,7 @@ impl TypedExpression for ExpressionF64 {
             | AnyExpression::U32(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -2673,6 +2797,7 @@ impl TypedExpression for ExpressionU16 {
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -2790,6 +2915,7 @@ impl TypedExpression for ExpressionU32 {
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -2925,6 +3051,21 @@ impl TypedExpression for ExpressionU32 {
                     r#else: Box::new(r#else.constant_fold()),
                 },
             },
+            Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
+                (ExpressionTableU32::Constant(array), ExpressionUsize::Constant(index)) => {
+                    match array.index_axis(Axis(0), index).into_shape_with_order(()) {
+                        Ok(array) => Self::Constant(*array.into_scalar()),
+                        Err(_) => Self::Index {
+                            table: Box::new(ExpressionTableU32::Constant(array)),
+                            index: Box::new(ExpressionUsize::Constant(index)),
+                        },
+                    }
+                }
+                (table, index) => Self::Index {
+                    table: Box::new(table),
+                    index: Box::new(index),
+                },
+            },
             Self::FunctionCall { name, arguments } => Self::FunctionCall {
                 name,
                 arguments: arguments
@@ -2939,6 +3080,10 @@ impl TypedExpression for ExpressionU32 {
             Self::CountTrailingZerosU32(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(value.trailing_zeros()),
                 expr => Self::CountTrailingZerosU32(Box::new(expr)),
+            },
+            Self::CountTrailingZerosU64(expr) => match expr.constant_fold() {
+                ExpressionU64::Constant(value) => Self::Constant(value.trailing_zeros()),
+                expr => Self::CountTrailingZerosU64(Box::new(expr)),
             },
         }
     }
@@ -2962,6 +3107,7 @@ impl TypedExpression for ExpressionI32 {
             AnyExpression::F16(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -3067,6 +3213,13 @@ impl TypedExpression for ExpressionI32 {
                     right: Box::new(right),
                 },
             },
+            Self::Multiply { left, right } => match (left.constant_fold(), right.constant_fold()) {
+                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left * right),
+                (left, right) => Self::Multiply {
+                    left: Box::new(left),
+                    right: Box::new(right),
+                },
+            },
             Self::Divide { left, right } => match (left.constant_fold(), right.constant_fold()) {
                 (Self::Constant(left), Self::Constant(right)) => Self::Constant(left / right),
                 (left, right) => Self::Divide {
@@ -3084,6 +3237,24 @@ impl TypedExpression for ExpressionI32 {
             Self::Negate(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(-value),
                 expr => Self::Negate(Box::new(expr)),
+            },
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => match condition.constant_fold() {
+                ExpressionBool::Constant(condition) => {
+                    if condition {
+                        then.constant_fold()
+                    } else {
+                        r#else.constant_fold()
+                    }
+                }
+                condition => Self::Conditional {
+                    condition: Box::new(condition),
+                    then: Box::new(then.constant_fold()),
+                    r#else: Box::new(r#else.constant_fold()),
+                },
             },
             Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
                 (ExpressionTableI32::Constant(array), ExpressionUsize::Constant(index)) => {
@@ -3118,17 +3289,18 @@ impl TypedExpression for ExpressionU64 {
         functions: &VecMap<String, Function>,
     ) -> Option<Self> {
         match AnyExpression::parse(node, variables, functions)? {
+            AnyExpression::Bool(expr) => Some(Self::U64FromBool(Box::new(expr))),
             AnyExpression::U32(expr) => Some(Self::U64FromU32(Box::new(expr))),
             AnyExpression::I32(expr) => Some(Self::I32AsU64(Box::new(expr))),
             AnyExpression::U64(expr) => Some(expr),
             AnyExpression::I64(expr) => Some(Self::I64AsU64(Box::new(expr))),
             AnyExpression::U128(expr) => Some(Self::U128AsU64(Box::new(expr))),
-            AnyExpression::Bool(_)
-            | AnyExpression::F16(_)
+            AnyExpression::F16(_)
             | AnyExpression::F32(_)
             | AnyExpression::F64(_)
             | AnyExpression::U16(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -3152,6 +3324,10 @@ impl TypedExpression for ExpressionU64 {
             Self::I64AsU64(expr) => match expr.constant_fold() {
                 ExpressionI64::Constant(value) => Self::Constant(value as u64),
                 expr => Self::I64AsU64(Box::new(expr)),
+            },
+            Self::U64FromBool(expr) => match expr.constant_fold() {
+                ExpressionBool::Constant(value) => Self::Constant(u64::from(value)),
+                expr => Self::U64FromBool(Box::new(expr)),
             },
             Self::U64FromU32(expr) => match expr.constant_fold() {
                 ExpressionU32::Constant(value) => Self::Constant(u64::from(value)),
@@ -3272,6 +3448,7 @@ impl TypedExpression for ExpressionI64 {
             | AnyExpression::U16(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -3360,6 +3537,13 @@ impl TypedExpression for ExpressionI64 {
                     right: Box::new(right),
                 },
             },
+            Self::Multiply { left, right } => match (left.constant_fold(), right.constant_fold()) {
+                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left * right),
+                (left, right) => Self::Multiply {
+                    left: Box::new(left),
+                    right: Box::new(right),
+                },
+            },
             Self::Negate(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(-value),
                 expr => Self::Negate(Box::new(expr)),
@@ -3393,6 +3577,7 @@ impl TypedExpression for ExpressionU128 {
             | AnyExpression::U32(_)
             | AnyExpression::I64(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -3585,6 +3770,34 @@ impl TypedExpression for ExpressionTableU16 {
     ) -> Option<Self> {
         match AnyExpression::parse(node, variables, functions)? {
             AnyExpression::TableU16(expr) => Some(expr),
+            _ => None,
+        }
+    }
+
+    fn constant_fold(self) -> Self {
+        match self {
+            Self::Constant(_) | Self::Identifier { .. } => self,
+            Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
+                (Self::Constant(array), ExpressionUsize::Constant(index)) => {
+                    Self::Constant(array.index_axis_move(Axis(0), index))
+                }
+                (table, index) => Self::Index {
+                    table: Box::new(table),
+                    index: Box::new(index),
+                },
+            },
+        }
+    }
+}
+
+impl TypedExpression for ExpressionTableU32 {
+    fn parse(
+        node: &Node<Expression>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        match AnyExpression::parse(node, variables, functions)? {
+            AnyExpression::TableU32(expr) => Some(expr),
             _ => None,
         }
     }
@@ -3827,98 +4040,128 @@ impl<T: TypedExpression> PortedStatement<T> {
                         },
                     ..
                 } => {
-                    statements.push(Self::VariableAssignment(
+                    let (name, expr, out) =
                         match VariableAssignment::parse(lhs, rhs, variables, functions)? {
-                            VariableAssignment::Normal { name, expr } => {
-                                VariableAssignment::Normal {
-                                    name: name.clone(),
-                                    expr: match *expr {
-                                        AnyExpression::F16(ExpressionF16::F16FromBits(_)) => {
-                                            return None;
-                                        }
-                                        AnyExpression::F16(expr) => {
-                                            Box::new(AnyExpression::F16(ExpressionF16::Add {
-                                                left: Box::new(ExpressionF16::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::F32(ExpressionF32::F32FromBits(expr)) => {
-                                            Box::new(AnyExpression::F32(
-                                                ExpressionF32::F32FromBits(Box::new(
-                                                    ExpressionU32::Add {
-                                                        left: Box::new(ExpressionU32::F32ToBits(
-                                                            Box::new(ExpressionF32::Identifier(
-                                                                name,
-                                                            )),
-                                                        )),
-                                                        right: expr,
-                                                    },
-                                                )),
-                                            ))
-                                        }
-                                        AnyExpression::F32(expr) => {
-                                            Box::new(AnyExpression::F32(ExpressionF32::Add {
-                                                left: Box::new(ExpressionF32::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::F64(ExpressionF64::F64FromBits(expr)) => {
-                                            Box::new(AnyExpression::F64(
-                                                ExpressionF64::F64FromBits(Box::new(
-                                                    ExpressionU64::Add {
-                                                        left: Box::new(ExpressionU64::F64ToBits(
-                                                            Box::new(ExpressionF64::Identifier(
-                                                                name,
-                                                            )),
-                                                        )),
-                                                        right: expr,
-                                                    },
-                                                )),
-                                            ))
-                                        }
-                                        AnyExpression::F64(expr) => {
-                                            Box::new(AnyExpression::F64(ExpressionF64::Add {
-                                                left: Box::new(ExpressionF64::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::U32(expr) => {
-                                            Box::new(AnyExpression::U32(ExpressionU32::Add {
-                                                left: Box::new(ExpressionU32::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::I32(expr) => {
-                                            Box::new(AnyExpression::I32(ExpressionI32::Add {
-                                                left: Box::new(ExpressionI32::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::U64(expr) => {
-                                            Box::new(AnyExpression::U64(ExpressionU64::Add {
-                                                left: Box::new(ExpressionU64::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::I64(expr) => {
-                                            Box::new(AnyExpression::I64(ExpressionI64::Add {
-                                                left: Box::new(ExpressionI64::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::U128(expr) => {
-                                            Box::new(AnyExpression::U128(ExpressionU128::Add {
-                                                left: Box::new(ExpressionU128::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        _ => return None,
-                                    },
-                                }
-                            }
-                            VariableAssignment::Out { .. } => return None,
-                        },
-                    ));
+                            VariableAssignment::Normal { name, expr } => (name, expr, false),
+                            VariableAssignment::Out { name, expr } => (name, expr, true),
+                        };
+
+                    let expr = match *expr {
+                        AnyExpression::F16(ExpressionF16::F16FromBits(_)) => {
+                            return None;
+                        }
+                        AnyExpression::F16(expr) => {
+                            Box::new(AnyExpression::F16(ExpressionF16::Add {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionF16::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::F32(ExpressionF32::F32FromBits(expr)) => {
+                            Box::new(AnyExpression::F32(ExpressionF32::F32FromBits(Box::new(
+                                ExpressionU32::Add {
+                                    left: Box::new(ExpressionU32::F32ToBits(Box::new(if out {
+                                        return None;
+                                    } else {
+                                        ExpressionF32::Identifier(name.clone())
+                                    }))),
+                                    right: expr,
+                                },
+                            ))))
+                        }
+                        AnyExpression::F32(expr) => {
+                            Box::new(AnyExpression::F32(ExpressionF32::Add {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionF32::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::F64(ExpressionF64::F64FromBits(expr)) => {
+                            Box::new(AnyExpression::F64(ExpressionF64::F64FromBits(Box::new(
+                                ExpressionU64::Add {
+                                    left: Box::new(ExpressionU64::F64ToBits(Box::new(if out {
+                                        ExpressionF64::Deref(name.clone())
+                                    } else {
+                                        ExpressionF64::Identifier(name.clone())
+                                    }))),
+                                    right: expr,
+                                },
+                            ))))
+                        }
+                        AnyExpression::F64(expr) => {
+                            Box::new(AnyExpression::F64(ExpressionF64::Add {
+                                left: Box::new(if out {
+                                    ExpressionF64::Deref(name.clone())
+                                } else {
+                                    ExpressionF64::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::U32(expr) => {
+                            Box::new(AnyExpression::U32(ExpressionU32::Add {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionU32::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::I32(expr) => {
+                            Box::new(AnyExpression::I32(ExpressionI32::Add {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionI32::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::U64(expr) => {
+                            Box::new(AnyExpression::U64(ExpressionU64::Add {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionU64::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::I64(expr) => {
+                            Box::new(AnyExpression::I64(ExpressionI64::Add {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionI64::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::U128(expr) => {
+                            Box::new(AnyExpression::U128(ExpressionU128::Add {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionU128::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        _ => return None,
+                    };
+
+                    statements.push(Self::VariableAssignment(if out {
+                        VariableAssignment::Out { name, expr }
+                    } else {
+                        VariableAssignment::Normal { name, expr }
+                    }));
                     Some(())
                 }
                 Node {
@@ -4035,52 +4278,110 @@ impl<T: TypedExpression> PortedStatement<T> {
                         },
                     ..
                 } => {
-                    statements.push(Self::VariableAssignment(
+                    let (name, expr, out) =
                         match VariableAssignment::parse(lhs, rhs, variables, functions)? {
-                            VariableAssignment::Normal { name, expr } => {
-                                VariableAssignment::Normal {
-                                    name: name.clone(),
-                                    expr: match *expr {
-                                        AnyExpression::F16(ExpressionF16::F16FromBits(_)) => {
-                                            return None;
-                                        }
-                                        AnyExpression::F16(expr) => {
-                                            Box::new(AnyExpression::F16(ExpressionF16::Multiply {
-                                                left: Box::new(ExpressionF16::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::F32(ExpressionF32::F32FromBits(_)) => {
-                                            return None;
-                                        }
-                                        AnyExpression::F32(expr) => {
-                                            Box::new(AnyExpression::F32(ExpressionF32::Multiply {
-                                                left: Box::new(ExpressionF32::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::F64(ExpressionF64::F64FromBits(_)) => {
-                                            return None;
-                                        }
-                                        AnyExpression::F64(expr) => {
-                                            Box::new(AnyExpression::F64(ExpressionF64::Multiply {
-                                                left: Box::new(ExpressionF64::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        AnyExpression::U32(expr) => {
-                                            Box::new(AnyExpression::U32(ExpressionU32::Multiply {
-                                                left: Box::new(ExpressionU32::Identifier(name)),
-                                                right: Box::new(expr),
-                                            }))
-                                        }
-                                        _ => return None,
-                                    },
-                                }
-                            }
-                            VariableAssignment::Out { .. } => return None,
-                        },
-                    ));
+                            VariableAssignment::Normal { name, expr } => (name, expr, false),
+                            VariableAssignment::Out { name, expr } => (name, expr, true),
+                        };
+
+                    let expr = match *expr {
+                        AnyExpression::F16(ExpressionF16::F16FromBits(_)) => {
+                            return None;
+                        }
+                        AnyExpression::F16(expr) => {
+                            Box::new(AnyExpression::F16(ExpressionF16::Multiply {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionF16::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::F32(ExpressionF32::F32FromBits(_)) => {
+                            return None;
+                        }
+                        AnyExpression::F32(expr) => {
+                            Box::new(AnyExpression::F32(ExpressionF32::Multiply {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionF32::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::F64(ExpressionF64::F64FromBits(_)) => {
+                            return None;
+                        }
+                        AnyExpression::F64(expr) => {
+                            Box::new(AnyExpression::F64(ExpressionF64::Multiply {
+                                left: Box::new(if out {
+                                    ExpressionF64::Deref(name.clone())
+                                } else {
+                                    ExpressionF64::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::U32(expr) => {
+                            Box::new(AnyExpression::U32(ExpressionU32::Multiply {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionU32::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::I32(expr) => {
+                            Box::new(AnyExpression::I32(ExpressionI32::Multiply {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionI32::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::U64(expr) => {
+                            Box::new(AnyExpression::U64(ExpressionU64::Multiply {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionU64::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::I64(expr) => {
+                            Box::new(AnyExpression::I64(ExpressionI64::Multiply {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionI64::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        AnyExpression::U128(expr) => {
+                            Box::new(AnyExpression::U128(ExpressionU128::Multiply {
+                                left: Box::new(if out {
+                                    return None;
+                                } else {
+                                    ExpressionU128::Identifier(name.clone())
+                                }),
+                                right: Box::new(expr),
+                            }))
+                        }
+                        _ => return None,
+                    };
+
+                    statements.push(Self::VariableAssignment(if out {
+                        VariableAssignment::Out { name, expr }
+                    } else {
+                        VariableAssignment::Normal { name, expr }
+                    }));
                     Some(())
                 }
                 Node {
@@ -4164,6 +4465,100 @@ impl<T: TypedExpression> PortedStatement<T> {
                                         }
                                         AnyExpression::I64(expr) => {
                                             Box::new(AnyExpression::I64(ExpressionI64::BinaryAnd {
+                                                left: Box::new(ExpressionI64::Identifier(name)),
+                                                right: Box::new(expr),
+                                            }))
+                                        }
+                                        _ => return None,
+                                    },
+                                }
+                            }
+                            VariableAssignment::Out { .. } => return None,
+                        },
+                    ));
+                    Some(())
+                }
+                Node {
+                    node:
+                        BinaryOperatorExpression {
+                            operator:
+                                Node {
+                                    node: BinaryOperator::AssignBitwiseOr,
+                                    ..
+                                },
+                            lhs,
+                            rhs,
+                        },
+                    ..
+                } => {
+                    statements.push(Self::VariableAssignment(
+                        match VariableAssignment::parse(lhs, rhs, variables, functions)? {
+                            VariableAssignment::Normal { name, expr } => {
+                                VariableAssignment::Normal {
+                                    name: name.clone(),
+                                    expr: match *expr {
+                                        AnyExpression::F16(ExpressionF16::F16FromBits(expr)) => {
+                                            Box::new(AnyExpression::F16(
+                                                ExpressionF16::F16FromBits(Box::new(
+                                                    ExpressionU16::BinaryOr {
+                                                        left: Box::new(ExpressionU16::F16ToBits(
+                                                            Box::new(ExpressionF16::Identifier(
+                                                                name,
+                                                            )),
+                                                        )),
+                                                        right: expr,
+                                                    },
+                                                )),
+                                            ))
+                                        }
+                                        AnyExpression::F32(ExpressionF32::F32FromBits(expr)) => {
+                                            Box::new(AnyExpression::F32(
+                                                ExpressionF32::F32FromBits(Box::new(
+                                                    ExpressionU32::BinaryOr {
+                                                        left: Box::new(ExpressionU32::F32ToBits(
+                                                            Box::new(ExpressionF32::Identifier(
+                                                                name,
+                                                            )),
+                                                        )),
+                                                        right: expr,
+                                                    },
+                                                )),
+                                            ))
+                                        }
+                                        AnyExpression::F64(ExpressionF64::F64FromBits(expr)) => {
+                                            Box::new(AnyExpression::F64(
+                                                ExpressionF64::F64FromBits(Box::new(
+                                                    ExpressionU64::BinaryOr {
+                                                        left: Box::new(ExpressionU64::F64ToBits(
+                                                            Box::new(ExpressionF64::Identifier(
+                                                                name,
+                                                            )),
+                                                        )),
+                                                        right: expr,
+                                                    },
+                                                )),
+                                            ))
+                                        }
+                                        AnyExpression::U32(expr) => {
+                                            Box::new(AnyExpression::U32(ExpressionU32::BinaryOr {
+                                                left: Box::new(ExpressionU32::Identifier(name)),
+                                                right: Box::new(expr),
+                                            }))
+                                        }
+                                        AnyExpression::I32(expr) => {
+                                            Box::new(AnyExpression::I32(ExpressionI32::BinaryOr {
+                                                left: Box::new(ExpressionI32::Identifier(name)),
+                                                right: Box::new(expr),
+                                            }))
+                                        }
+                                        AnyExpression::U64(expr) => {
+                                            Box::new(AnyExpression::U64(ExpressionU64::BinaryOr {
+                                                left: Box::new(ExpressionU64::Identifier(name)),
+                                                right: Box::new(expr),
+                                            }))
+                                        }
+                                        AnyExpression::I64(expr) => {
+                                            Box::new(AnyExpression::I64(ExpressionI64::BinaryOr {
                                                 left: Box::new(ExpressionI64::Identifier(name)),
                                                 right: Box::new(expr),
                                             }))
@@ -4786,6 +5181,7 @@ pub enum VariableDeclaration {
     I64 { name: String },
     U128 { name: String },
     TableU16 { name: String, shape: TableShapeVec },
+    TableU32 { name: String, shape: TableShapeVec },
     TableI32 { name: String, shape: TableShapeVec },
     TableU64 { name: String, shape: TableShapeVec },
     TableF16 { name: String, shape: TableShapeVec },
@@ -4882,6 +5278,19 @@ impl VariableAssignment {
                             Some(VariableAssignment::Normal {
                                 name: String::from(name),
                                 expr: Box::new(AnyExpression::TableU16(table.constant_fold())),
+                            })
+                        }
+                        _ => None,
+                    }
+                }
+                Type::ArrayU32 { shape } => {
+                    match AnyExpression::parse(rhs, variables, functions)? {
+                        AnyExpression::TableU32(table)
+                            if table.shape().is_compatible(shape.as_ref()) =>
+                        {
+                            Some(VariableAssignment::Normal {
+                                name: String::from(name),
+                                expr: Box::new(AnyExpression::TableU32(table.constant_fold())),
                             })
                         }
                         _ => None,
@@ -5128,6 +5537,7 @@ pub enum AnyExpression {
     I64(ExpressionI64),
     U128(ExpressionU128),
     TableU16(ExpressionTableU16),
+    TableU32(ExpressionTableU32),
     TableI32(ExpressionTableI32),
     TableU64(ExpressionTableU64),
     TableF16(ExpressionTableF16),
@@ -5153,6 +5563,7 @@ impl AnyExpression {
             Self::TableF32(expr) => Self::TableF32(expr.constant_fold()),
             Self::TableF64(expr) => Self::TableF64(expr.constant_fold()),
             Self::TableU16(expr) => Self::TableU16(expr.constant_fold()),
+            Self::TableU32(expr) => Self::TableU32(expr.constant_fold()),
             Self::TableI32(expr) => Self::TableI32(expr.constant_fold()),
             Self::TableU64(expr) => Self::TableU64(expr.constant_fold()),
             Self::FloatingException(expr) => Self::FloatingException(expr.constant_fold()),
@@ -5558,6 +5969,10 @@ impl AnyExpression {
                 name: String::from(name),
                 shape: shape.clone(),
             })),
+            Type::ArrayU32 { shape } => Some(Self::TableU32(ExpressionTableU32::Identifier {
+                name: String::from(name),
+                shape: shape.clone(),
+            })),
             Type::ArrayI32 { shape } => Some(Self::TableI32(ExpressionTableI32::Identifier {
                 name: String::from(name),
                 shape: shape.clone(),
@@ -5632,6 +6047,11 @@ impl AnyExpression {
                 r#else: Box::new(r#else),
             })),
             (Self::U32(then), Self::U32(r#else)) => Some(Self::U32(ExpressionU32::Conditional {
+                condition: Box::new(condition),
+                then: Box::new(then),
+                r#else: Box::new(r#else),
+            })),
+            (Self::I32(then), Self::I32(r#else)) => Some(Self::I32(ExpressionI32::Conditional {
                 condition: Box::new(condition),
                 then: Box::new(then),
                 r#else: Box::new(r#else),
@@ -6017,6 +6437,10 @@ impl AnyExpression {
                 left: Box::new(ExpressionF32::I32AsF32(Box::new(lhs))),
                 right: Box::new(rhs),
             })),
+            (Self::F32(lhs), Self::I32(rhs)) => Some(Self::F32(ExpressionF32::Multiply {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF32::I32AsF32(Box::new(rhs))),
+            })),
             (Self::I32(lhs), Self::F64(rhs)) => Some(Self::F64(ExpressionF64::Multiply {
                 left: Box::new(ExpressionF64::F64FromI32(Box::new(lhs))),
                 right: Box::new(rhs),
@@ -6049,12 +6473,28 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU32::I32AsU32(Box::new(rhs))),
             })),
+            (Self::I32(lhs), Self::I32(rhs)) => Some(Self::I32(ExpressionI32::Multiply {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            })),
+            (Self::U64(lhs), Self::U32(rhs)) => Some(Self::U64(ExpressionU64::Multiply {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::U64FromU32(Box::new(rhs))),
+            })),
             (Self::U64(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::Multiply {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
             (Self::I64(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::Multiply {
                 left: Box::new(ExpressionU64::I64AsU64(Box::new(lhs))),
+                right: Box::new(rhs),
+            })),
+            (Self::I64(lhs), Self::I32(rhs)) => Some(Self::I64(ExpressionI64::Multiply {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionI64::I64FromI32(Box::new(rhs))),
+            })),
+            (Self::I64(lhs), Self::I64(rhs)) => Some(Self::I64(ExpressionI64::Multiply {
+                left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
             (Self::I64(lhs), Self::F64(rhs)) => Some(Self::F64(ExpressionF64::Multiply {
@@ -6099,6 +6539,17 @@ impl AnyExpression {
                     index: Box::new(index),
                 })),
                 _ => Some(Self::TableU16(ExpressionTableU16::Index {
+                    table: Box::new(table),
+                    index: Box::new(index),
+                })),
+            },
+            Self::TableU32(table) => match table.shape().ndim() {
+                0 => None,
+                1 => Some(Self::U32(ExpressionU32::Index {
+                    table: Box::new(table),
+                    index: Box::new(index),
+                })),
+                _ => Some(Self::TableU32(ExpressionTableU32::Index {
                     table: Box::new(table),
                     index: Box::new(index),
                 })),
@@ -6294,6 +6745,14 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I64AsU64(Box::new(rhs))),
             })),
+            (Self::U64(lhs), Self::Bool(rhs)) => Some(Self::U64(ExpressionU64::Add {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::U64FromBool(Box::new(rhs))),
+            })),
+            (Self::I64(lhs), Self::I32(rhs)) => Some(Self::I64(ExpressionI64::Add {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionI64::I64FromI32(Box::new(rhs))),
+            })),
             (Self::I64(lhs), Self::U32(rhs)) => Some(Self::I64(ExpressionI64::Add {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionI64::I64FromU32(Box::new(rhs))),
@@ -6427,6 +6886,7 @@ impl AnyExpression {
             | Self::U128(_) => Some(expr),
             Self::Bool(_)
             | Self::TableU16(_)
+            | Self::TableU32(_)
             | Self::TableI32(_)
             | Self::TableU64(_)
             | Self::TableF16(_)
@@ -6523,7 +6983,7 @@ impl AnyExpression {
 
         match &**ty {
             Type::F64 => Some(Self::F64(ExpressionF64::Deref(String::from(name)))),
-            _ => return None,
+            _ => None,
         }
     }
 
@@ -6627,6 +7087,13 @@ impl AnyExpression {
                         return None;
                     }
                     AnyExpression::TableU16(expr)
+                }
+                Type::ArrayU32 { shape } => {
+                    let expr = ExpressionTableU32::parse(arg, variables, functions)?;
+                    if !expr.shape().is_compatible(shape.as_ref()) {
+                        return None;
+                    }
+                    AnyExpression::TableU32(expr)
                 }
                 Type::ArrayI32 { shape } => {
                     let expr = ExpressionTableI32::parse(arg, variables, functions)?;
@@ -6775,7 +7242,7 @@ impl AnyExpression {
             "__builtin_expect" => Self::parse_expect_hint(arguments, variables, functions),
             "__builtin_fmaf" => Self::parse_fused_multiply_add_f32(arguments, variables, functions),
             "__builtin_fma" => Self::parse_fused_multiply_add_f64(arguments, variables, functions),
-            "sqrtf" => Self::parse_sqrt_f32(arguments, variables, functions),
+            "sqrtf" | "__builtin_sqrtf" => Self::parse_sqrt_f32(arguments, variables, functions),
             "__builtin_sqrt" => Self::parse_sqrt_f64(arguments, variables, functions),
             "cbrtf" => Self::parse_cbrt_f32(arguments, variables, functions),
             "__builtin_fabsf" => Self::parse_abs_f32(arguments, variables, functions),
@@ -6788,12 +7255,18 @@ impl AnyExpression {
             "__builtin_ctz" => {
                 Self::parse_count_trailing_zeros_u32(arguments, variables, functions)
             }
+            "__builtin_ctzll" => {
+                Self::parse_count_trailing_zeros_u64(arguments, variables, functions)
+            }
             "__builtin_inff" => Self::parse_inf_f32(arguments, variables, functions),
             "__builtin_fminf" => Self::parse_fmin_f32(arguments, variables, functions),
             "__builtin_fmaxf" => Self::parse_fmax_f32(arguments, variables, functions),
             "__builtin_fmax" => Self::parse_fmax_f64(arguments, variables, functions),
             "__builtin_roundeven" => {
                 Self::parse_round_ties_even_f64(arguments, variables, functions)
+            }
+            "__builtin_roundf" => {
+                Self::parse_round_ties_away_from_zero_f32(arguments, variables, functions)
             }
             _ => None,
         }
@@ -6822,6 +7295,7 @@ impl AnyExpression {
             | Self::I64(_)
             | Self::U128(_)
             | Self::TableU16(_)
+            | Self::TableU32(_)
             | Self::TableI32(_)
             | Self::TableU64(_)
             | Self::TableF16(_)
@@ -7022,6 +7496,20 @@ impl AnyExpression {
         ))))
     }
 
+    fn parse_count_trailing_zeros_u64(
+        args: &[Node<Expression>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [x] = args else {
+            return None;
+        };
+        let x = ExpressionU64::parse(x, variables, functions)?;
+        Some(Self::I32(ExpressionI32::U32AsI32(Box::new(
+            ExpressionU32::CountTrailingZerosU64(Box::new(x)),
+        ))))
+    }
+
     fn parse_inf_f32(
         args: &[Node<Expression>],
         _variables: &VecMap<String, Type>,
@@ -7091,6 +7579,18 @@ impl AnyExpression {
         };
         let x = ExpressionF64::parse(x, variables, functions)?;
         Some(Self::F64(ExpressionF64::RoundTiesEven(Box::new(x))))
+    }
+
+    fn parse_round_ties_away_from_zero_f32(
+        args: &[Node<Expression>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [x] = args else {
+            return None;
+        };
+        let x = ExpressionF32::parse(x, variables, functions)?;
+        Some(Self::F32(ExpressionF32::RoundTiesAwayFromZero(Box::new(x))))
     }
 
     fn parse_cast(
@@ -7259,12 +7759,17 @@ pub enum ExpressionU32 {
         then: Box<Self>,
         r#else: Box<Self>,
     },
+    Index {
+        table: Box<ExpressionTableU32>,
+        index: Box<ExpressionUsize>,
+    },
     FunctionCall {
         name: String,
         arguments: Vec<AnyExpression>,
     },
     CountLeadingZerosU32(Box<Self>),
     CountTrailingZerosU32(Box<Self>),
+    CountTrailingZerosU64(Box<ExpressionU64>),
 }
 
 pub enum ExpressionI32 {
@@ -7307,6 +7812,10 @@ pub enum ExpressionI32 {
         right: Box<Self>,
     },
     PreDecrement(String),
+    Multiply {
+        left: Box<Self>,
+        right: Box<Self>,
+    },
     Divide {
         left: Box<Self>,
         right: Box<Self>,
@@ -7316,6 +7825,11 @@ pub enum ExpressionI32 {
         right: Box<Self>,
     },
     Negate(Box<Self>),
+    Conditional {
+        condition: Box<ExpressionBool>,
+        then: Box<Self>,
+        r#else: Box<Self>,
+    },
     Index {
         table: Box<ExpressionTableI32>,
         index: Box<ExpressionUsize>,
@@ -7332,6 +7846,7 @@ pub enum ExpressionU64 {
     F64ToBits(Box<ExpressionF64>),
     I32AsU64(Box<ExpressionI32>),
     I64AsU64(Box<ExpressionI64>),
+    U64FromBool(Box<ExpressionBool>),
     U64FromU32(Box<ExpressionU32>),
     U128AsU64(Box<ExpressionU128>),
     ShiftLeft {
@@ -7413,6 +7928,10 @@ pub enum ExpressionI64 {
         left: Box<Self>,
         right: Box<Self>,
     },
+    Multiply {
+        left: Box<Self>,
+        right: Box<Self>,
+    },
     Negate(Box<Self>),
     FunctionCall {
         name: String,
@@ -7485,6 +8004,7 @@ pub enum ExpressionF32 {
     F32FromBits(Box<ExpressionU32>),
     F32FromF16(Box<ExpressionF16>),
     F64AsF32(Box<ExpressionF64>),
+    U32AsF32(Box<ExpressionU32>),
     I32AsF32(Box<ExpressionI32>),
     Conditional {
         condition: Box<ExpressionBool>,
@@ -7529,6 +8049,7 @@ pub enum ExpressionF32 {
     Cbrt(Box<Self>),
     Abs(Box<Self>),
     Floor(Box<Self>),
+    RoundTiesAwayFromZero(Box<Self>),
     Index {
         table: Box<ExpressionTableF32>,
         index: Box<ExpressionUsize>,
@@ -7651,6 +8172,31 @@ pub enum ExpressionTableU16 {
 }
 
 impl ExpressionTableU16 {
+    fn shape(&self) -> TableShapeRef<'_> {
+        match self {
+            Self::Constant(array) => TableShapeRef::Array(array.shape()),
+            Self::Identifier { shape, .. } => shape.as_ref(),
+            Self::Index { table, .. } => match table.shape() {
+                TableShapeRef::Array(shape) => TableShapeRef::Array(&shape[1..]),
+                TableShapeRef::Slice(shape) => TableShapeRef::Array(shape),
+            },
+        }
+    }
+}
+
+pub enum ExpressionTableU32 {
+    Constant(ndarray::Array<u32, IxDyn>),
+    Identifier {
+        name: String,
+        shape: TableShapeVec,
+    },
+    Index {
+        table: Box<Self>,
+        index: Box<ExpressionUsize>,
+    },
+}
+
+impl ExpressionTableU32 {
     fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
@@ -7988,6 +8534,17 @@ impl TypedExpression for ExpressionBool {
                     }),
                 }
             }
+            Self::GreaterOrEqual(GreaterOrEqual::F64 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionF64::Constant(left), ExpressionF64::Constant(right)) => {
+                        Self::Constant(left >= right)
+                    }
+                    (left, right) => Self::GreaterOrEqual(GreaterOrEqual::F64 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
             Self::GreaterOrEqual(GreaterOrEqual::U16 { left, right }) => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (ExpressionU16::Constant(left), ExpressionU16::Constant(right)) => {
@@ -8016,6 +8573,28 @@ impl TypedExpression for ExpressionBool {
                         Self::Constant(left >= right)
                     }
                     (left, right) => Self::GreaterOrEqual(GreaterOrEqual::I32 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
+            Self::GreaterOrEqual(GreaterOrEqual::U64 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionU64::Constant(left), ExpressionU64::Constant(right)) => {
+                        Self::Constant(left >= right)
+                    }
+                    (left, right) => Self::GreaterOrEqual(GreaterOrEqual::U64 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
+            Self::Less(Less::F16 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionF16::Constant(left), ExpressionF16::Constant(right)) => {
+                        Self::Constant(left < right)
+                    }
+                    (left, right) => Self::Less(Less::F16 {
                         left: Box::new(left),
                         right: Box::new(right),
                     }),
@@ -8219,12 +8798,34 @@ impl TypedExpression for ExpressionBool {
                     }),
                 }
             }
+            Self::NotEqual(NotEqual::F16 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionF16::Constant(left), ExpressionF16::Constant(right)) => {
+                        Self::Constant(left != right)
+                    }
+                    (left, right) => Self::NotEqual(NotEqual::F16 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
             Self::NotEqual(NotEqual::F32 { left, right }) => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (ExpressionF32::Constant(left), ExpressionF32::Constant(right)) => {
                         Self::Constant(left != right)
                     }
                     (left, right) => Self::NotEqual(NotEqual::F32 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
+            Self::NotEqual(NotEqual::F64 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionF64::Constant(left), ExpressionF64::Constant(right)) => {
+                        Self::Constant(left != right)
+                    }
+                    (left, right) => Self::NotEqual(NotEqual::F64 {
                         left: Box::new(left),
                         right: Box::new(right),
                     }),
@@ -8317,6 +8918,7 @@ impl TypedExpression for ExpressionFloatingException {
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
             | AnyExpression::TableF16(_)
@@ -8449,6 +9051,10 @@ pub enum GreaterOrEqual {
         left: Box<ExpressionF32>,
         right: Box<ExpressionF32>,
     },
+    F64 {
+        left: Box<ExpressionF64>,
+        right: Box<ExpressionF64>,
+    },
     U16 {
         left: Box<ExpressionU16>,
         right: Box<ExpressionU16>,
@@ -8460,6 +9066,10 @@ pub enum GreaterOrEqual {
     I32 {
         left: Box<ExpressionI32>,
         right: Box<ExpressionI32>,
+    },
+    U64 {
+        left: Box<ExpressionU64>,
+        right: Box<ExpressionU64>,
     },
 }
 
@@ -8481,6 +9091,22 @@ impl GreaterOrEqual {
             (AnyExpression::F32(lhs), AnyExpression::I32(rhs)) => Some(Self::F32 {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionF32::I32AsF32(Box::new(rhs))),
+            }),
+            (AnyExpression::F32(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
+                left: Box::new(ExpressionF64::F64FromF32(Box::new(lhs))),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::F64(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::F64(lhs), AnyExpression::F32(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF64::F64FromF32(Box::new(rhs))),
+            }),
+            (AnyExpression::F64(lhs), AnyExpression::I32(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF64::F64FromI32(Box::new(rhs))),
             }),
             (AnyExpression::U16(lhs), AnyExpression::U16(rhs)) => Some(Self::U16 {
                 left: Box::new(lhs),
@@ -8510,12 +9136,24 @@ impl GreaterOrEqual {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             }),
+            (AnyExpression::U64(lhs), AnyExpression::I32(rhs)) => Some(Self::U64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::I32AsU64(Box::new(rhs))),
+            }),
+            (AnyExpression::U64(lhs), AnyExpression::U64(rhs)) => Some(Self::U64 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
             _ => None,
         }
     }
 }
 
 pub enum Less {
+    F16 {
+        left: Box<ExpressionF16>,
+        right: Box<ExpressionF16>,
+    },
     F32 {
         left: Box<ExpressionF32>,
         right: Box<ExpressionF32>,
@@ -8553,8 +9191,20 @@ impl Less {
         let rhs = AnyExpression::parse(rhs, variables, functions)?;
 
         match (lhs, rhs) {
+            (AnyExpression::F16(lhs), AnyExpression::F16(rhs)) => Some(Self::F16 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
             (AnyExpression::F32(lhs), AnyExpression::F32(rhs)) => Some(Self::F32 {
                 left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::F32(lhs), AnyExpression::I32(rhs)) => Some(Self::F32 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF32::I32AsF32(Box::new(rhs))),
+            }),
+            (AnyExpression::I32(lhs), AnyExpression::F32(rhs)) => Some(Self::F32 {
+                left: Box::new(ExpressionF32::I32AsF32(Box::new(lhs))),
                 right: Box::new(rhs),
             }),
             (AnyExpression::F64(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
@@ -8654,6 +9304,10 @@ impl LessOrEqual {
         match (lhs, rhs) {
             (AnyExpression::F32(lhs), AnyExpression::F32(rhs)) => Some(Self::F32 {
                 left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::I32(lhs), AnyExpression::F32(rhs)) => Some(Self::F32 {
+                left: Box::new(ExpressionF32::I32AsF32(Box::new(lhs))),
                 right: Box::new(rhs),
             }),
             (AnyExpression::F64(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
@@ -8761,6 +9415,10 @@ impl Equals {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             }),
+            (AnyExpression::F64(lhs), AnyExpression::I32(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF64::F64FromI32(Box::new(rhs))),
+            }),
             (AnyExpression::U16(lhs), AnyExpression::U16(rhs)) => Some(Self::U16 {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
@@ -8803,9 +9461,17 @@ impl Equals {
 }
 
 pub enum NotEqual {
+    F16 {
+        left: Box<ExpressionF16>,
+        right: Box<ExpressionF16>,
+    },
     F32 {
         left: Box<ExpressionF32>,
         right: Box<ExpressionF32>,
+    },
+    F64 {
+        left: Box<ExpressionF64>,
+        right: Box<ExpressionF64>,
     },
     U32 {
         left: Box<ExpressionU32>,
@@ -8832,9 +9498,21 @@ impl NotEqual {
         let rhs = AnyExpression::parse(rhs, variables, functions)?;
 
         match (lhs, rhs) {
+            (AnyExpression::F16(lhs), AnyExpression::F16(rhs)) => Some(Self::F16 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
             (AnyExpression::F32(lhs), AnyExpression::F32(rhs)) => Some(Self::F32 {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
+            }),
+            (AnyExpression::F64(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::F64(lhs), AnyExpression::I32(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF64::F64FromI32(Box::new(rhs))),
             }),
             (AnyExpression::U32(lhs), AnyExpression::U32(rhs)) => Some(Self::U32 {
                 left: Box::new(lhs),
@@ -9019,6 +9697,28 @@ impl VariableDeclaration {
                                 name: varname,
                                 expr: Box::new(AnyExpression::TableU16(
                                     ExpressionTableU16::Constant(array),
+                                )),
+                            },
+                        ));
+                    }
+                    ConstantExpression::TableU32(array) => {
+                        variables.insert(
+                            varname.clone(),
+                            Type::ArrayU32 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
+                        );
+                        statements.push(PortedStatement::VariableDeclaration(
+                            VariableDeclaration::TableU32 {
+                                name: varname.clone(),
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
+                        ));
+                        statements.push(PortedStatement::VariableAssignment(
+                            VariableAssignment::Normal {
+                                name: varname,
+                                expr: Box::new(AnyExpression::TableU32(
+                                    ExpressionTableU32::Constant(array),
                                 )),
                             },
                         ));
@@ -9308,6 +10008,36 @@ impl VariableDeclaration {
                                     },
                                 ));
                             }
+                            AnyExpression::TableU32(expr) => {
+                                let Type::U32 = ty else {
+                                    return None;
+                                };
+
+                                if expr.shape().ndim() != 1 {
+                                    return None;
+                                }
+
+                                variables.insert(
+                                    varname.clone(),
+                                    Type::ArrayU32 {
+                                        shape: expr.shape().into_vec(),
+                                    },
+                                );
+                                statements.push(PortedStatement::VariableDeclaration(
+                                    VariableDeclaration::TableU32 {
+                                        name: varname.clone(),
+                                        shape: expr.shape().into_vec(),
+                                    },
+                                ));
+                                statements.push(PortedStatement::VariableAssignment(
+                                    VariableAssignment::Normal {
+                                        name: varname.clone(),
+                                        expr: Box::new(AnyExpression::TableU32(
+                                            expr.constant_fold(),
+                                        )),
+                                    },
+                                ));
+                            }
                             AnyExpression::TableI32(expr) => {
                                 let Type::I32 = ty else {
                                     return None;
@@ -9512,6 +10242,20 @@ impl VariableDeclaration {
                             );
                             statements.push(PortedStatement::VariableDeclaration(
                                 VariableDeclaration::TableU16 {
+                                    name: varname.clone(),
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
+                            ));
+                        }
+                        Type::U32 => {
+                            variables.insert(
+                                varname.clone(),
+                                Type::ArrayU32 {
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
+                            );
+                            statements.push(PortedStatement::VariableDeclaration(
+                                VariableDeclaration::TableU32 {
                                     name: varname.clone(),
                                     shape: TableShapeVec::Slice(Vec::new()),
                                 },
@@ -9996,6 +10740,7 @@ impl VariableDeclaration {
                         ));
                     }
                     Type::ArrayU16 { .. }
+                    | Type::ArrayU32 { .. }
                     | Type::ArrayI32 { .. }
                     | Type::ArrayU64 { .. }
                     | Type::ArrayF16 { .. }
@@ -10021,6 +10766,7 @@ impl VariableDeclaration {
                             VariableDeclaration::FloatingException { name: varname }
                         }
                         Type::ArrayU16 { .. }
+                        | Type::ArrayU32 { .. }
                         | Type::ArrayI32 { .. }
                         | Type::ArrayU64 { .. }
                         | Type::ArrayF16 { .. }

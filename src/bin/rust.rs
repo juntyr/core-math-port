@@ -85,7 +85,7 @@ fn port_f16(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "compound", // read out pointer return
+            "compound", // while condition post increment expression
         ]
         .contains(&name.as_str())
         {
@@ -109,7 +109,7 @@ fn port_f16(commit: &str) {
         .unwrap();
         RustPort::write(&port, &mut ported).unwrap();
 
-        if ["hypot"].contains(&name.as_str()) {
+        if ["compound", "hypot"].contains(&name.as_str()) {
             writeln!(ported, "\
 #[cfg(test)]
 mod tests {{
@@ -602,6 +602,20 @@ impl RustPort {
                     Self::write_array_u16(array.view(), writer)?;
                     writer.write_str(";\n")?;
                 }
+                ConstantExpression::TableU32(array) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": &")?;
+                    Self::write_type(
+                        &Type::ArrayU32 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str(" = &")?;
+                    Self::write_array_u32(array.view(), writer)?;
+                    writer.write_str(";\n")?;
+                }
                 ConstantExpression::TableI32(array) => {
                     writer.write_str("const ")?;
                     Self::write_identifier(name, writer)?;
@@ -714,6 +728,7 @@ impl RustPort {
                         | Type::ArrayF32 { .. }
                         | Type::ArrayF64 { .. }
                         | Type::ArrayU16 { .. }
+                        | Type::ArrayU32 { .. }
                         | Type::ArrayI32 { .. }
                         | Type::ArrayU64 { .. } = ty
                         {
@@ -921,6 +936,25 @@ impl RustPort {
                 }
                 Ok(())
             }
+            Type::ArrayU32 { shape } => {
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char('[')?;
+                }
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for _ in shape {
+                        writer.write_char('[')?;
+                    }
+                    writer.write_str("u32")?;
+                    for s in shape.iter().rev() {
+                        writer.write_fmt(format_args!("; {s}]"))?;
+                    }
+                }
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char(']')?;
+                }
+                Ok(())
+            }
             Type::ArrayI32 { shape } => {
                 if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
@@ -1040,6 +1074,27 @@ impl RustPort {
                 writer.write_str(", ")?;
             }
             Self::write_array_u16(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
+    fn write_array_u32<'a>(
+        array: ArrayView<'a, u32, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_u32(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_u32(array, writer)?;
         }
         writer.write_char(']')?;
         Ok(())
@@ -1381,6 +1436,18 @@ impl RustPort {
                 )?;
                 writer.write_char(';')
             }
+            VariableDeclaration::TableU32 { name, shape } => {
+                writer.write_str("let mut ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": &")?;
+                Self::write_type(
+                    &Type::ArrayU32 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )?;
+                writer.write_char(';')
+            }
             VariableDeclaration::TableI32 { name, shape } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
@@ -1486,6 +1553,7 @@ impl RustPort {
             AnyExpression::TableF32(expr) => Self::write_expression_table_f32(expr, writer),
             AnyExpression::TableF64(expr) => Self::write_expression_table_f64(expr, writer),
             AnyExpression::TableU16(expr) => Self::write_expression_table_u16(expr, writer),
+            AnyExpression::TableU32(expr) => Self::write_expression_table_u32(expr, writer),
             AnyExpression::TableI32(expr) => Self::write_expression_table_i32(expr, writer),
             AnyExpression::TableU64(expr) => Self::write_expression_table_u64(expr, writer),
             AnyExpression::FloatingException(expr) => {
@@ -1608,6 +1676,11 @@ impl RustPort {
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_str(") as f32")
             }
+            ExpressionF32::U32AsF32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_str(") as f32")
+            }
             ExpressionF32::I32AsF32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(expr, writer)?;
@@ -1712,6 +1785,11 @@ impl RustPort {
             }
             ExpressionF32::Floor(expr) => {
                 writer.write_str("f32::floor(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF32::RoundTiesAwayFromZero(expr) => {
+                writer.write_str("f32::round(")?;
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2097,6 +2175,13 @@ impl RustPort {
                 Self::write_expression_u32(r#else, writer)?;
                 writer.write_str(" }")
             }
+            ExpressionU32::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_u32(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
             ExpressionU32::FunctionCall { name, arguments } => {
                 Self::write_identifier(name, writer)?;
                 writer.write_char('(')?;
@@ -2116,6 +2201,11 @@ impl RustPort {
             ExpressionU32::CountTrailingZerosU32(expr) => {
                 writer.write_str("u32::trailing_zeros(")?;
                 Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::CountTrailingZerosU64(expr) => {
+                writer.write_str("u64::trailing_zeros(")?;
+                Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
         }
@@ -2220,6 +2310,13 @@ impl RustPort {
                 Self::write_identifier(name, writer)?;
                 writer.write_str(" }")
             }
+            ExpressionI32::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i32(left, writer)?;
+                writer.write_str(") * (")?;
+                Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionI32::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
@@ -2238,6 +2335,19 @@ impl RustPort {
                 writer.write_str("-(")?;
                 Self::write_expression_i32(expr, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionI32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_i32(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_i32(r#else, writer)?;
+                writer.write_str(" }")
             }
             ExpressionI32::Index { table, index } => {
                 writer.write_char('(')?;
@@ -2278,6 +2388,11 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
                 writer.write_str(") as u64")
+            }
+            ExpressionU64::U64FromBool(expr) => {
+                writer.write_str("u64::from(")?;
+                Self::write_expression_bool(expr, writer)?;
+                writer.write_char(')')
             }
             ExpressionU64::U64FromU32(expr) => {
                 writer.write_str("u64::from(")?;
@@ -2449,6 +2564,13 @@ impl RustPort {
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionI64::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(" * ")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionI64::Negate(expr) => {
                 writer.write_str("-(")?;
                 Self::write_expression_i64(expr, writer)?;
@@ -2601,6 +2723,13 @@ impl RustPort {
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionBool::GreaterOrEqual(GreaterOrEqual::F64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionBool::GreaterOrEqual(GreaterOrEqual::U16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(left, writer)?;
@@ -2620,6 +2749,20 @@ impl RustPort {
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_i32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(GreaterOrEqual::U64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Less::F16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_f16(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Less(Less::F32 { left, right }) => {
@@ -2748,11 +2891,25 @@ impl RustPort {
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionBool::NotEqual(NotEqual::F16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionBool::NotEqual(NotEqual::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_f32(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::NotEqual(NotEqual::F64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::NotEqual(NotEqual::U32 { left, right }) => {
@@ -2816,6 +2973,26 @@ impl RustPort {
             ExpressionTableU16::Index { table, index } => {
                 writer.write_str("&(")?;
                 Self::write_expression_table_u16(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
+    fn write_expression_table_u32(
+        expr: &ExpressionTableU32,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableU32::Constant(value) => {
+                writer.write_char('&')?;
+                Self::write_array_u32(value.view(), writer)
+            }
+            ExpressionTableU32::Identifier { name, .. } => Self::write_identifier(name, writer),
+            ExpressionTableU32::Index { table, index } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_u32(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
