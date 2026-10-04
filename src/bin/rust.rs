@@ -236,7 +236,7 @@ fn port_f32(commit: &str) {
             "acospi",   // __builtin_nanf
             "asinpi",   // __builtin_nanf
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
-            "compound", // read out pointer return
+            "compound", // while condition post increment expression, printf
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "cospi",    // __builtin_nanf
             "exp10",    // f32 table that parses as i32 table
@@ -351,7 +351,7 @@ fn port_f64(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "acos",    // function declaration before definition
-            "acosh",   // read out pointer return
+            "acosh",   // function declaration before definition
             "acospi",  // int8_t type
             "asin",    // function declaration before definition
             "asinh",   // function declaration before definition
@@ -366,16 +366,16 @@ fn port_f64(commit: &str) {
             "cosh",    // function declaration before definition, sizeof
             "cospi",   // function declaration before definition
             "erf",     // scalar constants
-            "erfc",    // read out pointer return
+            "erfc",    // cold function
             "exp",     // sizeof
             // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp10",   // ^^^
-            "exp10m1", // read out pointer return
+            "exp10m1", // typedef union { double f; uint64_t u; } f64_u;
             // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp2",    // ^^^
-            "exp2m1",  // read out pointer return
+            "exp2m1",  // typedef union { double f; uint64_t u; } f64_u;
             "expm1",   // sizeof
-            "hypot",   // F64 as U64
+            "hypot",   // do while loop
             "lgamma",  // char type
             "log",     // include of local file
             "log10",   // include of local file
@@ -1881,6 +1881,11 @@ impl RustPort {
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionF64::RoundTiesAwayFromZero(expr) => {
+                writer.write_str("f64::round(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionF64::Multiply { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
@@ -2082,6 +2087,11 @@ impl RustPort {
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_str(") as u32")
             }
+            ExpressionU32::F64AsU32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_str(") as u32")
+            }
             ExpressionU32::U64AsU32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
@@ -2196,6 +2206,11 @@ impl RustPort {
             ExpressionU32::CountLeadingZerosU32(expr) => {
                 writer.write_str("u32::leading_zeros(")?;
                 Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::CountLeadingZerosU64(expr) => {
+                writer.write_str("u64::leading_zeros(")?;
+                Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountTrailingZerosU32(expr) => {
@@ -2387,6 +2402,11 @@ impl RustPort {
             ExpressionU64::I64AsU64(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
+                writer.write_str(") as u64")
+            }
+            ExpressionU64::F64AsU64(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_f64(expr, writer)?;
                 writer.write_str(") as u64")
             }
             ExpressionU64::U64FromBool(expr) => {
@@ -2604,6 +2624,13 @@ impl RustPort {
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU128::ShiftLeft { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") << (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU128::ShiftRight { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u128(left, writer)?;
@@ -2716,6 +2743,13 @@ impl RustPort {
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionBool::Greater(Greater::I64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionBool::GreaterOrEqual(GreaterOrEqual::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
@@ -2756,6 +2790,13 @@ impl RustPort {
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(GreaterOrEqual::I64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Less(Less::F16 { left, right }) => {
@@ -2805,6 +2846,13 @@ impl RustPort {
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Less::I64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::LessOrEqual(LessOrEqual::F32 { left, right }) => {
@@ -2891,6 +2939,13 @@ impl RustPort {
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionBool::Equals(Equals::U128 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionBool::NotEqual(NotEqual::F16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
@@ -2931,6 +2986,13 @@ impl RustPort {
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::NotEqual(NotEqual::I64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::LogicalAnd { lhs, rhs } => {
