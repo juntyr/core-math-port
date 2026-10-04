@@ -232,27 +232,30 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acosh",    // fp flags
-            "acospi",   // fp flags
-            "asinpi",   // fp flags
+            "acosh",    // __builtin_nanf
+            "acospi",   // __builtin_nanf
+            "asinpi",   // __builtin_nanf
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
-            "compound", // fexcept_t parser failure
+            "compound", // read out pointer return
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "cospi",    // fp flags
+            "cospi",    // __builtin_nanf
             "exp10",    // f32 table that parses as i32 table
             "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "log10",    // fp flags
-            "log10p1",  // fp flags
+            "log10",    // union{float f; uint32_t u;} st[] = {...};
+            "log10p1",  // union{float f; uint32_t u;} st[] = {...};
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "pow",      // fexcept_t parser failure
-            "rsqrt",    // fp flags
-            "sin",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "sincos", // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
-            "sinh",   // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "sinpi",  // fp flags
-            "tan",    // fp flags
-            "tanpi",  // fp flags
+            "pow",      // function declaration before definition
+            "rsqrt",    // __builtin_nanf
+            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "sin", // ^^^
+            // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
+            "sincos", // ^^^
+            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "sinh",   // ^^^
+            "sinpi",  // __builtin_nanf
+            "tan",    // __builtin_nanf
+            "tanpi",  // __builtin_nanf
             "tgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
         ]
         .contains(&name.as_str())
@@ -347,47 +350,49 @@ fn port_f64(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acos",    // out pointer return
-            "acosh",   // out pointer return
+            "acos",    // function declaration before definition
+            "acosh",   // read out pointer return
             "acospi",  // int8_t type
-            "asin",    // out pointer return
-            "asinh",   // out pointer return
+            "asin",    // function declaration before definition
+            "asinh",   // function declaration before definition
             "asinpi",  // uint8_t type
-            "atan",    // out pointer return
+            "atan",    // cold function
             "atan2",   // include of local file
             "atan2pi", // include of local file
-            "atanh",   // out pointer return
-            "atanpi",  // out pointer return
+            "atanh",   // function declaration before definition
+            "atanpi",  // for loop break
             "cbrt",    // uint8_t type
             "cos",     // typedef union {...} dint64_t;
             "cosh",    // function declaration before definition, sizeof
-            "cospi",   // out pointer return
+            "cospi",   // function declaration before definition
             "erf",     // scalar constants
-            "erfc",    // out pointer return
-            "exp",     // out pointer return
-            "exp10",   // out pointer return
-            "exp10m1", // out pointer return
-            "exp2",    // out pointer return
-            "exp2m1",  // out pointer return
-            "expm1",   // out pointer return
-            "hypot",   // fexcept_t parser failure
-            "lgamma",  // out pointer return
+            "erfc",    // read out pointer return
+            "exp",     // sizeof
+            // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
+            "exp10",   // ^^^
+            "exp10m1", // read out pointer return
+            // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
+            "exp2",    // ^^^
+            "exp2m1",  // read out pointer return
+            "expm1",   // sizeof
+            "hypot",   // F64 as U64
+            "lgamma",  // char type
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
-            "log1p",   // out pointer return
-            "log2",    // out pointer return
+            "log1p",   // function declaration before definition
+            "log2",    // function declaration before definition
             "log2p1",  // include of local file
-            "pow",     // fexcept_t parser failure
+            "pow",     // printf parser failure
             "rsqrt",   // uint8_t type
             "sin",     // typedef union {...} dint64_t;
             "sincos",  // typedef union {...} dint64_t;
-            "sinh",    // out pointer return
-            "sinpi",   // out pointer return
+            "sinh",    // post decrement on float bits
+            "sinpi",   // function declaration before definition
             "tan",     // typedef union {...} dint64_t;
             "tanh",    // function declaration before definition
-            "tanpi",   // out pointer return
-            "tgamma",  // out pointer return
+            "tanpi",   // sizeof
+            "tgamma",  // function declaration before definition
         ]
         .contains(&name.as_str())
         {
@@ -1860,6 +1865,19 @@ impl RustPort {
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
+            }
+            ExpressionF64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_f64(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_f64(r#else, writer)?;
+                writer.write_str(" }")
             }
             ExpressionF64::FunctionCall { name, arguments } => {
                 Self::write_identifier(name, writer)?;

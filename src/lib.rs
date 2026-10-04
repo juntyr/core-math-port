@@ -2626,6 +2626,24 @@ impl TypedExpression for ExpressionF64 {
                     index: Box::new(index),
                 },
             },
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => match condition.constant_fold() {
+                ExpressionBool::Constant(condition) => {
+                    if condition {
+                        then.constant_fold()
+                    } else {
+                        r#else.constant_fold()
+                    }
+                }
+                condition => Self::Conditional {
+                    condition: Box::new(condition),
+                    then: Box::new(then.constant_fold()),
+                    r#else: Box::new(r#else.constant_fold()),
+                },
+            },
             Self::FunctionCall { name, arguments } => Self::FunctionCall {
                 name,
                 arguments: arguments
@@ -4463,6 +4481,7 @@ impl<T: TypedExpression> PortedStatement<T> {
                 match name.as_str() {
                     "fegetexceptflag" if arguments.len() == 2 => return Some(()),
                     "fesetexceptflag" if arguments.len() == 2 => return Some(()),
+                    "feraiseexcept" if arguments.len() == 1 => return Some(()),
                     _ => (),
                 }
                 let function = functions.get(name)?;
@@ -5603,6 +5622,11 @@ impl AnyExpression {
                 r#else: Box::new(ExpressionF32::F32FromF16(Box::new(r#else))),
             })),
             (Self::F32(then), Self::F32(r#else)) => Some(Self::F32(ExpressionF32::Conditional {
+                condition: Box::new(condition),
+                then: Box::new(then),
+                r#else: Box::new(r#else),
+            })),
+            (Self::F64(then), Self::F64(r#else)) => Some(Self::F64(ExpressionF64::Conditional {
                 condition: Box::new(condition),
                 then: Box::new(then),
                 r#else: Box::new(r#else),
@@ -7563,6 +7587,11 @@ pub enum ExpressionF64 {
     Index {
         table: Box<ExpressionTableF64>,
         index: Box<ExpressionUsize>,
+    },
+    Conditional {
+        condition: Box<ExpressionBool>,
+        then: Box<Self>,
+        r#else: Box<Self>,
     },
     FunctionCall {
         name: String,
