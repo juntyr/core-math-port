@@ -742,56 +742,72 @@ impl RustPort {
                     }
                 }
                 Function::F16 { statements, .. } => {
-                    writer.write_str(") -> f16 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::F16, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::F32 { statements, .. } => {
-                    writer.write_str(") -> f32 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::F32, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::F64 { statements, .. } => {
-                    writer.write_str(") -> f64 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::F64, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::U16 { statements, .. } => {
-                    writer.write_str(") -> u16 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::U16, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::U32 { statements, .. } => {
-                    writer.write_str(") -> u32 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::U32, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::I32 { statements, .. } => {
-                    writer.write_str(") -> i32 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::I32, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::U64 { statements, .. } => {
-                    writer.write_str(") -> u64 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::U64, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::I64 { statements, .. } => {
-                    writer.write_str(") -> i64 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::I64, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
@@ -921,7 +937,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("u16")?;
+                    Self::write_type(&Type::U16, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -940,7 +956,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("u32")?;
+                    Self::write_type(&Type::U32, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -959,7 +975,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("i32")?;
+                    Self::write_type(&Type::I32, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -978,7 +994,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("u64")?;
+                    Self::write_type(&Type::U64, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -997,7 +1013,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("f16")?;
+                    Self::write_type(&Type::F16, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -1016,7 +1032,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("f32")?;
+                    Self::write_type(&Type::F32, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -1035,7 +1051,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("f64")?;
+                    Self::write_type(&Type::F64, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }

@@ -46,3 +46,6 @@ tempfile = { workspace = true }
 
 [[bin]]
 name = "rust"
+
+[[bin]]
+name = "numpy"
