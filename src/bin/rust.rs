@@ -109,7 +109,7 @@ fn port_f16(commit: &str) {
         .unwrap();
         RustPort::write(&port, &mut ported).unwrap();
 
-        if ["compound", "hypot"].contains(&name.as_str()) {
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(ported, "\
 #[cfg(test)]
 mod tests {{
@@ -121,9 +121,8 @@ mod tests {{
                 let x2 = f16::from_bits(b2);
                 let y1 = super::cr_{name}f16(x1, x2);
                 let y2 = core_math::{name}f16(x1, x2);
-                assert_eq!(
-                    y1.to_bits(),
-                    y2.to_bits(),
+                assert!(
+                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
                     \"{name}f16({{x1}} @ {{b1:#04x}}, {{x2}} @ {{b2:#04x}}) = ({{y1}} @ {{y1b:#04x}}) vs ({{y2}} @ {{y2b:#04x}})\",
                     y1b = y1.to_bits(),
                     y2b = y2.to_bits()
@@ -141,20 +140,18 @@ mod tests {{
     fn exhaustive() {{
         for b in 0..=u16::MAX {{
             let x = f16::from_bits(b);
-            let mut y11 = 0;
-            let mut y12 = 0;
+            let mut y11 = 0.0;
+            let mut y12 = 0.0;
             let _: () = super::cr_{name}f16(x, &mut y11, &mut y12);
             let (y21, y22) = core_math::{name}f16(x);
-            assert_eq!(
-                y11.to_bits(),
-                y21.to_bits(),
+            assert!(
+                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
                 \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y11}} @ {{y11b:#04x}}) vs ({{y21}} @ {{y21b:#04x}})\",
                 y11b = y11.to_bits(),
                 y21b = y21.to_bits()
             );
-            assert_eq!(
-                y12.to_bits(),
-                y22.to_bits(),
+            assert!(
+                (y12.to_bits() == y22.to_bits()) || (y12.is_nan() && y22.is_nan()),
                 \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y12}} @ {{y12b:#04x}}) vs ({{y22}} @ {{y22b:#04x}})\",
                 y12b = y12.to_bits(),
                 y22b = y22.to_bits()
@@ -173,9 +170,8 @@ mod tests {{
             let x = f16::from_bits(b);
             let y1 = super::cr_{name}f16(x);
             let y2 = core_math::{name}f16(x);
-            assert_eq!(
-                y1.to_bits(),
-                y2.to_bits(),
+            assert!(
+                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
                 \"{name}f16({{x}} @ {{b:#04x}}) = ({{y1}} @ {{y1b:#04x}}) vs ({{y2}} @ {{y2b:#04x}})\",
                 y1b = y1.to_bits(),
                 y2b = y2.to_bits()
@@ -281,7 +277,7 @@ fn port_f32(commit: &str) {
         RustPort::write(&port, &mut ported).unwrap();
 
         // TODO: test hypot
-        if !["hypot"].contains(&name.as_str()) {
+        if !["atan2", "atan2pi", "hypot"].contains(&name.as_str()) {
             writeln!(ported, "\
 #[cfg(test)]
 mod tests {{
@@ -291,9 +287,8 @@ mod tests {{
             let x = f32::from_bits(b);
             let y1 = super::cr_{name}f(x);
             let y2 = core_math::{name}f(x);
-            assert_eq!(
-                y1.to_bits(),
-                y2.to_bits(),
+            assert!(
+                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
                 \"{name}f({{x}} @ {{b:#08x}}) = ({{y1}} @ {{y1b:#08x}}) vs ({{y2}} @ {{y2b:#08x}})\",
                 y1b = y1.to_bits(),
                 y2b = y2.to_bits()

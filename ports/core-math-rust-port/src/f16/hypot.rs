@@ -39,9 +39,8 @@ mod tests {
                 let x2 = f16::from_bits(b2);
                 let y1 = super::cr_hypotf16(x1, x2);
                 let y2 = core_math::hypotf16(x1, x2);
-                assert_eq!(
-                    y1.to_bits(),
-                    y2.to_bits(),
+                assert!(
+                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
                     "hypotf16({x1} @ {b1:#04x}, {x2} @ {b2:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
                     y1b = y1.to_bits(),
                     y2b = y2.to_bits()

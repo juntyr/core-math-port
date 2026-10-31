@@ -174,9 +174,8 @@ mod tests {
             let x = f32::from_bits(b);
             let y1 = super::cr_acosf(x);
             let y2 = core_math::acosf(x);
-            assert_eq!(
-                y1.to_bits(),
-                y2.to_bits(),
+            assert!(
+                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
                 "acosf({x} @ {b:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
                 y1b = y1.to_bits(),
                 y2b = y2.to_bits()

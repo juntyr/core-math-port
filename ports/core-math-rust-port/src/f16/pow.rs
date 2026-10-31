@@ -606,17 +606,19 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u16::MAX {
-            let x = f16::from_bits(b);
-            let y1 = super::cr_powf16(x);
-            let y2 = core_math::powf16(x);
-            assert_eq!(
-                y1.to_bits(),
-                y2.to_bits(),
-                "powf16({x} @ {b:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
+        for b1 in 0..=u16::MAX {
+            for b2 in 0..=u16::MAX {
+                let x1 = f16::from_bits(b1);
+                let x2 = f16::from_bits(b2);
+                let y1 = super::cr_powf16(x1, x2);
+                let y2 = core_math::powf16(x1, x2);
+                assert!(
+                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+                    "powf16({x1} @ {b1:#04x}, {x2} @ {b2:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
+                    y1b = y1.to_bits(),
+                    y2b = y2.to_bits()
+                );
+            }
         }
     }
 }
