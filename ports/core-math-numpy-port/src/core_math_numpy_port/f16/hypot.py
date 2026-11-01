@@ -4,30 +4,42 @@
 #
 # DO NOT EDIT
 
-import typing
 import numpy
+
+
 def is_qnan(u: numpy.uint16) -> numpy.int32:
-    return (i32::from((numpy.int32(32256)) <= ((i32::from(u)) & (numpy.int32(32767)))))
-}
+    return numpy.uint32(
+        (numpy.int32(32256))
+        <= (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767)))
+    )
+
+
 def is_inf(u: numpy.uint16) -> numpy.int32:
-    return (i32::from(((i32::from(u)) == (numpy.int32(31744))) || ((i32::from(u)) == (numpy.int32(64512)))))
-}
+    return numpy.uint32(
+        (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(31744)))
+        or (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(64512)))
+    )
+
+
 def cr_hypotf16(x: numpy.float16, y: numpy.float16) -> numpy.float16:
     sx: numpy.float16 = numpy.float16(0)
     sx = x
     sy: numpy.float16 = numpy.float16(0)
     sy = y
     tx: numpy.float64 = numpy.float64(0)
-    tx = (x).astype(numpy.float64, casting='safe')
+    tx = (x).astype(numpy.float64, casting="safe")
     ty: numpy.float64 = numpy.float64(0)
-    ty = (y).astype(numpy.float64, casting='safe')
+    ty = (y).astype(numpy.float64, casting="safe")
     ret: numpy.float64 = numpy.float64(0)
     ret = numpy.sqrt(((tx) * (tx)) + ((ty) * (ty)))
-    if (((is_inf((sx).view(numpy.uint16))) != (numpy.int32(0))) && ((is_qnan((sy).view(numpy.uint16))) != (numpy.int32(0)))):
-        return (((tx) * (tx)).astype(numpy.float16, casting='unsafe'))
+    if ((is_inf((sx).view(numpy.uint16))) != (numpy.int32(0))) and (
+        (is_qnan((sy).view(numpy.uint16))) != (numpy.int32(0))
+    ):
+        return ((tx) * (tx)).astype(numpy.float16, casting="unsafe")
 
-    if (((is_inf((sy).view(numpy.uint16))) != (numpy.int32(0))) && ((is_qnan((sx).view(numpy.uint16))) != (numpy.int32(0)))):
-        return (((ty) * (ty)).astype(numpy.float16, casting='unsafe'))
+    if ((is_inf((sy).view(numpy.uint16))) != (numpy.int32(0))) and (
+        (is_qnan((sx).view(numpy.uint16))) != (numpy.int32(0))
+    ):
+        return ((ty) * (ty)).astype(numpy.float16, casting="unsafe")
 
-    return ((ret).astype(numpy.float16, casting='unsafe'))
-}
+    return (ret).astype(numpy.float16, casting="unsafe")

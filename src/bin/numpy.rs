@@ -14,6 +14,8 @@ fn main() {
     let commit = compute_core_math_commit();
 
     port_f16(&commit);
+
+    run_ruff_fix_format();
 }
 
 fn compute_core_math_commit() -> String {
@@ -23,6 +25,23 @@ fn compute_core_math_commit() -> String {
     git.arg("HEAD");
     let commit = String::from_utf8(git.output().unwrap().stdout).unwrap();
     String::from(commit.trim())
+}
+
+fn run_ruff_fix_format() {
+    let mut uv = Command::new("uv");
+    uv.arg("run");
+    uv.arg("ruff");
+    uv.arg("check");
+    uv.arg("--fix");
+    uv.arg(Path::new("ports").join("core-math-numpy-port"));
+    uv.status().unwrap();
+
+    let mut uv = Command::new("uv");
+    uv.arg("run");
+    uv.arg("ruff");
+    uv.arg("format");
+    uv.arg(Path::new("ports").join("core-math-numpy-port"));
+    uv.status().unwrap();
 }
 
 fn port_f16(commit: &str) {
@@ -177,6 +196,7 @@ impl NumpyPort {
     pub fn write(port: &Port, writer: &mut impl fmt::Write) -> fmt::Result {
         writer.write_str("import typing\n")?;
         writer.write_str("import numpy\n")?;
+        writer.write_str("from .. import utils\n")?;
 
         for (name, constant) in &port.constants {
             match constant {
@@ -186,7 +206,7 @@ impl NumpyPort {
                     Self::write_type(&Type::F16, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_f16(*x, writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::F32(x) => {
                     Self::write_identifier(name, writer)?;
@@ -194,7 +214,7 @@ impl NumpyPort {
                     Self::write_type(&Type::F32, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_f32(*x, writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::F64(x) => {
                     Self::write_identifier(name, writer)?;
@@ -202,7 +222,7 @@ impl NumpyPort {
                     Self::write_type(&Type::F64, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_f64(*x, writer)?;
-                    writer.write_str(";")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::U16(x) => {
                     Self::write_identifier(name, writer)?;
@@ -210,7 +230,7 @@ impl NumpyPort {
                     Self::write_type(&Type::U16, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_u16(*x, writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::U32(x) => {
                     Self::write_identifier(name, writer)?;
@@ -218,7 +238,7 @@ impl NumpyPort {
                     Self::write_type(&Type::U32, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_u32(*x, writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::I32(x) => {
                     Self::write_identifier(name, writer)?;
@@ -226,7 +246,7 @@ impl NumpyPort {
                     Self::write_type(&Type::I32, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_i32(*x, writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::U64(x) => {
                     Self::write_identifier(name, writer)?;
@@ -234,7 +254,7 @@ impl NumpyPort {
                     Self::write_type(&Type::U64, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_u64(*x, writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::I64(x) => {
                     Self::write_identifier(name, writer)?;
@@ -242,7 +262,7 @@ impl NumpyPort {
                     Self::write_type(&Type::I64, writer)?;
                     writer.write_str("] = ")?;
                     Self::write_i64(*x, writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::U128(_) => unimplemented!("no uint128 in numpy"),
                 ConstantExpression::TableU16(array) => {
@@ -256,7 +276,7 @@ impl NumpyPort {
                     )?;
                     writer.write_str("] = ")?;
                     Self::write_array_u16(array.view(), writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::TableU32(array) => {
                     Self::write_identifier(name, writer)?;
@@ -269,7 +289,7 @@ impl NumpyPort {
                     )?;
                     writer.write_str("] = ")?;
                     Self::write_array_u32(array.view(), writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::TableI32(array) => {
                     Self::write_identifier(name, writer)?;
@@ -282,7 +302,7 @@ impl NumpyPort {
                     )?;
                     writer.write_str("] = ")?;
                     Self::write_array_i32(array.view(), writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::TableU64(array) => {
                     Self::write_identifier(name, writer)?;
@@ -295,7 +315,7 @@ impl NumpyPort {
                     )?;
                     writer.write_str("] = ")?;
                     Self::write_array_u64(array.view(), writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::TableF16(array) => {
                     Self::write_identifier(name, writer)?;
@@ -308,7 +328,7 @@ impl NumpyPort {
                     )?;
                     writer.write_str("] = ")?;
                     Self::write_array_f16(array.view(), writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::TableF32(array) => {
                     Self::write_identifier(name, writer)?;
@@ -321,7 +341,7 @@ impl NumpyPort {
                     )?;
                     writer.write_str("] = ")?;
                     Self::write_array_f32(array.view(), writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
                 ConstantExpression::TableF64(array) => {
                     Self::write_identifier(name, writer)?;
@@ -334,7 +354,7 @@ impl NumpyPort {
                     )?;
                     writer.write_str("] = ")?;
                     Self::write_array_f64(array.view(), writer)?;
-                    writer.write_str("\n")?;
+                    writer.write_char('\n')?;
                 }
             }
         }
@@ -370,6 +390,10 @@ impl NumpyPort {
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
+                    }
+                    if statements.is_empty() {
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        writer.write_str("pass\n")?;
                     }
                 }
                 Function::F16 { statements, .. } => {
@@ -445,14 +469,20 @@ impl NumpyPort {
                     }
                 }
                 Function::FloatingException { statements, .. } => {
-                    writer.write_str(") {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::FloatingException, writer)?;
+                    writer.write_str(":\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
+                    if statements.is_empty() {
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        writer.write_str("pass\n")?;
+                    }
                 }
             }
-            writer.write_str("}\n")?;
+            writer.write_char('\n')?;
         }
 
         Ok(())
@@ -461,7 +491,7 @@ impl NumpyPort {
     fn write_f16(x: f16, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
             return writer.write_fmt(format_args!(
-                "numpy.uint16({}).view(numpy.float16)/*{x}*/",
+                "numpy.uint16({}).view(numpy.float16)",
                 x.to_bits()
             ));
         }
@@ -477,7 +507,7 @@ impl NumpyPort {
     fn write_f32(x: f32, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
             return writer.write_fmt(format_args!(
-                "numpy.uint32({}).view(numpy.float32)/*{x}*/",
+                "numpy.uint32({}).view(numpy.float32)",
                 x.to_bits()
             ));
         }
@@ -493,7 +523,7 @@ impl NumpyPort {
     fn write_f64(x: f64, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
             return writer.write_fmt(format_args!(
-                "numpy.uint64({}).view(numpy.float64)/*{x}*/",
+                "numpy.uint64({}).view(numpy.float64)",
                 x.to_bits()
             ));
         }
@@ -694,8 +724,9 @@ impl NumpyPort {
             }
             Type::FloatingException => writer.write_str("None"),
             Type::Out(ty) => {
-                writer.write_str("&mut ")?;
-                Self::write_type(ty, writer)
+                writer.write_str("list[")?;
+                Self::write_type(ty, writer)?;
+                writer.write_char(']')
             }
         }
     }
@@ -850,47 +881,13 @@ impl NumpyPort {
     fn write_identifier(name: &str, writer: &mut impl fmt::Write) -> fmt::Result {
         if [
             // Python keywords, from `import keyword; print(keyword.kwlist)`
-            "False",
-            "None",
-            "True",
-            "and",
-            "as",
-            "assert",
-            "async",
-            "await",
-            "break",
-            "class",
-            "continue",
-            "def",
-            "del",
-            "elif",
-            "else",
-            "except",
-            "finally",
-            "for",
-            "from",
-            "global",
-            "if",
-            "import",
-            "in",
-            "is",
-            "lambda",
-            "nonlocal",
-            "not",
-            "or",
-            "pass",
-            "raise",
-            "return",
-            "try",
-            "while",
-            "with",
-            "yield",
+            "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class",
+            "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global",
+            "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise",
+            "return", "try", "while", "with", "yield",
             // public modules
-            "numpy",
-            "typing",
-            // helper functions
-            "mul_add_float32",
-            "mul_add_float64",
+            //
+            "numpy", "typing", "utils",
         ]
         .contains(&name)
         {
@@ -982,6 +979,7 @@ impl NumpyPort {
                 Ok(())
             }
             PortedStatement::Loop { condition, body } => {
+                writer.write_fmt(format_args!("{:indent$}", ""))?;
                 writer.write_str("while (")?;
                 Self::write_expression_bool(condition, writer)?;
                 writer.write_str("):\n")?;
@@ -992,6 +990,7 @@ impl NumpyPort {
                 Ok(())
             }
             PortedStatement::FunctionCall { name, arguments } => {
+                writer.write_fmt(format_args!("{:indent$}", ""))?;
                 writer.write_str("_: None = ")?;
                 Self::write_identifier(name, writer)?;
                 writer.write_char('(')?;
@@ -1001,7 +1000,7 @@ impl NumpyPort {
                     }
                     Self::write_any_expression(arg, writer)?;
                 }
-                writer.write_str(");")
+                writer.write_char(')')
             }
         }
     }
@@ -1070,7 +1069,7 @@ impl NumpyPort {
             VariableDeclaration::U128 { .. } => unimplemented!("no uint128 in numpy"),
             VariableDeclaration::TableU16 { name, shape } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
+                writer.write_str(": ")?;
                 Self::write_type(
                     &Type::ArrayU16 {
                         shape: shape.clone(),
@@ -1080,7 +1079,7 @@ impl NumpyPort {
             }
             VariableDeclaration::TableU32 { name, shape } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
+                writer.write_str(": ")?;
                 Self::write_type(
                     &Type::ArrayU32 {
                         shape: shape.clone(),
@@ -1090,7 +1089,7 @@ impl NumpyPort {
             }
             VariableDeclaration::TableI32 { name, shape } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
+                writer.write_str(": ")?;
                 Self::write_type(
                     &Type::ArrayI32 {
                         shape: shape.clone(),
@@ -1100,7 +1099,7 @@ impl NumpyPort {
             }
             VariableDeclaration::TableU64 { name, shape } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
+                writer.write_str(": ")?;
                 Self::write_type(
                     &Type::ArrayU64 {
                         shape: shape.clone(),
@@ -1110,7 +1109,7 @@ impl NumpyPort {
             }
             VariableDeclaration::TableF16 { name, shape } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
+                writer.write_str(": ")?;
                 Self::write_type(
                     &Type::ArrayF16 {
                         shape: shape.clone(),
@@ -1120,7 +1119,7 @@ impl NumpyPort {
             }
             VariableDeclaration::TableF32 { name, shape } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
+                writer.write_str(": ")?;
                 Self::write_type(
                     &Type::ArrayF32 {
                         shape: shape.clone(),
@@ -1130,7 +1129,7 @@ impl NumpyPort {
             }
             VariableDeclaration::TableF64 { name, shape } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
+                writer.write_str(": ")?;
                 Self::write_type(
                     &Type::ArrayF64 {
                         shape: shape.clone(),
@@ -1370,7 +1369,7 @@ impl NumpyPort {
                 writer.write_char(')')
             }
             ExpressionF32::FusedMultiplyAdd { a, b, c } => {
-                writer.write_str("mul_add_float32(")?;
+                writer.write_str("utils.mul_add_float32(")?;
                 Self::write_expression_f32(a, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f32(b, writer)?;
@@ -1455,12 +1454,13 @@ impl NumpyPort {
             ExpressionF64::Constant(value) => Self::write_f64(*value, writer),
             ExpressionF64::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionF64::AsMut(name) => {
-                writer.write_str("&mut ")?;
-                Self::write_identifier(name, writer)
+                writer.write_char('[')?; // FIXME
+                Self::write_identifier(name, writer)?;
+                writer.write_char(']')
             }
             ExpressionF64::Deref(name) => {
-                writer.write_char('*')?;
-                Self::write_identifier(name, writer)
+                Self::write_identifier(name, writer)?;
+                writer.write_str("[0]")
             }
             ExpressionF64::F64FromBits(expr) => {
                 writer.write_char('(')?;
@@ -1561,7 +1561,7 @@ impl NumpyPort {
                 writer.write_char(')')
             }
             ExpressionF64::FusedMultiplyAdd { a, b, c } => {
-                writer.write_str("mul_add_float64(")?;
+                writer.write_str("utils.mul_add_float64(")?;
                 Self::write_expression_f64(a, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f64(b, writer)?;
@@ -1822,7 +1822,7 @@ impl NumpyPort {
             ExpressionU32::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
-                writer.write_str(") / (")?;
+                writer.write_str(") // (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
@@ -1864,24 +1864,23 @@ impl NumpyPort {
                 }
                 writer.write_char(')')
             }
-            // TODO: continue
             ExpressionU32::CountLeadingZerosU32(expr) => {
-                writer.write_str("u32::leading_zeros(")?;
+                writer.write_str("utils.count_leading_zeros_uint32(")?;
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountLeadingZerosU64(expr) => {
-                writer.write_str("u64::leading_zeros(")?;
+                writer.write_str("utils.count_leading_zeros_uint64(")?;
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountTrailingZerosU32(expr) => {
-                writer.write_str("u32::trailing_zeros(")?;
+                writer.write_str("utils.count_trailing_zeros_uint32(")?;
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountTrailingZerosU64(expr) => {
-                writer.write_str("u64::trailing_zeros(")?;
+                writer.write_str("utils.count_trailing_zeros_uint64(")?;
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
@@ -1893,43 +1892,57 @@ impl NumpyPort {
             ExpressionI32::Constant(value) => Self::write_i32(*value, writer),
             ExpressionI32::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionI32::AsMut(name) => {
-                writer.write_str("&mut ")?;
-                Self::write_identifier(name, writer)
+                writer.write_char('[')?; // FIXME
+                Self::write_identifier(name, writer)?;
+                writer.write_char(']')
             }
             ExpressionI32::U32AsI32(expr) => {
-                writer.write_str("u32::cast_signed(")?;
+                writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
+                writer.write_str(").view(")?;
+                Self::write_type(&Type::I32, writer)?;
                 writer.write_char(')')
             }
             ExpressionI32::U64AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_str(") as i32")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I32, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionI32::I64AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
-                writer.write_str(") as i32")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I32, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionI32::I32FromBool(expr) => {
-                writer.write_str("i32::from(")?;
+                Self::write_type(&Type::U32, writer)?;
+                writer.write_char('(')?;
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionI32::I32FromU16(expr) => {
-                writer.write_str("i32::from(")?;
+                writer.write_char('(')?;
                 Self::write_expression_u16(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I32, writer)?;
+                writer.write_str(", casting='safe')")
             }
             ExpressionI32::F32AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(expr, writer)?;
-                writer.write_str(") as i32")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I32, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionI32::F64AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(expr, writer)?;
-                writer.write_str(") as i32")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I32, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionI32::BinaryAnd { left, right } => {
                 writer.write_char('(')?;
@@ -1981,11 +1994,11 @@ impl NumpyPort {
                 writer.write_char(')')
             }
             ExpressionI32::PreDecrement(name) => {
-                writer.write_str("{ ")?;
+                writer.write_char('(')?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(" -= 1; ")?;
+                writer.write_str(" := ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(" }")
+                writer.write_str(" - 1)")
             }
             ExpressionI32::Multiply { left, right } => {
                 writer.write_char('(')?;
@@ -1997,7 +2010,7 @@ impl NumpyPort {
             ExpressionI32::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
-                writer.write_str(") / (")?;
+                writer.write_str(") // (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
@@ -2018,13 +2031,13 @@ impl NumpyPort {
                 then,
                 r#else,
             } => {
-                writer.write_str("if ")?;
-                Self::write_expression_bool(condition, writer)?;
-                writer.write_str(" { ")?;
+                writer.write_str("( ")?;
                 Self::write_expression_i32(then, writer)?;
-                writer.write_str(" } else { ")?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
                 Self::write_expression_i32(r#else, writer)?;
-                writer.write_str(" }")
+                writer.write_str(" )")
             }
             ExpressionI32::Index { table, index } => {
                 writer.write_char('(')?;
@@ -2052,34 +2065,45 @@ impl NumpyPort {
             ExpressionU64::Constant(value) => Self::write_u64(*value, writer),
             ExpressionU64::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionU64::F64ToBits(expr) => {
-                writer.write_str("f64::to_bits(")?;
+                writer.write_char('(')?;
                 Self::write_expression_f64(expr, writer)?;
+                writer.write_str(").view(")?;
+                Self::write_type(&Type::U64, writer)?;
                 writer.write_char(')')
             }
             ExpressionU64::I32AsU64(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(expr, writer)?;
-                writer.write_str(") as u64")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionU64::I64AsU64(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
-                writer.write_str(") as u64")
+                writer.write_str(").view(")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_char(')')
             }
             ExpressionU64::F64AsU64(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(expr, writer)?;
-                writer.write_str(") as u64")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionU64::U64FromBool(expr) => {
-                writer.write_str("u64::from(")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_char('(')?;
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU64::U64FromU32(expr) => {
-                writer.write_str("u64::from(")?;
+                writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_str(", casting='safe')")
             }
             ExpressionU64::U128AsU64(_) => unimplemented!("no uint128 in numpy"),
             ExpressionU64::ShiftLeft { left, right } => {
@@ -2097,7 +2121,7 @@ impl NumpyPort {
                 writer.write_char(')')
             }
             ExpressionU64::BinaryNot(expr) => {
-                writer.write_str("!(")?;
+                writer.write_str("~(")?;
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2123,16 +2147,16 @@ impl NumpyPort {
                 writer.write_char(')')
             }
             ExpressionU64::Add { left, right } => {
-                writer.write_str("u64::wrapping_add(")?; // FIXME
+                writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
-                writer.write_str(", ")?;
+                writer.write_str(") + (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU64::Subtract { left, right } => {
-                writer.write_str("u64::wrapping_sub(")?; // FIXME
+                writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
-                writer.write_str(", ")?;
+                writer.write_str(") - (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
@@ -2169,29 +2193,38 @@ impl NumpyPort {
             ExpressionI64::Constant(value) => Self::write_i64(*value, writer),
             ExpressionI64::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionI64::I64FromBool(expr) => {
-                writer.write_str("i64::from(")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_char('(')?;
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionI64::I64FromI32(expr) => {
-                writer.write_str("i64::from(")?;
+                writer.write_char('(')?;
                 Self::write_expression_i32(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_str(", casting='safe')")
             }
             ExpressionI64::I64FromU32(expr) => {
-                writer.write_str("i64::from(")?;
+                writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_str(", casting='safe')")
             }
             ExpressionI64::U64AsI64(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_str(") as i64")
+                writer.write_str(").view(")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_char(')')
             }
             ExpressionI64::F64AsI64(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(expr, writer)?;
-                writer.write_str(") as i64")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionI64::BinaryAnd { left, right } => {
                 writer.write_char('(')?;
@@ -2272,29 +2305,29 @@ impl NumpyPort {
         match expr {
             ExpressionUsize::Constant(value) => Self::write_usize(*value, writer),
             ExpressionUsize::UsizeFromU16(expr) => {
-                writer.write_str("usize::from(")?;
+                writer.write_char('(')?;
                 Self::write_expression_u16(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str(").astype(numpy.uintp, casting='safe')")
             }
             ExpressionUsize::U32AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
-                writer.write_str(") as usize")
+                writer.write_str(").astype(numpy.uintp, casting='safe')")
             }
             ExpressionUsize::I32AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(expr, writer)?;
-                writer.write_str(") as usize")
+                writer.write_str(").astype(numpy.uintp, casting='unsafe')")
             }
             ExpressionUsize::U64AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_str(") as usize")
+                writer.write_str(").astype(numpy.uintp, casting='unsafe')")
             }
             ExpressionUsize::I64AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
-                writer.write_str(") as usize")
+                writer.write_str(").astype(numpy.uintp, casting='unsafe')")
             }
         }
     }
@@ -2303,7 +2336,7 @@ impl NumpyPort {
         match expr {
             ExpressionBool::Constant(value) => Self::write_bool(*value, writer),
             ExpressionBool::Not(expr) => {
-                writer.write_str("!(")?;
+                writer.write_str("not (")?;
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2605,27 +2638,19 @@ impl NumpyPort {
             ExpressionBool::LogicalAnd { lhs, rhs } => {
                 writer.write_char('(')?;
                 Self::write_expression_bool(lhs, writer)?;
-                writer.write_str(") && (")?;
+                writer.write_str(") and (")?;
                 Self::write_expression_bool(rhs, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::LogicalOr { lhs, rhs } => {
                 writer.write_char('(')?;
                 Self::write_expression_bool(lhs, writer)?;
-                writer.write_str(") || (")?;
+                writer.write_str(") or (")?;
                 Self::write_expression_bool(rhs, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Likely(expr) => {
-                writer.write_str("::core::hint::likely(")?;
-                Self::write_expression_bool(expr, writer)?;
-                writer.write_char(')')
-            }
-            ExpressionBool::Unlikely(expr) => {
-                writer.write_str("::core::hint::unlikely(")?;
-                Self::write_expression_bool(expr, writer)?;
-                writer.write_char(')')
-            }
+            ExpressionBool::Likely(expr) => Self::write_expression_bool(expr, writer),
+            ExpressionBool::Unlikely(expr) => Self::write_expression_bool(expr, writer),
         }
     }
 
@@ -2634,13 +2659,10 @@ impl NumpyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match expr {
-            ExpressionTableU16::Constant(value) => {
-                writer.write_char('&')?;
-                Self::write_array_u16(value.view(), writer)
-            }
+            ExpressionTableU16::Constant(value) => Self::write_array_u16(value.view(), writer),
             ExpressionTableU16::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableU16::Index { table, index } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_u16(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
@@ -2654,13 +2676,10 @@ impl NumpyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match expr {
-            ExpressionTableU32::Constant(value) => {
-                writer.write_char('&')?;
-                Self::write_array_u32(value.view(), writer)
-            }
+            ExpressionTableU32::Constant(value) => Self::write_array_u32(value.view(), writer),
             ExpressionTableU32::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableU32::Index { table, index } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_u32(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
@@ -2674,13 +2693,10 @@ impl NumpyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match expr {
-            ExpressionTableI32::Constant(value) => {
-                writer.write_char('&')?;
-                Self::write_array_i32(value.view(), writer)
-            }
+            ExpressionTableI32::Constant(value) => Self::write_array_i32(value.view(), writer),
             ExpressionTableI32::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableI32::Index { table, index } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_i32(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
@@ -2694,13 +2710,10 @@ impl NumpyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match expr {
-            ExpressionTableU64::Constant(value) => {
-                writer.write_char('&')?;
-                Self::write_array_u64(value.view(), writer)
-            }
+            ExpressionTableU64::Constant(value) => Self::write_array_u64(value.view(), writer),
             ExpressionTableU64::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableU64::Index { table, index } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_u64(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
@@ -2714,13 +2727,10 @@ impl NumpyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match expr {
-            ExpressionTableF16::Constant(value) => {
-                writer.write_char('&')?;
-                Self::write_array_f16(value.view(), writer)
-            }
+            ExpressionTableF16::Constant(value) => Self::write_array_f16(value.view(), writer),
             ExpressionTableF16::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF16::Index { table, index } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_f16(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
@@ -2731,13 +2741,13 @@ impl NumpyPort {
                 then,
                 r#else,
             } => {
-                writer.write_str("if ")?;
-                Self::write_expression_bool(condition, writer)?;
-                writer.write_str(" { ")?;
+                writer.write_str("( ")?;
                 Self::write_expression_table_f16(then, writer)?;
-                writer.write_str(" } else { ")?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
                 Self::write_expression_table_f16(r#else, writer)?;
-                writer.write_str(" }")
+                writer.write_str(" )")
             }
         }
     }
@@ -2747,13 +2757,10 @@ impl NumpyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match expr {
-            ExpressionTableF32::Constant(value) => {
-                writer.write_char('&')?;
-                Self::write_array_f32(value.view(), writer)
-            }
+            ExpressionTableF32::Constant(value) => Self::write_array_f32(value.view(), writer),
             ExpressionTableF32::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF32::Index { table, index } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_f32(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
@@ -2764,13 +2771,13 @@ impl NumpyPort {
                 then,
                 r#else,
             } => {
-                writer.write_str("if ")?;
-                Self::write_expression_bool(condition, writer)?;
-                writer.write_str(" { ")?;
+                writer.write_str("( ")?;
                 Self::write_expression_table_f32(then, writer)?;
-                writer.write_str(" } else { ")?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
                 Self::write_expression_table_f32(r#else, writer)?;
-                writer.write_str(" }")
+                writer.write_str(" )")
             }
         }
     }
@@ -2780,24 +2787,21 @@ impl NumpyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match expr {
-            ExpressionTableF64::Constant(value) => {
-                writer.write_char('&')?;
-                Self::write_array_f64(value.view(), writer)
-            }
+            ExpressionTableF64::Constant(value) => Self::write_array_f64(value.view(), writer),
             ExpressionTableF64::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF64::Index { table, index } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_f64(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
             }
             ExpressionTableF64::SliceFrom { table, start } => {
-                writer.write_str("&(")?;
+                writer.write_char('(')?;
                 Self::write_expression_table_f64(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(start, writer)?;
-                writer.write_str("..]")
+                writer.write_str(":]")
             }
         }
     }

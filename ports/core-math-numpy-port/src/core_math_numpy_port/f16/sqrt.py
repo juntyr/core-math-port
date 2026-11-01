@@ -4,8 +4,10 @@
 #
 # DO NOT EDIT
 
-import typing
 import numpy
+
+
 def cr_sqrtf16(x: numpy.float16) -> numpy.float16:
-    return ((numpy.sqrt((x).astype(numpy.float32, casting='safe'))).astype(numpy.float16, casting='unsafe'))
-}
+    return (numpy.sqrt((x).astype(numpy.float32, casting="safe"))).astype(
+        numpy.float16, casting="unsafe"
+    )
