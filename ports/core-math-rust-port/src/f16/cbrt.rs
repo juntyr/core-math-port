@@ -17,14 +17,14 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
         15360_u16, 0_u16, 0_u16, 0_u16, 15744_u16, 16128_u16, 15488_u16, 0_u16, 0_u16, 0_u16,
         0_u16, 15872_u16, 0_u16, 0_u16, 0_u16, 15616_u16,
     ];
-    let mut t: f16 = 0.0;
+    let mut t: f16 = 0_f16;
     t = x;
-    let mut xf: f32 = 0.0;
+    let mut xf: f32 = 0_f32;
     xf = f32::from(x);
     if (u32::from((tm)[(((f32::to_bits(xf)) >> (19_u32)) % (16_u32)) as usize]))
         == (((f32::to_bits(xf)) >> (13_u32)) % (64_u32))
     {
-        let mut expo: i32 = 0;
+        let mut expo: i32 = 0_i32;
         expo = u32::cast_signed(((f32::to_bits(xf)) & (2147483647_u32)) >> (23_u32));
         if ((te)[(((f32::to_bits(xf)) >> (19_u32)) % (16_u32)) as usize])
             == (((expo) + (2_i32)) % (3_i32))
@@ -51,7 +51,7 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
         }
     }
     if ((i32::from(f16::to_bits(t))) & (1023_i32)) == (337_i32) {
-        let mut expo: i32 = 0;
+        let mut expo: i32 = 0_i32;
         expo = ((i32::from(f16::to_bits(t))) & (32767_i32)) >> (10_i32);
         if (((expo) % (3_i32)) == (1_i32)) && ((expo) < (31_i32)) {
             t = f16::from_bits(

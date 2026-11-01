@@ -32,11 +32,11 @@ const P3: &[f32; 5] = &[
     0.02213344_f32,
 ];
 pub fn cr_atanpif16(x: f16) -> f16 {
-    let mut v: f32 = 0.0;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
-    let mut u: u32 = 0;
+    let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
-    let mut au: u32 = 0;
+    let mut au: u32 = 0_u32;
     au = (u) & (2147483647_u32);
     if (au) >= (2139095040_u32) {
         if (au) == (2139095040_u32) {
@@ -48,15 +48,15 @@ pub fn cr_atanpif16(x: f16) -> f16 {
         }
         return (x) + (x);
     }
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut neg: i32 = 0;
+    let mut neg: i32 = 0_i32;
     neg = u32::cast_signed((u) >> (31_u32));
     let Neg: &[f32; 2] = &[1_f32, -1_f32];
-    let mut s: f32 = 0.0;
+    let mut s: f32 = 0_f32;
     s = (Neg)[(neg) as usize];
     t *= s;
-    let mut reduce: i32 = 0;
+    let mut reduce: i32 = 0_i32;
     reduce = i32::from((au) > (1065353216_u32));
     if (reduce) != (0_i32) {
         if (au) == (1070743552_u32) {
@@ -76,12 +76,12 @@ pub fn cr_atanpif16(x: f16) -> f16 {
         au = f32::to_bits(v);
     }
     let p: &[f32];
-    let mut y: f32 = 0.0;
-    let mut c1: f32 = 0.0;
-    let mut c2: f32 = 0.0;
-    let mut c3: f32 = 0.0;
-    let mut c5: f32 = 0.0;
-    let mut tt: f32 = 0.0;
+    let mut y: f32 = 0_f32;
+    let mut c1: f32 = 0_f32;
+    let mut c2: f32 = 0_f32;
+    let mut c3: f32 = 0_f32;
+    let mut c5: f32 = 0_f32;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
     if (au) < (1048576000_u32) {
         if ((reduce) == (0_i32)) && ((au) < (981467136_u32)) {

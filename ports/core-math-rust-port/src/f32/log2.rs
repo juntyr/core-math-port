@@ -5,11 +5,11 @@
 // DO NOT EDIT
 
 fn as_special(x: f32) -> f32 {
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = x;
-    let mut ux: u32 = 0;
+    let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
-    let mut ax: u32 = 0;
+    let mut ax: u32 = 0_u32;
     ax = (ux) << (1_u32);
     if (ax) == (0_u32) {
         return (-1_f32) / ::core::hint::black_box(0_f32);
@@ -170,9 +170,9 @@ pub fn cr_log2f(x: f32) -> f32 {
         0.2885606699465501_f64,
         -0.24038686869298112_f64,
     ];
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = x;
-    let mut ux: u32 = 0;
+    let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
     if ::core::hint::unlikely((ux) >= (2139095040_u32)) {
         return as_special(x);
@@ -181,42 +181,42 @@ pub fn cr_log2f(x: f32) -> f32 {
         if ::core::hint::unlikely((ux) == (0_u32)) {
             return as_special(x);
         }
-        let mut n: i32 = 0;
+        let mut n: i32 = 0_i32;
         n = (u32::cast_signed(u32::leading_zeros(ux))) - (8_i32);
         ux <<= i32::cast_unsigned(n);
         ux = u32::wrapping_sub(ux, i32::cast_unsigned((n) << (23_i32)));
     }
-    let mut e: i32 = 0;
+    let mut e: i32 = 0_i32;
     e = ((u32::cast_signed(ux)) >> (23_i32)) - (127_i32);
-    let mut m: u32 = 0;
+    let mut m: u32 = 0_u32;
     m = (ux) & (8388607_u32);
     if ::core::hint::unlikely((m) == (0_u32)) {
         return (e) as f32;
     }
-    let mut j: i32 = 0;
+    let mut j: i32 = 0_i32;
     j = u32::cast_signed((u32::wrapping_add(m, 65536_u32)) >> (17_u32));
-    let mut xd: f64 = 0.0;
+    let mut xd: f64 = 0_f64;
     xd = f64::from_bits(((u64::from(m)) << (29_u64)) | (4607182418800017408_u64));
-    let mut z: f64 = 0.0;
+    let mut z: f64 = 0_f64;
     z = ((xd) * ((ix)[(j) as usize])) - (1_f64);
-    let mut z2: f64 = 0.0;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut el: f64 = 0.0;
+    let mut el: f64 = 0_f64;
     el = (f64::from(e)) - ((lix)[(j) as usize]);
-    let mut f: f64 = 0.0;
+    let mut f: f64 = 0_f64;
     f = ((el) + ((z) * ((b)[0_usize]))) + ((z2) * (((b)[1_usize]) + ((z) * ((b)[2_usize]))));
-    let mut lb: f32 = 0.0;
+    let mut lb: f32 = 0_f32;
     lb = (f) as f32;
-    let mut ub: f32 = 0.0;
+    let mut ub: f32 = 0_f32;
     ub = ((f) + (0.0000000003256559466535691_f64)) as f32;
     if ::core::hint::likely((lb) == (ub)) {
         return lb;
     }
-    let mut c0: f64 = 0.0;
+    let mut c0: f64 = 0_f64;
     c0 = ((c)[0_usize]) + ((z) * ((c)[1_usize]));
-    let mut c2: f64 = 0.0;
+    let mut c2: f64 = 0_f64;
     c2 = ((c)[2_usize]) + ((z) * ((c)[3_usize]));
-    let mut c4: f64 = 0.0;
+    let mut c4: f64 = 0_f64;
     c4 = ((c)[4_usize]) + ((z) * ((c)[5_usize]));
     c0 += (z2) * ((c2) + ((z2) * (c4)));
     ((el) + ((z) * (c0))) as f32

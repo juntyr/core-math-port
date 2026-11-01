@@ -8205,11 +8205,11 @@ const C2: &[f32; 2048] = &[
     0_f32,
 ];
 pub fn cr_tanpif16(x: f16) -> f16 {
-    let mut v: f16 = 0.0;
+    let mut v: f16 = 0_f16;
     v = x;
-    let mut u: u16 = 0;
+    let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
-    let mut au: u16 = 0;
+    let mut au: u16 = 0_u16;
     au = ((i32::from(u)) & (32767_i32)) as u16;
     if (i32::from(au)) >= (14336_i32) {
         if (i32::from(au)) >= (31744_i32) {
@@ -8223,24 +8223,24 @@ pub fn cr_tanpif16(x: f16) -> f16 {
             4095_u16, 1023_u16, 511_u16, 255_u16, 127_u16, 63_u16, 31_u16, 15_u16, 7_u16, 3_u16,
             1_u16, 0_u16, 0_u16, 0_u16, 0_u16, 0_u16, 0_u16,
         ];
-        let mut e: i32 = 0;
+        let mut e: i32 = 0_i32;
         e = (i32::from(au)) >> (10_i32);
         if (i32::from((au) & ((M)[((e) - (14_i32)) as usize]))) == (0_i32) {
-            let mut b: i32 = 0;
+            let mut b: i32 = 0_i32;
             b = i32::from(
                 ((e) >= (26_i32)) || (((i32::from(au)) & ((1_i32) << ((25_i32) - (e)))) == (0_i32)),
             );
-            let mut c: i32 = 0;
+            let mut c: i32 = 0_i32;
             c = i32::from((au) == (u));
             return (if (b) == (c) { 0_f32 } else { -0_f32 }) as f16;
         } else {
             if (i32::from((au) & ((M)[((e) - (13_i32)) as usize]))) == (0_i32) {
-                let mut b: i32 = 0;
+                let mut b: i32 = 0_i32;
                 b = i32::from(
                     ((e) == (14_i32))
                         || (((i32::from(au)) & ((1_i32) << ((25_i32) - (e)))) == (0_i32)),
                 );
-                let mut c: i32 = 0;
+                let mut c: i32 = 0_i32;
                 c = i32::from((au) == (u));
                 return (if (b) == (c) {
                     (1_f32) / ::core::hint::black_box(0_f32)
@@ -8253,17 +8253,17 @@ pub fn cr_tanpif16(x: f16) -> f16 {
     if (i32::from(u)) == (32768_i32) {
         return -0_f16;
     }
-    let mut i1: u16 = 0;
+    let mut i1: u16 = 0_u16;
     i1 = ((i32::from(u)) >> (5_i32)) as u16;
-    let mut i2: u16 = 0;
+    let mut i2: u16 = 0_u16;
     i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
-    let mut s: f32 = 0.0;
+    let mut s: f32 = 0_f32;
     s = f32::mul_add(
         (S1)[usize::from(i1)],
         (C2)[usize::from(i2)],
         ((C1)[usize::from(i1)]) * ((S2)[usize::from(i2)]),
     );
-    let mut c: f32 = 0.0;
+    let mut c: f32 = 0_f32;
     c = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],

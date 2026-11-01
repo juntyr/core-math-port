@@ -178,11 +178,11 @@ const P: &[[f32; 7]; 19] = &[
     ],
 ];
 pub fn cr_asinhf16(x: f16) -> f16 {
-    let mut v: f32 = 0.0;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
-    let mut u: u32 = 0;
+    let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
-    let mut au: u32 = 0;
+    let mut au: u32 = 0_u32;
     au = (u) & (2147483647_u32);
     if (au) >= (2139095040_u32) {
         if ((u) == (2139095040_u32)) || (((au) & (8388607_u32)) != (0_u32)) {
@@ -190,13 +190,13 @@ pub fn cr_asinhf16(x: f16) -> f16 {
         }
         return x;
     }
-    let mut i: i32 = 0;
+    let mut i: i32 = 0_i32;
     i = u32::cast_signed(u32::wrapping_sub((au) >> (23_u32), 124_u32));
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut tt: f32 = 0.0;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
-    let mut y: f32 = 0.0;
+    let mut y: f32 = 0_f32;
     let p: &[f32];
     if (i) <= (0_i32) {
         if (au) <= (1027121152_u32) {
@@ -210,9 +210,9 @@ pub fn cr_asinhf16(x: f16) -> f16 {
             }) as f16;
         }
         p = &(P)[0_usize];
-        let mut c5: f32 = 0.0;
+        let mut c5: f32 = 0_f32;
         c5 = f32::mul_add((p)[3_usize], tt, (p)[2_usize]);
-        let mut c1: f32 = 0.0;
+        let mut c1: f32 = 0_f32;
         c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
         c1 = f32::mul_add(c5, (tt) * (tt), c1);
         y = (t) * (c1);
@@ -220,11 +220,11 @@ pub fn cr_asinhf16(x: f16) -> f16 {
         let s: &[f32; 2] = &[1_f32, -1_f32];
         t *= (s)[((u) >> (31_u32)) as usize];
         p = &(P)[(i) as usize];
-        let mut c4: f32 = 0.0;
+        let mut c4: f32 = 0_f32;
         c4 = f32::mul_add((p)[5_usize], t, (p)[4_usize]);
-        let mut c2: f32 = 0.0;
+        let mut c2: f32 = 0_f32;
         c2 = f32::mul_add((p)[3_usize], t, (p)[2_usize]);
-        let mut c0: f32 = 0.0;
+        let mut c0: f32 = 0_f32;
         c0 = f32::mul_add((p)[1_usize], t, (p)[0_usize]);
         c4 = f32::mul_add((p)[6_usize], tt, c4);
         c0 = f32::mul_add(c2, tt, c0);

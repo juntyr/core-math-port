@@ -8205,15 +8205,15 @@ const C2: &[f32; 2048] = &[
     ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
 ];
 pub fn cr_sinhf16(x: f16) -> f16 {
-    let mut v: f16 = 0.0;
+    let mut v: f16 = 0_f16;
     v = x;
-    let mut u: u16 = 0;
+    let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
-    let mut i1: u16 = 0;
+    let mut i1: u16 = 0_u16;
     i1 = ((i32::from(u)) >> (5_i32)) as u16;
-    let mut i2: u16 = 0;
+    let mut i2: u16 = 0_u16;
     i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
-    let mut res: f32 = 0.0;
+    let mut res: f32 = 0_f32;
     res = f32::mul_add(
         (S1)[usize::from(i1)],
         (C2)[usize::from(i2)],

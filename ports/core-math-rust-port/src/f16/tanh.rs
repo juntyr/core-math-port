@@ -8205,15 +8205,15 @@ const C2: &[f32; 2048] = &[
     ::core::hint::black_box(f32::from_bits(2139095041)), /*NaN*/
 ];
 pub fn cr_tanhf16(x: f16) -> f16 {
-    let mut v: f16 = 0.0;
+    let mut v: f16 = 0_f16;
     v = x;
-    let mut u: u16 = 0;
+    let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
-    let mut au: u16 = 0;
+    let mut au: u16 = 0_u16;
     au = ((i32::from(u)) & (32767_i32)) as u16;
-    let mut i1: u16 = 0;
+    let mut i1: u16 = 0_u16;
     i1 = ((i32::from(u)) >> (5_i32)) as u16;
-    let mut i2: u16 = 0;
+    let mut i2: u16 = 0_u16;
     i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
     if (i32::from(au)) >= (17538_i32) {
         if (i32::from(au)) >= (31744_i32) {
@@ -8230,7 +8230,7 @@ pub fn cr_tanhf16(x: f16) -> f16 {
         }) as f16;
     }
     if (i32::from(au)) <= (10052_i32) {
-        let mut t: f32 = 0.0;
+        let mut t: f32 = 0_f32;
         t = f32::from(x);
         return (if (i32::from(au)) == (0_i32) {
             f32::from(x)
@@ -8241,13 +8241,13 @@ pub fn cr_tanhf16(x: f16) -> f16 {
     if (i32::from(u)) == (49109_i32) {
         return -0.961_f16;
     }
-    let mut s: f32 = 0.0;
+    let mut s: f32 = 0_f32;
     s = f32::mul_add(
         (S1)[usize::from(i1)],
         (C2)[usize::from(i2)],
         ((C1)[usize::from(i1)]) * ((S2)[usize::from(i2)]),
     );
-    let mut c: f32 = 0.0;
+    let mut c: f32 = 0_f32;
     c = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],

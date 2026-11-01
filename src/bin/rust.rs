@@ -1393,47 +1393,83 @@ impl RustPort {
             VariableDeclaration::F16 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": f16 = 0.0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::F16, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_f16(0.0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::F32 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": f32 = 0.0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::F32, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_f32(0.0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::F64 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": f64 = 0.0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::F64, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_f64(0.0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U16 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u16 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U16, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u16(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U32 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u32 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U32, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u32(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::I32 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": i32 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::I32, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_i32(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U64 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u64 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u64(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::I64 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": i64 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_i64(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U128 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u128 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U128, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u128(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::TableU16 { name, shape } => {
                 writer.write_str("let mut ")?;
@@ -1522,7 +1558,9 @@ impl RustPort {
             VariableDeclaration::FloatingException { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": () = ();")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::FloatingException, writer)?;
+                writer.write_str(" = ();")
             }
         }
     }

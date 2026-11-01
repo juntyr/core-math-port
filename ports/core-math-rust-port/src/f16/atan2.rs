@@ -5,13 +5,13 @@
 // DO NOT EDIT
 
 fn muldd(xh: f64, xl: f64, mut ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahlh: f64 = 0.0;
+    let mut ahlh: f64 = 0_f64;
     ahlh = (ch) * (xl);
-    let mut alhh: f64 = 0.0;
+    let mut alhh: f64 = 0_f64;
     alhh = (cl) * (xh);
-    let mut ahhh: f64 = 0.0;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (xh);
-    let mut ahhl: f64 = 0.0;
+    let mut ahhl: f64 = 0_f64;
     ahhl = f64::mul_add(ch, xh, -(ahhh));
     ahhl += (alhh) + (ahlh);
     ch = (ahhh) + (ahhl);
@@ -19,11 +19,11 @@ fn muldd(xh: f64, xl: f64, mut ch: f64, cl: f64, l: &mut f64) -> f64 {
     ch
 }
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
-    let mut i: i32 = 0;
+    let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0;
+    let mut ch: f64 = 0_f64;
     ch = (&(c)[(i) as usize])[0_usize];
-    let mut cl: f64 = 0.0;
+    let mut cl: f64 = 0_f64;
     cl = (&(c)[(i) as usize])[1_usize];
     while ({
         i -= 1;
@@ -31,9 +31,9 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     }) >= (0_i32)
     {
         ch = muldd(xh, xl, ch, cl, &mut cl);
-        let mut th: f64 = 0.0;
+        let mut th: f64 = 0_f64;
         th = (ch) + ((&(c)[(i) as usize])[0_usize]);
-        let mut tl: f64 = 0.0;
+        let mut tl: f64 = 0_f64;
         tl = (((&(c)[(i) as usize])[0_usize]) - (th)) + (ch);
         ch = th;
         cl += (tl) + ((&(c)[(i) as usize])[1_usize]);
@@ -42,22 +42,22 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     ch
 }
 pub fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
-    let mut dy: f64 = 0.0;
+    let mut dy: f64 = 0_f64;
     dy = f64::from(y);
-    let mut dx: f64 = 0.0;
+    let mut dx: f64 = 0_f64;
     dx = f64::from(x);
-    let mut z: f64 = 0.0;
+    let mut z: f64 = 0_f64;
     z = (dy) / (dx);
-    let mut e: f64 = 0.0;
+    let mut e: f64 = 0_f64;
     e = f64::mul_add(-(z), f64::from(x), f64::from(y));
-    let mut c: f64 = 0.0;
+    let mut c: f64 = 0_f64;
     c = -0.3333333333333333_f64;
-    let mut zz: f64 = 0.0;
+    let mut zz: f64 = 0_f64;
     zz = (z) * (z);
-    let mut cz: f64 = 0.0;
+    let mut cz: f64 = 0_f64;
     cz = (c) * (z);
     e = ((e) / (f64::from(x))) + ((cz) * (zz));
-    let mut t: f64 = 0.0;
+    let mut t: f64 = 0_f64;
     t = z;
     if ((f64::to_bits(t)) & (268435455_u64)) == (0_u64) {
         if ((z) * (e)) > (0_f64) {
@@ -66,14 +66,14 @@ pub fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
             t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), (1_i32) as u64));
         }
     }
-    let mut res: f16 = 0.0;
+    let mut res: f16 = 0_f16;
     res = (t) as f16;
     res
 }
 pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
-    let mut y: f32 = 0.0;
+    let mut y: f32 = 0_f32;
     y = f32::from(yf16);
-    let mut x: f32 = 0.0;
+    let mut x: f32 = 0_f32;
     x = f32::from(xf16);
     let cn: &[f64; 7] = &[
         1_f64,
@@ -115,17 +115,17 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
         -0.00000000000000006123233995736766_f64,
     ];
     let sgn: &[f64; 2] = &[1_f64, -1_f64];
-    let mut tx: f32 = 0.0;
+    let mut tx: f32 = 0_f32;
     tx = x;
-    let mut ty: f32 = 0.0;
+    let mut ty: f32 = 0_f32;
     ty = y;
-    let mut ux: u32 = 0;
+    let mut ux: u32 = 0_u32;
     ux = f32::to_bits(tx);
-    let mut uy: u32 = 0;
+    let mut uy: u32 = 0_u32;
     uy = f32::to_bits(ty);
-    let mut ax: u32 = 0;
+    let mut ax: u32 = 0_u32;
     ax = (ux) & (2147483647_u32);
-    let mut ay: u32 = 0;
+    let mut ay: u32 = 0_u32;
     ay = (uy) & (2147483647_u32);
     if ::core::hint::unlikely(((ay) >= (2139095040_u32)) || ((ax) >= (2139095040_u32))) {
         if (ay) > (2139095040_u32) {
@@ -134,9 +134,9 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
         if (ax) > (2139095040_u32) {
             return ((x) + (y)) as f16;
         }
-        let mut yinf: u32 = 0;
+        let mut yinf: u32 = 0_u32;
         yinf = u32::from((ay) == (2139095040_u32));
-        let mut xinf: u32 = 0;
+        let mut xinf: u32 = 0_u32;
         xinf = u32::from((ax) == (2139095040_u32));
         if ((yinf) & (xinf)) != (0_u32) {
             if ((ux) >> (31_u32)) != (0_u32) {
@@ -158,7 +158,7 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     }
     if ::core::hint::unlikely((ay) == (0_u32)) {
         if ::core::hint::unlikely((ax) == (0_u32)) {
-            let mut i: u32 = 0;
+            let mut i: u32 = 0_u32;
             i = u32::wrapping_add(((uy) >> (31_u32)) * (4_u32), ((ux) >> (31_u32)) * (2_u32));
             if ((ux) >> (31_u32)) != (0_u32) {
                 return (((off)[(i) as usize]) + ((offl)[(i) as usize])) as f16;
@@ -170,48 +170,48 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
             return ((0_f64) * ((sgn)[((uy) >> (31_u32)) as usize])) as f16;
         }
     }
-    let mut gt: u32 = 0;
+    let mut gt: u32 = 0_u32;
     gt = u32::from((ay) > (ax));
-    let mut i: u32 = 0;
+    let mut i: u32 = 0_u32;
     i = u32::wrapping_add(
         u32::wrapping_add(((uy) >> (31_u32)) * (4_u32), ((ux) >> (31_u32)) * (2_u32)),
         gt,
     );
-    let mut zx: f64 = 0.0;
+    let mut zx: f64 = 0_f64;
     zx = f64::from(x);
-    let mut zy: f64 = 0.0;
+    let mut zy: f64 = 0_f64;
     zy = f64::from(y);
-    let mut z: f64 = 0.0;
+    let mut z: f64 = 0_f64;
     z = ((((m)[(gt) as usize]) * (zx)) + (((m)[(u32::wrapping_sub(1_u32, gt)) as usize]) * (zy)))
         / ((((m)[(gt) as usize]) * (zy)) + (((m)[(u32::wrapping_sub(1_u32, gt)) as usize]) * (zx)));
-    let mut r: f64 = 0.0;
-    let mut d: i32 = 0;
+    let mut r: f64 = 0_f64;
+    let mut d: i32 = 0_i32;
     d = (u32::cast_signed(ax)) - (u32::cast_signed(ay));
     if ::core::hint::likely(((d) < (226492416_i32)) && ((d) > (-226492416_i32))) {
-        let mut z2: f64 = 0.0;
+        let mut z2: f64 = 0_f64;
         z2 = (z) * (z);
-        let mut z4: f64 = 0.0;
+        let mut z4: f64 = 0_f64;
         z4 = (z2) * (z2);
-        let mut z8: f64 = 0.0;
+        let mut z8: f64 = 0_f64;
         z8 = (z4) * (z4);
-        let mut cn0: f64 = 0.0;
+        let mut cn0: f64 = 0_f64;
         cn0 = ((cn)[0_usize]) + ((z2) * ((cn)[1_usize]));
-        let mut cn2: f64 = 0.0;
+        let mut cn2: f64 = 0_f64;
         cn2 = ((cn)[2_usize]) + ((z2) * ((cn)[3_usize]));
-        let mut cn4: f64 = 0.0;
+        let mut cn4: f64 = 0_f64;
         cn4 = ((cn)[4_usize]) + ((z2) * ((cn)[5_usize]));
-        let mut cn6: f64 = 0.0;
+        let mut cn6: f64 = 0_f64;
         cn6 = (cn)[6_usize];
         cn0 += (z4) * (cn2);
         cn4 += (z4) * (cn6);
         cn0 += (z8) * (cn4);
-        let mut cd0: f64 = 0.0;
+        let mut cd0: f64 = 0_f64;
         cd0 = ((cd)[0_usize]) + ((z2) * ((cd)[1_usize]));
-        let mut cd2: f64 = 0.0;
+        let mut cd2: f64 = 0_f64;
         cd2 = ((cd)[2_usize]) + ((z2) * ((cd)[3_usize]));
-        let mut cd4: f64 = 0.0;
+        let mut cd4: f64 = 0_f64;
         cd4 = ((cd)[4_usize]) + ((z2) * ((cd)[5_usize]));
-        let mut cd6: f64 = 0.0;
+        let mut cd6: f64 = 0_f64;
         cd6 = (cd)[6_usize];
         cd0 += (z4) * (cd2);
         cd4 += (z4) * (cd6);
@@ -222,7 +222,7 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     }
     z *= (sgn)[(gt) as usize];
     r = ((z) * (r)) + ((off)[(i) as usize]);
-    let mut res: f64 = 0.0;
+    let mut res: f64 = 0_f64;
     res = r;
     if ::core::hint::unlikely(
         ((u64::wrapping_add(f64::to_bits(res), 8_u64)) & (268435455_u64)) <= (16_u64),
@@ -230,8 +230,8 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
         if ((ay) < (ax)) && (((u32::wrapping_sub(ax, ay)) >> (23_u32)) >= (25_u32)) {
             return cr_atan2f_tiny(y, x);
         }
-        let mut zh: f64 = 0.0;
-        let mut zl: f64 = 0.0;
+        let mut zh: f64 = 0_f64;
+        let mut zl: f64 = 0_f64;
         if (gt) == (0_u32) {
             zh = (zy) / (zx);
             zl = (f64::mul_add(zh, -(zx), zy)) / (zx);
@@ -239,8 +239,8 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
             zh = (zx) / (zy);
             zl = (f64::mul_add(zh, -(zy), zx)) / (zy);
         }
-        let mut z2l: f64 = 0.0;
-        let mut z2h: f64 = 0.0;
+        let mut z2l: f64 = 0_f64;
+        let mut z2h: f64 = 0_f64;
         z2h = muldd(zh, zl, zh, zl, &mut z2l);
         let c: &[[f64; 2]; 32] = &[
             [1_f64, -0.000000000000000000000000009999371390980276_f64],
@@ -366,25 +366,25 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
                 -0.000000000000000000000010947593470915086_f64,
             ],
         ];
-        let mut pl: f64 = 0.0;
-        let mut ph: f64 = 0.0;
+        let mut pl: f64 = 0_f64;
+        let mut ph: f64 = 0_f64;
         ph = polydd(z2h, z2l, 32_i32, c, &mut pl);
         zh *= (sgn)[(gt) as usize];
         zl *= (sgn)[(gt) as usize];
         ph = muldd(zh, zl, ph, pl, &mut pl);
-        let mut sh: f64 = 0.0;
+        let mut sh: f64 = 0_f64;
         sh = (ph) + ((off)[(i) as usize]);
-        let mut sl: f64 = 0.0;
+        let mut sl: f64 = 0_f64;
         sl = (((((off)[(i) as usize]) - (sh)) + (ph)) + (pl)) + ((offl)[(i) as usize]);
-        let mut rf: f32 = 0.0;
+        let mut rf: f32 = 0_f32;
         rf = (sh) as f32;
-        let mut th: f64 = 0.0;
+        let mut th: f64 = 0_f64;
         th = f64::from(rf);
-        let mut dh: f64 = 0.0;
+        let mut dh: f64 = 0_f64;
         dh = (sh) - (th);
-        let mut tm: f64 = 0.0;
+        let mut tm: f64 = 0_f64;
         tm = (dh) + (sl);
-        let mut tth: f64 = 0.0;
+        let mut tth: f64 = 0_f64;
         tth = th;
         if ((th) + ((th) * (0.0000000000000000008673617379884035_f64)))
             == ((th) - ((th) * (0.0000000000000000008673617379884035_f64)))
@@ -402,7 +402,7 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
         }
         r = (th) + (tm);
     }
-    let mut rf: f16 = 0.0;
+    let mut rf: f16 = 0_f16;
     rf = (r) as f16;
     rf
 }

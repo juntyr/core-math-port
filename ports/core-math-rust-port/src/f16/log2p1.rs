@@ -231,20 +231,20 @@ const R: &[[f32; 2]; 224] = &[
     [0.000007877126_f32, 16.9539_f32],
 ];
 fn log2p1_small(x: f32) -> f32 {
-    let mut c3: f32 = 0.0;
+    let mut c3: f32 = 0_f32;
     c3 = f32::mul_add(x, -0.25_f32, 0.33333334_f32);
-    let mut c2: f32 = 0.0;
+    let mut c2: f32 = 0_f32;
     c2 = f32::mul_add(x, c3, -0.5_f32);
-    let mut res: f32 = 0.0;
+    let mut res: f32 = 0_f32;
     res = f32::mul_add(x, (x) * (c2), x);
     (res) * (1.442695_f32)
 }
 pub fn cr_log2p1f16(x: f16) -> f16 {
-    let mut v: f32 = 0.0;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
-    let mut u: u32 = 0;
+    let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
-    let mut au: u32 = 0;
+    let mut au: u32 = 0_u32;
     au = (u) & (2147483647_u32);
     if (u) >= (3212836864_u32) {
         if (u) == (3212836864_u32) {
@@ -256,7 +256,7 @@ pub fn cr_log2p1f16(x: f16) -> f16 {
         return (x) + (x);
     }
     if (au) < (1023410176_u32) {
-        let mut res: f32 = 0.0;
+        let mut res: f32 = 0_f32;
         res = log2p1_small(v);
         if (u) == (3114188800_u32) {
             return -0.000437_f16;
@@ -292,10 +292,10 @@ pub fn cr_log2p1f16(x: f16) -> f16 {
     if (((u) << (9_u32)) == (0_u32)) && ((u) >= (973078528_u32)) {
         return ((u32::cast_signed((u) >> (23_u32))) - (127_i32)) as f16;
     }
-    let mut i: i32 = 0;
+    let mut i: i32 = 0_i32;
     i = u32::cast_signed((f32::to_bits(v)) >> (20_u32));
     i -= 928_i32;
-    let mut z: f32 = 0.0;
+    let mut z: f32 = 0_f32;
     z = f32::mul_add((&(R)[(i) as usize])[0_usize], v, -1_f32);
     (((&(R)[(i) as usize])[1_usize]) + (log2p1_small(z))) as f16
 }

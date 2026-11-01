@@ -27,11 +27,11 @@ fn as_sinpi(mut x: f64) -> f64 {
         -0.000004131827870010798_f64,
     ];
     x -= 0.5_f64;
-    let mut x2: f64 = 0.0;
+    let mut x2: f64 = 0_f64;
     x2 = (x) * (x);
-    let mut x4: f64 = 0.0;
+    let mut x4: f64 = 0_f64;
     x4 = (x2) * (x2);
-    let mut x8: f64 = 0.0;
+    let mut x8: f64 = 0_f64;
     x8 = (x4) * (x4);
     ((0.25_f64) - (x2))
         * (((((c)[0_usize]) + ((x2) * ((c)[1_usize])))
@@ -41,9 +41,9 @@ fn as_sinpi(mut x: f64) -> f64 {
                     + ((x4) * (((c)[6_usize]) + ((x2) * ((c)[7_usize])))))))
 }
 fn as_ln(x: f64) -> f64 {
-    let mut t: f64 = 0.0;
+    let mut t: f64 = 0_f64;
     t = x;
-    let mut e: i32 = 0;
+    let mut e: i32 = 0_i32;
     e = (u64::wrapping_sub((f64::to_bits(t)) >> (52_u64), 1023_u64)) as i32;
     let c: &[f64; 8] = &[
         0.9999999999999756_f64,
@@ -91,17 +91,17 @@ fn as_ln(x: f64) -> f64 {
         0.5333333333333333_f64,
         0.5161290322580645_f64,
     ];
-    let mut i: i32 = 0;
+    let mut i: i32 = 0_i32;
     i = (((f64::to_bits(t)) >> (48_u64)) & (15_u64)) as i32;
     t = f64::from_bits(
         ((f64::to_bits(t)) & ((!((0_i32) as u64)) >> ((12_i32) as u64)))
             | (((i64::from(1023_i32)) << (i64::from(52_i32))) as u64),
     );
-    let mut z: f64 = 0.0;
+    let mut z: f64 = 0_f64;
     z = (((ix)[(i) as usize]) * (t)) - (1_f64);
-    let mut z2: f64 = 0.0;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut z4: f64 = 0.0;
+    let mut z4: f64 = 0_f64;
     z4 = (z2) * (z2);
     (((f64::from(e)) * (0.6931471805599453_f64)) + ((il)[(i) as usize]))
         + ((z)
@@ -112,15 +112,15 @@ fn as_ln(x: f64) -> f64 {
                         + ((z2) * (((c)[6_usize]) + ((z) * ((c)[7_usize]))))))))
 }
 pub fn cr_lgammaf16(xf16: f16) -> f16 {
-    let mut signgam: i32 = 0;
+    let mut signgam: i32 = 0_i32;
     signgam = 1_i32;
-    let mut x: f32 = 0.0;
+    let mut x: f32 = 0_f32;
     x = f32::from(xf16);
-    let mut fx: f32 = 0.0;
+    let mut fx: f32 = 0_f32;
     fx = (f64::floor(f64::from(x))) as f32;
-    let mut ax: f32 = 0.0;
+    let mut ax: f32 = 0_f32;
     ax = f32::abs(x);
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = ax;
     if ::core::hint::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
         if (f32::to_bits(t)) == (2139095040_u32) {
@@ -145,16 +145,16 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
             return 0_f16;
         }
     }
-    let mut s: f64 = 0.0;
+    let mut s: f64 = 0_f64;
     s = f64::from(x);
     if ::core::hint::likely((fx) >= (0_f32)) {
         signgam = 1_i32;
     } else {
         signgam = (1_i32) - ((((fx) as i32) & (1_i32)) << (1_i32));
     }
-    let mut z: f64 = 0.0;
+    let mut z: f64 = 0_f64;
     z = f64::from(ax);
-    let mut f: f64 = 0.0;
+    let mut f: f64 = 0_f64;
     if ::core::hint::unlikely((ax) < (0.66015625_f32)) {
         let rn: &[f64; 8] = &[
             -21.02242974712385_f64,
@@ -166,7 +166,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
             -1.1075438471412518_f64,
             -1.0223486918257203_f64,
         ];
-        let mut c0: f64 = 0.0;
+        let mut c0: f64 = 0_f64;
         c0 = 4.246153550603663_f64;
         let rd: &[f64; 8] = &[
             -41.71231062445876_f64,
@@ -182,7 +182,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
     } else {
         if (ax) > (3.3730965_f32) {
             if ::core::hint::unlikely((x) >= (8180_f32)) {
-                let mut r: f16 = 0.0;
+                let mut r: f16 = 0_f16;
                 if (x) > (8180_f32) {
                     r = f16::INFINITY;
                 } else {
@@ -190,12 +190,12 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                 }
                 return r;
             }
-            let mut lz: f64 = 0.0;
+            let mut lz: f64 = 0_f64;
             lz = as_ln(z);
             f = (((z) - (0.5_f64)) * ((lz) - (1_f64))) + (0.4189385332046727_f64);
-            let mut iz: f64 = 0.0;
+            let mut iz: f64 = 0_f64;
             iz = (1_f64) / (z);
-            let mut iz2: f64 = 0.0;
+            let mut iz2: f64 = 0_f64;
             iz2 = (iz) * (iz);
             if (ax) > (1198_f32) {
                 f += (iz) * (0.08333333333333333_f64);
@@ -211,7 +211,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                             0.0007935128869641844_f64,
                             -0.0005771890268644819_f64,
                         ];
-                        let mut iz4: f64 = 0.0;
+                        let mut iz4: f64 = 0_f64;
                         iz4 = (iz2) * (iz2);
                         f += (iz)
                             * ((((c)[0_usize]) + ((iz2) * ((c)[1_usize])))
@@ -227,11 +227,11 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                             0.003738059988828462_f64,
                             -0.00511695529630956_f64,
                         ];
-                        let mut iz4: f64 = 0.0;
+                        let mut iz4: f64 = 0_f64;
                         iz4 = (iz2) * (iz2);
-                        let mut iz8: f64 = 0.0;
+                        let mut iz8: f64 = 0_f64;
                         iz8 = (iz4) * (iz4);
-                        let mut p: f64 = 0.0;
+                        let mut p: f64 = 0_f64;
                         p = ((((c)[0_usize]) + ((iz2) * ((c)[1_usize])))
                             + ((iz4) * (((c)[2_usize]) + ((iz2) * ((c)[3_usize])))))
                             + ((iz8)
@@ -243,7 +243,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
             }
             if (x) < (0_f32) {
                 f = ((1.1447298858494002_f64) - (f)) - (lz);
-                let mut lp: f64 = 0.0;
+                let mut lp: f64 = 0_f64;
                 lp = as_ln(as_sinpi(f64::from((x) - (fx))));
                 f -= lp;
             }
@@ -257,7 +257,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                 -0.23157674609865453_f64,
                 -0.048874810545154704_f64,
             ];
-            let mut c0: f64 = 0.0;
+            let mut c0: f64 = 0_f64;
             c0 = 4.949273735344536_f64;
             let rd: &[f64; 8] = &[
                 -82.27591560063709_f64,
@@ -275,11 +275,11 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                     ((f32::to_bits(t)) < (1076894611_u32))
                         && ((f32::to_bits(t)) > (1076860354_u32)),
                 ) {
-                    let mut h: f64 = 0.0;
+                    let mut h: f64 = 0_f64;
                     h = ((s) + (2.7476826467274127_f64)) - (0.00000000000000009055340329338315_f64);
-                    let mut h2: f64 = 0.0;
+                    let mut h2: f64 = 0_f64;
                     h2 = (h) * (h);
-                    let mut h4: f64 = 0.0;
+                    let mut h4: f64 = 0_f64;
                     h4 = (h2) * (h2);
                     let c: &[f64; 8] = &[
                         -1.9143501856115988_f64,
@@ -302,12 +302,12 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                         ((f32::to_bits(t)) > (1075637451_u32))
                             && ((f32::to_bits(t)) < (1075680714_u32)),
                     ) {
-                        let mut h: f64 = 0.0;
+                        let mut h: f64 = 0_f64;
                         h = ((s) + (2.4570247382208006_f64))
                             + (0.000000000000000037075610815513266_f64);
-                        let mut h2: f64 = 0.0;
+                        let mut h2: f64 = 0_f64;
                         h2 = (h) * (h);
-                        let mut h4: f64 = 0.0;
+                        let mut h4: f64 = 0_f64;
                         h4 = (h2) * (h2);
                         let c: &[f64; 7] = &[
                             1.5156034480216574_f64,
@@ -329,12 +329,12 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                             ((f32::to_bits(t)) > (1078534153_u32))
                                 && ((f32::to_bits(t)) < (1078542575_u32)),
                         ) {
-                            let mut h: f64 = 0.0;
+                            let mut h: f64 = 0_f64;
                             h = ((s) + (3.14358088834998_f64))
                                 + (0.00000000000000021818179852331714_f64);
-                            let mut h2: f64 = 0.0;
+                            let mut h2: f64 = 0_f64;
                             h2 = (h) * (h);
-                            let mut h4: f64 = 0.0;
+                            let mut h4: f64 = 0_f64;
                             h4 = (h2) * (h2);
                             let c: &[f64; 7] = &[
                                 7.781884658131351_f64,
@@ -353,7 +353,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
                                             + ((h2) * ((c)[6_usize])))));
                         } else {
                             f = (1.1447298858494002_f64) - (f);
-                            let mut lp: f64 = 0.0;
+                            let mut lp: f64 = 0_f64;
                             lp = as_ln((as_sinpi(f64::from((x) - (fx)))) * (z));
                             f -= lp;
                         }
@@ -362,7 +362,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
             }
         }
     }
-    let mut r: f16 = 0.0;
+    let mut r: f16 = 0_f16;
     r = (f) as f16;
     r
 }

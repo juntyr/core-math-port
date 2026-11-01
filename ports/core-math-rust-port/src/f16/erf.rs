@@ -5,7 +5,7 @@
 // DO NOT EDIT
 
 pub fn cr_erff16(xf16: f16) -> f16 {
-    let mut x: f32 = 0.0;
+    let mut x: f32 = 0_f32;
     x = f32::from(xf16);
     let C: &[[f64; 8]; 56] = &[
         [
@@ -569,18 +569,18 @@ pub fn cr_erff16(xf16: f16) -> f16 {
             0.000006694478865307504_f64,
         ],
     ];
-    let mut ax: f32 = 0.0;
+    let mut ax: f32 = 0_f32;
     ax = f32::abs(x);
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = ax;
-    let mut ux: u32 = 0;
+    let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
-    let mut s: f64 = 0.0;
+    let mut s: f64 = 0_f64;
     s = f64::from(x);
-    let mut z: f64 = 0.0;
+    let mut z: f64 = 0_f64;
     z = f64::from(ax);
     if ::core::hint::unlikely((ux) > (1081791556_u32)) {
-        let mut os: f32 = 0.0;
+        let mut os: f32 = 0_f32;
         os = f32::copysign(1_f32, x);
         if (ux) > (2139095040_u32) {
             return ((x) + (x)) as f16;
@@ -590,9 +590,9 @@ pub fn cr_erff16(xf16: f16) -> f16 {
         }
         return ((os) - ((0.000000029802322_f32) * (os))) as f16;
     }
-    let mut v: f64 = 0.0;
+    let mut v: f64 = 0_f64;
     v = f64::floor((16_f64) * (z));
-    let mut i: u32 = 0;
+    let mut i: u32 = 0_u32;
     i = ((16_f32) * (ax)) as u32;
     if ::core::hint::unlikely((ux) < (1054867456_u32)) {
         let c: &[f64; 8] = &[
@@ -605,19 +605,19 @@ pub fn cr_erff16(xf16: f16) -> f16 {
             0.00012018447509482211_f64,
             -0.000013721145267025539_f64,
         ];
-        let mut z2: f64 = 0.0;
+        let mut z2: f64 = 0_f64;
         z2 = (s) * (s);
-        let mut z4: f64 = 0.0;
+        let mut z4: f64 = 0_f64;
         z4 = (z2) * (z2);
-        let mut z8: f64 = 0.0;
+        let mut z8: f64 = 0_f64;
         z8 = (z4) * (z4);
-        let mut c0: f64 = 0.0;
+        let mut c0: f64 = 0_f64;
         c0 = ((c)[0_usize]) + ((z2) * ((c)[1_usize]));
-        let mut c2: f64 = 0.0;
+        let mut c2: f64 = 0_f64;
         c2 = ((c)[2_usize]) + ((z2) * ((c)[3_usize]));
-        let mut c4: f64 = 0.0;
+        let mut c4: f64 = 0_f64;
         c4 = ((c)[4_usize]) + ((z2) * ((c)[5_usize]));
-        let mut c6: f64 = 0.0;
+        let mut c6: f64 = 0_f64;
         c6 = ((c)[6_usize]) + ((z2) * ((c)[7_usize]));
         c0 += (z4) * (c2);
         c4 += (z4) * (c6);
@@ -626,17 +626,17 @@ pub fn cr_erff16(xf16: f16) -> f16 {
     }
     z = ((z) - (0.03125_f64)) - ((0.0625_f64) * (v));
     let c: &[f64; 8] = &(C)[(u32::wrapping_sub(i, 7_u32)) as usize];
-    let mut z2: f64 = 0.0;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut z4: f64 = 0.0;
+    let mut z4: f64 = 0_f64;
     z4 = (z2) * (z2);
-    let mut c0: f64 = 0.0;
+    let mut c0: f64 = 0_f64;
     c0 = ((c)[0_usize]) + ((z) * ((c)[1_usize]));
-    let mut c2: f64 = 0.0;
+    let mut c2: f64 = 0_f64;
     c2 = ((c)[2_usize]) + ((z) * ((c)[3_usize]));
-    let mut c4: f64 = 0.0;
+    let mut c4: f64 = 0_f64;
     c4 = ((c)[4_usize]) + ((z) * ((c)[5_usize]));
-    let mut c6: f64 = 0.0;
+    let mut c6: f64 = 0_f64;
     c6 = ((c)[6_usize]) + ((z) * ((c)[7_usize]));
     c0 += (z2) * (c2);
     c4 += (z2) * (c6);

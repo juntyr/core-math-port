@@ -8205,11 +8205,11 @@ const C2: &[f32; 2048] = &[
     0_f32,
 ];
 pub fn cr_sinf16(x: f16) -> f16 {
-    let mut v: f16 = 0.0;
+    let mut v: f16 = 0_f16;
     v = x;
-    let mut u: u16 = 0;
+    let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
-    let mut m: u16 = 0;
+    let mut m: u16 = 0_u16;
     m = ((i32::from(u)) & (32767_i32)) as u16;
     if (i32::from(m)) == (25996_i32) {
         return (if (x) > (0_f16) {
@@ -8225,11 +8225,11 @@ pub fn cr_sinf16(x: f16) -> f16 {
             0.00009043306_f32
         }) as f16;
     }
-    let mut i1: u16 = 0;
+    let mut i1: u16 = 0_u16;
     i1 = ((i32::from(u)) >> (5_i32)) as u16;
-    let mut i2: u16 = 0;
+    let mut i2: u16 = 0_u16;
     i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
-    let mut res: f32 = 0.0;
+    let mut res: f32 = 0_f32;
     res = f32::mul_add(
         (S1)[usize::from(i1)],
         (C2)[usize::from(i2)],

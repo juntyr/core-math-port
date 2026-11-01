@@ -11,15 +11,15 @@ fn is_inf(u: u16) -> i32 {
     i32::from(((i32::from(u)) == (31744_i32)) || ((i32::from(u)) == (64512_i32)))
 }
 pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
-    let mut sx: f16 = 0.0;
+    let mut sx: f16 = 0_f16;
     sx = x;
-    let mut sy: f16 = 0.0;
+    let mut sy: f16 = 0_f16;
     sy = y;
-    let mut tx: f64 = 0.0;
+    let mut tx: f64 = 0_f64;
     tx = f64::from(x);
-    let mut ty: f64 = 0.0;
+    let mut ty: f64 = 0_f64;
     ty = f64::from(y);
-    let mut ret: f64 = 0.0;
+    let mut ret: f64 = 0_f64;
     ret = f64::sqrt(((tx) * (tx)) + ((ty) * (ty)));
     if ((is_inf(f16::to_bits(sx))) != (0_i32)) && ((is_qnan(f16::to_bits(sy))) != (0_i32)) {
         return ((tx) * (tx)) as f16;

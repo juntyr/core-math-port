@@ -1031,14 +1031,14 @@ const T1: &[f32; 1024] = &[
     4.158761_f32,
 ];
 pub fn cr_atanhf16(x: f16) -> f16 {
-    let mut v: f32 = 0.0;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
-    let mut u: u32 = 0;
+    let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
-    let mut au: u32 = 0;
+    let mut au: u32 = 0_u32;
     au = (u) & (2147483647_u32);
     if (au) >= (1065353216_u32) {
-        let mut inf: f32 = 0.0;
+        let mut inf: f32 = 0_f32;
         inf = f32::INFINITY;
         if (au) == (1065353216_u32) {
             return (if (au) == (u) { inf } else { -(inf) }) as f16;
@@ -1048,15 +1048,15 @@ pub fn cr_atanhf16(x: f16) -> f16 {
         }
         return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut neg: i32 = 0;
+    let mut neg: i32 = 0_i32;
     neg = u32::cast_signed((u) >> (31_u32));
     let Neg: &[f32; 2] = &[1_f32, -1_f32];
-    let mut s: f32 = 0.0;
+    let mut s: f32 = 0_f32;
     s = (Neg)[(neg) as usize];
     if (au) >= (1056964608_u32) {
-        let mut i: i32 = 0;
+        let mut i: i32 = 0_i32;
         i = u32::cast_signed((u32::wrapping_sub(au, 1056964608_u32)) >> (13_u32));
         return ((s) * ((T1)[(i) as usize])) as f16;
     }
@@ -1077,13 +1077,13 @@ pub fn cr_atanhf16(x: f16) -> f16 {
         0.09548944_f32,
         0.15805486_f32,
     ];
-    let mut tt: f32 = 0.0;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
-    let mut c9: f32 = 0.0;
+    let mut c9: f32 = 0_f32;
     c9 = f32::mul_add((p)[5_usize], tt, (p)[4_usize]);
-    let mut c5: f32 = 0.0;
+    let mut c5: f32 = 0_f32;
     c5 = f32::mul_add((p)[3_usize], tt, (p)[2_usize]);
-    let mut c1: f32 = 0.0;
+    let mut c1: f32 = 0_f32;
     c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
     c5 = f32::mul_add(c9, (tt) * (tt), c5);
     c1 = f32::mul_add(c5, (tt) * (tt), c1);

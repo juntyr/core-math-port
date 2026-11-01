@@ -26,11 +26,11 @@ const P2: &[f32; 5] = &[
     0.004472453_f32,
 ];
 pub fn cr_acosf16(x: f16) -> f16 {
-    let mut v: f32 = 0.0;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
-    let mut u: u32 = 0;
+    let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
-    let mut au: u32 = 0;
+    let mut au: u32 = 0_u32;
     au = (u) & (2147483647_u32);
     if (au) >= (1065353216_u32) {
         if (au) == (1065353216_u32) {
@@ -45,13 +45,13 @@ pub fn cr_acosf16(x: f16) -> f16 {
         }
         return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
     }
-    let mut t: f32 = 0.0;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut tt: f32 = 0.0;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
-    let mut c1: f32 = 0.0;
-    let mut c3: f32 = 0.0;
-    let mut y: f32 = 0.0;
+    let mut c1: f32 = 0_f32;
+    let mut c3: f32 = 0_f32;
+    let mut y: f32 = 0_f32;
     if ((u) >> (31_u32)) != (0_u32) {
         t = -(t);
     }
