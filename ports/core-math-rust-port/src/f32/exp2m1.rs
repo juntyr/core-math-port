@@ -202,7 +202,7 @@ pub fn cr_exp2m1f(x: f32) -> f32 {
                 let mut s: f64 = 0_f64;
                 s = (tb)[(j) as usize];
                 let mut su: f64 = 0_f64;
-                su = f64::from_bits((((e) + (1023_i64)) << (52_i64)) as u64);
+                su = f64::from_bits(i64::cast_unsigned(((e) + (1023_i64)) << (52_i64)));
                 s *= su;
                 let mut c0: f64 = 0_f64;
                 c0 = ((c)[0_usize]) + ((h) * ((c)[1_usize]));

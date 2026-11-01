@@ -206,10 +206,11 @@ pub fn cr_erfcf16(xf16: f16) -> f16 {
     let mut jt: f64 = 0_f64;
     jt = f64::mul_add(x2, iln2, -1024.00390625_f64);
     let mut j: i64 = 0_i64;
-    j = (((f64::to_bits(jt)) << (12_u64)) as i64) >> (48_i64);
+    j = (u64::cast_signed((f64::to_bits(jt)) << (12_u64))) >> (48_i64);
     let mut S: f64 = 0_f64;
     S = f64::from_bits(
-        ((((j) >> (7_i64)) + (i64::from((1023_u32) | ((sgn) << (11_u32))))) as u64) << (52_u64),
+        (i64::cast_unsigned(((j) >> (7_i64)) + (i64::from((1023_u32) | ((sgn) << (11_u32))))))
+            << (52_u64),
     );
     let ch: &[f64; 4] = &[
         -0.4999999999998181_f64,

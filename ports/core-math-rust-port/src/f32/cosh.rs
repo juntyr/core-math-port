@@ -104,18 +104,18 @@ pub fn cr_coshf(x: f32) -> f32 {
     let mut ja: f64 = 0_f64;
     ja = (ia) + (6755399441055744_f64);
     let mut jp: i64 = 0_i64;
-    jp = (f64::to_bits(ja)) as i64;
+    jp = u64::cast_signed(f64::to_bits(ja));
     let mut jm: i64 = 0_i64;
     jm = -(jp);
     let mut sp: f64 = 0_f64;
     sp = f64::from_bits(u64::wrapping_add(
         (tb)[((jp) & (31_i64)) as usize],
-        (((jp) >> (5_i64)) as u64) << (52_u64),
+        (i64::cast_unsigned((jp) >> (5_i64))) << (52_u64),
     ));
     let mut sm: f64 = 0_f64;
     sm = f64::from_bits(u64::wrapping_add(
         (tb)[((jm) & (31_i64)) as usize],
-        (((jm) >> (5_i64)) as u64) << (52_u64),
+        (i64::cast_unsigned((jm) >> (5_i64))) << (52_u64),
     ));
     let mut te: f64 = 0_f64;
     te = ((c)[0_usize]) + ((h2) * ((c)[2_usize]));

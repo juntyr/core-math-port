@@ -283,7 +283,8 @@ fn log_in_pow(x: f64) -> f64 {
     expo = (u64::wrapping_sub((f64::to_bits(xd)) >> (52_u64), 1023_u64)) as i32;
     let mut i: i32 = 0_i32;
     i = (((f64::to_bits(xd)) & (4433230883192832_u64)) >> (46_u64)) as i32;
-    xd = (((f64::to_bits(xd)) & ((70368744177663_i64) as u64)) as f64) * ((tl)[(i) as usize]);
+    xd = (((f64::to_bits(xd)) & (i64::cast_unsigned(70368744177663_i64))) as f64)
+        * ((tl)[(i) as usize]);
     xd = (xd)
         * (f64::mul_add(
             f64::mul_add(
@@ -409,7 +410,7 @@ fn exp_in_pow(x: f64) -> f64 {
     ret = (xp) * ((tb)[(i) as usize]);
     ret = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ret),
-        (((jint) >> (i64::from(6_i32))) as u64) << ((52_i32) as u64),
+        i64::cast_unsigned((jint) >> (i64::from(6_i32))) << ((52_i32) as u64),
     ));
     ret
 }

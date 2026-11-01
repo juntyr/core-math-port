@@ -232,9 +232,13 @@ pub fn cr_atanhf(x: f32) -> f32 {
     let mut jd: u32 = 0_u32;
     jd = (md) >> (26_u32);
     let mut tn: f64 = 0_f64;
-    tn = f64::from_bits((((i64::from(mn)) << (20_i64)) | (4607182418800017408_i64)) as u64);
+    tn = f64::from_bits(i64::cast_unsigned(
+        ((i64::from(mn)) << (20_i64)) | (4607182418800017408_i64),
+    ));
     let mut td: f64 = 0_f64;
-    td = f64::from_bits((((i64::from(md)) << (20_i64)) | (4607182418800017408_i64)) as u64);
+    td = f64::from_bits(i64::cast_unsigned(
+        ((i64::from(md)) << (20_i64)) | (4607182418800017408_i64),
+    ));
     let mut zn: f64 = 0_f64;
     zn = ((tn) * ((tr)[(jn) as usize])) - (1_f64);
     let mut zd: f64 = 0_f64;

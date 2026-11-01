@@ -2449,9 +2449,9 @@ impl RustPort {
                 writer.write_str(") as u64")
             }
             ExpressionU64::I64AsU64(expr) => {
-                writer.write_char('(')?;
+                writer.write_str("i64::cast_unsigned(")?;
                 Self::write_expression_i64(expr, writer)?;
-                writer.write_str(") as u64")
+                writer.write_char(')')
             }
             ExpressionU64::F64AsU64(expr) => {
                 writer.write_char('(')?;
@@ -2575,9 +2575,9 @@ impl RustPort {
                 writer.write_char(')')
             }
             ExpressionI64::U64AsI64(expr) => {
-                writer.write_char('(')?;
+                writer.write_str("u64::cast_signed(")?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_str(") as i64")
+                writer.write_char(')')
             }
             ExpressionI64::F64AsI64(expr) => {
                 writer.write_char('(')?;
