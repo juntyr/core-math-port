@@ -152,9 +152,41 @@ mod tests {{
             );
             assert!(
                 (y12.to_bits() == y22.to_bits()) || (y12.is_nan() && y22.is_nan()),
-                \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y12}} @ {{y12b:#04x}}) vs ({{y22}} @ {{y22b:#04x}})\",
+                \"{name}f16({{x}} @ {{b:#04x}}).1 = ({{y12}} @ {{y12b:#04x}}) vs ({{y22}} @ {{y22b:#04x}})\",
                 y12b = y12.to_bits(),
                 y22b = y22.to_bits()
+            );
+        }}
+    }}
+}}
+").unwrap();
+        } else if ["lgamma"].contains(&name.as_str()) {
+            writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn exhaustive() {{
+        unsafe extern \"C\" {{
+            static mut signgam: core::ffi::c_int;
+        }}
+    
+        for b in 0..=u16::MAX {{
+            let x = f16::from_bits(b);
+            let mut y12 = 42;
+            let y11 = super::cr_{name}f16(x, &mut y12);
+            unsafe {{ signgam = 42; }}
+            let y21 = core_math::{name}f16(x);
+            let y22 = unsafe {{ signgam }};
+            assert!(
+                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
+                \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y11}} @ {{y11b:#04x}}) vs ({{y21}} @ {{y21b:#04x}})\",
+                y11b = y11.to_bits(),
+                y21b = y21.to_bits()
+            );
+            assert_eq!(
+                y12,
+                y22,
+                \"{name}f16({{x}} @ {{b:#04x}}).1 = ({{y12}}) vs ({{y22}})\"
             );
         }}
     }}

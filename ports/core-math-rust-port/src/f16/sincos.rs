@@ -8300,7 +8300,7 @@ mod tests {
             );
             assert!(
                 (y12.to_bits() == y22.to_bits()) || (y12.is_nan() && y22.is_nan()),
-                "sincosf16({x} @ {b:#04x}).0 = ({y12} @ {y12b:#04x}) vs ({y22} @ {y22b:#04x})",
+                "sincosf16({x} @ {b:#04x}).1 = ({y12} @ {y12b:#04x}) vs ({y22} @ {y22b:#04x})",
                 y12b = y12.to_bits(),
                 y22b = y22.to_bits()
             );

@@ -180,9 +180,7 @@ def as_ln(x: numpy.float64) -> numpy.float64:
     )
 
 
-def cr_lgammaf16(xf16: numpy.float16) -> numpy.float16:
-    signgam: numpy.int32 = numpy.int32(0)
-    signgam = numpy.int32(1)
+def cr_lgammaf16(xf16: numpy.float16, signgam: list[numpy.int32]) -> numpy.float16:
     x: numpy.float32 = numpy.float32(0)
     x = (xf16).astype(numpy.float32, casting="safe")
     fx: numpy.float32 = numpy.float32(0)
@@ -195,7 +193,7 @@ def cr_lgammaf16(xf16: numpy.float16) -> numpy.float16:
     t = ax
     if ((t).view(numpy.uint32)) >= (numpy.uint32(2139095040)):
         if ((t).view(numpy.uint32)) == (numpy.uint32(2139095040)):
-            signgam = numpy.int32(1)
+            signgam[0] = numpy.int32(1)
             return ((numpy.float32(1)) / (numpy.float32(0))).astype(
                 numpy.float16, casting="unsafe"
             )
@@ -206,7 +204,7 @@ def cr_lgammaf16(xf16: numpy.float16) -> numpy.float16:
         if (x) <= (numpy.float32(0)):
             t = x
             if (((t).view(numpy.uint32)) << (numpy.uint32(1))) == (numpy.uint32(0)):
-                signgam = (
+                signgam[0] = (
                     (numpy.uint32(1))
                     + (
                         (numpy.uint32(2))
@@ -219,15 +217,15 @@ def cr_lgammaf16(xf16: numpy.float16) -> numpy.float16:
             )
 
         if ((x) == (numpy.float32(1))) or ((x) == (numpy.float32(2))):
-            signgam = numpy.int32(1)
+            signgam[0] = numpy.int32(1)
             return numpy.float16(0)
 
     s: numpy.float64 = numpy.float64(0)
     s = (x).astype(numpy.float64, casting="safe")
     if (fx) >= (numpy.float32(0)):
-        signgam = numpy.int32(1)
+        signgam[0] = numpy.int32(1)
     else:
-        signgam = (numpy.int32(1)) - (
+        signgam[0] = (numpy.int32(1)) - (
             (((fx).astype(numpy.int32, casting="unsafe")) & (numpy.int32(1)))
             << (numpy.int32(1))
         )

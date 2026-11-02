@@ -2052,6 +2052,10 @@ impl Function {
             params.insert(String::from(name), param_ty);
         }
 
+        if name == "cr_lgammaf16" {
+            params.insert(String::from("signgam"), Type::Out(Box::new(Type::I32)));
+        }
+
         if !node.node.declarations.is_empty() {
             return None;
         }
@@ -2106,29 +2110,7 @@ impl Function {
                 },
                 Some(Type::F16) => Self::F16 {
                     parameters: params,
-                    statements: PortedStatement::parse_scope_with_bootstrap(
-                        blocks,
-                        &variables,
-                        functions,
-                        |scope, variables| {
-                            if name == "cr_lgammaf16" {
-                                variables.insert(String::from("signgam"), Type::I32);
-                                scope.push(PortedStatement::VariableDeclaration(
-                                    VariableDeclaration::I32 {
-                                        name: String::from("signgam"),
-                                    },
-                                ));
-                                scope.push(PortedStatement::VariableAssignment(
-                                    VariableAssignment::Normal {
-                                        name: String::from("signgam"),
-                                        expr: Box::new(AnyExpression::I32(
-                                            ExpressionI32::Constant(1),
-                                        )),
-                                    },
-                                ));
-                            }
-                        },
-                    )?,
+                    statements: PortedStatement::parse_scope(blocks, &variables, functions)?,
                 },
                 Some(Type::F32) => Self::F32 {
                     parameters: params,
@@ -5491,6 +5473,14 @@ impl VariableAssignment {
                 Self::Normal { name, expr } => Some(Self::Out { name, expr }),
                 Self::Out { .. } => None,
             },
+            // special-case for signgam in lgamma, which we transform into an
+            // explicit parameter
+            (Type::Out(ty), false) if matches!(**ty, Type::I32) && name == "signgam" => {
+                match parse_inner(name, ty, rhs, variables, functions)? {
+                    Self::Normal { name, expr } => Some(Self::Out { name, expr }),
+                    Self::Out { .. } => None,
+                }
+            }
             (Type::Out(_), false) | (_, true) => None,
             (ty, false) => match parse_inner(name, ty, rhs, variables, functions)? {
                 Self::Normal { name, expr } => Some(Self::Normal { name, expr }),

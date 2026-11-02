@@ -111,9 +111,7 @@ fn as_ln(x: f64) -> f64 {
                     * ((((c)[4_usize]) + ((z) * ((c)[5_usize])))
                         + ((z2) * (((c)[6_usize]) + ((z) * ((c)[7_usize]))))))))
 }
-pub fn cr_lgammaf16(xf16: f16) -> f16 {
-    let mut signgam: i32 = 0_i32;
-    signgam = 1_i32;
+pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
     let mut x: f32 = 0_f32;
     x = f32::from(xf16);
     let mut fx: f32 = 0_f32;
@@ -124,7 +122,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
     t = ax;
     if ::core::hint::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
         if (f32::to_bits(t)) == (2139095040_u32) {
-            signgam = 1_i32;
+            *signgam = 1_i32;
             return ((1_f32) / ::core::hint::black_box(0_f32)) as f16;
         }
         return ((x) + (x)) as f16;
@@ -133,7 +131,7 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
         if (x) <= (0_f32) {
             t = x;
             if ((f32::to_bits(t)) << (1_u32)) == (0_u32) {
-                signgam = u32::cast_signed(u32::wrapping_sub(
+                *signgam = u32::cast_signed(u32::wrapping_sub(
                     1_u32,
                     (2_u32) * ((f32::to_bits(t)) >> (31_u32)),
                 ));
@@ -141,16 +139,16 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
             return ((1_f32) / ::core::hint::black_box(0_f32)) as f16;
         }
         if ((x) == (1_f32)) || ((x) == (2_f32)) {
-            signgam = 1_i32;
+            *signgam = 1_i32;
             return 0_f16;
         }
     }
     let mut s: f64 = 0_f64;
     s = f64::from(x);
     if ::core::hint::likely((fx) >= (0_f32)) {
-        signgam = 1_i32;
+        *signgam = 1_i32;
     } else {
-        signgam = (1_i32) - ((((fx) as i32) & (1_i32)) << (1_i32));
+        *signgam = (1_i32) - ((((fx) as i32) & (1_i32)) << (1_i32));
     }
     let mut z: f64 = 0_f64;
     z = f64::from(ax);
@@ -370,16 +368,26 @@ pub fn cr_lgammaf16(xf16: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
+        unsafe extern "C" {
+            static mut signgam: core::ffi::c_int;
+        }
+
         for b in 0..=u16::MAX {
             let x = f16::from_bits(b);
-            let y1 = super::cr_lgammaf16(x);
-            let y2 = core_math::lgammaf16(x);
+            let mut y12 = 42;
+            let y11 = super::cr_lgammaf16(x, &mut y12);
+            unsafe {
+                signgam = 42;
+            }
+            let y21 = core_math::lgammaf16(x);
+            let y22 = unsafe { signgam };
             assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "lgammaf16({x} @ {b:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
+                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
+                "lgammaf16({x} @ {b:#04x}).0 = ({y11} @ {y11b:#04x}) vs ({y21} @ {y21b:#04x})",
+                y11b = y11.to_bits(),
+                y21b = y21.to_bits()
             );
+            assert_eq!(y12, y22, "lgammaf16({x} @ {b:#04x}).1 = ({y12}) vs ({y22})");
         }
     }
 }
