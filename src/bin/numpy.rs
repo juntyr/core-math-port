@@ -1833,6 +1833,11 @@ impl NumpyPort {
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU32::WrappingNegate(expr) => {
+                writer.write_str("-(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU32::Conditional {
                 condition,
                 then,

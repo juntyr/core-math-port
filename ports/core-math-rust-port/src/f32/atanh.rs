@@ -223,7 +223,7 @@ pub fn cr_atanhf(x: f32) -> f32 {
     let mut md: u32 = 0_u32;
     md = (((ux) << (8_u32)) | (2147483648_u32)) >> (u32::wrapping_sub(126_u32, e));
     let mut mn: u32 = 0_u32;
-    mn = i32::cast_unsigned(-(u32::cast_signed(md)));
+    mn = u32::wrapping_neg(md);
     let mut nz: i32 = 0_i32;
     nz = (u32::cast_signed(u32::leading_zeros(mn))) + (1_i32);
     mn <<= i32::cast_unsigned(nz);

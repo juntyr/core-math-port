@@ -3043,6 +3043,10 @@ impl TypedExpression for ExpressionU32 {
                     right: Box::new(right),
                 },
             },
+            Self::WrappingNegate(expr) => match expr.constant_fold() {
+                Self::Constant(value) => Self::Constant(value.wrapping_neg()),
+                expr => Self::WrappingNegate(Box::new(expr)),
+            },
             Self::Conditional {
                 condition,
                 then,
@@ -6945,9 +6949,7 @@ impl AnyExpression {
             Self::F16(expr) => Some(Self::F16(ExpressionF16::Negate(Box::new(expr)))),
             Self::F32(expr) => Some(Self::F32(ExpressionF32::Negate(Box::new(expr)))),
             Self::F64(expr) => Some(Self::F64(ExpressionF64::Negate(Box::new(expr)))),
-            Self::U32(expr) => Some(Self::U32(ExpressionU32::I32AsU32(Box::new(
-                ExpressionI32::Negate(Box::new(ExpressionI32::U32AsI32(Box::new(expr)))),
-            )))),
+            Self::U32(expr) => Some(Self::U32(ExpressionU32::WrappingNegate(Box::new(expr)))),
             Self::I32(expr) => Some(Self::I32(ExpressionI32::Negate(Box::new(expr)))),
             Self::I64(expr) => Some(Self::I64(ExpressionI64::Negate(Box::new(expr)))),
             _ => None,
@@ -7883,6 +7885,7 @@ pub enum ExpressionU32 {
         left: Box<Self>,
         right: Box<Self>,
     },
+    WrappingNegate(Box<Self>),
     Conditional {
         condition: Box<ExpressionBool>,
         then: Box<Self>,

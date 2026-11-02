@@ -2221,6 +2221,11 @@ impl RustPort {
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU32::WrappingNegate(expr) => {
+                writer.write_str("u32::wrapping_neg(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU32::Conditional {
                 condition,
                 then,
