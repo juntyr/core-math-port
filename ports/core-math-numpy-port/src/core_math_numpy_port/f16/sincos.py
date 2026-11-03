@@ -8231,6 +8231,12 @@ C2: typing.Final[
 def cr_sincosf16(
     x: numpy.float16, s: list[numpy.float16], c: list[numpy.float16]
 ) -> None:
+    return cr_sincosf16_vectorised(x, s, c)  # type: ignore
+
+
+def cr_sincosf16_scalar(
+    x: numpy.float16, s: list[numpy.float16], c: list[numpy.float16]
+) -> None:
     v: numpy.float16 = numpy.float16(0)
     v = x
     u: numpy.uint16 = numpy.uint16(0)
@@ -8314,3 +8320,8 @@ def cr_sincosf16(
                     * ((S2)[(i2).astype(numpy.uintp, casting="safe")]),
                 )
             ).astype(numpy.float16, casting="unsafe")
+
+
+cr_sincosf16_vectorised = numpy.vectorize(
+    cr_sincosf16_scalar, otypes=[numpy.dtype(None)], signature="(),(),()->()"
+)

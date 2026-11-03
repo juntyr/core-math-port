@@ -4121,6 +4121,10 @@ T2: typing.Final[
 
 
 def cr_exp2m1f16(x: numpy.float16) -> numpy.float16:
+    return cr_exp2m1f16_vectorised(x)  # type: ignore
+
+
+def cr_exp2m1f16_scalar(x: numpy.float16) -> numpy.float16:
     v: numpy.float16 = numpy.float16(0)
     v = x
     u: numpy.uint16 = numpy.uint16(0)
@@ -4176,3 +4180,8 @@ def cr_exp2m1f16(x: numpy.float16) -> numpy.float16:
     y: numpy.float16 = numpy.float16(0)
     y = (res).astype(numpy.float16, casting="unsafe")
     return y
+
+
+cr_exp2m1f16_vectorised = numpy.vectorize(
+    cr_exp2m1f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

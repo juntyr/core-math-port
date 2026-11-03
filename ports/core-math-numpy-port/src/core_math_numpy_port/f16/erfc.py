@@ -147,6 +147,10 @@ E: typing.Final[
 
 
 def cr_erfcf16(xf16: numpy.float16) -> numpy.float16:
+    return cr_erfcf16_vectorised(xf16)  # type: ignore
+
+
+def cr_erfcf16_scalar(xf16: numpy.float16) -> numpy.float16:
     x: numpy.float32 = numpy.float32(0)
     x = (xf16).astype(numpy.float32, casting="safe")
     ax: numpy.float32 = numpy.float32(0)
@@ -375,3 +379,8 @@ def cr_erfcf16(xf16: numpy.float16) -> numpy.float16:
     y: numpy.float64 = numpy.float64(0)
     y = ((off)[(sgn).astype(numpy.uintp, casting="safe")]) + (r)
     return (y).astype(numpy.float16, casting="unsafe")
+
+
+cr_erfcf16_vectorised = numpy.vectorize(
+    cr_erfcf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

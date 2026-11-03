@@ -10,6 +10,10 @@ import numpy
 
 
 def cr_erff16(xf16: numpy.float16) -> numpy.float16:
+    return cr_erff16_vectorised(xf16)  # type: ignore
+
+
+def cr_erff16_scalar(xf16: numpy.float16) -> numpy.float16:
     x: numpy.float32 = numpy.float32(0)
     x = (xf16).astype(numpy.float32, casting="safe")
     C: numpy.ndarray[
@@ -770,3 +774,8 @@ def cr_erff16(xf16: numpy.float16) -> numpy.float16:
     c4 = (c4) + ((z2) * (c6))
     c0 = (c0) + ((z4) * (c4))
     return (numpy.copysign(c0, s)).astype(numpy.float16, casting="unsafe")
+
+
+cr_erff16_vectorised = numpy.vectorize(
+    cr_erff16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

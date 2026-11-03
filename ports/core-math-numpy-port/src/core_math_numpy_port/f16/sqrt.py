@@ -8,6 +8,15 @@ import numpy
 
 
 def cr_sqrtf16(x: numpy.float16) -> numpy.float16:
+    return cr_sqrtf16_vectorised(x)  # type: ignore
+
+
+def cr_sqrtf16_scalar(x: numpy.float16) -> numpy.float16:
     return (numpy.sqrt((x).astype(numpy.float32, casting="safe"))).astype(
         numpy.float16, casting="unsafe"
     )
+
+
+cr_sqrtf16_vectorised = numpy.vectorize(
+    cr_sqrtf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

@@ -636,6 +636,10 @@ def exp_in_pow(x: numpy.float64) -> numpy.float64:
 
 
 def cr_powf16(x: numpy.float16, y: numpy.float16) -> numpy.float16:
+    return cr_powf16_vectorised(x, y)  # type: ignore
+
+
+def cr_powf16_scalar(x: numpy.float16, y: numpy.float16) -> numpy.float16:
     flag: None = None
     flag = get_flag()
     vx: numpy.float16 = numpy.float16(0)
@@ -1000,3 +1004,8 @@ def cr_powf16(x: numpy.float16, y: numpy.float16) -> numpy.float16:
 
     ret = (((ret).view(numpy.uint64)) + (sign)).view(numpy.float64)
     return (ret).astype(numpy.float16, casting="unsafe")
+
+
+cr_powf16_vectorised = numpy.vectorize(
+    cr_powf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+)

@@ -22,6 +22,10 @@ def is_inf(u: numpy.uint16) -> numpy.int32:
 
 
 def cr_hypotf16(x: numpy.float16, y: numpy.float16) -> numpy.float16:
+    return cr_hypotf16_vectorised(x, y)  # type: ignore
+
+
+def cr_hypotf16_scalar(x: numpy.float16, y: numpy.float16) -> numpy.float16:
     sx: numpy.float16 = numpy.float16(0)
     sx = x
     sy: numpy.float16 = numpy.float16(0)
@@ -43,3 +47,8 @@ def cr_hypotf16(x: numpy.float16, y: numpy.float16) -> numpy.float16:
         return ((ty) * (ty)).astype(numpy.float16, casting="unsafe")
 
     return (ret).astype(numpy.float16, casting="unsafe")
+
+
+cr_hypotf16_vectorised = numpy.vectorize(
+    cr_hypotf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+)

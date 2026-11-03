@@ -81,6 +81,10 @@ T1: typing.Final[
 
 
 def cr_cbrtf16(x: numpy.float16) -> numpy.float16:
+    return cr_cbrtf16_vectorised(x)  # type: ignore
+
+
+def cr_cbrtf16_scalar(x: numpy.float16) -> numpy.float16:
     t: numpy.float16 = numpy.float16(0)
     t = x
     xf: numpy.float32 = numpy.float32(0)
@@ -303,3 +307,8 @@ def cr_cbrtf16(x: numpy.float16) -> numpy.float16:
         )
         * (r)
     ).astype(numpy.float16, casting="unsafe")
+
+
+cr_cbrtf16_vectorised = numpy.vectorize(
+    cr_cbrtf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

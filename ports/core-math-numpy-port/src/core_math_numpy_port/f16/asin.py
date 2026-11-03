@@ -26,6 +26,10 @@ p1: typing.Final[
 
 
 def cr_asinf16(x: numpy.float16) -> numpy.float16:
+    return cr_asinf16_vectorised(x)  # type: ignore
+
+
+def cr_asinf16_scalar(x: numpy.float16) -> numpy.float16:
     v: numpy.float32 = numpy.float32(0)
     v = (x).astype(numpy.float32, casting="safe")
     u: numpy.uint32 = numpy.uint32(0)
@@ -134,3 +138,8 @@ def cr_asinf16(x: numpy.float16) -> numpy.float16:
             y = -(y)
 
     return (y).astype(numpy.float16, casting="unsafe")
+
+
+cr_asinf16_vectorised = numpy.vectorize(
+    cr_asinf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

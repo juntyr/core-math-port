@@ -63,6 +63,10 @@ def polydd(
 
 
 def cr_atan2pif16(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float16:
+    return cr_atan2pif16_vectorised(yf16, xf16)  # type: ignore
+
+
+def cr_atan2pif16_scalar(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float16:
     y: numpy.float32 = numpy.float32(0)
     y = (yf16).astype(numpy.float32, casting="safe")
     x: numpy.float32 = numpy.float32(0)
@@ -552,3 +556,8 @@ def cr_atan2pif16(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float16:
     rf: numpy.float16 = numpy.float16(0)
     rf = (r).astype(numpy.float16, casting="unsafe")
     return rf
+
+
+cr_atan2pif16_vectorised = numpy.vectorize(
+    cr_atan2pif16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+)

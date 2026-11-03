@@ -255,6 +255,10 @@ def log2p1_small(x: numpy.float32) -> numpy.float32:
 
 
 def cr_log2p1f16(x: numpy.float16) -> numpy.float16:
+    return cr_log2p1f16_vectorised(x)  # type: ignore
+
+
+def cr_log2p1f16_scalar(x: numpy.float16) -> numpy.float16:
     v: numpy.float32 = numpy.float32(0)
     v = (x).astype(numpy.float32, casting="safe")
     u: numpy.uint32 = numpy.uint32(0)
@@ -332,3 +336,8 @@ def cr_log2p1f16(x: numpy.float16) -> numpy.float16:
         (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
         + (log2p1_small(z))
     ).astype(numpy.float16, casting="unsafe")
+
+
+cr_log2p1f16_vectorised = numpy.vectorize(
+    cr_log2p1f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

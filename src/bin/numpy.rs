@@ -361,7 +361,110 @@ impl NumpyPort {
 
         for (name, function) in &port.functions {
             writer.write_str("def ")?;
-            Self::write_identifier(name, writer)?;
+            if name.starts_with("cr_") {
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                match function {
+                    Function::Unit { parameters, .. }
+                    | Function::F16 { parameters, .. }
+                    | Function::F32 { parameters, .. }
+                    | Function::F64 { parameters, .. }
+                    | Function::U16 { parameters, .. }
+                    | Function::U32 { parameters, .. }
+                    | Function::I32 { parameters, .. }
+                    | Function::U64 { parameters, .. }
+                    | Function::I64 { parameters, .. }
+                    | Function::FloatingException { parameters, .. } => {
+                        for (i, (name, ty)) in parameters.iter().enumerate() {
+                            if i > 0 {
+                                writer.write_str(", ")?;
+                            }
+                            Self::write_identifier(name, writer)?;
+                            writer.write_str(": ")?;
+                            Self::write_type(ty, writer)?;
+                        }
+                    }
+                }
+                match function {
+                    Function::Unit { .. } => {
+                        writer.write_str(") -> None:\n")?;
+                    }
+                    Function::F16 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::F16, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::F32 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::F32, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::F64 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::F64, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::U16 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::U16, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::U32 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::U32, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::I32 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::I32, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::U64 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::U64, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::I64 { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::I64, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                    Function::FloatingException { .. } => {
+                        writer.write_str(") -> ")?;
+                        Self::write_type(&Type::FloatingException, writer)?;
+                        writer.write_str(":\n")?;
+                    }
+                }
+                writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                writer.write_str("return ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str("_vectorised(")?;
+                match function {
+                    Function::Unit { parameters, .. }
+                    | Function::F16 { parameters, .. }
+                    | Function::F32 { parameters, .. }
+                    | Function::F64 { parameters, .. }
+                    | Function::U16 { parameters, .. }
+                    | Function::U32 { parameters, .. }
+                    | Function::I32 { parameters, .. }
+                    | Function::U64 { parameters, .. }
+                    | Function::I64 { parameters, .. }
+                    | Function::FloatingException { parameters, .. } => {
+                        for (i, (name, _ty)) in parameters.iter().enumerate() {
+                            if i > 0 {
+                                writer.write_str(", ")?;
+                            }
+                            Self::write_identifier(name, writer)?;
+                        }
+                    }
+                }
+                writer.write_str(")  # type: ignore\n")?;
+                writer.write_str("def ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str("_scalar")?;
+            } else {
+                Self::write_identifier(name, writer)?;
+            }
             writer.write_char('(')?;
             match function {
                 Function::Unit { parameters, .. }
@@ -483,6 +586,45 @@ impl NumpyPort {
                 }
             }
             writer.write_char('\n')?;
+            if name.starts_with("cr_") {
+                Self::write_identifier(name, writer)?;
+                writer.write_str("_vectorised = numpy.vectorize(")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str("_scalar, otypes=[numpy.dtype(")?;
+                writer.write_str(match function {
+                    Function::Unit { .. } => "None",
+                    Function::F16 { .. } => "numpy.float16",
+                    Function::F32 { .. } => "numpy.float32",
+                    Function::F64 { .. } => "numpy.float64",
+                    Function::U16 { .. } => "numpy.uint16",
+                    Function::U32 { .. } => "numpy.uint32",
+                    Function::I32 { .. } => "numpy.int32",
+                    Function::U64 { .. } => "numpy.uint64",
+                    Function::I64 { .. } => "numpy.int64",
+                    Function::FloatingException { .. } => "None",
+                })?;
+                writer.write_str(")], signature=\"")?;
+                match function {
+                    Function::Unit { parameters, .. }
+                    | Function::F16 { parameters, .. }
+                    | Function::F32 { parameters, .. }
+                    | Function::F64 { parameters, .. }
+                    | Function::U16 { parameters, .. }
+                    | Function::U32 { parameters, .. }
+                    | Function::I32 { parameters, .. }
+                    | Function::U64 { parameters, .. }
+                    | Function::I64 { parameters, .. }
+                    | Function::FloatingException { parameters, .. } => {
+                        for (i, _) in parameters.iter().enumerate() {
+                            if i > 0 {
+                                writer.write_char(',')?;
+                            }
+                            writer.write_str("()")?;
+                        }
+                    }
+                }
+                writer.write_str("->()\")\n")?;
+            }
         }
 
         Ok(())

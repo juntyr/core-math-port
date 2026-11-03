@@ -63,6 +63,10 @@ def polydd(
 
 
 def cr_atan2f_tiny(y: numpy.float32, x: numpy.float32) -> numpy.float16:
+    return cr_atan2f_tiny_vectorised(y, x)  # type: ignore
+
+
+def cr_atan2f_tiny_scalar(y: numpy.float32, x: numpy.float32) -> numpy.float16:
     dy: numpy.float64 = numpy.float64(0)
     dy = (y).astype(numpy.float64, casting="safe")
     dx: numpy.float64 = numpy.float64(0)
@@ -101,7 +105,16 @@ def cr_atan2f_tiny(y: numpy.float32, x: numpy.float32) -> numpy.float16:
     return res
 
 
+cr_atan2f_tiny_vectorised = numpy.vectorize(
+    cr_atan2f_tiny_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+)
+
+
 def cr_atan2f16(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float16:
+    return cr_atan2f16_vectorised(yf16, xf16)  # type: ignore
+
+
+def cr_atan2f16_scalar(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float16:
     y: numpy.float32 = numpy.float32(0)
     y = (yf16).astype(numpy.float32, casting="safe")
     x: numpy.float32 = numpy.float32(0)
@@ -594,3 +607,8 @@ def cr_atan2f16(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float16:
     rf: numpy.float16 = numpy.float16(0)
     rf = (r).astype(numpy.float16, casting="unsafe")
     return rf
+
+
+cr_atan2f16_vectorised = numpy.vectorize(
+    cr_atan2f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+)

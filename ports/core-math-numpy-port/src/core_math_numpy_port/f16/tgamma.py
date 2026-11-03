@@ -10,6 +10,10 @@ import numpy
 
 
 def cr_tgammaf16(xf16: numpy.float16) -> numpy.float16:
+    return cr_tgammaf16_vectorised(xf16)  # type: ignore
+
+
+def cr_tgammaf16_scalar(xf16: numpy.float16) -> numpy.float16:
     x: numpy.float32 = numpy.float32(0)
     x = (xf16).astype(numpy.float32, casting="safe")
     t: numpy.float32 = numpy.float32(0)
@@ -170,3 +174,8 @@ def cr_tgammaf16(xf16: numpy.float16) -> numpy.float16:
     r: numpy.float16 = numpy.float16(0)
     r = (f).astype(numpy.float16, casting="unsafe")
     return r
+
+
+cr_tgammaf16_vectorised = numpy.vectorize(
+    cr_tgammaf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

@@ -1043,6 +1043,10 @@ T1: typing.Final[
 
 
 def cr_atanhf16(x: numpy.float16) -> numpy.float16:
+    return cr_atanhf16_vectorised(x)  # type: ignore
+
+
+def cr_atanhf16_scalar(x: numpy.float16) -> numpy.float16:
     v: numpy.float32 = numpy.float32(0)
     v = (x).astype(numpy.float32, casting="safe")
     u: numpy.uint32 = numpy.uint32(0)
@@ -1116,3 +1120,8 @@ def cr_atanhf16(x: numpy.float16) -> numpy.float16:
     c5 = utils.mul_add_float32(c9, (tt) * (tt), c5)
     c1 = utils.mul_add_float32(c5, (tt) * (tt), c1)
     return ((t) * (c1)).astype(numpy.float16, casting="unsafe")
+
+
+cr_atanhf16_vectorised = numpy.vectorize(
+    cr_atanhf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)

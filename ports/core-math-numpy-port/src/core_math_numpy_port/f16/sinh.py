@@ -8229,6 +8229,10 @@ C2: typing.Final[
 
 
 def cr_sinhf16(x: numpy.float16) -> numpy.float16:
+    return cr_sinhf16_vectorised(x)  # type: ignore
+
+
+def cr_sinhf16_scalar(x: numpy.float16) -> numpy.float16:
     v: numpy.float16 = numpy.float16(0)
     v = x
     u: numpy.uint16 = numpy.uint16(0)
@@ -8253,3 +8257,8 @@ def cr_sinhf16(x: numpy.float16) -> numpy.float16:
         * ((S2)[(i2).astype(numpy.uintp, casting="safe")]),
     )
     return (res).astype(numpy.float16, casting="unsafe")
+
+
+cr_sinhf16_vectorised = numpy.vectorize(
+    cr_sinhf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+)
