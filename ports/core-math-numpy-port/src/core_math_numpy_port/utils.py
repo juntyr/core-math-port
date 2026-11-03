@@ -1,13 +1,10 @@
 import numpy
 
 
+# https://stackoverflow.com/a/79189999
 def count_leading_zeros_uint32(
     x: numpy.uint32,
 ) -> numpy.uint32:
-    """
-    https://stackoverflow.com/a/79189999
-    """
-
     # safe cast from integer type to a larger integer type,
     _, exp = numpy.frexp(x.astype(numpy.float64, casting="safe"))
 
@@ -15,13 +12,10 @@ def count_leading_zeros_uint32(
     return (32 - exp).astype(numpy.uint32, casting="same_value")
 
 
+# https://stackoverflow.com/a/79189999
 def count_leading_zeros_uint64(
     x: numpy.uint64,
 ) -> numpy.uint32:
-    """
-    https://stackoverflow.com/a/79189999
-    """
-
     # safe cast from integer type to a larger integer type,
     _, high_exp = numpy.frexp((x >> 32).astype(numpy.float64, casting="same_value"))
     _, low_exp = numpy.frexp(
@@ -35,13 +29,10 @@ def count_leading_zeros_uint64(
     return (64 - exp).astype(numpy.uint32, casting="same_value")
 
 
+# https://stackoverflow.com/a/79189999
 def count_trailing_zeros_uint32(
     x: numpy.uint32,
 ) -> numpy.uint32:
-    """
-    https://stackoverflow.com/a/79189999
-    """
-
     x_lowest_bit = x & -x
 
     # safe cast from integer type to a larger integer type,
@@ -51,13 +42,10 @@ def count_trailing_zeros_uint32(
     return 0 if x == 0 else (exp - 1).astype(numpy.uint32, casting="same_value")
 
 
+# https://stackoverflow.com/a/79189999
 def count_trailing_zeros_uint64(
     x: numpy.uint64,
 ) -> numpy.uint32:
-    """
-    https://stackoverflow.com/a/79189999
-    """
-
     x_lowest_bit = x & -x
 
     # safe cast from integer type to a larger integer type,
@@ -77,13 +65,161 @@ def count_trailing_zeros_uint64(
     return 0 if x == 0 else (exp - 1).astype(numpy.uint32, casting="same_value")
 
 
+# https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
 def mul_add_float32(
     a: numpy.float32, b: numpy.float32, c: numpy.float32
 ) -> numpy.float32:
-    raise NotImplementedError("mul_add_float32")
+    # exact multiplication without rounding error
+    product = numpy.float64(a) * numpy.float64(b)
+
+    # calculate the sum and its error
+    sum, err = add_with_error_float64(product, numpy.float64(c))
+
+    # round the sum to odd
+    sum = round_to_odd_float64(sum, err)
+
+    # final rounding, which gives a correctly-rounded final result
+    return sum.astype(numpy.float32, casting="unsafe")
 
 
+# https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
 def mul_add_float64(
     a: numpy.float64, b: numpy.float64, c: numpy.float64
 ) -> numpy.float64:
-    raise NotImplementedError("mul_add_float64")
+    avoid_subnormal_bias = numpy.exp2(numpy.float64(110))
+    bias = numpy.float64(1.0)
+
+    # calculate the final result as if done normally
+    test_result = numpy.abs(a * b + c)
+    # bias if the result goes too low or too high
+    if (test_result < numpy.exp2(numpy.float64(-500))) and (
+        numpy.maximum(numpy.maximum(a, b), c) < numpy.exp2(numpy.float64(800))
+    ):
+        bias = avoid_subnormal_bias
+    elif numpy.isinf(test_result):
+        bias = numpy.exp2(numpy.float64(-55))
+
+    # calculate using the bias
+    ab, ab_err = mul_with_error_float64(a * bias, b)
+    abc, abc_err = add_with_error_float64(ab, c * bias)
+
+    # check for infinity or NaN and return early
+    if not numpy.isfinite(abc):
+        # handle the case of "a multiply of two finite values hit infinity even
+        # *with* the bias, but c is the opposite infinity" case and return the
+        # correct result of "c"
+        if numpy.isinf(c) and numpy.isfinite(a) and numpy.isfinite(b):
+            return c
+
+        # otherwise just return the infinity or Nan directly
+        return abc
+
+    # odd-round the intermediate error resultt
+    err = odd_rounded_add_float64(ab_err, abc_err)
+
+    # multiply the smallest-representable normalised value by our avoid-
+    # subnormal bias; any (biased) value below this will go subnormal
+    subnorm_threshold = numpy.exp2(numpy.float64(-1022)) * avoid_subnormal_bias
+
+    if (bias == avoid_subnormal_bias) and (numpy.abs(abc) < subnorm_threshold):
+        final_sum, final_sum_err = add_with_error_float64(abc, err)
+
+        # half of subnorm_threshold; any value between subnorm_threshold and
+        # one_bit_subnormal_threshold will only lose a single bit of precision
+        # when the bias is removed, which requires some extra care
+        one_bit_subnormal_threshold = subnorm_threshold * 0.5
+
+        if numpy.abs(final_sum) >= one_bit_subnormal_threshold:
+            # split into halves
+            rh, rl = split_float64(final_sum)
+
+            # add the error term into the LOW part of our split value
+            rl = odd_rounded_add_float64(rl, final_sum_err)
+
+            # divide out the bias from both halves (which will cause rl to
+            # round to its final, correctly-rounded value) then sum them
+            # together (which is perfectly representable)
+            rh /= bias
+            rl /= bias
+
+            return rh + rl
+        else:
+            # for more-than-one-bit subnormals, we do an odd-rounded addition
+            # of the error term and then divide out the bias, doing full
+            # rounding just once
+            final_sum = round_to_odd_float64(final_sum, final_sum_err)
+
+            return final_sum / bias
+    else:
+        # not subnormal, so we can calculate our final result normally and un-
+        # bias the result
+        return (abc + err) / bias
+
+
+# 2Sum
+# https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
+def add_with_error_float64(
+    a: numpy.float64, b: numpy.float64
+) -> tuple[numpy.float64, numpy.float64]:
+    sum = a + b
+    a_ = sum - b
+    b_ = sum - a_
+    err_a = a - a_
+    err_b = b - b_
+    err = err_a + err_b
+    return sum, err
+
+
+# https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
+def round_to_odd_float64(x: numpy.float64, e: numpy.float64) -> numpy.float64:
+    if e == 0:
+        # the result is exact
+        return x
+
+    xu = x.view(numpy.uint64)
+
+    if (xu & 1) != 0:
+        # the mantissa is already odd
+        return x
+
+    if e > 0:
+        # round up to odd
+        return (xu + 1).view(numpy.float64)
+
+    # round down to odd
+    return (xu - 1).view(numpy.float64)
+
+
+# https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
+def split_float64(x: numpy.float64) -> tuple[numpy.float64, numpy.float64]:
+    mask = ~numpy.uint64(0x07FF_FFFF)
+
+    # zero the bottom 27 bits of the mantissa
+    h = (x.view(numpy.uint64) & mask).view(numpy.float64)
+
+    # get the lower bits of the mantissa (correctly normalised and with correct
+    # signs) by subtracting the extracted upper bits from the original value
+    l = x - h
+
+    return h, l
+
+
+# https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
+def mul_with_error_float64(
+    a: numpy.float64, b: numpy.float64
+) -> tuple[numpy.float64, numpy.float64]:
+    product = a * b
+
+    ah, al = split_float64(a)
+    bh, bl = split_float64(b)
+
+    # parentheses demonstrate the precise order these operations must occur in
+    err = (((ah * bh - product) + ah * bl) + al * bh) + al * bl
+
+    return product, err
+
+
+# https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
+def odd_rounded_add_float64(a: numpy.float64, b: numpy.float64) -> numpy.float64:
+    sum, err = add_with_error_float64(a, b)
+    return round_to_odd_float64(sum, err)
