@@ -1093,9 +1093,9 @@ impl NumpyPort {
             }
             Type::FloatingException => writer.write_str("None"),
             Type::Out(ty) => {
-                writer.write_str("list[")?;
+                writer.write_str("numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(ty, writer)?;
-                writer.write_char(']')
+                writer.write_str("]]")
             }
         }
     }
@@ -1527,7 +1527,7 @@ impl NumpyPort {
             }
             VariableAssignment::Out { name, expr } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str("[0] = ")?;
+                writer.write_str("[()] = ")?;
                 Self::write_any_expression(expr, writer)
             }
         }
@@ -1822,14 +1822,10 @@ impl NumpyPort {
         match expr {
             ExpressionF64::Constant(value) => Self::write_f64(*value, writer),
             ExpressionF64::Identifier(name) => Self::write_identifier(name, writer),
-            ExpressionF64::AsMut(name) => {
-                writer.write_char('[')?; // FIXME
-                Self::write_identifier(name, writer)?;
-                writer.write_char(']')
-            }
+            ExpressionF64::AsMut(name) => Self::write_identifier(name, writer),
             ExpressionF64::Deref(name) => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str("[0]")
+                writer.write_str("[()]")
             }
             ExpressionF64::F64FromBits(expr) => {
                 writer.write_char('(')?;

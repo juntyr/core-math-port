@@ -16,7 +16,7 @@ def muldd(
     xl: numpy.float64,
     ch: numpy.float64,
     cl: numpy.float64,
-    l: list[numpy.float64],
+    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]],
 ) -> numpy.float64:
     ahlh: numpy.float64 = numpy.float64(0)
     ahlh = (ch) * (xl)
@@ -28,7 +28,7 @@ def muldd(
     ahhl = utils.mul_add_float64(ch, xh, -(ahhh))
     ahhl = (ahhl) + ((alhh) + (ahlh))
     ch = (ahhh) + (ahhl)
-    l[0] = ((ahhh) - (ch)) + (ahhl)
+    l[()] = ((ahhh) - (ch)) + (ahhl)
     return ch
 
 
@@ -37,7 +37,7 @@ def polydd(
     xl: numpy.float64,
     n: numpy.int32,
     c: numpy.ndarray[tuple[int, typing.Literal[2]], numpy.dtype[numpy.float64]],
-    l: list[numpy.float64],
+    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]],
 ) -> numpy.float64:
     i: numpy.int32 = numpy.int32(0)
     i = (n) - (numpy.int32(1))
@@ -46,7 +46,7 @@ def polydd(
     cl: numpy.float64 = numpy.float64(0)
     cl = ((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = muldd(xh, xl, ch, cl, [cl])
+        ch = muldd(xh, xl, ch, cl, cl)
         th: numpy.float64 = numpy.float64(0)
         th = (ch) + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
         tl: numpy.float64 = numpy.float64(0)
@@ -58,7 +58,7 @@ def polydd(
             (tl) + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
         )
 
-    l[0] = cl
+    l[()] = cl
     return ch
 
 
@@ -352,7 +352,7 @@ def cr_atan2f16_scalar(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float1
 
         z2l: numpy.float64 = numpy.float64(0)
         z2h: numpy.float64 = numpy.float64(0)
-        z2h = muldd(zh, zl, zh, zl, [z2l])
+        z2h = muldd(zh, zl, zh, zl, z2l)
         c: numpy.ndarray[
             tuple[typing.Literal[32], typing.Literal[2]], numpy.dtype[numpy.float64]
         ]
@@ -554,10 +554,10 @@ def cr_atan2f16_scalar(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float1
         )
         pl: numpy.float64 = numpy.float64(0)
         ph: numpy.float64 = numpy.float64(0)
-        ph = polydd(z2h, z2l, numpy.int32(32), c, [pl])
+        ph = polydd(z2h, z2l, numpy.int32(32), c, pl)
         zh = (zh) * ((sgn)[(gt).astype(numpy.uintp, casting="safe")])
         zl = (zl) * ((sgn)[(gt).astype(numpy.uintp, casting="safe")])
-        ph = muldd(zh, zl, ph, pl, [pl])
+        ph = muldd(zh, zl, ph, pl, pl)
         sh: numpy.float64 = numpy.float64(0)
         sh = (ph) + ((off)[(i).astype(numpy.uintp, casting="safe")])
         sl: numpy.float64 = numpy.float64(0)

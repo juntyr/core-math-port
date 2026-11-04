@@ -198,7 +198,7 @@ def cr_lgammaf16_scalar(xf16: numpy.float16) -> tuple[numpy.float16, numpy.int32
 
 
 def cr_lgammaf16_scalar_impl(
-    xf16: numpy.float16, signgam: list[numpy.int32]
+    xf16: numpy.float16, signgam: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]]
 ) -> numpy.float16:
     x: numpy.float32 = numpy.float32(0)
     x = (xf16).astype(numpy.float32, casting="safe")
@@ -212,7 +212,7 @@ def cr_lgammaf16_scalar_impl(
     t = ax
     if ((t).view(numpy.uint32)) >= (numpy.uint32(2139095040)):
         if ((t).view(numpy.uint32)) == (numpy.uint32(2139095040)):
-            signgam[0] = numpy.int32(1)
+            signgam[()] = numpy.int32(1)
             return ((numpy.float32(1)) / (numpy.float32(0))).astype(
                 numpy.float16, casting="unsafe"
             )
@@ -223,7 +223,7 @@ def cr_lgammaf16_scalar_impl(
         if (x) <= (numpy.float32(0)):
             t = x
             if (((t).view(numpy.uint32)) << (numpy.uint32(1))) == (numpy.uint32(0)):
-                signgam[0] = (
+                signgam[()] = (
                     (numpy.uint32(1))
                     + (
                         (numpy.uint32(2))
@@ -236,15 +236,15 @@ def cr_lgammaf16_scalar_impl(
             )
 
         if ((x) == (numpy.float32(1))) or ((x) == (numpy.float32(2))):
-            signgam[0] = numpy.int32(1)
+            signgam[()] = numpy.int32(1)
             return numpy.float16(0)
 
     s: numpy.float64 = numpy.float64(0)
     s = (x).astype(numpy.float64, casting="safe")
     if (fx) >= (numpy.float32(0)):
-        signgam[0] = numpy.int32(1)
+        signgam[()] = numpy.int32(1)
     else:
-        signgam[0] = (numpy.int32(1)) - (
+        signgam[()] = (numpy.int32(1)) - (
             (((fx).astype(numpy.int32, casting="unsafe")) & (numpy.int32(1)))
             << (numpy.int32(1))
         )

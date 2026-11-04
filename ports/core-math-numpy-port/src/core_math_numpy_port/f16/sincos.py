@@ -8245,7 +8245,9 @@ def cr_sincosf16_scalar(x: numpy.float16) -> tuple[numpy.float16, numpy.float16]
 
 
 def cr_sincosf16_scalar_impl(
-    x: numpy.float16, s: list[numpy.float16], c: list[numpy.float16]
+    x: numpy.float16,
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]],
+    c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]],
 ) -> None:
     v: numpy.float16 = numpy.float16(0)
     v = x
@@ -8259,50 +8261,50 @@ def cr_sincosf16_scalar_impl(
     i2: numpy.uint16 = numpy.uint16(0)
     match (m).astype(numpy.int32, casting="safe"):
         case numpy.int32(25996):
-            s[0] = (
+            s[()] = (
                 (numpy.float32(0.00012057741))
                 if ((x) > (numpy.float16(0)))
                 else (numpy.float32(-0.00012057741))
             ).astype(numpy.float16, casting="unsafe")
-            c[0] = numpy.float16(1)
+            c[()] = numpy.float16(1)
         case numpy.int32(25641):
-            s[0] = (
+            s[()] = (
                 (numpy.float32(-0.00009043306))
                 if ((x) > (numpy.float16(0)))
                 else (numpy.float32(0.00009043306))
             ).astype(numpy.float16, casting="unsafe")
-            c[0] = numpy.float16(-1)
+            c[()] = numpy.float16(-1)
         case numpy.int32(31393):
-            s[0] = (
+            s[()] = (
                 (numpy.float32(-0.99999994))
                 if ((x) > (numpy.float16(0)))
                 else (numpy.float32(0.99999994))
             ).astype(numpy.float16, casting="unsafe")
-            c[0] = numpy.float16(0.0001863)
+            c[()] = numpy.float16(0.0001863)
         case numpy.int32(23948):
-            s[0] = (
+            s[()] = (
                 (numpy.float32(-0.000030144354))
                 if ((x) > (numpy.float16(0)))
                 else (numpy.float32(0.000030144354))
             ).astype(numpy.float16, casting="unsafe")
-            c[0] = numpy.float16(-1)
+            c[()] = numpy.float16(-1)
         case numpy.int32(27020):
-            s[0] = (
+            s[()] = (
                 (numpy.float32(0.00024115482))
                 if ((x) > (numpy.float16(0)))
                 else (numpy.float32(-0.00024115482))
             ).astype(numpy.float16, casting="unsafe")
-            c[0] = numpy.float16(1)
+            c[()] = numpy.float16(1)
         case numpy.int32(24972):
-            s[0] = (
+            s[()] = (
                 (numpy.float32(0.00006028871))
                 if ((x) > (numpy.float16(0)))
                 else (numpy.float32(-0.00006028871))
             ).astype(numpy.float16, casting="unsafe")
-            c[0] = numpy.float16(1)
+            c[()] = numpy.float16(1)
         case numpy.int32(0):
-            s[0] = x
-            c[0] = numpy.float16(1)
+            s[()] = x
+            c[()] = numpy.float16(1)
         case _:
             i1 = (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
                 numpy.uint16, casting="safe"
@@ -8314,7 +8316,7 @@ def cr_sincosf16_scalar_impl(
                 )
                 | (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(31)))
             ).astype(numpy.uint16, casting="safe")
-            s[0] = (
+            s[()] = (
                 utils.mul_add_float32(
                     (S1)[(i1).astype(numpy.uintp, casting="safe")],
                     (C2)[(i2).astype(numpy.uintp, casting="safe")],
@@ -8322,7 +8324,7 @@ def cr_sincosf16_scalar_impl(
                     * ((S2)[(i2).astype(numpy.uintp, casting="safe")]),
                 )
             ).astype(numpy.float16, casting="unsafe")
-            c[0] = (
+            c[()] = (
                 utils.mul_add_float32(
                     (C1)[(i1).astype(numpy.uintp, casting="safe")],
                     (C2)[(i2).astype(numpy.uintp, casting="safe")],
