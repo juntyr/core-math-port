@@ -257,8 +257,7 @@ def log10p1_small(x: numpy.float32) -> numpy.float32:
 def cr_log10p1f16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_log10p1f16_vectorised(x)
-    return out
+    return cr_log10p1f16_vectorised(x)
 
 
 def cr_log10p1f16_scalar(x: numpy.float16) -> numpy.float16:

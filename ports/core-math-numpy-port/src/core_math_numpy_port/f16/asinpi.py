@@ -35,8 +35,7 @@ p1: typing.Final[
 def cr_asinpif16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_asinpif16_vectorised(x)
-    return out
+    return cr_asinpif16_vectorised(x)
 
 
 def cr_asinpif16_scalar(x: numpy.float16) -> numpy.float16:

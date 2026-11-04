@@ -184,16 +184,20 @@ def as_ln(x: numpy.float64) -> numpy.float64:
 
 def cr_lgammaf16(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
-) -> (
+) -> tuple[
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.int32]],
-):
-    signgam = numpy.empty_like(xf16, dtype=numpy.int32)
-    out = cr_lgammaf16_vectorised(xf16, signgam)
-    return out, signgam
+]:
+    return cr_lgammaf16_vectorised(xf16)
 
 
-def cr_lgammaf16_scalar(
+def cr_lgammaf16_scalar(xf16: numpy.float16) -> tuple[numpy.float16, numpy.int32]:
+    signgam = numpy.zeros(shape=(), dtype=numpy.int32)
+    out = cr_lgammaf16_scalar_impl(xf16, signgam)
+    return out, signgam[()]
+
+
+def cr_lgammaf16_scalar_impl(
     xf16: numpy.float16, signgam: list[numpy.int32]
 ) -> numpy.float16:
     x: numpy.float32 = numpy.float32(0)
@@ -603,5 +607,5 @@ def cr_lgammaf16_scalar(
 
 
 cr_lgammaf16_vectorised = numpy.vectorize(
-    cr_lgammaf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+    cr_lgammaf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->(),()"
 )

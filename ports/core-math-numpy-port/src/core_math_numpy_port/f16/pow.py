@@ -639,8 +639,7 @@ def cr_powf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_powf16_vectorised(x, y)
-    return out
+    return cr_powf16_vectorised(x, y)
 
 
 def cr_powf16_scalar(x: numpy.float16, y: numpy.float16) -> numpy.float16:

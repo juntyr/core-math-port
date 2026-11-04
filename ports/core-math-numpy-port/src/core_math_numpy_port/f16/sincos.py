@@ -8230,17 +8230,21 @@ C2: typing.Final[
 
 def cr_sincosf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
-) -> (
+) -> tuple[
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
-):
-    s = numpy.empty_like(x, dtype=numpy.float16)
-    c = numpy.empty_like(x, dtype=numpy.float16)
-    out = cr_sincosf16_vectorised(x, s, c)
-    return s, c
+]:
+    return cr_sincosf16_vectorised(x)
 
 
-def cr_sincosf16_scalar(
+def cr_sincosf16_scalar(x: numpy.float16) -> tuple[numpy.float16, numpy.float16]:
+    s = numpy.zeros(shape=(), dtype=numpy.float16)
+    c = numpy.zeros(shape=(), dtype=numpy.float16)
+    cr_sincosf16_scalar_impl(x, s, c)
+    return s[()], c[()]
+
+
+def cr_sincosf16_scalar_impl(
     x: numpy.float16, s: list[numpy.float16], c: list[numpy.float16]
 ) -> None:
     v: numpy.float16 = numpy.float16(0)
@@ -8329,5 +8333,5 @@ def cr_sincosf16_scalar(
 
 
 cr_sincosf16_vectorised = numpy.vectorize(
-    cr_sincosf16_scalar, otypes=[numpy.dtype(None)], signature="(),(),()->()"
+    cr_sincosf16_scalar, otypes=[numpy.dtype(None)], signature="()->(),()"
 )

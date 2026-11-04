@@ -183,8 +183,7 @@ P: typing.Final[
 def cr_acoshf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_acoshf16_vectorised(x)
-    return out
+    return cr_acoshf16_vectorised(x)
 
 
 def cr_acoshf16_scalar(x: numpy.float16) -> numpy.float16:

@@ -2113,8 +2113,7 @@ T3: typing.Final[
 def cr_logf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_logf16_vectorised(x)
-    return out
+    return cr_logf16_vectorised(x)
 
 
 def cr_logf16_scalar(x: numpy.float16) -> numpy.float16:

@@ -8231,8 +8231,7 @@ C2: typing.Final[
 def cr_tanpif16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_tanpif16_vectorised(x)
-    return out
+    return cr_tanpif16_vectorised(x)
 
 
 def cr_tanpif16_scalar(x: numpy.float16) -> numpy.float16:

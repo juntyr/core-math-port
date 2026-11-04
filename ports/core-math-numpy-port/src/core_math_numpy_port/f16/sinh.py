@@ -8231,8 +8231,7 @@ C2: typing.Final[
 def cr_sinhf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_sinhf16_vectorised(x)
-    return out
+    return cr_sinhf16_vectorised(x)
 
 
 def cr_sinhf16_scalar(x: numpy.float16) -> numpy.float16:

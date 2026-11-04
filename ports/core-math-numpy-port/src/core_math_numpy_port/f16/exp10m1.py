@@ -4123,8 +4123,7 @@ T2: typing.Final[
 def cr_exp10m1f16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_exp10m1f16_vectorised(x)
-    return out
+    return cr_exp10m1f16_vectorised(x)
 
 
 def cr_exp10m1f16_scalar(x: numpy.float16) -> numpy.float16:

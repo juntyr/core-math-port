@@ -27,8 +27,7 @@ def cr_hypotf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_hypotf16_vectorised(x, y)
-    return out
+    return cr_hypotf16_vectorised(x, y)
 
 
 def cr_hypotf16_scalar(x: numpy.float16, y: numpy.float16) -> numpy.float16:

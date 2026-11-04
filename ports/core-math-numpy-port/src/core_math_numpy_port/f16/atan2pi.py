@@ -66,8 +66,7 @@ def cr_atan2pif16(
     yf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
-    out = cr_atan2pif16_vectorised(yf16, xf16)
-    return out
+    return cr_atan2pif16_vectorised(yf16, xf16)
 
 
 def cr_atan2pif16_scalar(yf16: numpy.float16, xf16: numpy.float16) -> numpy.float16:
