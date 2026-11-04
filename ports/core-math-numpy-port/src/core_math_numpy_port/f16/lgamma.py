@@ -8,6 +8,8 @@ import typing
 
 import numpy
 
+from .. import utils
+
 
 def as_r7(
     x: numpy.float64, c: numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]
@@ -180,8 +182,15 @@ def as_ln(x: numpy.float64) -> numpy.float64:
     )
 
 
-def cr_lgammaf16(xf16: numpy.float16, signgam: list[numpy.int32]) -> numpy.float16:
-    return cr_lgammaf16_vectorised(xf16, signgam)  # type: ignore
+def cr_lgammaf16(
+    xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+) -> (
+    numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+    numpy.ndarray[utils.S_co, numpy.dtype[numpy.int32]],
+):
+    signgam = numpy.empty_like(xf16, dtype=numpy.int32)
+    out = cr_lgammaf16_vectorised(xf16, signgam)
+    return out, signgam
 
 
 def cr_lgammaf16_scalar(

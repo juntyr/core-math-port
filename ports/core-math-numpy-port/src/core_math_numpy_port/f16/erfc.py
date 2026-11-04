@@ -146,8 +146,11 @@ E: typing.Final[
 )
 
 
-def cr_erfcf16(xf16: numpy.float16) -> numpy.float16:
-    return cr_erfcf16_vectorised(xf16)  # type: ignore
+def cr_erfcf16(
+    xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
+    out = cr_erfcf16_vectorised(xf16)
+    return out
 
 
 def cr_erfcf16_scalar(xf16: numpy.float16) -> numpy.float16:

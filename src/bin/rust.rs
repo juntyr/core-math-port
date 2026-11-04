@@ -107,7 +107,8 @@ fn port_f16(commit: &str) {
 "
         )
         .unwrap();
-        RustPort::write(&port, &mut ported).unwrap();
+        let cr_func = format!("cr_{name}f16");
+        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(ported, "\
@@ -119,7 +120,7 @@ mod tests {{
             for b2 in 0..=u16::MAX {{
                 let x1 = f16::from_bits(b1);
                 let x2 = f16::from_bits(b2);
-                let y1 = super::cr_{name}f16(x1, x2);
+                let y1 = super::{cr_func}(x1, x2);
                 let y2 = core_math::{name}f16(x1, x2);
                 assert!(
                     (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
@@ -142,7 +143,7 @@ mod tests {{
             let x = f16::from_bits(b);
             let mut y11 = 0.0;
             let mut y12 = 0.0;
-            let _: () = super::cr_{name}f16(x, &mut y11, &mut y12);
+            let _: () = super::{cr_func}(x, &mut y11, &mut y12);
             let (y21, y22) = core_math::{name}f16(x);
             assert!(
                 (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
@@ -173,7 +174,7 @@ mod tests {{
         for b in 0..=u16::MAX {{
             let x = f16::from_bits(b);
             let mut y12 = 42;
-            let y11 = super::cr_{name}f16(x, &mut y12);
+            let y11 = super::{cr_func}(x, &mut y12);
             unsafe {{ signgam = 42; }}
             let y21 = core_math::{name}f16(x);
             let y22 = unsafe {{ signgam }};
@@ -200,7 +201,7 @@ mod tests {{
     fn exhaustive() {{
         for b in 0..=u16::MAX {{
             let x = f16::from_bits(b);
-            let y1 = super::cr_{name}f16(x);
+            let y1 = super::{cr_func}(x);
             let y2 = core_math::{name}f16(x);
             assert!(
                 (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
@@ -215,7 +216,7 @@ mod tests {{
         }
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::cr_{name}f16;").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
             Path::new("ports/core-math-rust-port/src/f16").join(format!("{name}.rs")),
@@ -306,7 +307,8 @@ fn port_f32(commit: &str) {
 "
         )
         .unwrap();
-        RustPort::write(&port, &mut ported).unwrap();
+        let cr_func = format!("cr_{name}f");
+        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         // TODO: test hypot
         if !["atan2", "atan2pi", "hypot"].contains(&name.as_str()) {
@@ -317,7 +319,7 @@ mod tests {{
     fn exhaustive() {{
         for b in 0..=u32::MAX {{
             let x = f32::from_bits(b);
-            let y1 = super::cr_{name}f(x);
+            let y1 = super::{cr_func}(x);
             let y2 = core_math::{name}f(x);
             assert!(
                 (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
@@ -332,7 +334,7 @@ mod tests {{
         }
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::cr_{name}f;").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
             Path::new("ports/core-math-rust-port/src/f32").join(format!("{name}.rs")),
@@ -441,10 +443,11 @@ fn port_f64(commit: &str) {
 "
         )
         .unwrap();
-        RustPort::write(&port, &mut ported).unwrap();
+        let cr_func = format!("cr_{name}");
+        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::cr_{name};").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
             Path::new("ports/core-math-rust-port/src/f64").join(format!("{name}.rs")),
@@ -527,11 +530,15 @@ impl RustPortWritable for ExpressionFloatingException {
 struct RustPort;
 
 impl RustPort {
-    pub fn write_any<T: RustPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
+    fn write_any<T: RustPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
         x.write(writer)
     }
 
-    pub fn write(port: &Port, writer: &mut impl fmt::Write) -> fmt::Result {
+    pub fn write(
+        port: &Port,
+        export_function: impl Fn(&str) -> bool,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
         for (name, constant) in &port.constants {
             match constant {
                 ConstantExpression::F16(x) => {
@@ -717,7 +724,7 @@ impl RustPort {
         }
 
         for (name, function) in &port.functions {
-            if name.starts_with("cr_") {
+            if export_function(name.as_str()) {
                 writer.write_str("pub ")?;
             }
             writer.write_str("fn ")?;

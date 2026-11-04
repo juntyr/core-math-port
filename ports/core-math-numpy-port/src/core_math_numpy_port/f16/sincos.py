@@ -8229,9 +8229,15 @@ C2: typing.Final[
 
 
 def cr_sincosf16(
-    x: numpy.float16, s: list[numpy.float16], c: list[numpy.float16]
-) -> None:
-    return cr_sincosf16_vectorised(x, s, c)  # type: ignore
+    x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+) -> (
+    numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+    numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+):
+    s = numpy.empty_like(x, dtype=numpy.float16)
+    c = numpy.empty_like(x, dtype=numpy.float16)
+    out = cr_sincosf16_vectorised(x, s, c)
+    return s, c
 
 
 def cr_sincosf16_scalar(

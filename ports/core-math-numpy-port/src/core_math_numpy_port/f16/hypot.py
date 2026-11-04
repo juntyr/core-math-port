@@ -6,6 +6,8 @@
 
 import numpy
 
+from .. import utils
+
 
 def is_qnan(u: numpy.uint16) -> numpy.int32:
     return numpy.uint32(
@@ -21,8 +23,12 @@ def is_inf(u: numpy.uint16) -> numpy.int32:
     )
 
 
-def cr_hypotf16(x: numpy.float16, y: numpy.float16) -> numpy.float16:
-    return cr_hypotf16_vectorised(x, y)  # type: ignore
+def cr_hypotf16(
+    x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+    y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
+    out = cr_hypotf16_vectorised(x, y)
+    return out
 
 
 def cr_hypotf16_scalar(x: numpy.float16, y: numpy.float16) -> numpy.float16:

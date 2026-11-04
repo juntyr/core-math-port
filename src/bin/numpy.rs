@@ -98,10 +98,11 @@ fn port_f16(commit: &str) {
 "
         )
         .unwrap();
-        NumpyPort::write(&port, &mut ported).unwrap();
+        let cr_func = format!("cr_{name}f16");
+        NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
-        writeln!(module_body, "from {name} import cr_{name}f16").unwrap();
-        module_all.push(format!("cr_{name}f16"));
+        writeln!(module_body, "from {name} import {cr_func}").unwrap();
+        module_all.push(cr_func);
 
         fs::write(
             Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f16")
@@ -189,11 +190,15 @@ impl NumpyPortWritable for ExpressionFloatingException {
 struct NumpyPort;
 
 impl NumpyPort {
-    pub fn write_any<T: NumpyPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
+    fn write_any<T: NumpyPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
         x.write(writer)
     }
 
-    pub fn write(port: &Port, writer: &mut impl fmt::Write) -> fmt::Result {
+    pub fn write(
+        port: &Port,
+        export_function: impl Fn(&str) -> bool,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
         writer.write_str("import typing\n")?;
         writer.write_str("import numpy\n")?;
         writer.write_str("from .. import utils\n")?;
@@ -361,9 +366,26 @@ impl NumpyPort {
 
         for (name, function) in &port.functions {
             writer.write_str("def ")?;
-            if name.starts_with("cr_") {
+            let export = export_function(name.as_str());
+            if export {
                 Self::write_identifier(name, writer)?;
                 writer.write_char('(')?;
+                let mut out_parameters = Vec::with_capacity(1);
+                match function {
+                    Function::Unit { .. } => (),
+                    Function::F16 { .. } => out_parameters.push(("out", &Type::F16)),
+                    Function::F32 { .. } => out_parameters.push(("out", &Type::F32)),
+                    Function::F64 { .. } => out_parameters.push(("out", &Type::F64)),
+                    Function::U16 { .. } => out_parameters.push(("out", &Type::U16)),
+                    Function::U32 { .. } => out_parameters.push(("out", &Type::U32)),
+                    Function::I32 { .. } => out_parameters.push(("out", &Type::I32)),
+                    Function::U64 { .. } => out_parameters.push(("out", &Type::U64)),
+                    Function::I64 { .. } => out_parameters.push(("out", &Type::I64)),
+                    Function::FloatingException { .. } => {
+                        unimplemented!("unsupported exported function return type")
+                    }
+                }
+                let mut reference_parameter = None;
                 match function {
                     Function::Unit { parameters, .. }
                     | Function::F16 { parameters, .. }
@@ -375,68 +397,97 @@ impl NumpyPort {
                     | Function::U64 { parameters, .. }
                     | Function::I64 { parameters, .. }
                     | Function::FloatingException { parameters, .. } => {
-                        for (i, (name, ty)) in parameters.iter().enumerate() {
-                            if i > 0 {
-                                writer.write_str(", ")?;
+                        let mut i: usize = 0;
+                        for (name, ty) in parameters {
+                            if name == "out" {
+                                unimplemented!("out parameter name is reserved");
                             }
-                            Self::write_identifier(name, writer)?;
-                            writer.write_str(": ")?;
-                            Self::write_type(ty, writer)?;
+                            match ty {
+                                ty @ (Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128) => {
+                                    reference_parameter = Some(name.as_str());
+                                    if i > 0 {
+                                        writer.write_str(", ")?;
+                                    }
+                                    Self::write_identifier(name, writer)?;
+                                    writer.write_str(": ")?;
+                                    writer.write_str("numpy.ndarray[utils.S_co, numpy.dtype[")?;
+                                    Self::write_type(ty, writer)?;
+                                    writer.write_str("]]")?;
+                                    i += 1;
+                                }
+                                Type::ArrayU16 { .. }
+                                | Type::ArrayU32 { .. }
+                                | Type::ArrayI32 { .. }
+                                | Type::ArrayU64 { .. }
+                                | Type::ArrayF16 { .. }
+                                | Type::ArrayF32 { .. }
+                                | Type::ArrayF64 { .. }
+                                | Type::FloatingException => {
+                                    unimplemented!("unsupported exported function parameter type")
+                                }
+                                Type::Out(ty) => out_parameters.push((name.as_str(), &**ty)),
+                            }
                         }
                     }
                 }
-                match function {
-                    Function::Unit { .. } => {
-                        writer.write_str(") -> None:\n")?;
+                writer.write_str(") -> (")?;
+                for (i, (_name, ty)) in out_parameters.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
                     }
-                    Function::F16 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::F16, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::F32 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::F32, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::F64 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::F64, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::U16 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::U16, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::U32 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::U32, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::I32 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::I32, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::U64 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::U64, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::I64 { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::I64, writer)?;
-                        writer.write_str(":\n")?;
-                    }
-                    Function::FloatingException { .. } => {
-                        writer.write_str(") -> ")?;
-                        Self::write_type(&Type::FloatingException, writer)?;
-                        writer.write_str(":\n")?;
+                    match *ty {
+                        ty @ (Type::F16
+                        | Type::F32
+                        | Type::F64
+                        | Type::U16
+                        | Type::U32
+                        | Type::I32
+                        | Type::U64
+                        | Type::I64
+                        | Type::U128) => {
+                            writer.write_str("numpy.ndarray[utils.S_co, numpy.dtype[")?;
+                            Self::write_type(ty, writer)?;
+                            writer.write_str("]]")?;
+                        }
+                        Type::ArrayU16 { .. }
+                        | Type::ArrayU32 { .. }
+                        | Type::ArrayI32 { .. }
+                        | Type::ArrayU64 { .. }
+                        | Type::ArrayF16 { .. }
+                        | Type::ArrayF32 { .. }
+                        | Type::ArrayF64 { .. }
+                        | Type::FloatingException
+                        | Type::Out(_) => {
+                            unimplemented!("unsupported exported function parameter type")
+                        }
                     }
                 }
+                writer.write_str("):\n")?;
+                let Some(reference_parameter) = reference_parameter else {
+                    unimplemented!("exported function needs a in-only parameter for reference");
+                };
+                for (name, ty) in &out_parameters {
+                    if *name == "out" {
+                        continue;
+                    }
+                    writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(" = numpy.empty_like(")?;
+                    Self::write_identifier(reference_parameter, writer)?;
+                    writer.write_str(", dtype=")?;
+                    Self::write_type(ty, writer)?;
+                    writer.write_str(")\n")?;
+                }
                 writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
-                writer.write_str("return ")?;
+                writer.write_str("out = ")?;
                 Self::write_identifier(name, writer)?;
                 writer.write_str("_vectorised(")?;
                 match function {
@@ -458,7 +509,19 @@ impl NumpyPort {
                         }
                     }
                 }
-                writer.write_str(")  # type: ignore\n")?;
+                writer.write_str(")\n")?;
+                writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                writer.write_str("return ")?;
+                for (i, (name, _ty)) in out_parameters.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_identifier(name, writer)?;
+                }
+                if out_parameters.is_empty() {
+                    writer.write_str("None")?;
+                }
+                writer.write_char('\n')?;
                 writer.write_str("def ")?;
                 Self::write_identifier(name, writer)?;
                 writer.write_str("_scalar")?;
@@ -586,7 +649,7 @@ impl NumpyPort {
                 }
             }
             writer.write_char('\n')?;
-            if name.starts_with("cr_") {
+            if export {
                 Self::write_identifier(name, writer)?;
                 writer.write_str("_vectorised = numpy.vectorize(")?;
                 Self::write_identifier(name, writer)?;

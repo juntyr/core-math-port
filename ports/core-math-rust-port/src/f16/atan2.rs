@@ -41,7 +41,7 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     *l = cl;
     ch
 }
-pub fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
+fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
     let mut dy: f64 = 0_f64;
     dy = f64::from(y);
     let mut dx: f64 = 0_f64;

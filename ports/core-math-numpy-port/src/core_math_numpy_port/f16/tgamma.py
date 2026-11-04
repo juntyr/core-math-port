@@ -8,9 +8,14 @@ import typing
 
 import numpy
 
+from .. import utils
 
-def cr_tgammaf16(xf16: numpy.float16) -> numpy.float16:
-    return cr_tgammaf16_vectorised(xf16)  # type: ignore
+
+def cr_tgammaf16(
+    xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
+) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
+    out = cr_tgammaf16_vectorised(xf16)
+    return out
 
 
 def cr_tgammaf16_scalar(xf16: numpy.float16) -> numpy.float16:

@@ -1,4 +1,8 @@
+from typing import TypeVar
+
 import numpy
+
+S_co = TypeVar("S_co", bound=tuple[int, ...], covariant=True)
 
 
 # https://stackoverflow.com/a/79189999
