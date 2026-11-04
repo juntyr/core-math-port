@@ -638,7 +638,8 @@ impl NumpyPort {
                         writer.write_str(")\n")?;
                     }
                     writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
-                    if matches!(out_parameters.as_slice(), [(name, _), _rest @ ..] if *name == "out") {
+                    if matches!(out_parameters.as_slice(), [(name, _), _rest @ ..] if *name == "out")
+                    {
                         writer.write_str("out = ")?;
                     }
                     Self::write_identifier(name, writer)?;
