@@ -1,3 +1,3 @@
 __all__ = ["f16"]
 
-import f16
+from . import f16

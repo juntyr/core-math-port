@@ -1,6 +1,7 @@
 #![feature(f16)]
 
 use std::{
+    any::Any,
     fmt::{self, Write},
     fs,
     path::Path,
@@ -101,7 +102,7 @@ fn port_f16(commit: &str) {
         let cr_func = format!("cr_{name}f16");
         NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
-        writeln!(module_body, "from {name} import {cr_func}").unwrap();
+        writeln!(module_body, "from .{name} import {cr_func}").unwrap();
         module_all.push(cr_func);
 
         fs::write(
@@ -123,7 +124,7 @@ fn port_f16(commit: &str) {
     .unwrap();
 }
 
-trait NumpyPortWritable {
+trait NumpyPortWritable: 'static {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result;
 }
 
@@ -563,8 +564,9 @@ impl NumpyPort {
                                             signature.push(',');
                                         }
                                         Self::write_identifier(name, writer)?;
-                                        writer.write_str(": ")?;
+                                        writer.write_str(": utils.Scalar[")?;
                                         Self::write_type(ty, writer)?;
+                                        writer.write_char(']')?;
                                         signature.push_str("()");
                                         i += 1;
                                     }
@@ -607,7 +609,9 @@ impl NumpyPort {
                             | Type::U64
                             | Type::I64
                             | Type::U128) => {
+                                writer.write_str("utils.Scalar[")?;
                                 Self::write_type(ty, writer)?;
+                                writer.write_char(']')?;
                                 signature.push_str("()");
                             }
                             Type::ArrayU16 { .. }
@@ -671,9 +675,6 @@ impl NumpyPort {
                             writer.write_str(", ")?;
                         }
                         Self::write_identifier(name, writer)?;
-                        if *name != "out" {
-                            writer.write_str("[()]")?;
-                        }
                     }
                     if out_parameters.is_empty() {
                         writer.write_str("None")?;
@@ -728,13 +729,68 @@ impl NumpyPort {
                         }
                         Self::write_identifier(name, writer)?;
                         writer.write_str(": ")?;
+                        if matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                                | Type::Out(_)
+                        ) {
+                            writer.write_str("utils.Scalar[")?;
+                        }
                         Self::write_type(ty, writer)?;
+                        if matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                                | Type::Out(_)
+                        ) {
+                            writer.write_char(']')?;
+                        }
                     }
                 }
             }
             match function {
-                Function::Unit { statements, .. } => {
+                Function::Unit {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> None:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
@@ -744,82 +800,315 @@ impl NumpyPort {
                         writer.write_str("pass\n")?;
                     }
                 }
-                Function::F16 { statements, .. } => {
+                Function::F16 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::F16, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::F32 { statements, .. } => {
+                Function::F32 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::F32, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::F64 { statements, .. } => {
+                Function::F64 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::F64, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::U16 { statements, .. } => {
+                Function::U16 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::U16, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::U32 { statements, .. } => {
+                Function::U32 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::U32, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::I32 { statements, .. } => {
+                Function::I32 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::I32, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::U64 { statements, .. } => {
+                Function::U64 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::U64, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::I64 { statements, .. } => {
+                Function::I64 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
                     Self::write_type(&Type::I64, writer)?;
-                    writer.write_str(":\n")?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
                     }
                 }
-                Function::FloatingException { statements, .. } => {
+                Function::FloatingException {
+                    parameters,
+                    statements,
+                    ..
+                } => {
                     writer.write_str(") -> ")?;
                     Self::write_type(&Type::FloatingException, writer)?;
                     writer.write_str(":\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
                     for statement in statements {
                         Self::write_statement(statement, writer, 4)?;
                         writer.write_char('\n')?;
@@ -1092,11 +1381,7 @@ impl NumpyPort {
                 writer.write_str("]]")
             }
             Type::FloatingException => writer.write_str("None"),
-            Type::Out(ty) => {
-                writer.write_str("numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(ty, writer)?;
-                writer.write_str("]]")
-            }
+            Type::Out(ty) => Self::write_type(ty, writer),
         }
     }
 
@@ -1281,7 +1566,7 @@ impl NumpyPort {
             }
             PortedStatement::Scope(statements) => {
                 writer.write_fmt(format_args!("{:indent$}", ""))?;
-                writer.write_str("if True:  # scope")?;
+                writer.write_str("if True:  # scope\n")?;
                 for statement in statements {
                     Self::write_statement(statement, writer, indent + 4)?;
                     writer.write_char('\n')?;
@@ -1313,7 +1598,21 @@ impl NumpyPort {
             }
             PortedStatement::Return(expr) => {
                 writer.write_fmt(format_args!("{:indent$}", ""))?;
-                writer.write_str("return (")?;
+                writer.write_str("return ")?;
+                let any_expr: &dyn Any = &**expr;
+                if any_expr.is::<ExpressionF16>()
+                    || any_expr.is::<ExpressionF32>()
+                    || any_expr.is::<ExpressionF64>()
+                    || any_expr.is::<ExpressionU16>()
+                    || any_expr.is::<ExpressionU32>()
+                    || any_expr.is::<ExpressionI32>()
+                    || any_expr.is::<ExpressionU64>()
+                    || any_expr.is::<ExpressionI64>()
+                    || any_expr.is::<ExpressionU128>()
+                {
+                    writer.write_str("numpy.array")?;
+                }
+                writer.write_char('(')?;
                 Self::write_any(&**expr, writer)?;
                 writer.write_char(')')
             }
@@ -1331,7 +1630,7 @@ impl NumpyPort {
                             has_default = true;
                             writer.write_char('_')?
                         }
-                        Some(case) => Self::write_i32(*case, writer)?,
+                        Some(case) => writer.write_fmt(format_args!("{case}"))?,
                     }
                     writer.write_str(":\n")?;
                     for statement in branch {
@@ -1381,59 +1680,67 @@ impl NumpyPort {
         match declaration {
             VariableDeclaration::F16 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::F16, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_f16(0.0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_f16(0.0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::F32 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::F32, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_f32(0.0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_f32(0.0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::F64 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::F64, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_f64(0.0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_f64(0.0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::U16 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::U16, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_u16(0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_u16(0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::U32 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::U32, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_u32(0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_u32(0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::I32 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::I32, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_i32(0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_i32(0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::U64 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::U64, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_u64(0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_u64(0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::I64 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(&Type::I64, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_i64(0, writer)
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_i64(0, writer)?;
+                writer.write_char(')')
             }
             VariableDeclaration::U128 { .. } => unimplemented!("no uint128 in numpy"),
             VariableDeclaration::TableU16 { name, shape } => {
@@ -1523,7 +1830,36 @@ impl NumpyPort {
             VariableAssignment::Normal { name, expr } => {
                 Self::write_identifier(name, writer)?;
                 writer.write_str(" = ")?;
-                Self::write_any_expression(expr, writer)
+                if matches!(
+                    &**expr,
+                    AnyExpression::F16(_)
+                        | AnyExpression::F32(_)
+                        | AnyExpression::F64(_)
+                        | AnyExpression::U16(_)
+                        | AnyExpression::U32(_)
+                        | AnyExpression::I32(_)
+                        | AnyExpression::U64(_)
+                        | AnyExpression::I64(_)
+                        | AnyExpression::U128(_)
+                ) {
+                    writer.write_str("numpy.array(")?;
+                }
+                Self::write_any_expression(expr, writer)?;
+                if matches!(
+                    &**expr,
+                    AnyExpression::F16(_)
+                        | AnyExpression::F32(_)
+                        | AnyExpression::F64(_)
+                        | AnyExpression::U16(_)
+                        | AnyExpression::U32(_)
+                        | AnyExpression::I32(_)
+                        | AnyExpression::U64(_)
+                        | AnyExpression::I64(_)
+                        | AnyExpression::U128(_)
+                ) {
+                    writer.write_char(')')?;
+                }
+                Ok(())
             }
             VariableAssignment::Out { name, expr } => {
                 Self::write_identifier(name, writer)?;
@@ -1823,10 +2159,7 @@ impl NumpyPort {
             ExpressionF64::Constant(value) => Self::write_f64(*value, writer),
             ExpressionF64::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionF64::AsMut(name) => Self::write_identifier(name, writer),
-            ExpressionF64::Deref(name) => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str("[()]")
-            }
+            ExpressionF64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionF64::F64FromBits(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
@@ -2261,11 +2594,7 @@ impl NumpyPort {
         match expr {
             ExpressionI32::Constant(value) => Self::write_i32(*value, writer),
             ExpressionI32::Identifier(name) => Self::write_identifier(name, writer),
-            ExpressionI32::AsMut(name) => {
-                writer.write_char('[')?; // FIXME
-                Self::write_identifier(name, writer)?;
-                writer.write_char(']')
-            }
+            ExpressionI32::AsMut(name) => Self::write_identifier(name, writer),
             ExpressionI32::U32AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;

@@ -15,9 +15,12 @@ def cr_sqrtf16(
     return cr_sqrtf16_vectorised(x)
 
 
-def cr_sqrtf16_scalar(x: numpy.float16) -> numpy.float16:
-    return (numpy.sqrt((x).astype(numpy.float32, casting="safe"))).astype(
-        numpy.float16, casting="unsafe"
+def cr_sqrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+    x = numpy.array(x, copy=True)
+    return numpy.array(
+        (numpy.sqrt((x).astype(numpy.float32, casting="safe"))).astype(
+            numpy.float16, casting="unsafe"
+        )
     )
 
 

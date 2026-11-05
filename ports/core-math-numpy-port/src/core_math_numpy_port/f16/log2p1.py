@@ -244,14 +244,23 @@ R: typing.Final[
 )
 
 
-def log2p1_small(x: numpy.float32) -> numpy.float32:
-    c3: numpy.float32 = numpy.float32(0)
-    c3 = utils.mul_add_float32(x, numpy.float32(-0.25), numpy.float32(0.33333334))
-    c2: numpy.float32 = numpy.float32(0)
-    c2 = utils.mul_add_float32(x, c3, numpy.float32(-0.5))
-    res: numpy.float32 = numpy.float32(0)
-    res = utils.mul_add_float32(x, (x) * (c2), x)
-    return (res) * (numpy.float32(1.442695))
+def log2p1_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+    x = numpy.array(x, copy=True)
+    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    c3 = numpy.array(
+        utils.mul_add_float32(x, numpy.float32(-0.25), numpy.float32(0.33333334))
+    )
+    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    c2 = numpy.array(utils.mul_add_float32(x, c3, numpy.float32(-0.5)))
+    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    res = numpy.array(utils.mul_add_float32(x, (x) * (c2), x))
+    return numpy.array((res) * (numpy.float32(1.442695)))
 
 
 def cr_log2p1f16(
@@ -260,84 +269,107 @@ def cr_log2p1f16(
     return cr_log2p1f16_vectorised(x)
 
 
-def cr_log2p1f16_scalar(x: numpy.float16) -> numpy.float16:
-    v: numpy.float32 = numpy.float32(0)
-    v = (x).astype(numpy.float32, casting="safe")
-    u: numpy.uint32 = numpy.uint32(0)
-    u = (v).view(numpy.uint32)
-    au: numpy.uint32 = numpy.uint32(0)
-    au = (u) & (numpy.uint32(2147483647))
+def cr_log2p1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+    x = numpy.array(x, copy=True)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    v = numpy.array((x).astype(numpy.float32, casting="safe"))
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+        numpy.uint32(0)
+    )
+    u = numpy.array((v).view(numpy.uint32))
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+        numpy.uint32(0)
+    )
+    au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (u) >= (numpy.uint32(3212836864)):
         if (u) == (numpy.uint32(3212836864)):
-            return ((numpy.float32(-1)) / (numpy.float32(0))).astype(
-                numpy.float16, casting="unsafe"
+            return numpy.array(
+                ((numpy.float32(-1)) / (numpy.float32(0))).astype(
+                    numpy.float16, casting="unsafe"
+                )
             )
 
-        return ((numpy.float32(0)) / (numpy.float32(0))).astype(
-            numpy.float16, casting="unsafe"
+        return numpy.array(
+            ((numpy.float32(0)) / (numpy.float32(0))).astype(
+                numpy.float16, casting="unsafe"
+            )
         )
 
     if ((au) >> (numpy.uint32(23))) == (numpy.uint32(255)):
-        return (x) + (x)
+        return numpy.array((x) + (x))
 
     if (au) < (numpy.uint32(1023410176)):
-        res: numpy.float32 = numpy.float32(0)
-        res = log2p1_small(v)
+        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+            numpy.float32(0)
+        )
+        res = numpy.array(log2p1_small(v))
         if (u) == (numpy.uint32(3114188800)):
-            return numpy.float16(-0.000437)
+            return numpy.array(numpy.float16(-0.000437))
 
         if (u) == (numpy.uint32(3131088896)):
-            return numpy.float16(-0.001769)
+            return numpy.array(numpy.float16(-0.001769))
 
         if (u) == (numpy.uint32(3166298112)):
-            return numpy.float16(-0.0331)
+            return numpy.array(numpy.float16(-0.0331))
 
         if (u) == (numpy.uint32(3091349504)):
-            return numpy.float16(-0.0000668)
+            return numpy.array(numpy.float16(-0.0000668))
 
         if (u) == (numpy.uint32(949379072)):
-            return numpy.float16(0.0001034)
+            return numpy.array(numpy.float16(0.0001034))
 
         if (u) == (numpy.uint32(963166208)):
-            return numpy.float16(0.0003202)
+            return numpy.array(numpy.float16(0.0003202))
 
         if (u) == (numpy.uint32(1019207680)):
-            return numpy.float16(0.03342)
+            return numpy.array(numpy.float16(0.03342))
 
         if (u) == (numpy.uint32(972431360)):
-            return numpy.float16(0.000677)
+            return numpy.array(numpy.float16(0.000677))
 
         if (u) == (numpy.uint32(1006592000)):
-            return numpy.float16(0.0112)
+            return numpy.array(numpy.float16(0.0112))
 
-        return (
-            ((x).astype(numpy.float32, casting="safe"))
-            if ((au) == (numpy.uint32(0)))
-            else (res)
-        ).astype(numpy.float16, casting="unsafe")
+        return numpy.array(
+            (
+                ((x).astype(numpy.float32, casting="safe"))
+                if ((au) == (numpy.uint32(0)))
+                else (res)
+            ).astype(numpy.float16, casting="unsafe")
+        )
 
-    v = (v) + (numpy.float32(1))
-    u = (v).view(numpy.uint32)
+    v = numpy.array((v) + (numpy.float32(1)))
+    u = numpy.array((v).view(numpy.uint32))
     if (((u) << (numpy.uint32(9))) == (numpy.uint32(0))) and (
         (u) >= (numpy.uint32(973078528))
     ):
-        return (
-            (((u) >> (numpy.uint32(23))).view(numpy.int32)) - (numpy.int32(127))
-        ).astype(numpy.float16, casting="unsafe")
+        return numpy.array(
+            (
+                (((u) >> (numpy.uint32(23))).view(numpy.int32)) - (numpy.int32(127))
+            ).astype(numpy.float16, casting="unsafe")
+        )
 
-    i: numpy.int32 = numpy.int32(0)
-    i = (((v).view(numpy.uint32)) >> (numpy.uint32(20))).view(numpy.int32)
-    i = (i) - (numpy.int32(928))
-    z: numpy.float32 = numpy.float32(0)
-    z = utils.mul_add_float32(
-        ((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)],
-        v,
-        numpy.float32(-1),
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i = numpy.array((((v).view(numpy.uint32)) >> (numpy.uint32(20))).view(numpy.int32))
+    i = numpy.array((i) - (numpy.int32(928)))
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
     )
-    return (
-        (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-        + (log2p1_small(z))
-    ).astype(numpy.float16, casting="unsafe")
+    z = numpy.array(
+        utils.mul_add_float32(
+            ((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)],
+            v,
+            numpy.float32(-1),
+        )
+    )
+    return numpy.array(
+        (
+            (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+            + (log2p1_small(z))
+        ).astype(numpy.float16, casting="unsafe")
+    )
 
 
 cr_log2p1f16_vectorised = numpy.vectorize(

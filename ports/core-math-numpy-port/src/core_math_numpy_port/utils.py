@@ -1,25 +1,29 @@
-from typing import TypeVar
+from typing import TypeAlias, TypeVar
 
 import numpy
 
 S_co = TypeVar("S_co", bound=tuple[int, ...], covariant=True)
+T_co = TypeVar("T_co", bound=numpy.generic, covariant=True)
+
+
+Scalar: TypeAlias = numpy.ndarray[tuple[()], numpy.dtype[T_co]]
 
 
 # https://stackoverflow.com/a/79189999
 def count_leading_zeros_uint32(
-    x: numpy.uint32,
-) -> numpy.uint32:
+    x: Scalar[numpy.uint32],
+) -> Scalar[numpy.uint32]:
     # safe cast from integer type to a larger integer type,
     _, exp = numpy.frexp(x.astype(numpy.float64, casting="safe"))
 
     # then lossless truncation of the number of leading zeros
-    return (32 - exp).astype(numpy.uint32, casting="same_value")
+    return numpy.array(32 - exp).astype(numpy.uint32, casting="same_value")
 
 
 # https://stackoverflow.com/a/79189999
 def count_leading_zeros_uint64(
-    x: numpy.uint64,
-) -> numpy.uint32:
+    x: Scalar[numpy.uint64],
+) -> Scalar[numpy.uint32]:
     # safe cast from integer type to a larger integer type,
     _, high_exp = numpy.frexp((x >> 32).astype(numpy.float64, casting="same_value"))
     _, low_exp = numpy.frexp(
@@ -30,26 +34,30 @@ def count_leading_zeros_uint64(
     high_exp += 32
     exp = high_exp if high_exp > 32 else low_exp
 
-    return (64 - exp).astype(numpy.uint32, casting="same_value")
+    return numpy.array(64 - exp).astype(numpy.uint32, casting="same_value")
 
 
 # https://stackoverflow.com/a/79189999
 def count_trailing_zeros_uint32(
-    x: numpy.uint32,
-) -> numpy.uint32:
+    x: Scalar[numpy.uint32],
+) -> Scalar[numpy.uint32]:
     x_lowest_bit = x & -x
 
     # safe cast from integer type to a larger integer type,
     _, exp = numpy.frexp(x_lowest_bit.astype(numpy.float64, casting="safe"))
 
     # then lossless truncation of the number of trailing zeros
-    return 0 if x == 0 else (exp - 1).astype(numpy.uint32, casting="same_value")
+    return (
+        numpy.array(numpy.uint32(0))
+        if x == 0
+        else numpy.array(exp - 1).astype(numpy.uint32, casting="same_value")
+    )
 
 
 # https://stackoverflow.com/a/79189999
 def count_trailing_zeros_uint64(
-    x: numpy.uint64,
-) -> numpy.uint32:
+    x: Scalar[numpy.uint64],
+) -> Scalar[numpy.uint32]:
     x_lowest_bit = x & -x
 
     # safe cast from integer type to a larger integer type,
@@ -66,13 +74,17 @@ def count_trailing_zeros_uint64(
     high_exp += 32
     exp = high_exp if high_exp > 32 else low_exp
 
-    return 0 if x == 0 else (exp - 1).astype(numpy.uint32, casting="same_value")
+    return (
+        numpy.array(numpy.uint32(0))
+        if x == 0
+        else numpy.array(exp - 1).astype(numpy.uint32, casting="same_value")
+    )
 
 
 # https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
 def mul_add_float32(
-    a: numpy.float32, b: numpy.float32, c: numpy.float32
-) -> numpy.float32:
+    a: Scalar[numpy.float32], b: Scalar[numpy.float32], c: Scalar[numpy.float32]
+) -> Scalar[numpy.float32]:
     # exact multiplication without rounding error
     product = numpy.float64(a) * numpy.float64(b)
 
@@ -83,13 +95,13 @@ def mul_add_float32(
     sum = round_to_odd_float64(sum, err)
 
     # final rounding, which gives a correctly-rounded final result
-    return sum.astype(numpy.float32, casting="unsafe")
+    return numpy.array(sum).astype(numpy.float32, casting="unsafe")
 
 
 # https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
 def mul_add_float64(
-    a: numpy.float64, b: numpy.float64, c: numpy.float64
-) -> numpy.float64:
+    a: Scalar[numpy.float64], b: Scalar[numpy.float64], c: Scalar[numpy.float64]
+) -> Scalar[numpy.float64]:
     avoid_subnormal_bias = numpy.exp2(numpy.float64(110))
     bias = numpy.float64(1.0)
 
@@ -116,7 +128,7 @@ def mul_add_float64(
             return c
 
         # otherwise just return the infinity or Nan directly
-        return abc
+        return numpy.array(abc)
 
     # odd-round the intermediate error resultt
     err = odd_rounded_add_float64(ab_err, abc_err)
@@ -146,18 +158,18 @@ def mul_add_float64(
             rh /= bias
             rl /= bias
 
-            return rh + rl
+            return numpy.array(rh + rl)
         else:
             # for more-than-one-bit subnormals, we do an odd-rounded addition
             # of the error term and then divide out the bias, doing full
             # rounding just once
             final_sum = round_to_odd_float64(final_sum, final_sum_err)
 
-            return final_sum / bias
+            return numpy.array(final_sum / bias)
     else:
         # not subnormal, so we can calculate our final result normally and un-
         # bias the result
-        return (abc + err) / bias
+        return numpy.array((abc + err) / bias)
 
 
 # 2Sum
@@ -227,3 +239,7 @@ def mul_with_error_float64(
 def odd_rounded_add_float64(a: numpy.float64, b: numpy.float64) -> numpy.float64:
     sum, err = add_with_error_float64(a, b)
     return round_to_odd_float64(sum, err)
+
+
+def extract_scalar(a: Scalar[T_co]) -> T_co:
+    return a[()]  # type: ignore

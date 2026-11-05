@@ -4126,63 +4126,94 @@ def cr_expm1f16(
     return cr_expm1f16_vectorised(x)
 
 
-def cr_expm1f16_scalar(x: numpy.float16) -> numpy.float16:
-    v: numpy.float16 = numpy.float16(0)
-    v = x
-    u: numpy.uint16 = numpy.uint16(0)
-    u = (v).view(numpy.uint16)
-    au: numpy.uint16 = numpy.uint16(0)
-    au = (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767))).astype(
-        numpy.uint16, casting="safe"
+def cr_expm1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+    x = numpy.array(x, copy=True)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
+        numpy.float16(0)
+    )
+    v = numpy.array(x)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
+        numpy.uint16(0)
+    )
+    u = numpy.array((v).view(numpy.uint16))
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
+        numpy.uint16(0)
+    )
+    au = numpy.array(
+        (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767))).astype(
+            numpy.uint16, casting="safe"
+        )
     )
     if ((au).astype(numpy.int32, casting="safe")) < (numpy.int32(9936)):
         if ((au).astype(numpy.int32, casting="safe")) <= (numpy.int32(4520)):
             if ((u).astype(numpy.int32, casting="safe")) == (numpy.int32(4520)):
-                return numpy.float16(0.000691)
+                return numpy.array(numpy.float16(0.000691))
 
             if ((au).astype(numpy.int32, casting="safe")) == (numpy.int32(1)):
-                return (
-                    (numpy.float32(0.00000005960465))
-                    if ((u) == (au))
-                    else (numpy.float32(-0.00000005960464))
-                ).astype(numpy.float16, casting="unsafe")
+                return numpy.array(
+                    (
+                        (numpy.float32(0.00000005960465))
+                        if ((u) == (au))
+                        else (numpy.float32(-0.00000005960464))
+                    ).astype(numpy.float16, casting="unsafe")
+                )
 
             if ((au).astype(numpy.int32, casting="safe")) == (numpy.int32(2)):
-                return (
-                    (numpy.float32(0.0000001192093))
-                    if ((u) == (au))
-                    else (numpy.float32(-0.00000011920928))
-                ).astype(numpy.float16, casting="unsafe")
+                return numpy.array(
+                    (
+                        (numpy.float32(0.0000001192093))
+                        if ((u) == (au))
+                        else (numpy.float32(-0.00000011920928))
+                    ).astype(numpy.float16, casting="unsafe")
+                )
 
-        t: numpy.float32 = numpy.float32(0)
-        t = (x).astype(numpy.float32, casting="safe")
-        c2: numpy.float32 = numpy.float32(0)
-        c2 = utils.mul_add_float32(t, numpy.float32(0.16666667), numpy.float32(0.5))
-        return (
-            ((x).astype(numpy.float32, casting="safe"))
-            if (((au).astype(numpy.int32, casting="safe")) == (numpy.int32(0)))
-            else (utils.mul_add_float32((c2) * (t), t, t))
-        ).astype(numpy.float16, casting="unsafe")
+        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+            numpy.float32(0)
+        )
+        t = numpy.array((x).astype(numpy.float32, casting="safe"))
+        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+            numpy.float32(0)
+        )
+        c2 = numpy.array(
+            utils.mul_add_float32(t, numpy.float32(0.16666667), numpy.float32(0.5))
+        )
+        return numpy.array(
+            (
+                ((x).astype(numpy.float32, casting="safe"))
+                if (((au).astype(numpy.int32, casting="safe")) == (numpy.int32(0)))
+                else (utils.mul_add_float32((c2) * (t), t, t))
+            ).astype(numpy.float16, casting="unsafe")
+        )
 
-    i1: numpy.uint16 = numpy.uint16(0)
-    i1 = (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
-        numpy.uint16, casting="safe"
+    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
+        numpy.uint16(0)
     )
-    i2: numpy.uint16 = numpy.uint16(0)
-    i2 = (
+    i1 = numpy.array(
+        (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
+            numpy.uint16, casting="safe"
+        )
+    )
+    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
+        numpy.uint16(0)
+    )
+    i2 = numpy.array(
         (
-            (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10)))
-            << (numpy.int32(5))
-        )
-        | (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(31)))
-    ).astype(numpy.uint16, casting="safe")
-    return (
-        utils.mul_add_float32(
-            (T1)[(i1).astype(numpy.uintp, casting="safe")],
-            (T2)[(i2).astype(numpy.uintp, casting="safe")],
-            numpy.float32(-1),
-        )
-    ).astype(numpy.float16, casting="unsafe")
+            (
+                (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10)))
+                << (numpy.int32(5))
+            )
+            | (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(31)))
+        ).astype(numpy.uint16, casting="safe")
+    )
+    return numpy.array(
+        (
+            utils.mul_add_float32(
+                (T1)[(i1).astype(numpy.uintp, casting="safe")],
+                (T2)[(i2).astype(numpy.uintp, casting="safe")],
+                numpy.float32(-1),
+            )
+        ).astype(numpy.float16, casting="unsafe")
+    )
 
 
 cr_expm1f16_vectorised = numpy.vectorize(

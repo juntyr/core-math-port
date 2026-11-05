@@ -152,56 +152,74 @@ def cr_erfcf16(
     return cr_erfcf16_vectorised(xf16)
 
 
-def cr_erfcf16_scalar(xf16: numpy.float16) -> numpy.float16:
-    x: numpy.float32 = numpy.float32(0)
-    x = (xf16).astype(numpy.float32, casting="safe")
-    ax: numpy.float32 = numpy.float32(0)
-    ax = numpy.abs(x)
-    axd: numpy.float64 = numpy.float64(0)
-    axd = (ax).astype(numpy.float64, casting="safe")
-    x2: numpy.float64 = numpy.float64(0)
-    x2 = (axd) * (axd)
-    t: numpy.float32 = numpy.float32(0)
-    t = x
-    at: numpy.uint32 = numpy.uint32(0)
-    at = ((t).view(numpy.uint32)) & (numpy.uint32(2147483647))
-    sgn: numpy.uint32 = numpy.uint32(0)
-    sgn = ((t).view(numpy.uint32)) >> (numpy.uint32(31))
-    i: numpy.int64 = numpy.int64(0)
-    i = numpy.int64((at) > (numpy.uint32(1074073600)))
+def cr_erfcf16_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+    xf16 = numpy.array(xf16, copy=True)
+    x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    x = numpy.array((xf16).astype(numpy.float32, casting="safe"))
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    ax = numpy.array(numpy.abs(x))
+    axd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    axd = numpy.array((ax).astype(numpy.float64, casting="safe"))
+    x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    x2 = numpy.array((axd) * (axd))
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    t = numpy.array(x)
+    at: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+        numpy.uint32(0)
+    )
+    at = numpy.array(((t).view(numpy.uint32)) & (numpy.uint32(2147483647)))
+    sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+        numpy.uint32(0)
+    )
+    sgn = numpy.array(((t).view(numpy.uint32)) >> (numpy.uint32(31)))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
+    i = numpy.array(numpy.int64((at) > (numpy.uint32(1074073600))))
     if ((t).view(numpy.uint32)) > (numpy.uint32(3228911562)):
         if ((t).view(numpy.uint32)) >= (numpy.uint32(4286578688)):
             if ((t).view(numpy.uint32)) == (numpy.uint32(4286578688)):
-                return numpy.float16(2)
+                return numpy.array(numpy.float16(2))
 
-            return ((x) + (x)).astype(numpy.float16, casting="unsafe")
+            return numpy.array(((x) + (x)).astype(numpy.float16, casting="unsafe"))
 
-        return numpy.float16(2)
+        return numpy.array(numpy.float16(2))
 
     if (at) >= (numpy.uint32(1092673020)):
         if (at) >= (numpy.uint32(2139095040)):
             if (at) == (numpy.uint32(2139095040)):
-                return numpy.float16(0)
+                return numpy.array(numpy.float16(0))
 
-            return ((x) + (x)).astype(numpy.float16, casting="unsafe")
+            return numpy.array(((x) + (x)).astype(numpy.float16, casting="unsafe"))
 
-        return numpy.float16(0)
+        return numpy.array(numpy.float16(0))
 
     if (at) <= (numpy.uint32(1035468800)):
         if ((t).view(numpy.uint32)) == (numpy.uint32(3077349218)):
-            return numpy.float16(1)
+            return numpy.array(numpy.float16(1))
 
         if (at) <= (numpy.uint32(853729220)):
             if (at) == (numpy.uint32(0)):
-                return numpy.float16(1)
+                return numpy.array(numpy.float16(1))
 
             d: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
             d = numpy.array(
                 [numpy.float32(-0.000000014901161), numpy.float32(0.000000029802322)]
             )
-            return (
-                (numpy.float32(1)) + ((d)[(sgn).astype(numpy.uintp, casting="safe")])
-            ).astype(numpy.float16, casting="unsafe")
+            return numpy.array(
+                (
+                    (numpy.float32(1))
+                    + ((d)[(sgn).astype(numpy.uintp, casting="safe")])
+                ).astype(numpy.float16, casting="unsafe")
+            )
 
         c: numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float64]]
         c = numpy.array(
@@ -213,22 +231,27 @@ def cr_erfcf16_scalar(xf16: numpy.float16) -> numpy.float16:
                 numpy.float64(0.005206760160490499),
             ]
         )
-        f0: numpy.float64 = numpy.float64(0)
-        f0 = ((x).astype(numpy.float64, casting="safe")) * (
-            ((c)[numpy.uintp(0)])
-            + (
-                (x2)
-                * (
-                    ((c)[numpy.uintp(1)])
-                    + (
-                        (x2)
-                        * (
-                            ((c)[numpy.uintp(2)])
-                            + (
-                                (x2)
-                                * (
-                                    ((c)[numpy.uintp(3)])
-                                    + ((x2) * ((c)[numpy.uintp(4)]))
+        f0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            numpy.float64(0)
+        )
+        f0 = numpy.array(
+            ((x).astype(numpy.float64, casting="safe"))
+            * (
+                ((c)[numpy.uintp(0)])
+                + (
+                    (x2)
+                    * (
+                        ((c)[numpy.uintp(1)])
+                        + (
+                            (x2)
+                            * (
+                                ((c)[numpy.uintp(2)])
+                                + (
+                                    (x2)
+                                    * (
+                                        ((c)[numpy.uintp(3)])
+                                        + ((x2) * ((c)[numpy.uintp(4)]))
+                                    )
                                 )
                             )
                         )
@@ -236,34 +259,49 @@ def cr_erfcf16_scalar(xf16: numpy.float16) -> numpy.float16:
                 )
             )
         )
-        return ((numpy.float64(1)) - (f0)).astype(numpy.float16, casting="unsafe")
+        return numpy.array(
+            ((numpy.float64(1)) - (f0)).astype(numpy.float16, casting="unsafe")
+        )
 
-    iln2: numpy.float64 = numpy.float64(0)
-    iln2 = numpy.float64(1.4426950408889634)
-    ln2h: numpy.float64 = numpy.float64(0)
-    ln2h = numpy.float64(0.005415212348111709)
-    ln2l: numpy.float64 = numpy.float64(0)
-    ln2l = numpy.float64(0.000000000000012864023133262396)
-    jt: numpy.float64 = numpy.float64(0)
-    jt = utils.mul_add_float64(x2, iln2, numpy.float64(-1024.00390625))
-    j: numpy.int64 = numpy.int64(0)
-    j = ((((jt).view(numpy.uint64)) << (numpy.uint64(12))).view(numpy.int64)) >> (
-        numpy.int64(48)
+    iln2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
     )
-    S: numpy.float64 = numpy.float64(0)
-    S = (
+    iln2 = numpy.array(numpy.float64(1.4426950408889634))
+    ln2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    ln2h = numpy.array(numpy.float64(0.005415212348111709))
+    ln2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    ln2l = numpy.array(numpy.float64(0.000000000000012864023133262396))
+    jt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    jt = numpy.array(utils.mul_add_float64(x2, iln2, numpy.float64(-1024.00390625)))
+    j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
+    j = numpy.array(
+        ((((jt).view(numpy.uint64)) << (numpy.uint64(12))).view(numpy.int64))
+        >> (numpy.int64(48))
+    )
+    S: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    S = numpy.array(
         (
             (
-                ((j) >> (numpy.int64(7)))
-                + (
-                    ((numpy.uint32(1023)) | ((sgn) << (numpy.uint32(11)))).astype(
-                        numpy.int64, casting="safe"
+                (
+                    ((j) >> (numpy.int64(7)))
+                    + (
+                        ((numpy.uint32(1023)) | ((sgn) << (numpy.uint32(11)))).astype(
+                            numpy.int64, casting="safe"
+                        )
                     )
-                )
-            ).view(numpy.uint64)
-        )
-        << (numpy.uint64(52))
-    ).view(numpy.float64)
+                ).view(numpy.uint64)
+            )
+            << (numpy.uint64(52))
+        ).view(numpy.float64)
+    )
     ch: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
     ch = numpy.array(
         [
@@ -273,20 +311,34 @@ def cr_erfcf16_scalar(xf16: numpy.float16) -> numpy.float16:
             numpy.float64(0.008333328785338493),
         ]
     )
-    d: numpy.float64 = numpy.float64(0)
-    d = ((x2) + ((ln2h) * ((j).astype(numpy.float64, casting="unsafe")))) + (
-        (ln2l) * ((j).astype(numpy.float64, casting="unsafe"))
+    d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
     )
-    d2: numpy.float64 = numpy.float64(0)
-    d2 = (d) * (d)
-    e0: numpy.float64 = numpy.float64(0)
-    e0 = (E)[((j) & (numpy.int64(127))).astype(numpy.uintp, casting="unsafe")]
-    f: numpy.float64 = numpy.float64(0)
-    f = (d) + (
-        (d2)
-        * (
-            (((ch)[numpy.uintp(0)]) + ((d) * ((ch)[numpy.uintp(1)])))
-            + ((d2) * (((ch)[numpy.uintp(2)]) + ((d) * ((ch)[numpy.uintp(3)]))))
+    d = numpy.array(
+        ((x2) + ((ln2h) * ((j).astype(numpy.float64, casting="unsafe"))))
+        + ((ln2l) * ((j).astype(numpy.float64, casting="unsafe")))
+    )
+    d2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    d2 = numpy.array((d) * (d))
+    e0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    e0 = numpy.array(
+        (E)[((j) & (numpy.int64(127))).astype(numpy.uintp, casting="unsafe")]
+    )
+    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    f = numpy.array(
+        (d)
+        + (
+            (d2)
+            * (
+                (((ch)[numpy.uintp(0)]) + ((d) * ((ch)[numpy.uintp(1)])))
+                + ((d2) * (((ch)[numpy.uintp(2)]) + ((d) * ((ch)[numpy.uintp(3)]))))
+            )
         )
     )
     ct: numpy.ndarray[
@@ -336,51 +388,70 @@ def cr_erfcf16_scalar(xf16: numpy.float16) -> numpy.float16:
             ),
         ]
     )
-    z: numpy.float64 = numpy.float64(0)
-    z = (
-        (axd) - (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
-    ) / ((axd) + (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]))
-    z2: numpy.float64 = numpy.float64(0)
-    z2 = (z) * (z)
-    z4: numpy.float64 = numpy.float64(0)
-    z4 = (z2) * (z2)
-    z8: numpy.float64 = numpy.float64(0)
-    z8 = (z4) * (z4)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    z = numpy.array(
+        ((axd) - (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]))
+        / ((axd) + (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]))
+    )
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    z2 = numpy.array((z) * (z))
+    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    z4 = numpy.array((z2) * (z2))
+    z8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    z8 = numpy.array((z4) * (z4))
     c: numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]
     c = ((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(3) :]
-    s: numpy.float64 = numpy.float64(0)
-    s = (
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    s = numpy.array(
         (
-            (((c)[numpy.uintp(0)]) + ((z) * ((c)[numpy.uintp(1)])))
-            + ((z2) * (((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)]))))
+            (
+                (((c)[numpy.uintp(0)]) + ((z) * ((c)[numpy.uintp(1)])))
+                + ((z2) * (((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)]))))
+            )
+            + (
+                (z4)
+                * (
+                    (((c)[numpy.uintp(4)]) + ((z) * ((c)[numpy.uintp(5)])))
+                    + ((z2) * (((c)[numpy.uintp(6)]) + ((z) * ((c)[numpy.uintp(7)]))))
+                )
+            )
         )
         + (
-            (z4)
+            (z8)
             * (
-                (((c)[numpy.uintp(4)]) + ((z) * ((c)[numpy.uintp(5)])))
-                + ((z2) * (((c)[numpy.uintp(6)]) + ((z) * ((c)[numpy.uintp(7)]))))
+                (
+                    (((c)[numpy.uintp(8)]) + ((z) * ((c)[numpy.uintp(9)])))
+                    + ((z2) * (((c)[numpy.uintp(10)]) + ((z) * ((c)[numpy.uintp(11)]))))
+                )
+                + ((z4) * ((c)[numpy.uintp(12)]))
             )
-        )
-    ) + (
-        (z8)
-        * (
-            (
-                (((c)[numpy.uintp(8)]) + ((z) * ((c)[numpy.uintp(9)])))
-                + ((z2) * (((c)[numpy.uintp(10)]) + ((z) * ((c)[numpy.uintp(11)]))))
-            )
-            + ((z4) * ((c)[numpy.uintp(12)]))
         )
     )
-    s = (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)]) + (
-        (z) * (s)
+    s = numpy.array(
+        (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
+        + ((z) * (s))
     )
     off: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
     off = numpy.array([numpy.float64(0), numpy.float64(2)])
-    r: numpy.float64 = numpy.float64(0)
-    r = ((S) * ((e0) - ((f) * (e0)))) * (s)
-    y: numpy.float64 = numpy.float64(0)
-    y = ((off)[(sgn).astype(numpy.uintp, casting="safe")]) + (r)
-    return (y).astype(numpy.float16, casting="unsafe")
+    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    r = numpy.array(((S) * ((e0) - ((f) * (e0)))) * (s))
+    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0)
+    )
+    y = numpy.array(((off)[(sgn).astype(numpy.uintp, casting="safe")]) + (r))
+    return numpy.array((y).astype(numpy.float16, casting="unsafe"))
 
 
 cr_erfcf16_vectorised = numpy.vectorize(

@@ -244,14 +244,23 @@ R: typing.Final[
 )
 
 
-def log10p1_small(x: numpy.float32) -> numpy.float32:
-    c3: numpy.float32 = numpy.float32(0)
-    c3 = utils.mul_add_float32(x, numpy.float32(-0.25), numpy.float32(0.33333334))
-    c2: numpy.float32 = numpy.float32(0)
-    c2 = utils.mul_add_float32(x, c3, numpy.float32(-0.5))
-    res: numpy.float32 = numpy.float32(0)
-    res = utils.mul_add_float32(x, (x) * (c2), x)
-    return (res) * (numpy.float32(0.4342945))
+def log10p1_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+    x = numpy.array(x, copy=True)
+    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    c3 = numpy.array(
+        utils.mul_add_float32(x, numpy.float32(-0.25), numpy.float32(0.33333334))
+    )
+    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    c2 = numpy.array(utils.mul_add_float32(x, c3, numpy.float32(-0.5)))
+    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    res = numpy.array(utils.mul_add_float32(x, (x) * (c2), x))
+    return numpy.array((res) * (numpy.float32(0.4342945)))
 
 
 def cr_log10p1f16(
@@ -260,70 +269,91 @@ def cr_log10p1f16(
     return cr_log10p1f16_vectorised(x)
 
 
-def cr_log10p1f16_scalar(x: numpy.float16) -> numpy.float16:
-    v: numpy.float32 = numpy.float32(0)
-    v = (x).astype(numpy.float32, casting="safe")
-    u: numpy.uint32 = numpy.uint32(0)
-    u = (v).view(numpy.uint32)
-    au: numpy.uint32 = numpy.uint32(0)
-    au = (u) & (numpy.uint32(2147483647))
+def cr_log10p1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+    x = numpy.array(x, copy=True)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
+    )
+    v = numpy.array((x).astype(numpy.float32, casting="safe"))
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+        numpy.uint32(0)
+    )
+    u = numpy.array((v).view(numpy.uint32))
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+        numpy.uint32(0)
+    )
+    au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (u) >= (numpy.uint32(3212836864)):
         if (u) == (numpy.uint32(3212836864)):
-            return ((numpy.float32(-1)) / (numpy.float32(0))).astype(
-                numpy.float16, casting="unsafe"
+            return numpy.array(
+                ((numpy.float32(-1)) / (numpy.float32(0))).astype(
+                    numpy.float16, casting="unsafe"
+                )
             )
 
-        return ((numpy.float32(0)) / (numpy.float32(0))).astype(
-            numpy.float16, casting="unsafe"
+        return numpy.array(
+            ((numpy.float32(0)) / (numpy.float32(0))).astype(
+                numpy.float16, casting="unsafe"
+            )
         )
 
     if ((au) >> (numpy.uint32(23))) == (numpy.uint32(255)):
-        return (x) + (x)
+        return numpy.array((x) + (x))
 
     if (au) < (numpy.uint32(1023410176)):
-        res: numpy.float32 = numpy.float32(0)
-        res = log10p1_small(v)
+        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+            numpy.float32(0)
+        )
+        res = numpy.array(log10p1_small(v))
         if (u) == (numpy.uint32(3147890688)):
-            return numpy.float16(-0.002138)
+            return numpy.array(numpy.float16(-0.002138))
 
         if (u) == (numpy.uint32(3107684352)):
-            return numpy.float16(-0.00007766)
+            return numpy.array(numpy.float16(-0.00007766))
 
         if (u) == (numpy.uint32(1009221632)):
-            return numpy.float16(0.004417)
+            return numpy.array(numpy.float16(0.004417))
 
         if (u) == (numpy.uint32(963641344)):
-            return numpy.float16(0.00009936)
+            return numpy.array(numpy.float16(0.00009936))
 
-        return (
-            ((x).astype(numpy.float32, casting="safe"))
-            if ((au) == (numpy.uint32(0)))
-            else (res)
-        ).astype(numpy.float16, casting="unsafe")
+        return numpy.array(
+            (
+                ((x).astype(numpy.float32, casting="safe"))
+                if ((au) == (numpy.uint32(0)))
+                else (res)
+            ).astype(numpy.float16, casting="unsafe")
+        )
 
     if (u) == (numpy.uint32(1091567616)):
-        return numpy.float16(1)
+        return numpy.array(numpy.float16(1))
 
     if (u) == (numpy.uint32(1120272384)):
-        return numpy.float16(2)
+        return numpy.array(numpy.float16(2))
 
     if (u) == (numpy.uint32(1148829696)):
-        return numpy.float16(3)
+        return numpy.array(numpy.float16(3))
 
-    v = (v) + (numpy.float32(1))
-    i: numpy.int32 = numpy.int32(0)
-    i = (((v).view(numpy.uint32)) >> (numpy.uint32(20))).view(numpy.int32)
-    i = (i) - (numpy.int32(928))
-    z: numpy.float32 = numpy.float32(0)
-    z = utils.mul_add_float32(
-        ((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)],
-        v,
-        numpy.float32(-1),
+    v = numpy.array((v) + (numpy.float32(1)))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i = numpy.array((((v).view(numpy.uint32)) >> (numpy.uint32(20))).view(numpy.int32))
+    i = numpy.array((i) - (numpy.int32(928)))
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+        numpy.float32(0)
     )
-    return (
-        (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-        + (log10p1_small(z))
-    ).astype(numpy.float16, casting="unsafe")
+    z = numpy.array(
+        utils.mul_add_float32(
+            ((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)],
+            v,
+            numpy.float32(-1),
+        )
+    )
+    return numpy.array(
+        (
+            (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+            + (log10p1_small(z))
+        ).astype(numpy.float16, casting="unsafe")
+    )
 
 
 cr_log10p1f16_vectorised = numpy.vectorize(

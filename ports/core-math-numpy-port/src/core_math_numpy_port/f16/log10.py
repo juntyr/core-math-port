@@ -2116,29 +2116,48 @@ def cr_log10f16(
     return cr_log10f16_vectorised(x)
 
 
-def cr_log10f16_scalar(x: numpy.float16) -> numpy.float16:
-    v: numpy.float16 = numpy.float16(0)
-    v = x
-    u: numpy.uint16 = numpy.uint16(0)
-    u = (v).view(numpy.uint16)
-    i1: numpy.uint16 = numpy.uint16(0)
-    i1 = (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))).astype(
-        numpy.uint16, casting="safe"
+def cr_log10f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+    x = numpy.array(x, copy=True)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
+        numpy.float16(0)
     )
-    i2: numpy.uint16 = numpy.uint16(0)
-    i2 = (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(1023))).astype(
-        numpy.uint16, casting="safe"
+    v = numpy.array(x)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
+        numpy.uint16(0)
     )
-    nan: numpy.float16 = numpy.float16(0)
-    nan = numpy.uint16(31745).view(numpy.float16)
-    inf: numpy.float16 = numpy.float16(0)
-    inf = numpy.float16(numpy.inf)
-    minus_inf: numpy.float16 = numpy.float16(0)
-    minus_inf = numpy.float16(-numpy.inf)
+    u = numpy.array((v).view(numpy.uint16))
+    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
+        numpy.uint16(0)
+    )
+    i1 = numpy.array(
+        (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))).astype(
+            numpy.uint16, casting="safe"
+        )
+    )
+    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
+        numpy.uint16(0)
+    )
+    i2 = numpy.array(
+        (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(1023))).astype(
+            numpy.uint16, casting="safe"
+        )
+    )
+    nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
+        numpy.float16(0)
+    )
+    nan = numpy.array(numpy.uint16(31745).view(numpy.float16))
+    inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
+        numpy.float16(0)
+    )
+    inf = numpy.array(numpy.float16(numpy.inf))
+    minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
+        numpy.float16(0)
+    )
+    minus_inf = numpy.array(numpy.float16(-numpy.inf))
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(15))) != (
         numpy.int32(0)
     ):
-        return (
+        return numpy.array(
             (minus_inf)
             if (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(32768)))
             else ((x) + (nan))
@@ -2147,17 +2166,21 @@ def cr_log10f16_scalar(x: numpy.float16) -> numpy.float16:
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))) == (
         numpy.int32(31)
     ):
-        return (inf) + (x)
+        return numpy.array((inf) + (x))
 
     if ((i1).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
-        return ((T3)[(i2).astype(numpy.uintp, casting="safe")]).astype(
-            numpy.float16, casting="unsafe"
+        return numpy.array(
+            ((T3)[(i2).astype(numpy.uintp, casting="safe")]).astype(
+                numpy.float16, casting="unsafe"
+            )
         )
 
-    return (
-        ((T1)[(i1).astype(numpy.uintp, casting="safe")])
-        + ((T2)[(i2).astype(numpy.uintp, casting="safe")])
-    ).astype(numpy.float16, casting="unsafe")
+    return numpy.array(
+        (
+            ((T1)[(i1).astype(numpy.uintp, casting="safe")])
+            + ((T2)[(i2).astype(numpy.uintp, casting="safe")])
+        ).astype(numpy.float16, casting="unsafe")
+    )
 
 
 cr_log10f16_vectorised = numpy.vectorize(
