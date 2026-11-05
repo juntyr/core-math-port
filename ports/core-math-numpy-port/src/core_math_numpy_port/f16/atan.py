@@ -55,6 +55,7 @@ p3: typing.Final[
 )
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_atanf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:

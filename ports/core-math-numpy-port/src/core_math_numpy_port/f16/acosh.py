@@ -180,6 +180,7 @@ P: typing.Final[
 )
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_acoshf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
@@ -224,7 +225,7 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
 
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     i = numpy.array(
-        (((au) >> (numpy.uint32(23))) + (numpy.uint32(127))).view(numpy.int32)
+        (((au) >> (numpy.uint32(23))) - (numpy.uint32(127))).view(numpy.int32)
     )
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)

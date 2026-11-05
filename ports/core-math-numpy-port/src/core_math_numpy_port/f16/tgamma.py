@@ -11,6 +11,7 @@ import numpy
 from .. import utils
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_tgammaf16(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:

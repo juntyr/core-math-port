@@ -225,6 +225,7 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_lgammaf16(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> tuple[
@@ -283,7 +284,7 @@ def cr_lgammaf16_scalar_impl(
             if (((t).view(numpy.uint32)) << (numpy.uint32(1))) == (numpy.uint32(0)):
                 signgam[()] = (
                     (numpy.uint32(1))
-                    + (
+                    - (
                         (numpy.uint32(2))
                         * (((t).view(numpy.uint32)) >> (numpy.uint32(31)))
                     )

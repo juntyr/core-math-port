@@ -11,6 +11,7 @@ import numpy
 from .. import utils
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_erff16(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
@@ -796,7 +797,7 @@ def cr_erff16_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
 
     z = numpy.array(((z) - (numpy.float64(0.03125))) - ((numpy.float64(0.0625)) * (v)))
     c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-    c = (C)[((i) + (numpy.uint32(7))).astype(numpy.uintp, casting="safe")]
+    c = (C)[((i) - (numpy.uint32(7))).astype(numpy.uintp, casting="safe")]
     z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0)
     )

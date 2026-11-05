@@ -385,8 +385,11 @@ impl NumpyPort {
         }
 
         for (name, function) in &port.functions {
-            writer.write_str("def ")?;
             let export = export_function(name.as_str());
+            if export {
+                writer.write_str("@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')\n")?;
+            }
+            writer.write_str("def ")?;
             let mut signature = String::new();
             if export {
                 Self::write_identifier(name, writer)?;
@@ -2555,7 +2558,7 @@ impl NumpyPort {
             ExpressionU32::Subtract { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
-                writer.write_str(") + (")?;
+                writer.write_str(") - (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }

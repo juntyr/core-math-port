@@ -1042,6 +1042,7 @@ T1: typing.Final[
 )
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_atanhf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
@@ -1102,7 +1103,7 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             numpy.int32(0)
         )
         i = numpy.array(
-            (((au) + (numpy.uint32(1056964608))) >> (numpy.uint32(13))).view(
+            (((au) - (numpy.uint32(1056964608))) >> (numpy.uint32(13))).view(
                 numpy.int32
             )
         )

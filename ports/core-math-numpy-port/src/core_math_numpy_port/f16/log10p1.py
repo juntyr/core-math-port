@@ -273,6 +273,7 @@ def log10p1_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
     return numpy.array((res) * (numpy.float32(0.4342945)))
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_log10p1f16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:

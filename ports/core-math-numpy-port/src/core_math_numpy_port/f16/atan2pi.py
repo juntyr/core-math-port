@@ -98,6 +98,7 @@ def polydd(
     return numpy.array(ch)
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_atan2pif16(
     yf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
@@ -348,14 +349,14 @@ def cr_atan2pif16_scalar(
         (
             (((m)[(gt).astype(numpy.uintp, casting="safe")]) * (zx))
             + (
-                ((m)[((numpy.uint32(1)) + (gt)).astype(numpy.uintp, casting="safe")])
+                ((m)[((numpy.uint32(1)) - (gt)).astype(numpy.uintp, casting="safe")])
                 * (zy)
             )
         )
         / (
             (((m)[(gt).astype(numpy.uintp, casting="safe")]) * (zy))
             + (
-                ((m)[((numpy.uint32(1)) + (gt)).astype(numpy.uintp, casting="safe")])
+                ((m)[((numpy.uint32(1)) - (gt)).astype(numpy.uintp, casting="safe")])
                 * (zx)
             )
         )

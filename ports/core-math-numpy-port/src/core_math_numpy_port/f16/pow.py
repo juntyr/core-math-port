@@ -756,6 +756,7 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     return numpy.array(ret)
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_powf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],

@@ -165,6 +165,7 @@ def cr_atan2f_tiny(
     return numpy.array(res)
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_atan2f16(
     yf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
@@ -414,14 +415,14 @@ def cr_atan2f16_scalar(
         (
             (((m)[(gt).astype(numpy.uintp, casting="safe")]) * (zx))
             + (
-                ((m)[((numpy.uint32(1)) + (gt)).astype(numpy.uintp, casting="safe")])
+                ((m)[((numpy.uint32(1)) - (gt)).astype(numpy.uintp, casting="safe")])
                 * (zy)
             )
         )
         / (
             (((m)[(gt).astype(numpy.uintp, casting="safe")]) * (zy))
             + (
-                ((m)[((numpy.uint32(1)) + (gt)).astype(numpy.uintp, casting="safe")])
+                ((m)[((numpy.uint32(1)) - (gt)).astype(numpy.uintp, casting="safe")])
                 * (zx)
             )
         )
@@ -496,7 +497,7 @@ def cr_atan2f16_scalar(
         (((res).view(numpy.uint64)) + (numpy.uint64(8))) & (numpy.uint64(268435455))
     ) <= (numpy.uint64(16)):
         if ((ay) < (ax)) and (
-            (((ax) + (ay)) >> (numpy.uint32(23))) >= (numpy.uint32(25))
+            (((ax) - (ay)) >> (numpy.uint32(23))) >= (numpy.uint32(25))
         ):
             return numpy.array(cr_atan2f_tiny(numpy.array(y), numpy.array(x)))
 

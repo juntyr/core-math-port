@@ -29,6 +29,7 @@ def is_inf(u: utils.Scalar[numpy.uint16]) -> utils.Scalar[numpy.int32]:
     )
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cr_hypotf16(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
