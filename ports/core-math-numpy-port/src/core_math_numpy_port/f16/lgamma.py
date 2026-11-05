@@ -349,7 +349,10 @@ def cr_lgammaf16_scalar_impl(
                 numpy.float64(-1.0134457501866234),
             ]
         )
-        f = numpy.array(((((c0) * (s)) * (as_r8(s, rn))) / (as_r8(s, rd))) - (as_ln(z)))
+        f = numpy.array(
+            ((((c0) * (s)) * (as_r8(numpy.array(s), rn))) / (as_r8(numpy.array(s), rd)))
+            - (as_ln(numpy.array(z)))
+        )
     else:
         if (ax) > (numpy.float32(3.3730965)):
             if (x) >= (numpy.float32(8180)):
@@ -366,7 +369,7 @@ def cr_lgammaf16_scalar_impl(
             lz: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0)
             )
-            lz = numpy.array(as_ln(z))
+            lz = numpy.array(as_ln(numpy.array(z)))
             f = numpy.array(
                 (((z) - (numpy.float64(0.5))) * ((lz) - (numpy.float64(1))))
                 + (numpy.float64(0.4189385332046727))
@@ -501,7 +504,15 @@ def cr_lgammaf16_scalar_impl(
                     numpy.float64(0)
                 )
                 lp = numpy.array(
-                    as_ln(as_sinpi(((x) - (fx)).astype(numpy.float64, casting="safe")))
+                    as_ln(
+                        numpy.array(
+                            as_sinpi(
+                                numpy.array(
+                                    ((x) - (fx)).astype(numpy.float64, casting="safe")
+                                )
+                            )
+                        )
+                    )
                 )
                 f = numpy.array((f) - (lp))
 
@@ -538,9 +549,9 @@ def cr_lgammaf16_scalar_impl(
             f = numpy.array(
                 (
                     ((((z) - (numpy.float64(1))) * ((z) - (numpy.float64(2)))) * (c0))
-                    * (as_r7(z, rn))
+                    * (as_r7(numpy.array(z), rn))
                 )
-                / (as_r8(z, rd))
+                / (as_r8(numpy.array(z), rd))
             )
             if (x) < (numpy.float32(0)):
                 if (((t).view(numpy.uint32)) < (numpy.uint32(1076894611))) and (
@@ -736,14 +747,18 @@ def cr_lgammaf16_scalar_impl(
                             )
                             lp = numpy.array(
                                 as_ln(
-                                    (
-                                        as_sinpi(
-                                            ((x) - (fx)).astype(
-                                                numpy.float64, casting="safe"
+                                    numpy.array(
+                                        (
+                                            as_sinpi(
+                                                numpy.array(
+                                                    ((x) - (fx)).astype(
+                                                        numpy.float64, casting="safe"
+                                                    )
+                                                )
                                             )
                                         )
+                                        * (z)
                                     )
-                                    * (z)
                                 )
                             )
                             f = numpy.array((f) - (lp))

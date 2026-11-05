@@ -41,7 +41,7 @@ def count_leading_zeros_uint64(
 def count_trailing_zeros_uint32(
     x: Scalar[numpy.uint32],
 ) -> Scalar[numpy.uint32]:
-    x_lowest_bit = x & -x
+    x_lowest_bit: Scalar[numpy.uint32] = x & -x
 
     # safe cast from integer type to a larger integer type,
     _, exp = numpy.frexp(x_lowest_bit.astype(numpy.float64, casting="safe"))
@@ -58,7 +58,7 @@ def count_trailing_zeros_uint32(
 def count_trailing_zeros_uint64(
     x: Scalar[numpy.uint64],
 ) -> Scalar[numpy.uint32]:
-    x_lowest_bit = x & -x
+    x_lowest_bit: Scalar[numpy.uint32] = x & -x
 
     # safe cast from integer type to a larger integer type,
     _, high_exp = numpy.frexp(
@@ -102,8 +102,8 @@ def mul_add_float32(
 def mul_add_float64(
     a: Scalar[numpy.float64], b: Scalar[numpy.float64], c: Scalar[numpy.float64]
 ) -> Scalar[numpy.float64]:
-    avoid_subnormal_bias = numpy.exp2(numpy.float64(110))
-    bias = numpy.float64(1.0)
+    avoid_subnormal_bias: numpy.float64 = numpy.exp2(numpy.float64(110))
+    bias: numpy.float64 = numpy.float64(1.0)
 
     # calculate the final result as if done normally
     test_result = numpy.abs(a * b + c)
@@ -116,8 +116,8 @@ def mul_add_float64(
         bias = numpy.exp2(numpy.float64(-55))
 
     # calculate using the bias
-    ab, ab_err = mul_with_error_float64(a * bias, b)
-    abc, abc_err = add_with_error_float64(ab, c * bias)
+    ab, ab_err = mul_with_error_float64(extract_scalar(a * bias), extract_scalar(b))
+    abc, abc_err = add_with_error_float64(ab, extract_scalar(c * bias))
 
     # check for infinity or NaN and return early
     if not numpy.isfinite(abc):

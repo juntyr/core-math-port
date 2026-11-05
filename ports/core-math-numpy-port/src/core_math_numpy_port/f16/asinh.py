@@ -291,15 +291,27 @@ def cr_asinhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             numpy.float32(0)
         )
         c5 = numpy.array(
-            utils.mul_add_float32((p)[numpy.uintp(3)], tt, (p)[numpy.uintp(2)])
+            utils.mul_add_float32(
+                numpy.array((p)[numpy.uintp(3)]),
+                numpy.array(tt),
+                numpy.array((p)[numpy.uintp(2)]),
+            )
         )
         c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0)
         )
         c1 = numpy.array(
-            utils.mul_add_float32((p)[numpy.uintp(1)], tt, (p)[numpy.uintp(0)])
+            utils.mul_add_float32(
+                numpy.array((p)[numpy.uintp(1)]),
+                numpy.array(tt),
+                numpy.array((p)[numpy.uintp(0)]),
+            )
         )
-        c1 = numpy.array(utils.mul_add_float32(c5, (tt) * (tt), c1))
+        c1 = numpy.array(
+            utils.mul_add_float32(
+                numpy.array(c5), numpy.array((tt) * (tt)), numpy.array(c1)
+            )
+        )
         y = numpy.array((t) * (c1))
     else:
         s: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
@@ -312,23 +324,45 @@ def cr_asinhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             numpy.float32(0)
         )
         c4 = numpy.array(
-            utils.mul_add_float32((p)[numpy.uintp(5)], t, (p)[numpy.uintp(4)])
+            utils.mul_add_float32(
+                numpy.array((p)[numpy.uintp(5)]),
+                numpy.array(t),
+                numpy.array((p)[numpy.uintp(4)]),
+            )
         )
         c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0)
         )
         c2 = numpy.array(
-            utils.mul_add_float32((p)[numpy.uintp(3)], t, (p)[numpy.uintp(2)])
+            utils.mul_add_float32(
+                numpy.array((p)[numpy.uintp(3)]),
+                numpy.array(t),
+                numpy.array((p)[numpy.uintp(2)]),
+            )
         )
         c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0)
         )
         c0 = numpy.array(
-            utils.mul_add_float32((p)[numpy.uintp(1)], t, (p)[numpy.uintp(0)])
+            utils.mul_add_float32(
+                numpy.array((p)[numpy.uintp(1)]),
+                numpy.array(t),
+                numpy.array((p)[numpy.uintp(0)]),
+            )
         )
-        c4 = numpy.array(utils.mul_add_float32((p)[numpy.uintp(6)], tt, c4))
-        c0 = numpy.array(utils.mul_add_float32(c2, tt, c0))
-        y = numpy.array(utils.mul_add_float32(c4, (tt) * (tt), c0))
+        c4 = numpy.array(
+            utils.mul_add_float32(
+                numpy.array((p)[numpy.uintp(6)]), numpy.array(tt), numpy.array(c4)
+            )
+        )
+        c0 = numpy.array(
+            utils.mul_add_float32(numpy.array(c2), numpy.array(tt), numpy.array(c0))
+        )
+        y = numpy.array(
+            utils.mul_add_float32(
+                numpy.array(c4), numpy.array((tt) * (tt)), numpy.array(c0)
+            )
+        )
         match i:
             case 7:
                 if (au) == (numpy.uint32(1100177408)):

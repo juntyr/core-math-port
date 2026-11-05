@@ -4175,13 +4175,21 @@ def cr_expm1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             numpy.float32(0)
         )
         c2 = numpy.array(
-            utils.mul_add_float32(t, numpy.float32(0.16666667), numpy.float32(0.5))
+            utils.mul_add_float32(
+                numpy.array(t),
+                numpy.array(numpy.float32(0.16666667)),
+                numpy.array(numpy.float32(0.5)),
+            )
         )
         return numpy.array(
             (
                 ((x).astype(numpy.float32, casting="safe"))
                 if (((au).astype(numpy.int32, casting="safe")) == (numpy.int32(0)))
-                else (utils.mul_add_float32((c2) * (t), t, t))
+                else (
+                    utils.mul_add_float32(
+                        numpy.array((c2) * (t)), numpy.array(t), numpy.array(t)
+                    )
+                )
             ).astype(numpy.float16, casting="unsafe")
         )
 
@@ -4208,9 +4216,9 @@ def cr_expm1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     return numpy.array(
         (
             utils.mul_add_float32(
-                (T1)[(i1).astype(numpy.uintp, casting="safe")],
-                (T2)[(i2).astype(numpy.uintp, casting="safe")],
-                numpy.float32(-1),
+                numpy.array((T1)[(i1).astype(numpy.uintp, casting="safe")]),
+                numpy.array((T2)[(i2).astype(numpy.uintp, casting="safe")]),
+                numpy.array(numpy.float32(-1)),
             )
         ).astype(numpy.float16, casting="unsafe")
     )

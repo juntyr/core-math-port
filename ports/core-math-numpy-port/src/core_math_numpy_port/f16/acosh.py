@@ -239,20 +239,42 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
-    c4 = numpy.array(utils.mul_add_float32((p)[numpy.uintp(5)], t, (p)[numpy.uintp(4)]))
+    c4 = numpy.array(
+        utils.mul_add_float32(
+            numpy.array((p)[numpy.uintp(5)]),
+            numpy.array(t),
+            numpy.array((p)[numpy.uintp(4)]),
+        )
+    )
     c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
-    c2 = numpy.array(utils.mul_add_float32((p)[numpy.uintp(3)], t, (p)[numpy.uintp(2)]))
-    c2 = numpy.array(utils.mul_add_float32(c4, tt, c2))
+    c2 = numpy.array(
+        utils.mul_add_float32(
+            numpy.array((p)[numpy.uintp(3)]),
+            numpy.array(t),
+            numpy.array((p)[numpy.uintp(2)]),
+        )
+    )
+    c2 = numpy.array(
+        utils.mul_add_float32(numpy.array(c4), numpy.array(tt), numpy.array(c2))
+    )
     c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
-    c0 = numpy.array(utils.mul_add_float32((p)[numpy.uintp(1)], t, (p)[numpy.uintp(0)]))
+    c0 = numpy.array(
+        utils.mul_add_float32(
+            numpy.array((p)[numpy.uintp(1)]),
+            numpy.array(t),
+            numpy.array((p)[numpy.uintp(0)]),
+        )
+    )
     y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
-    y = numpy.array(utils.mul_add_float32(c2, tt, c0))
+    y = numpy.array(
+        utils.mul_add_float32(numpy.array(c2), numpy.array(tt), numpy.array(c0))
+    )
     if (i) < (numpy.int32(5)):
         y = numpy.array((numpy.sqrt((t) - (numpy.float32(1)))) * (y))
 

@@ -8337,18 +8337,22 @@ def cr_sincosf16_scalar_impl(
             )
             s[()] = (
                 utils.mul_add_float32(
-                    (S1)[(i1).astype(numpy.uintp, casting="safe")],
-                    (C2)[(i2).astype(numpy.uintp, casting="safe")],
-                    ((C1)[(i1).astype(numpy.uintp, casting="safe")])
-                    * ((S2)[(i2).astype(numpy.uintp, casting="safe")]),
+                    numpy.array((S1)[(i1).astype(numpy.uintp, casting="safe")]),
+                    numpy.array((C2)[(i2).astype(numpy.uintp, casting="safe")]),
+                    numpy.array(
+                        ((C1)[(i1).astype(numpy.uintp, casting="safe")])
+                        * ((S2)[(i2).astype(numpy.uintp, casting="safe")])
+                    ),
                 )
             ).astype(numpy.float16, casting="unsafe")
             c[()] = (
                 utils.mul_add_float32(
-                    (C1)[(i1).astype(numpy.uintp, casting="safe")],
-                    (C2)[(i2).astype(numpy.uintp, casting="safe")],
-                    (-((S1)[(i1).astype(numpy.uintp, casting="safe")]))
-                    * ((S2)[(i2).astype(numpy.uintp, casting="safe")]),
+                    numpy.array((C1)[(i1).astype(numpy.uintp, casting="safe")]),
+                    numpy.array((C2)[(i2).astype(numpy.uintp, casting="safe")]),
+                    numpy.array(
+                        (-((S1)[(i1).astype(numpy.uintp, casting="safe")]))
+                        * ((S2)[(i2).astype(numpy.uintp, casting="safe")])
+                    ),
                 )
             ).astype(numpy.float16, casting="unsafe")
 

@@ -1666,7 +1666,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -1986,7 +1992,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -2074,13 +2086,13 @@ impl NumpyPort {
                 writer.write_char(')')
             }
             ExpressionF32::FusedMultiplyAdd { a, b, c } => {
-                writer.write_str("utils.mul_add_float32(")?;
+                writer.write_str("utils.mul_add_float32(numpy.array(")?;
                 Self::write_expression_f32(a, writer)?;
-                writer.write_str(", ")?;
+                writer.write_str("), numpy.array(")?;
                 Self::write_expression_f32(b, writer)?;
-                writer.write_str(", ")?;
+                writer.write_str("), numpy.array(")?;
                 Self::write_expression_f32(c, writer)?;
-                writer.write_char(')')
+                writer.write_str("))")
             }
             ExpressionF32::Copysign { left, right } => {
                 writer.write_str("numpy.copysign(")?;
@@ -2147,7 +2159,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -2259,13 +2277,13 @@ impl NumpyPort {
                 writer.write_char(')')
             }
             ExpressionF64::FusedMultiplyAdd { a, b, c } => {
-                writer.write_str("utils.mul_add_float64(")?;
+                writer.write_str("utils.mul_add_float64(numpy.array(")?;
                 Self::write_expression_f64(a, writer)?;
-                writer.write_str(", ")?;
+                writer.write_str("), numpy.array(")?;
                 Self::write_expression_f64(b, writer)?;
-                writer.write_str(", ")?;
+                writer.write_str("), numpy.array(")?;
                 Self::write_expression_f64(c, writer)?;
-                writer.write_char(')')
+                writer.write_str("))")
             }
             ExpressionF64::Copysign { left, right } => {
                 writer.write_str("numpy.copysign(")?;
@@ -2309,7 +2327,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -2397,7 +2421,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -2563,29 +2593,35 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
             ExpressionU32::CountLeadingZerosU32(expr) => {
-                writer.write_str("utils.count_leading_zeros_uint32(")?;
+                writer.write_str("utils.count_leading_zeros_uint32(numpy.array(")?;
                 Self::write_expression_u32(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str("))")
             }
             ExpressionU32::CountLeadingZerosU64(expr) => {
-                writer.write_str("utils.count_leading_zeros_uint64(")?;
+                writer.write_str("utils.count_leading_zeros_uint64(numpy.array(")?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str("))")
             }
             ExpressionU32::CountTrailingZerosU32(expr) => {
-                writer.write_str("utils.count_trailing_zeros_uint32(")?;
+                writer.write_str("utils.count_trailing_zeros_uint32(numpy.array(")?;
                 Self::write_expression_u32(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str("))")
             }
             ExpressionU32::CountTrailingZerosU64(expr) => {
-                writer.write_str("utils.count_trailing_zeros_uint64(")?;
+                writer.write_str("utils.count_trailing_zeros_uint64(numpy.array(")?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_char(')')
+                writer.write_str("))")
             }
         }
     }
@@ -2752,7 +2788,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -2880,7 +2922,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -2993,7 +3041,13 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
@@ -3518,10 +3572,39 @@ impl NumpyPort {
                     if i > 0 {
                         writer.write_str(", ")?;
                     }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
                     Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
                 }
                 writer.write_char(')')
             }
+        }
+    }
+
+    fn needs_argument_wrap(expr: &AnyExpression) -> bool {
+        match expr {
+            AnyExpression::F16(_)
+            | AnyExpression::F32(_)
+            | AnyExpression::U16(_)
+            | AnyExpression::U32(_)
+            | AnyExpression::U64(_)
+            | AnyExpression::I64(_)
+            | AnyExpression::U128(_) => true,
+            AnyExpression::F64(arg) => !matches!(arg, ExpressionF64::AsMut(_)),
+            AnyExpression::I32(arg) => !matches!(arg, ExpressionI32::AsMut(_)),
+            AnyExpression::Bool(_)
+            | AnyExpression::TableF16(_)
+            | AnyExpression::TableF32(_)
+            | AnyExpression::TableF64(_)
+            | AnyExpression::TableU16(_)
+            | AnyExpression::TableU32(_)
+            | AnyExpression::TableI32(_)
+            | AnyExpression::TableU64(_)
+            | AnyExpression::FloatingException(_) => false,
         }
     }
 }

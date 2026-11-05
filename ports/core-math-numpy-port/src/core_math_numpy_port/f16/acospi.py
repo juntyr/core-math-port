@@ -135,13 +135,27 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
             return numpy.array(numpy.float16(0.4722))
 
         c1 = numpy.array(
-            utils.mul_add_float32((p0)[numpy.uintp(2)], t, (p0)[numpy.uintp(1)])
+            utils.mul_add_float32(
+                numpy.array((p0)[numpy.uintp(2)]),
+                numpy.array(t),
+                numpy.array((p0)[numpy.uintp(1)]),
+            )
         )
         c3 = numpy.array(
-            utils.mul_add_float32((p0)[numpy.uintp(4)], t, (p0)[numpy.uintp(3)])
+            utils.mul_add_float32(
+                numpy.array((p0)[numpy.uintp(4)]),
+                numpy.array(t),
+                numpy.array((p0)[numpy.uintp(3)]),
+            )
         )
-        y = numpy.array(utils.mul_add_float32(c3, tt, c1))
-        y = numpy.array(utils.mul_add_float32(y, t, (p0)[numpy.uintp(0)]))
+        y = numpy.array(
+            utils.mul_add_float32(numpy.array(c3), numpy.array(tt), numpy.array(c1))
+        )
+        y = numpy.array(
+            utils.mul_add_float32(
+                numpy.array(y), numpy.array(t), numpy.array((p0)[numpy.uintp(0)])
+            )
+        )
         y = numpy.array((y) * (numpy.float32(0.31830987)))
         if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
             y = numpy.array((numpy.float32(1)) - (y))
@@ -149,13 +163,27 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
     else:
         if (au) < (numpy.uint32(1056964608)):
             c1 = numpy.array(
-                utils.mul_add_float32((p1)[numpy.uintp(2)], t, (p1)[numpy.uintp(1)])
+                utils.mul_add_float32(
+                    numpy.array((p1)[numpy.uintp(2)]),
+                    numpy.array(t),
+                    numpy.array((p1)[numpy.uintp(1)]),
+                )
             )
             c3 = numpy.array(
-                utils.mul_add_float32((p1)[numpy.uintp(4)], t, (p1)[numpy.uintp(3)])
+                utils.mul_add_float32(
+                    numpy.array((p1)[numpy.uintp(4)]),
+                    numpy.array(t),
+                    numpy.array((p1)[numpy.uintp(3)]),
+                )
             )
-            y = numpy.array(utils.mul_add_float32(c3, tt, c1))
-            y = numpy.array(utils.mul_add_float32(y, t, (p1)[numpy.uintp(0)]))
+            y = numpy.array(
+                utils.mul_add_float32(numpy.array(c3), numpy.array(tt), numpy.array(c1))
+            )
+            y = numpy.array(
+                utils.mul_add_float32(
+                    numpy.array(y), numpy.array(t), numpy.array((p1)[numpy.uintp(0)])
+                )
+            )
             y = numpy.array((y) * (numpy.float32(0.31830987)))
             if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
                 y = numpy.array((numpy.float32(1)) - (y))
@@ -171,13 +199,27 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
                 )
 
             c1 = numpy.array(
-                utils.mul_add_float32((p2)[numpy.uintp(2)], t, (p2)[numpy.uintp(1)])
+                utils.mul_add_float32(
+                    numpy.array((p2)[numpy.uintp(2)]),
+                    numpy.array(t),
+                    numpy.array((p2)[numpy.uintp(1)]),
+                )
             )
             c3 = numpy.array(
-                utils.mul_add_float32((p2)[numpy.uintp(4)], t, (p2)[numpy.uintp(3)])
+                utils.mul_add_float32(
+                    numpy.array((p2)[numpy.uintp(4)]),
+                    numpy.array(t),
+                    numpy.array((p2)[numpy.uintp(3)]),
+                )
             )
-            y = numpy.array(utils.mul_add_float32(c3, tt, c1))
-            y = numpy.array(utils.mul_add_float32(y, t, (p2)[numpy.uintp(0)]))
+            y = numpy.array(
+                utils.mul_add_float32(numpy.array(c3), numpy.array(tt), numpy.array(c1))
+            )
+            y = numpy.array(
+                utils.mul_add_float32(
+                    numpy.array(y), numpy.array(t), numpy.array((p2)[numpy.uintp(0)])
+                )
+            )
             y = numpy.array((numpy.sqrt((numpy.float32(1)) - (t))) * (y))
             y = numpy.array((y) * (numpy.float32(0.31830987)))
             if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):

@@ -8395,10 +8395,12 @@ def cr_tanpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
     s = numpy.array(
         utils.mul_add_float32(
-            (S1)[(i1).astype(numpy.uintp, casting="safe")],
-            (C2)[(i2).astype(numpy.uintp, casting="safe")],
-            ((C1)[(i1).astype(numpy.uintp, casting="safe")])
-            * ((S2)[(i2).astype(numpy.uintp, casting="safe")]),
+            numpy.array((S1)[(i1).astype(numpy.uintp, casting="safe")]),
+            numpy.array((C2)[(i2).astype(numpy.uintp, casting="safe")]),
+            numpy.array(
+                ((C1)[(i1).astype(numpy.uintp, casting="safe")])
+                * ((S2)[(i2).astype(numpy.uintp, casting="safe")])
+            ),
         )
     )
     c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
@@ -8406,10 +8408,12 @@ def cr_tanpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
     c = numpy.array(
         utils.mul_add_float32(
-            (C1)[(i1).astype(numpy.uintp, casting="safe")],
-            (C2)[(i2).astype(numpy.uintp, casting="safe")],
-            (-((S1)[(i1).astype(numpy.uintp, casting="safe")]))
-            * ((S2)[(i2).astype(numpy.uintp, casting="safe")]),
+            numpy.array((C1)[(i1).astype(numpy.uintp, casting="safe")]),
+            numpy.array((C2)[(i2).astype(numpy.uintp, casting="safe")]),
+            numpy.array(
+                (-((S1)[(i1).astype(numpy.uintp, casting="safe")]))
+                * ((S2)[(i2).astype(numpy.uintp, casting="safe")])
+            ),
         )
     )
     return numpy.array(((s) / (c)).astype(numpy.float16, casting="unsafe"))

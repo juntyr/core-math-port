@@ -250,16 +250,26 @@ def log1p_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         numpy.float32(0)
     )
     c3 = numpy.array(
-        utils.mul_add_float32(x, numpy.float32(-0.25), numpy.float32(0.33333334))
+        utils.mul_add_float32(
+            numpy.array(x),
+            numpy.array(numpy.float32(-0.25)),
+            numpy.array(numpy.float32(0.33333334)),
+        )
     )
     c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
-    c2 = numpy.array(utils.mul_add_float32(x, c3, numpy.float32(-0.5)))
+    c2 = numpy.array(
+        utils.mul_add_float32(
+            numpy.array(x), numpy.array(c3), numpy.array(numpy.float32(-0.5))
+        )
+    )
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
-    res = numpy.array(utils.mul_add_float32(x, (x) * (c2), x))
+    res = numpy.array(
+        utils.mul_add_float32(numpy.array(x), numpy.array((x) * (c2)), numpy.array(x))
+    )
     return numpy.array(res)
 
 
@@ -304,7 +314,7 @@ def cr_log1pf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0)
         )
-        res = numpy.array(log1p_small(v))
+        res = numpy.array(log1p_small(numpy.array(v)))
         if (u) == (numpy.uint32(3149897728)):
             return numpy.array(numpy.float16(-0.005863))
 
@@ -340,15 +350,17 @@ def cr_log1pf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
     z = numpy.array(
         utils.mul_add_float32(
-            ((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)],
-            v,
-            numpy.float32(-1),
+            numpy.array(
+                ((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
+            ),
+            numpy.array(v),
+            numpy.array(numpy.float32(-1)),
         )
     )
     return numpy.array(
         (
             (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-            + (log1p_small(z))
+            + (log1p_small(numpy.array(z)))
         ).astype(numpy.float16, casting="unsafe")
     )
 

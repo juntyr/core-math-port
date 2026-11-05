@@ -1117,9 +1117,13 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             return numpy.array(x)
 
         return numpy.array(
-            (utils.mul_add_float32(t, numpy.float32(0.00024414063), t)).astype(
-                numpy.float16, casting="unsafe"
-            )
+            (
+                utils.mul_add_float32(
+                    numpy.array(t),
+                    numpy.array(numpy.float32(0.00024414063)),
+                    numpy.array(t),
+                )
+            ).astype(numpy.float16, casting="unsafe")
         )
 
     if (au) == (numpy.uint32(1034387456)):
@@ -1146,22 +1150,42 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         numpy.float32(0)
     )
     c9 = numpy.array(
-        utils.mul_add_float32((p)[numpy.uintp(5)], tt, (p)[numpy.uintp(4)])
+        utils.mul_add_float32(
+            numpy.array((p)[numpy.uintp(5)]),
+            numpy.array(tt),
+            numpy.array((p)[numpy.uintp(4)]),
+        )
     )
     c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
     c5 = numpy.array(
-        utils.mul_add_float32((p)[numpy.uintp(3)], tt, (p)[numpy.uintp(2)])
+        utils.mul_add_float32(
+            numpy.array((p)[numpy.uintp(3)]),
+            numpy.array(tt),
+            numpy.array((p)[numpy.uintp(2)]),
+        )
     )
     c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0)
     )
     c1 = numpy.array(
-        utils.mul_add_float32((p)[numpy.uintp(1)], tt, (p)[numpy.uintp(0)])
+        utils.mul_add_float32(
+            numpy.array((p)[numpy.uintp(1)]),
+            numpy.array(tt),
+            numpy.array((p)[numpy.uintp(0)]),
+        )
     )
-    c5 = numpy.array(utils.mul_add_float32(c9, (tt) * (tt), c5))
-    c1 = numpy.array(utils.mul_add_float32(c5, (tt) * (tt), c1))
+    c5 = numpy.array(
+        utils.mul_add_float32(
+            numpy.array(c9), numpy.array((tt) * (tt)), numpy.array(c5)
+        )
+    )
+    c1 = numpy.array(
+        utils.mul_add_float32(
+            numpy.array(c5), numpy.array((tt) * (tt)), numpy.array(c1)
+        )
+    )
     return numpy.array(((t) * (c1)).astype(numpy.float16, casting="unsafe"))
 
 

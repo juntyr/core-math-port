@@ -61,13 +61,13 @@ def cr_hypotf16_scalar(
         numpy.float64(0)
     )
     ret = numpy.array(numpy.sqrt(((tx) * (tx)) + ((ty) * (ty))))
-    if ((is_inf((sx).view(numpy.uint16))) != (numpy.int32(0))) and (
-        (is_qnan((sy).view(numpy.uint16))) != (numpy.int32(0))
+    if ((is_inf(numpy.array((sx).view(numpy.uint16)))) != (numpy.int32(0))) and (
+        (is_qnan(numpy.array((sy).view(numpy.uint16)))) != (numpy.int32(0))
     ):
         return numpy.array(((tx) * (tx)).astype(numpy.float16, casting="unsafe"))
 
-    if ((is_inf((sy).view(numpy.uint16))) != (numpy.int32(0))) and (
-        (is_qnan((sx).view(numpy.uint16))) != (numpy.int32(0))
+    if ((is_inf(numpy.array((sy).view(numpy.uint16)))) != (numpy.int32(0))) and (
+        (is_qnan(numpy.array((sx).view(numpy.uint16)))) != (numpy.int32(0))
     ):
         return numpy.array(((ty) * (ty)).astype(numpy.float16, casting="unsafe"))
 

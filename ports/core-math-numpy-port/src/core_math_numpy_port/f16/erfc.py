@@ -278,7 +278,13 @@ def cr_erfcf16_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.f
     jt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0)
     )
-    jt = numpy.array(utils.mul_add_float64(x2, iln2, numpy.float64(-1024.00390625)))
+    jt = numpy.array(
+        utils.mul_add_float64(
+            numpy.array(x2),
+            numpy.array(iln2),
+            numpy.array(numpy.float64(-1024.00390625)),
+        )
+    )
     j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
     j = numpy.array(
         ((((jt).view(numpy.uint64)) << (numpy.uint64(12))).view(numpy.int64))

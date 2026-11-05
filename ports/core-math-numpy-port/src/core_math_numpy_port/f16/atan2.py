@@ -37,7 +37,9 @@ def muldd(
     ahhl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0)
     )
-    ahhl = numpy.array(utils.mul_add_float64(ch, xh, -(ahhh)))
+    ahhl = numpy.array(
+        utils.mul_add_float64(numpy.array(ch), numpy.array(xh), numpy.array(-(ahhh)))
+    )
     ahhl = numpy.array((ahhl) + ((alhh) + (ahlh)))
     ch = numpy.array((ahhh) + (ahhl))
     l[()] = ((ahhh) - (ch)) + (ahhl)
@@ -65,7 +67,11 @@ def polydd(
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = numpy.array(muldd(xh, xl, ch, cl, cl))
+        ch = numpy.array(
+            muldd(
+                numpy.array(xh), numpy.array(xl), numpy.array(ch), numpy.array(cl), cl
+            )
+        )
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0)
         )
@@ -114,9 +120,9 @@ def cr_atan2f_tiny(
     )
     e = numpy.array(
         utils.mul_add_float64(
-            -(z),
-            (x).astype(numpy.float64, casting="safe"),
-            (y).astype(numpy.float64, casting="safe"),
+            numpy.array(-(z)),
+            numpy.array((x).astype(numpy.float64, casting="safe")),
+            numpy.array((y).astype(numpy.float64, casting="safe")),
         )
     )
     c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -492,7 +498,7 @@ def cr_atan2f16_scalar(
         if ((ay) < (ax)) and (
             (((ax) + (ay)) >> (numpy.uint32(23))) >= (numpy.uint32(25))
         ):
-            return numpy.array(cr_atan2f_tiny(y, x))
+            return numpy.array(cr_atan2f_tiny(numpy.array(y), numpy.array(x)))
 
         zh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0)
@@ -502,10 +508,24 @@ def cr_atan2f16_scalar(
         )
         if (gt) == (numpy.uint32(0)):
             zh = numpy.array((zy) / (zx))
-            zl = numpy.array((utils.mul_add_float64(zh, -(zx), zy)) / (zx))
+            zl = numpy.array(
+                (
+                    utils.mul_add_float64(
+                        numpy.array(zh), numpy.array(-(zx)), numpy.array(zy)
+                    )
+                )
+                / (zx)
+            )
         else:
             zh = numpy.array((zx) / (zy))
-            zl = numpy.array((utils.mul_add_float64(zh, -(zy), zx)) / (zy))
+            zl = numpy.array(
+                (
+                    utils.mul_add_float64(
+                        numpy.array(zh), numpy.array(-(zy)), numpy.array(zx)
+                    )
+                )
+                / (zy)
+            )
 
         z2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0)
@@ -513,7 +533,11 @@ def cr_atan2f16_scalar(
         z2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0)
         )
-        z2h = numpy.array(muldd(zh, zl, zh, zl, z2l))
+        z2h = numpy.array(
+            muldd(
+                numpy.array(zh), numpy.array(zl), numpy.array(zh), numpy.array(zl), z2l
+            )
+        )
         c: numpy.ndarray[
             tuple[typing.Literal[32], typing.Literal[2]], numpy.dtype[numpy.float64]
         ]
@@ -719,10 +743,18 @@ def cr_atan2f16_scalar(
         ph: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0)
         )
-        ph = numpy.array(polydd(z2h, z2l, numpy.int32(32), c, pl))
+        ph = numpy.array(
+            polydd(
+                numpy.array(z2h), numpy.array(z2l), numpy.array(numpy.int32(32)), c, pl
+            )
+        )
         zh = numpy.array((zh) * ((sgn)[(gt).astype(numpy.uintp, casting="safe")]))
         zl = numpy.array((zl) * ((sgn)[(gt).astype(numpy.uintp, casting="safe")]))
-        ph = numpy.array(muldd(zh, zl, ph, pl, pl))
+        ph = numpy.array(
+            muldd(
+                numpy.array(zh), numpy.array(zl), numpy.array(ph), numpy.array(pl), pl
+            )
+        )
         sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0)
         )

@@ -4175,8 +4175,18 @@ def cr_exp10m1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.f
         d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0)
         )
-        d = numpy.array(utils.mul_add_float32(c, (numpy.float32(0.33333334)) * (c), c))
-        res = numpy.array(utils.mul_add_float32(d, (numpy.float32(0.5)) * (c), c))
+        d = numpy.array(
+            utils.mul_add_float32(
+                numpy.array(c),
+                numpy.array((numpy.float32(0.33333334)) * (c)),
+                numpy.array(c),
+            )
+        )
+        res = numpy.array(
+            utils.mul_add_float32(
+                numpy.array(d), numpy.array((numpy.float32(0.5)) * (c)), numpy.array(c)
+            )
+        )
         return numpy.array((res).astype(numpy.float16, casting="unsafe"))
 
     match (u).astype(numpy.int32, casting="safe"):
@@ -4223,9 +4233,9 @@ def cr_exp10m1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.f
     )
     res = numpy.array(
         utils.mul_add_float32(
-            (T1)[(i1).astype(numpy.uintp, casting="safe")],
-            (T2)[(i2).astype(numpy.uintp, casting="safe")],
-            numpy.float32(-1),
+            numpy.array((T1)[(i1).astype(numpy.uintp, casting="safe")]),
+            numpy.array((T2)[(i2).astype(numpy.uintp, casting="safe")]),
+            numpy.array(numpy.float32(-1)),
         )
     )
     return numpy.array((res).astype(numpy.float16, casting="unsafe"))
