@@ -934,7 +934,7 @@ def cr_powf16_scalar(
                 vx = numpy.array(
                     (
                         ((vx).view(numpy.uint16))
-                        & ((numpy.int32(32767)).astype(numpy.uint16, casting="safe"))
+                        & ((numpy.int32(32767)).astype(numpy.uint16, casting="unsafe"))
                     ).view(numpy.float16)
                 )
 
@@ -945,7 +945,7 @@ def cr_powf16_scalar(
                 vx = numpy.array(
                     (
                         ((vx).view(numpy.uint16))
-                        & ((numpy.int32(32768)).astype(numpy.uint16, casting="safe"))
+                        & ((numpy.int32(32768)).astype(numpy.uint16, casting="unsafe"))
                     ).view(numpy.float16)
                 )
 
@@ -970,7 +970,7 @@ def cr_powf16_scalar(
         vx = numpy.array(
             (
                 ((vx).view(numpy.uint16))
-                & ((numpy.int32(32767)).astype(numpy.uint16, casting="safe"))
+                & ((numpy.int32(32767)).astype(numpy.uint16, casting="unsafe"))
             ).view(numpy.float16)
         )
 

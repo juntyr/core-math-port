@@ -2131,7 +2131,7 @@ def cr_log10f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
     i1 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))).astype(
-            numpy.uint16, casting="safe"
+            numpy.uint16, casting="unsafe"
         )
     )
     i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
@@ -2139,7 +2139,7 @@ def cr_log10f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
     i2 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(1023))).astype(
-            numpy.uint16, casting="safe"
+            numpy.uint16, casting="unsafe"
         )
     )
     nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(

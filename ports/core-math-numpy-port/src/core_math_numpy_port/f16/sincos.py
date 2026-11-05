@@ -8265,7 +8265,7 @@ def cr_sincosf16_scalar_impl(
     )
     m = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767))).astype(
-            numpy.uint16, casting="safe"
+            numpy.uint16, casting="unsafe"
         )
     )
     i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
@@ -8323,7 +8323,7 @@ def cr_sincosf16_scalar_impl(
         case _:
             i1 = numpy.array(
                 (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
-                    numpy.uint16, casting="safe"
+                    numpy.uint16, casting="unsafe"
                 )
             )
             i2 = numpy.array(
@@ -8333,7 +8333,7 @@ def cr_sincosf16_scalar_impl(
                         << (numpy.int32(5))
                     )
                     | (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(31)))
-                ).astype(numpy.uint16, casting="safe")
+                ).astype(numpy.uint16, casting="unsafe")
             )
             s[()] = (
                 utils.mul_add_float32(

@@ -103,7 +103,6 @@ fn port_f16(commit: &str) {
         NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         writeln!(module_body, "from .{name} import {cr_func}").unwrap();
-        module_all.push(cr_func);
 
         fs::write(
             Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f16")
@@ -111,6 +110,26 @@ fn port_f16(commit: &str) {
             ported,
         )
         .unwrap();
+
+        let mut tests = String::new();
+        writeln!(tests, "import numpy").unwrap();
+        writeln!(tests, "from core_math_numpy_port.f16 import {cr_func}").unwrap();
+        writeln!(tests, "def test_{cr_func}():").unwrap();
+        writeln!(
+            tests,
+            "    {cr_func}(numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16))"
+        )
+        .unwrap();
+
+        if !["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            fs::write(
+                Path::new("ports/core-math-numpy-port/tests/f16").join(format!("test_{name}.py")),
+                tests,
+            )
+            .unwrap();
+        }
+
+        module_all.push(cr_func);
     }
 
     writeln!(module, "__all__ = {module_all:?}").unwrap();
@@ -2356,7 +2375,7 @@ impl NumpyPort {
                 Self::write_expression_i32(expr, writer)?;
                 writer.write_str(").astype(")?;
                 Self::write_type(&Type::U16, writer)?;
-                writer.write_str(", casting='safe')")
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionU16::F16ToBits(expr) => {
                 writer.write_char('(')?;

@@ -8247,14 +8247,14 @@ def cr_coshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
         (
             (((v).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
             & (numpy.int32(32767))
-        ).astype(numpy.uint16, casting="safe")
+        ).astype(numpy.uint16, casting="unsafe")
     )
     i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
         numpy.uint16(0)
     )
     i1 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
-            numpy.uint16, casting="safe"
+            numpy.uint16, casting="unsafe"
         )
     )
     i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
@@ -8267,7 +8267,7 @@ def cr_coshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
                 << (numpy.int32(5))
             )
             | (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(31)))
-        ).astype(numpy.uint16, casting="safe")
+        ).astype(numpy.uint16, casting="unsafe")
     )
     if ((u).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
         return numpy.array(numpy.float16(1))
