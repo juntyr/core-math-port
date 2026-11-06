@@ -5,7 +5,7 @@ mod f16;
 mod f32;
 mod f64;
 
-#[pyo3::pymodule]
+#[numpy::pyo3::pymodule(crate = "numpy::pyo3")]
 mod core_math_pyo3_numpy_port {
     #[cfg(feature = "f16")]
     #[pymodule_export]

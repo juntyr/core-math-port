@@ -22,7 +22,7 @@ mod log;
 mod log1p;
 mod log2;
 mod tanh;
-#[pyo3::pymodule]
+#[numpy::pyo3::pymodule(crate = "numpy::pyo3")]
 pub mod f32 {
     #[pymodule_export]
     use super::acos::cr_acosf;

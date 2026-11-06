@@ -4,16 +4,14 @@
 //
 // DO NOT EDIT
 
-use numpy::{PyArrayDyn, PyArrayMethods, PyReadonlyArrayDyn};
-use pyo3::prelude::*;
-#[pyfunction]
+#[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 pub fn cr_acospif16<'py>(
-    py: Python<'py>,
-    x: PyReadonlyArrayDyn<'py, half::f16>,
-) -> Bound<'py, PyArrayDyn<half::f16>> {
-    let out = PyArrayDyn::<half::f16>::zeros(py, x.dims(), false);
-    ndarray::Zip::from(x.as_array())
-        .and(out.readwrite().as_array_mut())
+    py: numpy::pyo3::Python<'py>,
+    x: numpy::PyReadonlyArrayDyn<'py, half::f16>,
+) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<half::f16>> {
+    let out = numpy::PyArrayDyn::<half::f16>::zeros(py, numpy::PyArrayMethods::dims(&*x), false);
+    numpy::ndarray::Zip::from(x.as_array())
+        .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, out| {
             *out = half::f16::from_bits(
                 core_math_rust_port::f16::cr_acospif16(f16::from_bits(x.to_bits())).to_bits(),

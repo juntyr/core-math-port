@@ -120,7 +120,7 @@ fn port_f16(commit: &str) {
         exports.push((name, cr_func));
     }
 
-    writeln!(module, "#[pyo3::pymodule]").unwrap();
+    writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
     writeln!(module, "pub mod f16 {{").unwrap();
     for (r#mod, func) in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
@@ -225,7 +225,7 @@ fn port_f32(commit: &str) {
         exports.push((name, cr_func));
     }
 
-    writeln!(module, "#[pyo3::pymodule]").unwrap();
+    writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
     writeln!(module, "pub mod f32 {{").unwrap();
     for (r#mod, func) in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
@@ -348,7 +348,7 @@ fn port_f64(commit: &str) {
         exports.push((name, cr_func));
     }
 
-    writeln!(module, "#[pyo3::pymodule]").unwrap();
+    writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
     writeln!(module, "pub mod f64 {{").unwrap();
     for (r#mod, func) in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
@@ -372,33 +372,14 @@ impl RustPort {
         export_function: impl Fn(&str) -> bool,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
-        // #[pyfunction]
-        // pub fn cr_acosf<'py>(
-        //     py: Python<'py>,
-        //     x: PyReadonlyArrayDyn<'py, f32>,
-        // ) -> Bound<'py, PyArrayDyn<f32>> {
-        //     let out = PyArrayDyn::zeros(py, x.dims(), false);
-        //
-        //     out.readwrite()
-        //         .as_array_mut()
-        //         .zip_mut_with(&x.as_array(), |o, x| {
-        //             *o = core_math_rust_port::f32::cr_acosf(*x)
-        //         });
-        //
-        //     out
-        // }
-
-        writer.write_str("use numpy::{PyArrayDyn, PyArrayMethods, PyReadonlyArrayDyn};\n")?;
-        writer.write_str("use pyo3::prelude::*;\n")?;
-
         for (name, function) in &port.functions {
             if !export_function(name.as_str()) {
                 continue;
             }
-            writer.write_str("#[pyfunction]\n")?;
+            writer.write_str("#[numpy::pyo3::pyfunction(crate=\"numpy::pyo3\")]\n")?;
             writer.write_str("pub fn ")?;
             Self::write_identifier(name, writer)?;
-            writer.write_str("<'py>(py: Python<'py>")?;
+            writer.write_str("<'py>(py: numpy::pyo3::Python<'py>")?;
 
             let mut out_parameters = Vec::with_capacity(1);
             match function {
@@ -445,7 +426,7 @@ impl RustPort {
                                 writer.write_str(", ")?;
                                 Self::write_identifier(name, writer)?;
                                 writer.write_str(": ")?;
-                                writer.write_str("PyReadonlyArrayDyn<'py, ")?;
+                                writer.write_str("numpy::PyReadonlyArrayDyn<'py, ")?;
                                 Self::write_type(ty, writer)?;
                                 writer.write_str(">")?;
                             }
@@ -485,7 +466,7 @@ impl RustPort {
                     | Type::U64
                     | Type::I64
                     | Type::U128) => {
-                        writer.write_str("Bound<'py, PyArrayDyn<")?;
+                        writer.write_str("numpy::pyo3::Bound<'py, numpy::PyArrayDyn<")?;
                         Self::write_type(ty, writer)?;
                         writer.write_str(">>")?;
                     }
@@ -514,14 +495,14 @@ impl RustPort {
             for (name, ty) in &out_parameters {
                 writer.write_str("let ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(" = PyArrayDyn::<")?;
+                writer.write_str(" = numpy::PyArrayDyn::<")?;
                 Self::write_type(ty, writer)?;
-                writer.write_str(">::zeros(py, ")?;
+                writer.write_str(">::zeros(py, numpy::PyArrayMethods::dims(&*")?;
                 Self::write_identifier(reference_param, writer)?;
-                writer.write_str(".dims(), false);\n")?;
+                writer.write_str("), false);\n")?;
             }
 
-            writer.write_str("ndarray::Zip::from(")?;
+            writer.write_str("numpy::ndarray::Zip::from(")?;
             match function {
                 Function::Unit { parameters, .. }
                 | Function::F16 { parameters, .. }
@@ -570,8 +551,9 @@ impl RustPort {
                                 | Type::U64
                                 | Type::I64
                                 | Type::U128 => {
+                                    writer.write_str("numpy::PyArrayMethods::readwrite(&")?;
                                     Self::write_identifier(name, writer)?;
-                                    writer.write_str(".readwrite().as_array_mut()")?;
+                                    writer.write_str(").as_array_mut()")?;
                                 }
                                 Type::ArrayU16 { .. }
                                 | Type::ArrayU32 { .. }
@@ -590,7 +572,9 @@ impl RustPort {
                     }
                     if matches!(out_parameters.as_slice(), [(name, _ty), _rest @ ..] if *name == "out")
                     {
-                        writer.write_str(".and(out.readwrite().as_array_mut())")?;
+                        writer.write_str(
+                            ".and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())",
+                        )?;
                     }
                     writer.write_str(".for_each(|")?;
                     for (i, (name, _ty)) in parameters.iter().enumerate() {

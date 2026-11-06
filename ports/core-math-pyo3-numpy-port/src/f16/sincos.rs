@@ -4,21 +4,19 @@
 //
 // DO NOT EDIT
 
-use numpy::{PyArrayDyn, PyArrayMethods, PyReadonlyArrayDyn};
-use pyo3::prelude::*;
-#[pyfunction]
+#[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 pub fn cr_sincosf16<'py>(
-    py: Python<'py>,
-    x: PyReadonlyArrayDyn<'py, half::f16>,
+    py: numpy::pyo3::Python<'py>,
+    x: numpy::PyReadonlyArrayDyn<'py, half::f16>,
 ) -> (
-    Bound<'py, PyArrayDyn<half::f16>>,
-    Bound<'py, PyArrayDyn<half::f16>>,
+    numpy::pyo3::Bound<'py, numpy::PyArrayDyn<half::f16>>,
+    numpy::pyo3::Bound<'py, numpy::PyArrayDyn<half::f16>>,
 ) {
-    let s = PyArrayDyn::<half::f16>::zeros(py, x.dims(), false);
-    let c = PyArrayDyn::<half::f16>::zeros(py, x.dims(), false);
-    ndarray::Zip::from(x.as_array())
-        .and(s.readwrite().as_array_mut())
-        .and(c.readwrite().as_array_mut())
+    let s = numpy::PyArrayDyn::<half::f16>::zeros(py, numpy::PyArrayMethods::dims(&*x), false);
+    let c = numpy::PyArrayDyn::<half::f16>::zeros(py, numpy::PyArrayMethods::dims(&*x), false);
+    numpy::ndarray::Zip::from(x.as_array())
+        .and(numpy::PyArrayMethods::readwrite(&s).as_array_mut())
+        .and(numpy::PyArrayMethods::readwrite(&c).as_array_mut())
         .for_each(|x, s, c| {
             let mut s_f16: f16 = f16::from_bits(s.to_bits());
             let mut c_f16: f16 = f16::from_bits(c.to_bits());

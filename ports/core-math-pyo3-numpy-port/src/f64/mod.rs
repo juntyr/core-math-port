@@ -2,5 +2,5 @@
 //
 // DO NOT EDIT
 
-#[pyo3::pymodule]
+#[numpy::pyo3::pymodule(crate = "numpy::pyo3")]
 pub mod f64 {}

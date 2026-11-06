@@ -44,7 +44,7 @@ mod tan;
 mod tanh;
 mod tanpi;
 mod tgamma;
-#[pyo3::pymodule]
+#[numpy::pyo3::pymodule(crate = "numpy::pyo3")]
 pub mod f16 {
     #[pymodule_export]
     use super::acos::cr_acosf16;

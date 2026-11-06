@@ -4,18 +4,16 @@
 //
 // DO NOT EDIT
 
-use numpy::{PyArrayDyn, PyArrayMethods, PyReadonlyArrayDyn};
-use pyo3::prelude::*;
-#[pyfunction]
+#[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 pub fn cr_atan2f<'py>(
-    py: Python<'py>,
-    y: PyReadonlyArrayDyn<'py, f32>,
-    x: PyReadonlyArrayDyn<'py, f32>,
-) -> Bound<'py, PyArrayDyn<f32>> {
-    let out = PyArrayDyn::<f32>::zeros(py, y.dims(), false);
-    ndarray::Zip::from(y.as_array())
+    py: numpy::pyo3::Python<'py>,
+    y: numpy::PyReadonlyArrayDyn<'py, f32>,
+    x: numpy::PyReadonlyArrayDyn<'py, f32>,
+) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<f32>> {
+    let out = numpy::PyArrayDyn::<f32>::zeros(py, numpy::PyArrayMethods::dims(&*y), false);
+    numpy::ndarray::Zip::from(y.as_array())
         .and(x.as_array())
-        .and(out.readwrite().as_array_mut())
+        .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|y, x, out| {
             *out = core_math_rust_port::f32::cr_atan2f(*y, *x);
         });
