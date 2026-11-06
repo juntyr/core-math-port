@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    ".", "ports/core-math-rust-port",
+    ".", "ports/core-math-pyo3-numpy-port", "ports/core-math-rust-port",
 ]
 
 [workspace.package]
@@ -16,14 +16,17 @@ rust-version = "1.87"
 core-math-port = { version = "0.1.0", path = ".", default-features = false }
 
 # workspace-internal ported crates
-# core-math-rust-port = { version = "0.1.0", path = ".", default-features = false }
+core-math-rust-port = { version = "0.1.0", path = "ports/core-math-rust-port", default-features = false }
+core-math-pyo3-numpy-port = { version = "0.1.0", path = "ports/core-math-pyo3-numpy-port", default-features = false }
 
 # crates.io third-party dependencies
 core-math = { version = "1.3.0", default-features = false }
+half = { version = "2.0", default-features = false }
 lang-c = { version = "0.15.1", default-features = false }
 libm = { version = "0.2.16", default-features = false }
 ndarray = { version = "0.17.2", default-features = false }
-tempfile = { version = "3.27.0", default-features = false }
+numpy = { version = "0.30.0", default-features = false }
+pyo3 = { version = "0.30.0", default-features = false }
 vecmap-rs = { version = "0.2.5", default-features = false }
 
 [package]
@@ -41,11 +44,11 @@ libm = { workspace = true, features = ["unstable-public-internals", "unstable-fl
 ndarray = { workspace = true }
 vecmap-rs = { workspace = true }
 
-[dev-dependencies]
-tempfile = { workspace = true }
+[[bin]]
+name = "numpy"
+
+[[bin]]
+name = "pyo3-numpy"
 
 [[bin]]
 name = "rust"
-
-[[bin]]
-name = "numpy"

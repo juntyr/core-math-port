@@ -113,13 +113,40 @@ fn port_f16(commit: &str) {
 
         let mut tests = String::new();
         writeln!(tests, "import numpy").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
         writeln!(tests, "from core_math_numpy_port.f16 import {cr_func}").unwrap();
         writeln!(tests, "def test_{cr_func}():").unwrap();
         writeln!(
             tests,
-            "    {cr_func}(numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16))"
+            "    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
         )
         .unwrap();
+        if ["lgamma", "sincos"].contains(&name.as_str()) {
+            writeln!(tests, "    y11, y12 = {cr_func}(x)").unwrap();
+            writeln!(tests, "    y21, y22 = pyo3.f16.{cr_func}(x)").unwrap();
+            writeln!(
+                tests,
+                "    numpy.testing.assert_array_equal(y11.view(numpy.uint16), y21.view(numpy.uint16))"
+            )
+            .unwrap();
+            if ["lgamma"].contains(&name.as_str()) {
+                writeln!(tests, "    numpy.testing.assert_array_equal(y12, y22)").unwrap();
+            } else if ["sincos"].contains(&name.as_str()) {
+                writeln!(
+                        tests,
+                        "    numpy.testing.assert_array_equal(y12.view(numpy.uint16), y22.view(numpy.uint16))"
+                    )
+                    .unwrap();
+            }
+        } else {
+            writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
+            writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x)").unwrap();
+            writeln!(
+                tests,
+                "    numpy.testing.assert_array_equal(y1.view(numpy.uint16), y2.view(numpy.uint16))"
+            )
+            .unwrap();
+        }
 
         if !["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             fs::write(
@@ -391,10 +418,10 @@ impl NumpyPort {
             }
             writer.write_str("def ")?;
             let mut signature = String::new();
+            let mut out_parameters = Vec::with_capacity(1);
             if export {
                 Self::write_identifier(name, writer)?;
                 writer.write_char('(')?;
-                let mut out_parameters = Vec::with_capacity(1);
                 match function {
                     Function::Unit { .. } => (),
                     Function::F16 { .. } => out_parameters.push(("out", &Type::F16)),
@@ -1146,20 +1173,16 @@ impl NumpyPort {
                 Self::write_identifier(name, writer)?;
                 writer.write_str("_vectorised = numpy.vectorize(")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str("_scalar, otypes=[numpy.dtype(")?;
-                writer.write_str(match function {
-                    Function::Unit { .. } => "None",
-                    Function::F16 { .. } => "numpy.float16",
-                    Function::F32 { .. } => "numpy.float32",
-                    Function::F64 { .. } => "numpy.float64",
-                    Function::U16 { .. } => "numpy.uint16",
-                    Function::U32 { .. } => "numpy.uint32",
-                    Function::I32 { .. } => "numpy.int32",
-                    Function::U64 { .. } => "numpy.uint64",
-                    Function::I64 { .. } => "numpy.int64",
-                    Function::FloatingException { .. } => "None",
-                })?;
-                writer.write_str(")], signature=\"")?;
+                writer.write_str("_scalar, otypes=[")?;
+                for (i, (_name, ty)) in out_parameters.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    writer.write_str("numpy.dtype(")?;
+                    Self::write_type(ty, writer)?;
+                    writer.write_char(')')?;
+                }
+                writer.write_str("], signature=\"")?;
                 writer.write_str(&signature)?;
                 writer.write_str("\")\n")?;
             }

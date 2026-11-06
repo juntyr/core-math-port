@@ -772,5 +772,7 @@ def cr_lgammaf16_scalar_impl(
 
 
 cr_lgammaf16_vectorised = numpy.vectorize(
-    cr_lgammaf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->(),()"
+    cr_lgammaf16_scalar,
+    otypes=[numpy.dtype(numpy.float16), numpy.dtype(numpy.int32)],
+    signature="()->(),()",
 )

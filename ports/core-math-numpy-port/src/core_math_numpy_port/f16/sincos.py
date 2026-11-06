@@ -8359,5 +8359,7 @@ def cr_sincosf16_scalar_impl(
 
 
 cr_sincosf16_vectorised = numpy.vectorize(
-    cr_sincosf16_scalar, otypes=[numpy.dtype(None)], signature="()->(),()"
+    cr_sincosf16_scalar,
+    otypes=[numpy.dtype(numpy.float16), numpy.dtype(numpy.float16)],
+    signature="()->(),()",
 )

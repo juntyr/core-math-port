@@ -1,0 +1,22 @@
+[package]
+name = "core-math-pyo3-numpy-port"
+version = "0.1.0"
+edition = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+rust-version = { workspace = true }
+
+[features]
+f16 = ["dep:half", "core-math-rust-port/f16", "numpy/half"]
+
+[dependencies]
+core-math-rust-port = { workspace = true }
+half = { workspace = true, optional = true }
+ndarray = { workspace = true }
+numpy = { workspace = true }
+pyo3 = { workspace = true }
+
+[lib]
+name = "core_math_pyo3_numpy_port"
+crate-type = ["cdylib"]

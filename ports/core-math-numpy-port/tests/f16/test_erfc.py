@@ -1,6 +1,10 @@
+import core_math_pyo3_numpy_port as pyo3
 import numpy
 from core_math_numpy_port.f16 import cr_erfcf16
 
 
 def test_cr_erfcf16():
-    cr_erfcf16(numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16))
+    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)
+    y1 = cr_erfcf16(x)
+    y2 = pyo3.f16.cr_erfcf16(x)
+    numpy.testing.assert_array_equal(y1.view(numpy.uint16), y2.view(numpy.uint16))
