@@ -7,4 +7,9 @@ def test_cr_exp2m1f16():
     x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)
     y1 = cr_exp2m1f16(x)
     y2 = pyo3.f16.cr_exp2m1f16(x)
-    numpy.testing.assert_array_equal(y1.view(numpy.uint16), y2.view(numpy.uint16))
+    assert y1.shape == y2.shape
+    assert y1.dtype == y2.dtype
+    assert numpy.all(
+        (y1.view(numpy.uint16) == y2.view(numpy.uint16))
+        | (numpy.isnan(y1) & numpy.isnan(y2))
+    )

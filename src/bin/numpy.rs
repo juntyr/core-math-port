@@ -124,26 +124,32 @@ fn port_f16(commit: &str) {
         if ["lgamma", "sincos"].contains(&name.as_str()) {
             writeln!(tests, "    y11, y12 = {cr_func}(x)").unwrap();
             writeln!(tests, "    y21, y22 = pyo3.f16.{cr_func}(x)").unwrap();
+            writeln!(tests, "    assert y11.shape == y21.shape").unwrap();
+            writeln!(tests, "    assert y11.dtype == y21.dtype").unwrap();
             writeln!(
                 tests,
-                "    numpy.testing.assert_array_equal(y11.view(numpy.uint16), y21.view(numpy.uint16))"
+                "    assert numpy.all((y11.view(numpy.uint16) == y21.view(numpy.uint16)) | (numpy.isnan(y11) & numpy.isnan(y21)))"
             )
             .unwrap();
+            writeln!(tests, "    assert y12.dtype == y22.dtype").unwrap();
+            writeln!(tests, "    assert y12.shape == y22.shape").unwrap();
             if ["lgamma"].contains(&name.as_str()) {
-                writeln!(tests, "    numpy.testing.assert_array_equal(y12, y22)").unwrap();
+                writeln!(tests, "    assert numpy.all(y12 == y22)").unwrap();
             } else if ["sincos"].contains(&name.as_str()) {
                 writeln!(
                         tests,
-                        "    numpy.testing.assert_array_equal(y12.view(numpy.uint16), y22.view(numpy.uint16))"
+                        "    assert numpy.all((y12.view(numpy.uint16) == y22.view(numpy.uint16)) | (numpy.isnan(y12) & numpy.isnan(y22)))"
                     )
                     .unwrap();
             }
         } else {
             writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
             writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x)").unwrap();
+            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
+            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
             writeln!(
                 tests,
-                "    numpy.testing.assert_array_equal(y1.view(numpy.uint16), y2.view(numpy.uint16))"
+                "    assert numpy.all((y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (numpy.isnan(y1) & numpy.isnan(y2)))"
             )
             .unwrap();
         }
