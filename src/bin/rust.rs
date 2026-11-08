@@ -107,7 +107,8 @@ fn port_f16(commit: &str) {
 "
         )
         .unwrap();
-        RustPort::write(&port, &mut ported).unwrap();
+        let cr_func = format!("cr_{name}f16");
+        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(ported, "\
@@ -119,7 +120,7 @@ mod tests {{
             for b2 in 0..=u16::MAX {{
                 let x1 = f16::from_bits(b1);
                 let x2 = f16::from_bits(b2);
-                let y1 = super::cr_{name}f16(x1, x2);
+                let y1 = super::{cr_func}(x1, x2);
                 let y2 = core_math::{name}f16(x1, x2);
                 assert!(
                     (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
@@ -142,7 +143,7 @@ mod tests {{
             let x = f16::from_bits(b);
             let mut y11 = 0.0;
             let mut y12 = 0.0;
-            let _: () = super::cr_{name}f16(x, &mut y11, &mut y12);
+            let _: () = super::{cr_func}(x, &mut y11, &mut y12);
             let (y21, y22) = core_math::{name}f16(x);
             assert!(
                 (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
@@ -152,9 +153,41 @@ mod tests {{
             );
             assert!(
                 (y12.to_bits() == y22.to_bits()) || (y12.is_nan() && y22.is_nan()),
-                \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y12}} @ {{y12b:#04x}}) vs ({{y22}} @ {{y22b:#04x}})\",
+                \"{name}f16({{x}} @ {{b:#04x}}).1 = ({{y12}} @ {{y12b:#04x}}) vs ({{y22}} @ {{y22b:#04x}})\",
                 y12b = y12.to_bits(),
                 y22b = y22.to_bits()
+            );
+        }}
+    }}
+}}
+").unwrap();
+        } else if ["lgamma"].contains(&name.as_str()) {
+            writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn exhaustive() {{
+        unsafe extern \"C\" {{
+            static mut signgam: core::ffi::c_int;
+        }}
+    
+        for b in 0..=u16::MAX {{
+            let x = f16::from_bits(b);
+            let mut y12 = 42;
+            let y11 = super::{cr_func}(x, &mut y12);
+            unsafe {{ signgam = 42; }}
+            let y21 = core_math::{name}f16(x);
+            let y22 = unsafe {{ signgam }};
+            assert!(
+                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
+                \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y11}} @ {{y11b:#04x}}) vs ({{y21}} @ {{y21b:#04x}})\",
+                y11b = y11.to_bits(),
+                y21b = y21.to_bits()
+            );
+            assert_eq!(
+                y12,
+                y22,
+                \"{name}f16({{x}} @ {{b:#04x}}).1 = ({{y12}}) vs ({{y22}})\"
             );
         }}
     }}
@@ -168,7 +201,7 @@ mod tests {{
     fn exhaustive() {{
         for b in 0..=u16::MAX {{
             let x = f16::from_bits(b);
-            let y1 = super::cr_{name}f16(x);
+            let y1 = super::{cr_func}(x);
             let y2 = core_math::{name}f16(x);
             assert!(
                 (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
@@ -183,7 +216,7 @@ mod tests {{
         }
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::cr_{name}f16;").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
             Path::new("ports/core-math-rust-port/src/f16").join(format!("{name}.rs")),
@@ -274,7 +307,8 @@ fn port_f32(commit: &str) {
 "
         )
         .unwrap();
-        RustPort::write(&port, &mut ported).unwrap();
+        let cr_func = format!("cr_{name}f");
+        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         // TODO: test hypot
         if !["atan2", "atan2pi", "hypot"].contains(&name.as_str()) {
@@ -285,7 +319,7 @@ mod tests {{
     fn exhaustive() {{
         for b in 0..=u32::MAX {{
             let x = f32::from_bits(b);
-            let y1 = super::cr_{name}f(x);
+            let y1 = super::{cr_func}(x);
             let y2 = core_math::{name}f(x);
             assert!(
                 (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
@@ -300,7 +334,7 @@ mod tests {{
         }
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::cr_{name}f;").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
             Path::new("ports/core-math-rust-port/src/f32").join(format!("{name}.rs")),
@@ -409,10 +443,11 @@ fn port_f64(commit: &str) {
 "
         )
         .unwrap();
-        RustPort::write(&port, &mut ported).unwrap();
+        let cr_func = format!("cr_{name}");
+        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::cr_{name};").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
             Path::new("ports/core-math-rust-port/src/f64").join(format!("{name}.rs")),
@@ -495,11 +530,15 @@ impl RustPortWritable for ExpressionFloatingException {
 struct RustPort;
 
 impl RustPort {
-    pub fn write_any<T: RustPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
+    fn write_any<T: RustPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
         x.write(writer)
     }
 
-    pub fn write(port: &Port, writer: &mut impl fmt::Write) -> fmt::Result {
+    pub fn write(
+        port: &Port,
+        export_function: impl Fn(&str) -> bool,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
         for (name, constant) in &port.constants {
             match constant {
                 ConstantExpression::F16(x) => {
@@ -685,7 +724,7 @@ impl RustPort {
         }
 
         for (name, function) in &port.functions {
-            if name.starts_with("cr_") {
+            if export_function(name.as_str()) {
                 writer.write_str("pub ")?;
             }
             writer.write_str("fn ")?;
@@ -742,56 +781,72 @@ impl RustPort {
                     }
                 }
                 Function::F16 { statements, .. } => {
-                    writer.write_str(") -> f16 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::F16, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::F32 { statements, .. } => {
-                    writer.write_str(") -> f32 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::F32, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::F64 { statements, .. } => {
-                    writer.write_str(") -> f64 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::F64, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::U16 { statements, .. } => {
-                    writer.write_str(") -> u16 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::U16, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::U32 { statements, .. } => {
-                    writer.write_str(") -> u32 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::U32, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::I32 { statements, .. } => {
-                    writer.write_str(") -> i32 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::I32, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::U64 { statements, .. } => {
-                    writer.write_str(") -> u64 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::U64, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
                     }
                 }
                 Function::I64 { statements, .. } => {
-                    writer.write_str(") -> i64 {\n")?;
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::I64, writer)?;
+                    writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
                         writer.write_char('\n')?;
@@ -824,7 +879,7 @@ impl RustPort {
         if x == f16::NEG_INFINITY {
             return writer.write_str("f16::NEG_INFINITY");
         }
-        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_fmt(format_args!("{x:?}"))?;
         writer.write_str("_f16")
     }
 
@@ -841,7 +896,7 @@ impl RustPort {
         if x == f32::NEG_INFINITY {
             return writer.write_str("f32::NEG_INFINITY");
         }
-        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_fmt(format_args!("{x:?}"))?;
         writer.write_str("_f32")
     }
 
@@ -858,7 +913,7 @@ impl RustPort {
         if x == f64::NEG_INFINITY {
             return writer.write_str("f64::NEG_INFINITY");
         }
-        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_fmt(format_args!("{x:?}"))?;
         writer.write_str("_f64")
     }
 
@@ -921,7 +976,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("u16")?;
+                    Self::write_type(&Type::U16, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -940,7 +995,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("u32")?;
+                    Self::write_type(&Type::U32, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -959,7 +1014,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("i32")?;
+                    Self::write_type(&Type::I32, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -978,7 +1033,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("u64")?;
+                    Self::write_type(&Type::U64, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -997,7 +1052,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("f16")?;
+                    Self::write_type(&Type::F16, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -1016,7 +1071,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("f32")?;
+                    Self::write_type(&Type::F32, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -1035,7 +1090,7 @@ impl RustPort {
                     for _ in shape {
                         writer.write_char('[')?;
                     }
-                    writer.write_str("f64")?;
+                    Self::write_type(&Type::F64, writer)?;
                     for s in shape.iter().rev() {
                         writer.write_fmt(format_args!("; {s}]"))?;
                     }
@@ -1377,47 +1432,83 @@ impl RustPort {
             VariableDeclaration::F16 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": f16 = 0.0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::F16, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_f16(0.0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::F32 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": f32 = 0.0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::F32, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_f32(0.0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::F64 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": f64 = 0.0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::F64, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_f64(0.0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U16 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u16 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U16, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u16(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U32 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u32 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U32, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u32(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::I32 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": i32 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::I32, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_i32(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U64 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u64 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u64(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::I64 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": i64 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_i64(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::U128 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": u128 = 0;")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::U128, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_u128(0, writer)?;
+                writer.write_char(';')
             }
             VariableDeclaration::TableU16 { name, shape } => {
                 writer.write_str("let mut ")?;
@@ -1506,7 +1597,9 @@ impl RustPort {
             VariableDeclaration::FloatingException { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": () = ();")
+                writer.write_str(": ")?;
+                Self::write_type(&Type::FloatingException, writer)?;
+                writer.write_str(" = ();")
             }
         }
     }
@@ -2167,6 +2260,11 @@ impl RustPort {
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU32::WrappingNegate(expr) => {
+                writer.write_str("u32::wrapping_neg(")?;
+                Self::write_expression_u32(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU32::Conditional {
                 condition,
                 then,
@@ -2395,9 +2493,9 @@ impl RustPort {
                 writer.write_str(") as u64")
             }
             ExpressionU64::I64AsU64(expr) => {
-                writer.write_char('(')?;
+                writer.write_str("i64::cast_unsigned(")?;
                 Self::write_expression_i64(expr, writer)?;
-                writer.write_str(") as u64")
+                writer.write_char(')')
             }
             ExpressionU64::F64AsU64(expr) => {
                 writer.write_char('(')?;
@@ -2521,9 +2619,9 @@ impl RustPort {
                 writer.write_char(')')
             }
             ExpressionI64::U64AsI64(expr) => {
-                writer.write_char('(')?;
+                writer.write_str("u64::cast_signed(")?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_str(") as i64")
+                writer.write_char(')')
             }
             ExpressionI64::F64AsI64(expr) => {
                 writer.write_char('(')?;

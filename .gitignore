@@ -1,2 +1,5 @@
 /Cargo.lock
 /target
+/ports/core-math-numpy-port/uv.lock
+/ports/core-math-pyo3-numpy-port/uv.lock
+**/__pycache__

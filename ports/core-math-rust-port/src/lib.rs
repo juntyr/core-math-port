@@ -12,7 +12,5 @@
 
 #[cfg(feature = "f16")]
 pub mod f16;
-
 pub mod f32;
-
 pub mod f64;

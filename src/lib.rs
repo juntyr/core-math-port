@@ -2052,6 +2052,10 @@ impl Function {
             params.insert(String::from(name), param_ty);
         }
 
+        if name == "cr_lgammaf16" {
+            params.insert(String::from("signgam"), Type::Out(Box::new(Type::I32)));
+        }
+
         if !node.node.declarations.is_empty() {
             return None;
         }
@@ -2106,29 +2110,7 @@ impl Function {
                 },
                 Some(Type::F16) => Self::F16 {
                     parameters: params,
-                    statements: PortedStatement::parse_scope_with_bootstrap(
-                        blocks,
-                        &variables,
-                        functions,
-                        |scope, variables| {
-                            if name == "cr_lgammaf16" {
-                                variables.insert(String::from("signgam"), Type::I32);
-                                scope.push(PortedStatement::VariableDeclaration(
-                                    VariableDeclaration::I32 {
-                                        name: String::from("signgam"),
-                                    },
-                                ));
-                                scope.push(PortedStatement::VariableAssignment(
-                                    VariableAssignment::Normal {
-                                        name: String::from("signgam"),
-                                        expr: Box::new(AnyExpression::I32(
-                                            ExpressionI32::Constant(1),
-                                        )),
-                                    },
-                                ));
-                            }
-                        },
-                    )?,
+                    statements: PortedStatement::parse_scope(blocks, &variables, functions)?,
                 },
                 Some(Type::F32) => Self::F32 {
                     parameters: params,
@@ -3042,6 +3024,10 @@ impl TypedExpression for ExpressionU32 {
                     left: Box::new(left),
                     right: Box::new(right),
                 },
+            },
+            Self::WrappingNegate(expr) => match expr.constant_fold() {
+                Self::Constant(value) => Self::Constant(value.wrapping_neg()),
+                expr => Self::WrappingNegate(Box::new(expr)),
             },
             Self::Conditional {
                 condition,
@@ -5487,6 +5473,14 @@ impl VariableAssignment {
                 Self::Normal { name, expr } => Some(Self::Out { name, expr }),
                 Self::Out { .. } => None,
             },
+            // special-case for signgam in lgamma, which we transform into an
+            // explicit parameter
+            (Type::Out(ty), false) if matches!(**ty, Type::I32) && name == "signgam" => {
+                match parse_inner(name, ty, rhs, variables, functions)? {
+                    Self::Normal { name, expr } => Some(Self::Out { name, expr }),
+                    Self::Out { .. } => None,
+                }
+            }
             (Type::Out(_), false) | (_, true) => None,
             (ty, false) => match parse_inner(name, ty, rhs, variables, functions)? {
                 Self::Normal { name, expr } => Some(Self::Normal { name, expr }),
@@ -6945,9 +6939,7 @@ impl AnyExpression {
             Self::F16(expr) => Some(Self::F16(ExpressionF16::Negate(Box::new(expr)))),
             Self::F32(expr) => Some(Self::F32(ExpressionF32::Negate(Box::new(expr)))),
             Self::F64(expr) => Some(Self::F64(ExpressionF64::Negate(Box::new(expr)))),
-            Self::U32(expr) => Some(Self::U32(ExpressionU32::I32AsU32(Box::new(
-                ExpressionI32::Negate(Box::new(ExpressionI32::U32AsI32(Box::new(expr)))),
-            )))),
+            Self::U32(expr) => Some(Self::U32(ExpressionU32::WrappingNegate(Box::new(expr)))),
             Self::I32(expr) => Some(Self::I32(ExpressionI32::Negate(Box::new(expr)))),
             Self::I64(expr) => Some(Self::I64(ExpressionI64::Negate(Box::new(expr)))),
             _ => None,
@@ -7883,6 +7875,7 @@ pub enum ExpressionU32 {
         left: Box<Self>,
         right: Box<Self>,
     },
+    WrappingNegate(Box<Self>),
     Conditional {
         condition: Box<ExpressionBool>,
         then: Box<Self>,

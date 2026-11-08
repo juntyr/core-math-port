@@ -1,11 +1,11 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/77792c2c3933e950ae6b058e65018376402f0692/src/binary16/log10/log10f16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/660067dfd3e751c8f07acc31c899ff410aa7206e/src/binary16/log10/log10f16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
 const T1: &[f32; 32] = &[
-    0_f32,
+    0.0_f32,
     -4.21442_f32,
     -3.91339_f32,
     -3.61236_f32,
@@ -20,7 +20,7 @@ const T1: &[f32; 32] = &[
     -0.90309_f32,
     -0.60206_f32,
     -0.30103_f32,
-    0_f32,
+    0.0_f32,
     0.30103_f32,
     0.60206_f32,
     0.90309_f32,
@@ -36,10 +36,10 @@ const T1: &[f32; 32] = &[
     3.91339_f32,
     4.21442_f32,
     4.51545_f32,
-    0_f32,
+    0.0_f32,
 ];
 const T2: &[f32; 1024] = &[
-    0_f32,
+    0.0_f32,
     0.00042390876_f32,
     0.0008474041_f32,
     0.001270487_f32,
@@ -2091,19 +2091,19 @@ const T3: &[f32; 1024] = &[
     -4.214844_f32,
 ];
 pub fn cr_log10f16(x: f16) -> f16 {
-    let mut v: f16 = 0.0;
+    let mut v: f16 = 0.0_f16;
     v = x;
-    let mut u: u16 = 0;
+    let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
-    let mut i1: u16 = 0;
+    let mut i1: u16 = 0_u16;
     i1 = ((i32::from(u)) >> (10_i32)) as u16;
-    let mut i2: u16 = 0;
+    let mut i2: u16 = 0_u16;
     i2 = ((i32::from(u)) & (1023_i32)) as u16;
-    let mut nan: f16 = 0.0;
+    let mut nan: f16 = 0.0_f16;
     nan = ::core::hint::black_box(f16::from_bits(31745))/*NaN*/;
-    let mut inf: f16 = 0.0;
+    let mut inf: f16 = 0.0_f16;
     inf = f16::INFINITY;
-    let mut minus_inf: f16 = 0.0;
+    let mut minus_inf: f16 = 0.0_f16;
     minus_inf = f16::NEG_INFINITY;
     if ((i32::from(u)) >> (15_i32)) != (0_i32) {
         return if (i32::from(u)) == (32768_i32) {

@@ -17,6 +17,8 @@ env:
 jobs:
   lock:
     name: Cargo.lock
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
 
     steps:
@@ -48,6 +50,8 @@ jobs:
 
   check:
     name: Check
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -93,8 +97,10 @@ jobs:
             --exclude-features ${{ matrix.rust.exclude-features }} \
             --keep-going
 
-  test:
-    name: Test
+  test-rust:
+    name: Test Rust Port
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -154,8 +160,117 @@ jobs:
           CC: ${{ matrix.cc }}
           RUSTFLAGS: -C overflow-checks=on
 
+  build-numpy:
+    name: Build NumPy Port
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the Repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Build core-math-numpy-port
+        run: uv build ports/core-math-numpy-port -o dist
+
+      - name: List the built dist files
+        run: ls -lh dist/
+
+      - name: Upload the package sdist and wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: numpy-dist
+          path: dist
+          retention-days: 1
+
+  build-pyo3-numpy:
+    name: Build PyO3-NumPy Port
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the Repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Build core-math-pyo3-numpy-port
+        run: uv build ports/core-math-pyo3-numpy-port -o dist
+
+      - name: List the built dist files
+        run: ls -lh dist/
+
+      - name: Upload the package sdist and wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: pyo3-numpy-dist
+          path: dist
+          retention-days: 1
+
+  test-numpy:
+    name: Test NumPy Port
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        resolution: ["highest", "lowest-direct"]
+    runs-on: ubuntu-latest
+    needs: [build-numpy, build-pyo3-numpy]
+
+    steps:
+      - name: Checkout the Repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Download the NumPy dist artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: numpy-dist
+          path: dist
+
+      - name: Download the PyO3-NumPy dist artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: pyo3-numpy-dist
+          path: dist
+
+      - name: Install the test dependencies
+        run: |
+          uv sync --no-install-workspace \
+            --group test \
+            --resolution ${{ matrix.resolution }} \
+            --no-build \
+            --project ports/core-math-numpy-port
+        env:
+          UV_PROJECT_ENVIRONMENT: ../../.venv
+
+      - name: Install the port packages
+        run: |
+          uv pip install dist/*.whl \
+            --resolution ${{ matrix.resolution }} \
+            --no-build
+
+      - name: Print numpy info
+        run: uv run --no-sync python -c "import numpy; numpy.show_config(); numpy.show_runtime()"
+
+      - name: Run tests
+        run: uv run --no-sync pytest -v -W error
+
   fmt:
     name: Rustfmt
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
 
     steps:
@@ -175,6 +290,8 @@ jobs:
 
   clippy:
     name: Clippy
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -233,3 +350,22 @@ jobs:
             --exclude-features ${{ matrix.rust.exclude-features }} \
             --keep-going \
             -- -D warnings -A unknown-lints -A clippy::multiple-crate-versions
+
+  ruff:
+    name: Ruff
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the Repository
+        uses: actions/checkout@v7
+
+      - name: Check with ruff
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: check ports
+
+      - name: Check format with ruff
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: format --diff --check ports
