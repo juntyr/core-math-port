@@ -414,7 +414,10 @@ fn exp_in_pow(x: f64) -> f64 {
     ret = (xp) * ((tb)[(i) as usize]);
     ret = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ret),
-        (i64::cast_unsigned((jint) >> (i64::from(6_i32)))) * ((1_u64) << ((52_i32) as u64)),
+        u64::wrapping_mul(
+            i64::cast_unsigned((jint) >> (i64::from(6_i32))),
+            (1_u64) << ((52_i32) as u64),
+        ),
     ));
     return ret;
 }

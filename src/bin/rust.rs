@@ -2571,9 +2571,9 @@ impl RustPort {
                 writer.write_char(')')
             }
             ExpressionU64::Multiply { left, right } => {
-                writer.write_char('(')?;
+                writer.write_str("u64::wrapping_mul(")?;
                 Self::write_expression_u64(left, writer)?;
-                writer.write_str(") * (")?;
+                writer.write_str(", ")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
