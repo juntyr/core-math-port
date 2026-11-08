@@ -14,6 +14,7 @@ f16 = ["dep:half", "core-math-rust-port/f16", "numpy/half"]
 core-math-rust-port = { workspace = true }
 half = { workspace = true, optional = true }
 numpy = { workspace = true }
+pyo3 = { workspace = true, features = ["abi3-py310"] }
 
 [lib]
 name = "core_math_pyo3_numpy_port"
