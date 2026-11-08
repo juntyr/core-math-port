@@ -251,25 +251,25 @@ jobs:
             --group test \
             --resolution ${{ matrix.resolution }} \
             --no-build \
-            --project ports/core-math-pyo3-numpy-port
+            --project ports/core-math-numpy-port
 
       - name: Install the port packages
         run: |
           uv pip install dist/*.whl \
             --resolution ${{ matrix.resolution }} \
             --no-build \
-            --project ports/core-math-pyo3-numpy-port
+            --project ports/core-math-numpy-port
 
       - name: Print numpy info
         run: |
           uv run --no-sync \
-            --project ports/core-math-pyo3-numpy-port \
+            --project ports/core-math-numpy-port \
             python -c "import numpy; numpy.show_config(); numpy.show_runtime()"
 
       - name: Run tests
         run: |
           uv run --no-sync \
-            --project ports/core-math-pyo3-numpy-port \
+            --project ports/core-math-numpy-port \
             pytest -v -W error
 
   fmt:
