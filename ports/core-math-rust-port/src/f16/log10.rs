@@ -2118,7 +2118,7 @@ pub fn cr_log10f16(x: f16) -> f16 {
     if (i32::from(i1)) == (0_i32) {
         return ((T3)[usize::from(i2)]) as f16;
     }
-    (((T1)[usize::from(i1)]) + ((T2)[usize::from(i2)])) as f16
+    return (((T1)[usize::from(i1)]) + ((T2)[usize::from(i2)])) as f16;
 }
 #[cfg(test)]
 mod tests {

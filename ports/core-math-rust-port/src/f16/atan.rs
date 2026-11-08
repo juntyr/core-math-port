@@ -120,7 +120,7 @@ pub fn cr_atanf16(x: f16) -> f16 {
     if (neg) != (0_i32) {
         y = -(y);
     }
-    (y) as f16
+    return (y) as f16;
 }
 #[cfg(test)]
 mod tests {

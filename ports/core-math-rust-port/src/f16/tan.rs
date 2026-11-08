@@ -8265,7 +8265,7 @@ pub fn cr_tanf16(x: f16) -> f16 {
         (C2)[usize::from(i2)],
         (-((S1)[usize::from(i1)])) * ((S2)[usize::from(i2)]),
     );
-    ((s) / (c)) as f16
+    return ((s) / (c)) as f16;
 }
 #[cfg(test)]
 mod tests {

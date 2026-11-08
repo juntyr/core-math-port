@@ -252,7 +252,7 @@ pub fn cr_asinhf16(x: f16) -> f16 {
         }
         y *= (s)[((u) >> (31_u32)) as usize];
     }
-    (y) as f16
+    return (y) as f16;
 }
 #[cfg(test)]
 mod tests {

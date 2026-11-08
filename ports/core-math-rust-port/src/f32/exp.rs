@@ -163,7 +163,7 @@ pub fn cr_expf(x: f32) -> f32 {
                             + ((h2) * (((c)[4_usize]) + ((h) * ((c)[5_usize]))))))));
         ub = (r) as f32;
     }
-    ub
+    return ub;
 }
 #[cfg(test)]
 mod tests {

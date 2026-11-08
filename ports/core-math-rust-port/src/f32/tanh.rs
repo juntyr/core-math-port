@@ -86,7 +86,7 @@ pub fn cr_tanhf(x: f32) -> f32 {
     d0 += (z8) * (d4);
     let mut r: f64 = 0.0_f64;
     r = ((z) * (n0)) / (d0);
-    (r) as f32
+    return (r) as f32;
 }
 #[cfg(test)]
 mod tests {

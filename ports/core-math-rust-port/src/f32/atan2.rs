@@ -16,7 +16,7 @@ fn muldd(xh: f64, xl: f64, mut ch: f64, cl: f64, l: &mut f64) -> f64 {
     ahhl += (alhh) + (ahlh);
     ch = (ahhh) + (ahhl);
     *l = ((ahhh) - (ch)) + (ahhl);
-    ch
+    return ch;
 }
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
@@ -39,7 +39,7 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
         cl += (tl) + ((&(c)[(i) as usize])[1_usize]);
     }
     *l = cl;
-    ch
+    return ch;
 }
 fn cr_atan2f_tiny(y: f32, x: f32) -> f32 {
     let mut dy: f64 = 0.0_f64;
@@ -68,7 +68,7 @@ fn cr_atan2f_tiny(y: f32, x: f32) -> f32 {
     }
     let mut res: f32 = 0.0_f32;
     res = (t) as f32;
-    res
+    return res;
 }
 pub fn cr_atan2f(y: f32, x: f32) -> f32 {
     let cn: &[f64; 7] = &[
@@ -310,5 +310,5 @@ pub fn cr_atan2f(y: f32, x: f32) -> f32 {
     }
     let mut rf: f32 = 0.0_f32;
     rf = (r) as f32;
-    rf
+    return rf;
 }

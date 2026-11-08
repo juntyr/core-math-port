@@ -4146,7 +4146,7 @@ pub fn cr_exp2m1f16(x: f16) -> f16 {
     res = f32::mul_add((T1)[usize::from(i1)], (T2)[usize::from(i2)], -1.0_f32);
     let mut y: f16 = 0.0_f16;
     y = (res) as f16;
-    y
+    return y;
 }
 #[cfg(test)]
 mod tests {

@@ -8248,7 +8248,7 @@ pub fn cr_cospif16(x: f16) -> f16 {
         (C2)[usize::from(i2)],
         ((S1)[usize::from(i1)]) * ((S2)[usize::from(i2)]),
     );
-    (if (res) == (0.0_f32) { 0.0_f32 } else { res }) as f16
+    return (if (res) == (0.0_f32) { 0.0_f32 } else { res }) as f16;
 }
 #[cfg(test)]
 mod tests {

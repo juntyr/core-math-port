@@ -16,7 +16,7 @@ fn muldd(xh: f64, xl: f64, mut ch: f64, cl: f64, l: &mut f64) -> f64 {
     ahhl += (alhh) + (ahlh);
     ch = (ahhh) + (ahhl);
     *l = ((ahhh) - (ch)) + (ahhl);
-    ch
+    return ch;
 }
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
@@ -39,7 +39,7 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
         cl += (tl) + ((&(c)[(i) as usize])[1_usize]);
     }
     *l = cl;
-    ch
+    return ch;
 }
 fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
     let mut dy: f64 = 0.0_f64;
@@ -68,7 +68,7 @@ fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
     }
     let mut res: f16 = 0.0_f16;
     res = (t) as f16;
-    res
+    return res;
 }
 pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     let mut y: f32 = 0.0_f32;
@@ -314,7 +314,7 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     }
     let mut rf: f16 = 0.0_f16;
     rf = (r) as f16;
-    rf
+    return rf;
 }
 #[cfg(test)]
 mod tests {

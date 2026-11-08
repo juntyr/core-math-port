@@ -134,7 +134,7 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
     f *= w;
     let mut r: f16 = 0.0_f16;
     r = (f) as f16;
-    r
+    return r;
 }
 #[cfg(test)]
 mod tests {

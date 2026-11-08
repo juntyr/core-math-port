@@ -244,7 +244,7 @@ pub fn cr_acoshf16(x: f16) -> f16 {
         }
         _ => (),
     }
-    (y) as f16
+    return (y) as f16;
 }
 #[cfg(test)]
 mod tests {

@@ -5,10 +5,10 @@
 // DO NOT EDIT
 
 fn is_qnan(u: u16) -> i32 {
-    i32::from((32256_i32) <= ((i32::from(u)) & (32767_i32)))
+    return i32::from((32256_i32) <= ((i32::from(u)) & (32767_i32)));
 }
 fn is_inf(u: u16) -> i32 {
-    i32::from(((i32::from(u)) == (31744_i32)) || ((i32::from(u)) == (64512_i32)))
+    return i32::from(((i32::from(u)) == (31744_i32)) || ((i32::from(u)) == (64512_i32)));
 }
 pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
     let mut sx: f16 = 0.0_f16;
@@ -27,7 +27,7 @@ pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
     if ((is_inf(f16::to_bits(sy))) != (0_i32)) && ((is_qnan(f16::to_bits(sx))) != (0_i32)) {
         return ((ty) * (ty)) as f16;
     }
-    (ret) as f16
+    return (ret) as f16;
 }
 #[cfg(test)]
 mod tests {

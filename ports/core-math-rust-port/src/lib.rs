@@ -7,8 +7,10 @@
 #![allow(clippy::eq_op)]
 // FIXME: some renames would clash with existing variables
 #![allow(non_snake_case)]
-// FIXME: signgam variable in lgamma is never read
-#![allow(unused_assignments, unused_variables)]
+// FIXME: clippy fails to otherwise apply other fixes
+#![allow(unused_assignments)]
+// FIXME: clippy fails to otherwise apply other fixes
+#![allow(clippy::needless_return)]
 
 #[cfg(feature = "f16")]
 pub mod f16;

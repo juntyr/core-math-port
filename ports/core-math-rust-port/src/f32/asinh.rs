@@ -306,7 +306,7 @@ pub fn cr_asinhf(x: f32) -> f32 {
                         + ((x4) * (((c)[6_usize]) + ((x2) * ((c)[7_usize])))))));
         let mut r: f64 = 0.0_f64;
         r = (xs) - ((xs) * (f));
-        (r) as f32
+        return (r) as f32;
     } else {
         if ::core::hint::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
             return (x) + (x);
@@ -372,7 +372,7 @@ pub fn cr_asinhf(x: f32) -> f32 {
                 r += (f64::from(64_i32)) * (h);
             }
         }
-        (f64::copysign(r, xs)) as f32
+        return (f64::copysign(r, xs)) as f32;
     }
 }
 #[cfg(test)]

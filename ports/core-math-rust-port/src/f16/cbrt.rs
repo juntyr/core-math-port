@@ -148,7 +148,8 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
     let mut r: f64 = 0.0_f64;
     r = f64::from((x2) / (x1));
     r = (1.0_f64) + ((r) * ((0.3333268463611603_f64) - ((0.1097768023610115_f64) * (r))));
-    ((((f64::from(sgn)) * ((T0)[(i) as usize])) * (f64::from((T1)[(j) as usize]))) * (r)) as f16
+    return ((((f64::from(sgn)) * ((T0)[(i) as usize])) * (f64::from((T1)[(j) as usize]))) * (r))
+        as f16;
 }
 #[cfg(test)]
 mod tests {

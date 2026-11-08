@@ -170,7 +170,7 @@ mod tests {{
         unsafe extern \"C\" {{
             static mut signgam: core::ffi::c_int;
         }}
-    
+
         for b in 0..=u16::MAX {{
             let x = f16::from_bits(b);
             let mut y12 = 42;
@@ -261,13 +261,9 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acosh",    // __builtin_nanf
-            "acospi",   // __builtin_nanf
-            "asinpi",   // __builtin_nanf
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
             "compound", // while condition post increment expression, printf
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "cospi",    // __builtin_nanf
             "exp10",    // f32 table that parses as i32 table
             "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
@@ -275,16 +271,14 @@ fn port_f32(commit: &str) {
             "log10p1",  // union{float f; uint32_t u;} st[] = {...};
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
             "pow",      // function declaration before definition
-            "rsqrt",    // __builtin_nanf
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
             "sincos", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "sinh",   // ^^^
-            "sinpi",  // __builtin_nanf
-            "tan",    // __builtin_nanf
-            "tanpi",  // __builtin_nanf
+            "sinh", // ^^^
+            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "tan",    // ^^^
             "tgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
         ]
         .contains(&name.as_str())
@@ -1876,6 +1870,11 @@ impl RustPort {
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionF32::RoundTiesEven(expr) => {
+                writer.write_str("f32::round_ties_even(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionF32::RoundTiesAwayFromZero(expr) => {
                 writer.write_str("f32::round(")?;
                 Self::write_expression_f32(expr, writer)?;
@@ -2574,7 +2573,7 @@ impl RustPort {
             ExpressionU64::Multiply { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
-                writer.write_str(" * ")?;
+                writer.write_str(") * (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
@@ -2680,7 +2679,7 @@ impl RustPort {
             ExpressionI64::Multiply { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
-                writer.write_str(" * ")?;
+                writer.write_str(") * (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }

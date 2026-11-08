@@ -98,7 +98,7 @@ pub fn cr_atanpif(x: f32) -> f32 {
     if (gt) != (0_i32) {
         r = (f64::copysign(0.5_f64, z)) - (r);
     }
-    (r) as f32
+    return (r) as f32;
 }
 #[cfg(test)]
 mod tests {

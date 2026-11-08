@@ -4,14 +4,18 @@
 
 __all__ = [
     "cr_acosf",
+    "cr_acoshf",
+    "cr_acospif",
     "cr_asinf",
     "cr_asinhf",
+    "cr_asinpif",
     "cr_atan2f",
     "cr_atan2pif",
     "cr_atanf",
     "cr_atanhf",
     "cr_atanpif",
     "cr_coshf",
+    "cr_cospif",
     "cr_erfcf",
     "cr_erff",
     "cr_exp2f",
@@ -22,18 +26,25 @@ __all__ = [
     "cr_log1pf",
     "cr_log2f",
     "cr_logf",
+    "cr_rsqrtf",
+    "cr_sinpif",
     "cr_tanhf",
+    "cr_tanpif",
 ]
 
 from .acos import cr_acosf
+from .acosh import cr_acoshf
+from .acospi import cr_acospif
 from .asin import cr_asinf
 from .asinh import cr_asinhf
+from .asinpi import cr_asinpif
 from .atan import cr_atanf
 from .atan2 import cr_atan2f
 from .atan2pi import cr_atan2pif
 from .atanh import cr_atanhf
 from .atanpi import cr_atanpif
 from .cosh import cr_coshf
+from .cospi import cr_cospif
 from .erf import cr_erff
 from .erfc import cr_erfcf
 from .exp import cr_expf
@@ -44,4 +55,7 @@ from .hypot import cr_hypotf
 from .log import cr_logf
 from .log1p import cr_log1pf
 from .log2 import cr_log2f
+from .rsqrt import cr_rsqrtf
+from .sinpi import cr_sinpif
 from .tanh import cr_tanhf
+from .tanpi import cr_tanpif

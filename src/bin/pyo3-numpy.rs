@@ -166,13 +166,9 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acosh",    // __builtin_nanf
-            "acospi",   // __builtin_nanf
-            "asinpi",   // __builtin_nanf
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
             "compound", // while condition post increment expression, printf
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "cospi",    // __builtin_nanf
             "exp10",    // f32 table that parses as i32 table
             "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
@@ -180,16 +176,14 @@ fn port_f32(commit: &str) {
             "log10p1",  // union{float f; uint32_t u;} st[] = {...};
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
             "pow",      // function declaration before definition
-            "rsqrt",    // __builtin_nanf
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
             "sincos", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "sinh",   // ^^^
-            "sinpi",  // __builtin_nanf
-            "tan",    // __builtin_nanf
-            "tanpi",  // __builtin_nanf
+            "sinh", // ^^^
+            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "tan",    // ^^^
             "tgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
         ]
         .contains(&name.as_str())

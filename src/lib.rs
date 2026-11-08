@@ -2555,6 +2555,10 @@ impl TypedExpression for ExpressionF32 {
                 Self::Constant(value) => Self::Constant(value.floor()),
                 expr => Self::Floor(Box::new(expr)),
             },
+            Self::RoundTiesEven(expr) => match expr.constant_fold() {
+                Self::Constant(value) => Self::Constant(value.round_ties_even()),
+                expr => Self::RoundTiesEven(Box::new(expr)),
+            },
             Self::RoundTiesAwayFromZero(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(value.round()),
                 expr => Self::RoundTiesAwayFromZero(Box::new(expr)),
@@ -7350,6 +7354,9 @@ impl AnyExpression {
             "__builtin_fminf" => Self::parse_fmin_f32(arguments, variables, functions),
             "__builtin_fmaxf" => Self::parse_fmax_f32(arguments, variables, functions),
             "__builtin_fmax" => Self::parse_fmax_f64(arguments, variables, functions),
+            "__builtin_roundevenf" => {
+                Self::parse_round_ties_even_f32(arguments, variables, functions)
+            }
             "__builtin_roundeven" => {
                 Self::parse_round_ties_even_f64(arguments, variables, functions)
             }
@@ -7359,6 +7366,7 @@ impl AnyExpression {
             "__builtin_round" => {
                 Self::parse_round_ties_away_from_zero_f64(arguments, variables, functions)
             }
+            "__builtin_nanf" => Self::parse_nan_f32(arguments),
             _ => None,
         }
     }
@@ -7677,6 +7685,18 @@ impl AnyExpression {
         }))
     }
 
+    fn parse_round_ties_even_f32(
+        args: &[Node<Expression>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [x] = args else {
+            return None;
+        };
+        let x = ExpressionF32::parse(x, variables, functions)?;
+        Some(Self::F32(ExpressionF32::RoundTiesEven(Box::new(x))))
+    }
+
     fn parse_round_ties_even_f64(
         args: &[Node<Expression>],
         variables: &VecMap<String, Type>,
@@ -7711,6 +7731,19 @@ impl AnyExpression {
         };
         let x = ExpressionF64::parse(x, variables, functions)?;
         Some(Self::F64(ExpressionF64::RoundTiesAwayFromZero(Box::new(x))))
+    }
+
+    fn parse_nan_f32(args: &[Node<Expression>]) -> Option<Self> {
+        let [
+            Node {
+                node: Expression::StringLiteral(_),
+                ..
+            },
+        ] = args
+        else {
+            return None;
+        };
+        Some(Self::F32(ExpressionF32::Constant(f32::NAN)))
     }
 
     fn parse_cast(
@@ -8174,6 +8207,7 @@ pub enum ExpressionF32 {
     Cbrt(Box<Self>),
     Abs(Box<Self>),
     Floor(Box<Self>),
+    RoundTiesEven(Box<Self>),
     RoundTiesAwayFromZero(Box<Self>),
     Index {
         table: Box<ExpressionTableF32>,

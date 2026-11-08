@@ -3,14 +3,18 @@
 // DO NOT EDIT
 
 mod acos;
+mod acosh;
+mod acospi;
 mod asin;
 mod asinh;
+mod asinpi;
 mod atan;
 mod atan2;
 mod atan2pi;
 mod atanh;
 mod atanpi;
 mod cosh;
+mod cospi;
 mod erf;
 mod erfc;
 mod exp;
@@ -21,15 +25,24 @@ mod hypot;
 mod log;
 mod log1p;
 mod log2;
+mod rsqrt;
+mod sinpi;
 mod tanh;
+mod tanpi;
 #[numpy::pyo3::pymodule(crate = "numpy::pyo3")]
 pub mod f32 {
     #[pymodule_export]
     use super::acos::cr_acosf;
     #[pymodule_export]
+    use super::acosh::cr_acoshf;
+    #[pymodule_export]
+    use super::acospi::cr_acospif;
+    #[pymodule_export]
     use super::asin::cr_asinf;
     #[pymodule_export]
     use super::asinh::cr_asinhf;
+    #[pymodule_export]
+    use super::asinpi::cr_asinpif;
     #[pymodule_export]
     use super::atan::cr_atanf;
     #[pymodule_export]
@@ -42,6 +55,8 @@ pub mod f32 {
     use super::atanpi::cr_atanpif;
     #[pymodule_export]
     use super::cosh::cr_coshf;
+    #[pymodule_export]
+    use super::cospi::cr_cospif;
     #[pymodule_export]
     use super::erf::cr_erff;
     #[pymodule_export]
@@ -63,5 +78,11 @@ pub mod f32 {
     #[pymodule_export]
     use super::log2::cr_log2f;
     #[pymodule_export]
+    use super::rsqrt::cr_rsqrtf;
+    #[pymodule_export]
+    use super::sinpi::cr_sinpif;
+    #[pymodule_export]
     use super::tanh::cr_tanhf;
+    #[pymodule_export]
+    use super::tanpi::cr_tanpif;
 }

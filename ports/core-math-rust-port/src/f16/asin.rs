@@ -111,7 +111,7 @@ pub fn cr_asinf16(x: f16) -> f16 {
             y = -(y);
         }
     }
-    (y) as f16
+    return (y) as f16;
 }
 #[cfg(test)]
 mod tests {

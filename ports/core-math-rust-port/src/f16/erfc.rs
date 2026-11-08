@@ -292,7 +292,7 @@ pub fn cr_erfcf16(xf16: f16) -> f16 {
     r = ((S) * ((e0) - ((f) * (e0)))) * (s);
     let mut y: f64 = 0.0_f64;
     y = ((off)[(sgn) as usize]) + (r);
-    (y) as f16
+    return (y) as f16;
 }
 #[cfg(test)]
 mod tests {

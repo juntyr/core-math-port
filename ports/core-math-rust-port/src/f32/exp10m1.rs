@@ -51,17 +51,17 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
         if (ax) > (2139095040_u32) {
             return (x) + (x);
         }
-        if (ux) == (4286578688_u32) {
+        return if (ux) == (4286578688_u32) {
             (&(q)[1_usize])[0_usize]
         } else {
             ((&(q)[1_usize])[0_usize]) + ((&(q)[1_usize])[1_usize])
-        }
+        };
     } else {
         if ::core::hint::unlikely((ax) > (1109008538_u32)) {
             if (ax) >= (2139095040_u32) {
                 return (x) + (x);
             }
-            ((&(q)[0_usize])[0_usize]) + ((&(q)[0_usize])[1_usize])
+            return ((&(q)[0_usize])[0_usize]) + ((&(q)[0_usize])[1_usize]);
         } else {
             if ::core::hint::unlikely((ax) < (1032439300_u32)) {
                 let mut z2: f64 = 0.0_f64;
@@ -189,7 +189,7 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
                                         + ((z) * (((cp)[7_usize]) + ((z) * ((cp)[8_usize]))))))));
                 }
                 r *= z;
-                (r) as f32
+                return (r) as f32;
             } else {
                 if ::core::hint::unlikely(((ux) << (11_u32)) == (0_u32)) {
                     let mut k: u32 = 0_u32;
@@ -247,7 +247,7 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
                 c0 += (h2) * ((c2) + ((h2) * (c4)));
                 let mut w: f64 = 0.0_f64;
                 w = (s) * (h);
-                (((s) - (1.0_f64)) + ((w) * (c0))) as f32
+                return (((s) - (1.0_f64)) + ((w) * (c0))) as f32;
             }
         }
     }

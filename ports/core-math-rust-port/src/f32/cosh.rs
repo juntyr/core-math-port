@@ -144,7 +144,7 @@ pub fn cr_coshf(x: f32) -> f32 {
         r = ((sp) * ((te) + ((h) * (to)))) + ((sm) * ((te) - ((h) * (to))));
         ub = (r) as f32;
     }
-    ub
+    return ub;
 }
 #[cfg(test)]
 mod tests {

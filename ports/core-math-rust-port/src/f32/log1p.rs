@@ -18,7 +18,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    (0.0_f32) / ::core::hint::black_box(0.0_f32)
+    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
 }
 pub fn cr_log1pf(x: f32) -> f32 {
     let x0: &[f64; 32] = &[
@@ -142,7 +142,7 @@ pub fn cr_log1pf(x: f32) -> f32 {
         if ::core::hint::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
             r = (r) + ((16384.0_f64) * ((f) + ((z) - (r))));
         }
-        (r) as f32
+        return (r) as f32;
     } else {
         let mut tp: f64 = 0.0_f64;
         tp = (z) + (1.0_f64);
@@ -208,7 +208,7 @@ pub fn cr_log1pf(x: f32) -> f32 {
             }
             ub = (fh) + (fl);
         }
-        ub
+        return ub;
     }
 }
 #[cfg(test)]

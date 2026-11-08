@@ -290,7 +290,7 @@ pub fn cr_erfcf(x: f32) -> f32 {
     r = ((S) * ((e0) - ((f) * (e0)))) * (s);
     let mut y: f64 = 0.0_f64;
     y = ((off)[(sgn) as usize]) + (r);
-    (y) as f32
+    return (y) as f32;
 }
 #[cfg(test)]
 mod tests {

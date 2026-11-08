@@ -140,7 +140,7 @@ pub fn cr_atanpif16(x: f16) -> f16 {
     if (neg) != (0_i32) {
         y = -(y);
     }
-    ((y) * (0.31830987_f32)) as f16
+    return ((y) * (0.31830987_f32)) as f16;
 }
 #[cfg(test)]
 mod tests {

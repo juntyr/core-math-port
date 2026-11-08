@@ -13,25 +13,25 @@ fn isint(v: f16) -> i32 {
     if (f32::from(v)) == (0.0_f32) {
         return 1_i32;
     }
-    i32::from(
+    return i32::from(
         (((i32::from(f16::to_bits(v))) & (32767_i32)) >> (10_i32))
             >= ((25_i32)
                 - (u32::cast_signed(u32::trailing_zeros(i32::cast_unsigned(
                     (1024_i32) | (i32::from(f16::to_bits(v))),
                 ))))),
-    )
+    );
 }
 fn isodd(v: f16) -> i32 {
     if (f32::from(v)) == (0.0_f32) {
         return 0_i32;
     }
-    i32::from(
+    return i32::from(
         (((i32::from(f16::to_bits(v))) & (32767_i32)) >> (10_i32))
             == ((25_i32)
                 - (u32::cast_signed(u32::trailing_zeros(i32::cast_unsigned(
                     (1024_i32) | (i32::from(f16::to_bits(v))),
                 ))))),
-    )
+    );
 }
 fn is_exact(x: f16, y: f16) -> u64 {
     if ((i32::from(f16::to_bits(x))) & (1023_i32)) == (0_i32) {
@@ -119,13 +119,13 @@ fn is_exact(x: f16, y: f16) -> u64 {
             return 113_u64;
         }
     }
-    0_u64
+    return 0_u64;
 }
 fn get_flag() {
     let flag: () = ();
-    flag
+    return flag;
 }
-fn set_flag(flag: ()) {}
+fn set_flag(_flag: ()) {}
 fn fast_pow(x: f64, y: u64) -> f64 {
     let mut ret: f64 = 0.0_f64;
     ret = 1.0_f64;
@@ -140,7 +140,7 @@ fn fast_pow(x: f64, y: u64) -> f64 {
     if ((y) & (1_u64)) != (0_u64) {
         ret *= x;
     }
-    ret
+    return ret;
 }
 fn log_in_pow(x: f64) -> f64 {
     let mut xd: f64 = 0.0_f64;
@@ -299,7 +299,7 @@ fn log_in_pow(x: f64) -> f64 {
             xd,
             1.0_f64,
         ));
-    f64::mul_add(log2, f64::from(expo), ((tb)[(i) as usize]) + (xd))
+    return f64::mul_add(log2, f64::from(expo), ((tb)[(i) as usize]) + (xd));
 }
 fn exp_in_pow(x: f64) -> f64 {
     let mut xd: f64 = 0.0_f64;
@@ -414,9 +414,9 @@ fn exp_in_pow(x: f64) -> f64 {
     ret = (xp) * ((tb)[(i) as usize]);
     ret = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ret),
-        i64::cast_unsigned((jint) >> (i64::from(6_i32))) << ((52_i32) as u64),
+        (i64::cast_unsigned((jint) >> (i64::from(6_i32)))) * ((1_u64) << ((52_i32) as u64)),
     ));
-    ret
+    return ret;
 }
 pub fn cr_powf16(x: f16, y: f16) -> f16 {
     let mut flag: () = ();
@@ -605,7 +605,7 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
         }
     }
     ret = f64::from_bits(u64::wrapping_add(f64::to_bits(ret), sign));
-    (ret) as f16
+    return (ret) as f16;
 }
 #[cfg(test)]
 mod tests {

@@ -641,7 +641,7 @@ pub fn cr_erff16(xf16: f16) -> f16 {
     c0 += (z2) * (c2);
     c4 += (z2) * (c6);
     c0 += (z4) * (c4);
-    (f64::copysign(c0, s)) as f16
+    return (f64::copysign(c0, s)) as f16;
 }
 #[cfg(test)]
 mod tests {

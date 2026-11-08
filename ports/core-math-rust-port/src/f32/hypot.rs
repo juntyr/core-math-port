@@ -96,5 +96,5 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
             t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), (1_i32) as u64));
         }
     }
-    (t) as f32
+    return (t) as f32;
 }

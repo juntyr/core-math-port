@@ -237,7 +237,7 @@ fn log2p1_small(x: f32) -> f32 {
     c2 = f32::mul_add(x, c3, -0.5_f32);
     let mut res: f32 = 0.0_f32;
     res = f32::mul_add(x, (x) * (c2), x);
-    (res) * (1.442695_f32)
+    return (res) * (1.442695_f32);
 }
 pub fn cr_log2p1f16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
@@ -297,7 +297,7 @@ pub fn cr_log2p1f16(x: f16) -> f16 {
     i -= 928_i32;
     let mut z: f32 = 0.0_f32;
     z = f32::mul_add((&(R)[(i) as usize])[0_usize], v, -1.0_f32);
-    (((&(R)[(i) as usize])[1_usize]) + (log2p1_small(z))) as f16
+    return (((&(R)[(i) as usize])[1_usize]) + (log2p1_small(z))) as f16;
 }
 #[cfg(test)]
 mod tests {

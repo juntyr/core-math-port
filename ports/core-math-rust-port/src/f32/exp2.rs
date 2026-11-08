@@ -28,7 +28,7 @@ fn as_special(x: f32) -> f32 {
     }
     let mut r: f32 = 0.0_f32;
     r = f32::INFINITY;
-    r
+    return r;
 }
 pub fn cr_exp2f(x: f32) -> f32 {
     let tb: &[f64; 64] = &[
@@ -198,7 +198,7 @@ pub fn cr_exp2f(x: f32) -> f32 {
                             + ((h2) * (((c)[4_usize]) + ((h) * ((c)[5_usize]))))))));
         ub = (r) as f32;
     }
-    ub
+    return ub;
 }
 #[cfg(test)]
 mod tests {

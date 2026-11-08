@@ -639,7 +639,7 @@ pub fn cr_erff(x: f32) -> f32 {
     c0 += (z2) * (c2);
     c4 += (z2) * (c6);
     c0 += (z4) * (c4);
-    (f64::copysign(c0, s)) as f32
+    return (f64::copysign(c0, s)) as f32;
 }
 #[cfg(test)]
 mod tests {

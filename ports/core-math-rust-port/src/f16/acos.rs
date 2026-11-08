@@ -92,7 +92,7 @@ pub fn cr_acosf16(x: f16) -> f16 {
             }
         }
     }
-    (y) as f16
+    return (y) as f16;
 }
 #[cfg(test)]
 mod tests {

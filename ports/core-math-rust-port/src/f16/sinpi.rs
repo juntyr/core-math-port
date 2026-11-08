@@ -8249,7 +8249,7 @@ pub fn cr_sinpif16(x: f16) -> f16 {
         (C2)[usize::from(i2)],
         ((C1)[usize::from(i1)]) * ((S2)[usize::from(i2)]),
     );
-    (res) as f16
+    return (res) as f16;
 }
 #[cfg(test)]
 mod tests {

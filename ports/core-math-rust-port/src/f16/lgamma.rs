@@ -5,15 +5,15 @@
 // DO NOT EDIT
 
 fn as_r7(x: f64, c: &[f64]) -> f64 {
-    ((((x) - ((c)[0_usize])) * ((x) - ((c)[1_usize])))
+    return ((((x) - ((c)[0_usize])) * ((x) - ((c)[1_usize])))
         * (((x) - ((c)[2_usize])) * ((x) - ((c)[3_usize]))))
-        * ((((x) - ((c)[4_usize])) * ((x) - ((c)[5_usize]))) * ((x) - ((c)[6_usize])))
+        * ((((x) - ((c)[4_usize])) * ((x) - ((c)[5_usize]))) * ((x) - ((c)[6_usize])));
 }
 fn as_r8(x: f64, c: &[f64]) -> f64 {
-    ((((x) - ((c)[0_usize])) * ((x) - ((c)[1_usize])))
+    return ((((x) - ((c)[0_usize])) * ((x) - ((c)[1_usize])))
         * (((x) - ((c)[2_usize])) * ((x) - ((c)[3_usize]))))
         * ((((x) - ((c)[4_usize])) * ((x) - ((c)[5_usize])))
-            * (((x) - ((c)[6_usize])) * ((x) - ((c)[7_usize]))))
+            * (((x) - ((c)[6_usize])) * ((x) - ((c)[7_usize]))));
 }
 fn as_sinpi(mut x: f64) -> f64 {
     let c: &[f64; 8] = &[
@@ -33,12 +33,12 @@ fn as_sinpi(mut x: f64) -> f64 {
     x4 = (x2) * (x2);
     let mut x8: f64 = 0.0_f64;
     x8 = (x4) * (x4);
-    ((0.25_f64) - (x2))
+    return ((0.25_f64) - (x2))
         * (((((c)[0_usize]) + ((x2) * ((c)[1_usize])))
             + ((x4) * (((c)[2_usize]) + ((x2) * ((c)[3_usize])))))
             + ((x8)
                 * ((((c)[4_usize]) + ((x2) * ((c)[5_usize])))
-                    + ((x4) * (((c)[6_usize]) + ((x2) * ((c)[7_usize])))))))
+                    + ((x4) * (((c)[6_usize]) + ((x2) * ((c)[7_usize])))))));
 }
 fn as_ln(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
@@ -103,13 +103,13 @@ fn as_ln(x: f64) -> f64 {
     z2 = (z) * (z);
     let mut z4: f64 = 0.0_f64;
     z4 = (z2) * (z2);
-    (((f64::from(e)) * (0.6931471805599453_f64)) + ((il)[(i) as usize]))
+    return (((f64::from(e)) * (0.6931471805599453_f64)) + ((il)[(i) as usize]))
         + ((z)
             * (((((c)[0_usize]) + ((z) * ((c)[1_usize])))
                 + ((z2) * (((c)[2_usize]) + ((z) * ((c)[3_usize])))))
                 + ((z4)
                     * ((((c)[4_usize]) + ((z) * ((c)[5_usize])))
-                        + ((z2) * (((c)[6_usize]) + ((z) * ((c)[7_usize]))))))))
+                        + ((z2) * (((c)[6_usize]) + ((z) * ((c)[7_usize]))))))));
 }
 pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
     let mut x: f32 = 0.0_f32;
@@ -361,7 +361,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
     }
     let mut r: f16 = 0.0_f16;
     r = (f) as f16;
-    r
+    return r;
 }
 #[cfg(test)]
 mod tests {

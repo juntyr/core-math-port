@@ -1087,7 +1087,7 @@ pub fn cr_atanhf16(x: f16) -> f16 {
     c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
     c5 = f32::mul_add(c9, (tt) * (tt), c5);
     c1 = f32::mul_add(c5, (tt) * (tt), c1);
-    ((t) * (c1)) as f16
+    return ((t) * (c1)) as f16;
 }
 #[cfg(test)]
 mod tests {

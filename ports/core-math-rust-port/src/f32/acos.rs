@@ -22,7 +22,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    (0.0_f32) / ::core::hint::black_box(0.0_f32)
+    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
 }
 fn poly12(z: f64, c: &[f64]) -> f64 {
     let mut z2: f64 = 0.0_f64;
@@ -45,7 +45,7 @@ fn poly12(z: f64, c: &[f64]) -> f64 {
     c4 += (c6) * (z2);
     c8 += (z2) * (c10);
     c0 += (z4) * ((c4) + ((z4) * (c8)));
-    c0
+    return c0;
 }
 pub fn cr_acosf(x: f32) -> f32 {
     let mut pi2: f64 = 0.0_f64;
@@ -164,7 +164,7 @@ pub fn cr_acosf(x: f32) -> f32 {
         s = f64::copysign(f64::sqrt(z), xs);
         r = ((o)[((f32::to_bits(t)) >> (31_u32)) as usize]) + ((s) * (poly12(z, c)));
     }
-    (r) as f32
+    return (r) as f32;
 }
 #[cfg(test)]
 mod tests {

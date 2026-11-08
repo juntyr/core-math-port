@@ -20,7 +20,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    (0.0_f32) / ::core::hint::black_box(0.0_f32)
+    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
 }
 pub fn cr_log2f(x: f32) -> f32 {
     let ix: &[f64; 65] = &[
@@ -219,7 +219,7 @@ pub fn cr_log2f(x: f32) -> f32 {
     let mut c4: f64 = 0.0_f64;
     c4 = ((c)[4_usize]) + ((z) * ((c)[5_usize]));
     c0 += (z2) * ((c2) + ((z2) * (c4)));
-    ((el) + ((z) * (c0))) as f32
+    return ((el) + ((z) * (c0))) as f32;
 }
 #[cfg(test)]
 mod tests {
