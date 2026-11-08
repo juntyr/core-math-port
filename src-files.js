@@ -1,2 +1,2 @@
-createSrcSidebar('[["core_math_port",["",[],["lib.rs"]]],["rust",["",[],["rust.rs"]]]]');
-//{"start":19,"fragment_lengths":[37,29]}
+createSrcSidebar('[["core_math_port",["",[],["lib.rs"]]],["numpy",["",[],["numpy.rs"]]],["pyo3_numpy",["",[],["pyo3-numpy.rs"]]],["rust",["",[],["rust.rs"]]]]');
+//{"start":19,"fragment_lengths":[37,31,41,29]}
