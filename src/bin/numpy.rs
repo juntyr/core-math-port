@@ -15,6 +15,7 @@ fn main() {
     let commit = compute_core_math_commit();
 
     port_f16(&commit);
+    port_f32(&commit);
 
     run_ruff_fix_format();
 }
@@ -186,6 +187,110 @@ fn port_f16(commit: &str) {
 
     fs::write(
         Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f16/__init__.py"),
+        module,
+    )
+    .unwrap();
+}
+
+fn port_f32(commit: &str) {
+    let mut paths = Vec::new();
+    for entry in std::fs::read_dir("core-math/src/binary32").unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().into_string().unwrap();
+        let mut filename = name.clone();
+        filename.push_str("f.c");
+        let path = entry.path().join(filename);
+
+        if path.exists() {
+            paths.push((path, name));
+        }
+    }
+    paths.sort();
+
+    let mut module = String::new();
+    write!(
+        module,
+        "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+    )
+    .unwrap();
+
+    let mut module_body = String::new();
+    let mut module_all = Vec::with_capacity(paths.len());
+
+    'skip: for (path, name) in paths {
+        if [
+            "acosh",    // __builtin_nanf
+            "acospi",   // __builtin_nanf
+            "asinpi",   // __builtin_nanf
+            "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
+            "compound", // while condition post increment expression, printf
+            "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "cospi",    // __builtin_nanf
+            "exp10",    // f32 table that parses as i32 table
+            "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
+            "lgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "log10",    // union{float f; uint32_t u;} st[] = {...};
+            "log10p1",  // union{float f; uint32_t u;} st[] = {...};
+            "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "pow",      // function declaration before definition
+            "rsqrt",    // __builtin_nanf
+            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "sin", // ^^^
+            // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
+            "sincos", // ^^^
+            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "sinh",   // ^^^
+            "sinpi",  // __builtin_nanf
+            "tan",    // __builtin_nanf
+            "tanpi",  // __builtin_nanf
+            "tgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
+        ]
+        .contains(&name.as_str())
+        {
+            continue 'skip;
+        }
+
+        let source = std::fs::read_to_string(&path).unwrap();
+        let port = Port::parse(source.as_str());
+        let mut ported = String::new();
+        write!(
+            ported,
+            "\
+# Automatically ported from
+# https://gitlab.inria.fr/core-math/core-math/-/blob/{commit}/src/binary32/{name}/{name}f.c
+# using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        let cr_func = format!("cr_{name}f");
+        NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+
+        writeln!(module_body, "from .{name} import {cr_func}").unwrap();
+
+        fs::write(
+            Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f32")
+                .join(format!("{name}.py")),
+            ported,
+        )
+        .unwrap();
+
+        module_all.push(cr_func);
+    }
+
+    writeln!(module, "__all__ = {module_all:?}").unwrap();
+    module.push('\n');
+    module.push_str(module_body.as_str());
+
+    fs::write(
+        Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f32/__init__.py"),
         module,
     )
     .unwrap();
