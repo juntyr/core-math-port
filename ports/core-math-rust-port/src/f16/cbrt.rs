@@ -5,7 +5,7 @@
 // DO NOT EDIT
 
 const T1: &[f32; 64] = &[
-    1_f32,
+    1.0_f32,
     1.0051814_f32,
     1.01031_f32,
     1.015387_f32,
@@ -71,16 +71,16 @@ const T1: &[f32; 64] = &[
     1.2566314_f32,
 ];
 pub fn cr_cbrtf16(x: f16) -> f16 {
-    let mut t: f16 = 0_f16;
+    let mut t: f16 = 0.0_f16;
     t = x;
-    let mut xf: f32 = 0_f32;
+    let mut xf: f32 = 0.0_f32;
     xf = f32::from(x);
     let mut e: i32 = 0_i32;
     e = u32::cast_signed((f32::to_bits(xf)) >> (23_u32));
     if ((e) == (255_i32)) || ((e) == (511_i32)) {
         return (x) + (x);
     }
-    if (xf) == (0_f32) {
+    if (xf) == (0.0_f32) {
         return x;
     }
     let tm: &[u16; 16] = &[
@@ -124,12 +124,12 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
             return t;
         }
     }
-    let S: &[f32; 2] = &[1_f32, -1_f32];
-    let mut sgn: f32 = 0_f32;
+    let S: &[f32; 2] = &[1.0_f32, -1.0_f32];
+    let mut sgn: f32 = 0.0_f32;
     sgn = (S)[((f32::to_bits(xf)) >> (31_u32)) as usize];
     xf = f32::from_bits((f32::to_bits(xf)) & (2147483647_u32));
     e = ((e) & (255_i32)) + (2_i32);
-    let T0: &[f64; 3] = &[1_f64, 1.2599210739135742_f64, 1.5874011516571045_f64];
+    let T0: &[f64; 3] = &[1.0_f64, 1.2599210739135742_f64, 1.5874011516571045_f64];
     let mut k: u32 = 0_u32;
     k = i32::cast_unsigned(((e) / (3_i32)) - (43_i32));
     sgn = f32::from_bits(u32::wrapping_add(
@@ -140,14 +140,14 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
     i = (e) % (3_i32);
     let mut j: i32 = 0_i32;
     j = u32::cast_signed(((f32::to_bits(xf)) >> (17_u32)) & (63_u32));
-    let mut x1: f32 = 0_f32;
+    let mut x1: f32 = 0.0_f32;
     x1 = f32::from_bits((1065353216_u32) | ((f32::to_bits(xf)) & (16646144_u32)));
     xf = f32::from_bits((1065353216_u32) | ((f32::to_bits(xf)) & (131071_u32)));
-    let mut x2: f32 = 0_f32;
-    x2 = (xf) - (1_f32);
-    let mut r: f64 = 0_f64;
+    let mut x2: f32 = 0.0_f32;
+    x2 = (xf) - (1.0_f32);
+    let mut r: f64 = 0.0_f64;
     r = f64::from((x2) / (x1));
-    r = (1_f64) + ((r) * ((0.3333268463611603_f64) - ((0.1097768023610115_f64) * (r))));
+    r = (1.0_f64) + ((r) * ((0.3333268463611603_f64) - ((0.1097768023610115_f64) * (r))));
     ((((f64::from(sgn)) * ((T0)[(i) as usize])) * (f64::from((T1)[(j) as usize]))) * (r)) as f16
 }
 #[cfg(test)]

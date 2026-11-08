@@ -4,10 +4,10 @@
 //
 // DO NOT EDIT
 
-const P0: &[f32; 3] = &[1_f32, 0.1665927_f32, 0.07895797_f32];
-const P1: &[f32; 4] = &[1_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_f32];
+const P0: &[f32; 3] = &[1.0_f32, 0.1665927_f32, 0.07895797_f32];
+const P1: &[f32; 4] = &[1.0_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_f32];
 pub fn cr_asinf16(x: f16) -> f16 {
-    let mut v: f32 = 0_f32;
+    let mut v: f32 = 0.0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -24,22 +24,22 @@ pub fn cr_asinf16(x: f16) -> f16 {
         if (((au) >> (23_u32)) == (1023_u32)) && (((au) & (8388607_u32)) != (0_u32)) {
             return (x) + (x);
         }
-        return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
+        return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
     }
-    let mut t: f32 = 0_f32;
+    let mut t: f32 = 0.0_f32;
     t = v;
-    let mut tt: f32 = 0_f32;
-    let mut c1: f32 = 0_f32;
-    let mut c5: f32 = 0_f32;
-    let mut y: f32 = 0_f32;
+    let mut tt: f32 = 0.0_f32;
+    let mut c1: f32 = 0.0_f32;
+    let mut c5: f32 = 0.0_f32;
+    let mut y: f32 = 0.0_f32;
     let mut reduce: i32 = 0_i32;
     reduce = i32::from((au) >= (1056964608_u32));
     if (reduce) != (0_i32) {
         if ((u) >> (31_u32)) != (0_u32) {
             t = -(t);
         }
-        t = f32::sqrt(((1_f32) - (t)) * (0.5_f32));
-        let mut w: f32 = 0_f32;
+        t = f32::sqrt(((1.0_f32) - (t)) * (0.5_f32));
+        let mut w: f32 = 0.0_f32;
         w = t;
         au = (f32::to_bits(w)) & (2147483647_u32);
     }
@@ -50,9 +50,9 @@ pub fn cr_asinf16(x: f16) -> f16 {
                 return x;
             }
             return (if (au) == (u) {
-                (v) + (0.000000014901161_f32)
+                (v) + (1.4901161e-8_f32)
             } else {
-                (v) - (0.000000014901161_f32)
+                (v) - (1.4901161e-8_f32)
             }) as f16;
         }
         if (au) == (1037238272_u32) {
@@ -106,7 +106,7 @@ pub fn cr_asinf16(x: f16) -> f16 {
         y *= t;
     }
     if (reduce) != (0_i32) {
-        y = (1.5707964_f32) - ((2_f32) * (y));
+        y = (1.5707964_f32) - ((2.0_f32) * (y));
         if ((u) >> (31_u32)) != (0_u32) {
             y = -(y);
         }

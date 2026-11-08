@@ -14,7 +14,7 @@ T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(0),
+        numpy.float32(0.0),
         numpy.float32(-9.704061),
         numpy.float32(-9.010913),
         numpy.float32(-8.317766),
@@ -29,7 +29,7 @@ T1: typing.Final[
         numpy.float32(-2.0794415),
         numpy.float32(-1.3862944),
         numpy.float32(-0.6931472),
-        numpy.float32(0),
+        numpy.float32(0.0),
         numpy.float32(0.6931472),
         numpy.float32(1.3862944),
         numpy.float32(2.0794415),
@@ -45,14 +45,14 @@ T1: typing.Final[
         numpy.float32(9.010913),
         numpy.float32(9.704061),
         numpy.float32(10.397207),
-        numpy.float32(0),
+        numpy.float32(0.0),
     ]
 )
 T2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(0),
+        numpy.float32(0.0),
         numpy.float32(0.00097608595),
         numpy.float32(0.0019512201),
         numpy.float32(0.0029254043),
@@ -2120,7 +2120,7 @@ def cr_logf16(
 def cr_logf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     v = numpy.array(x)
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
@@ -2144,15 +2144,15 @@ def cr_logf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
         )
     )
     nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     nan = numpy.array(numpy.uint16(31745).view(numpy.float16))
     inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     inf = numpy.array(numpy.float16(numpy.inf))
     minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     minus_inf = numpy.array(numpy.float16(-numpy.inf))
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(15))) != (

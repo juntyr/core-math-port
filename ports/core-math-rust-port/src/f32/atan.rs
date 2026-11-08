@@ -5,9 +5,9 @@
 // DO NOT EDIT
 
 pub fn cr_atanf(x: f32) -> f32 {
-    let mut pi2: f64 = 0_f64;
+    let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;
-    let mut t: f32 = 0_f32;
+    let mut t: f32 = 0.0_f32;
     t = x;
     let mut e: i32 = 0_i32;
     e = u32::cast_signed(((f32::to_bits(t)) >> (23_u32)) & (255_u32));
@@ -26,22 +26,22 @@ pub fn cr_atanf(x: f32) -> f32 {
             if ((f32::to_bits(t)) << (1_u32)) == (0_u32) {
                 return x;
             }
-            let mut res: f32 = 0_f32;
+            let mut res: f32 = 0.0_f32;
             res = f32::mul_add(-(x), f32::abs(x), x);
             return res;
         }
         return f32::mul_add((-0.33333334_f32) * (x), (x) * (x), x);
     }
-    let mut z: f64 = 0_f64;
+    let mut z: f64 = 0.0_f64;
     z = f64::from(x);
     if (gt) != (0_i32) {
-        z = (1_f64) / (z);
+        z = (1.0_f64) / (z);
     }
-    let mut z2: f64 = 0_f64;
+    let mut z2: f64 = 0.0_f64;
     z2 = (z) * (z);
-    let mut z4: f64 = 0_f64;
+    let mut z4: f64 = 0.0_f64;
     z4 = (z2) * (z2);
-    let mut z8: f64 = 0_f64;
+    let mut z8: f64 = 0.0_f64;
     z8 = (z4) * (z4);
     let cn: &[f64; 7] = &[
         0.33000489885804146_f64,
@@ -50,41 +50,41 @@ pub fn cr_atanf(x: f32) -> f32 {
         0.3041250206581639_f64,
         0.052585465033265374_f64,
         0.0030928116297212196_f64,
-        0.000026680447001914062_f64,
+        2.6680447001914062e-5_f64,
     ];
     let cd: &[f64; 7] = &[
         0.3300048988580414_f64,
         0.9369952589708292_f64,
-        1_f64,
+        1.0_f64,
         0.4972028591750377_f64,
         0.1155090060414157_f64,
         0.0109022453539874_f64,
         0.00027322693677761577_f64,
     ];
-    let mut cn0: f64 = 0_f64;
+    let mut cn0: f64 = 0.0_f64;
     cn0 = ((cn)[0_usize]) + ((z2) * ((cn)[1_usize]));
-    let mut cn2: f64 = 0_f64;
+    let mut cn2: f64 = 0.0_f64;
     cn2 = ((cn)[2_usize]) + ((z2) * ((cn)[3_usize]));
-    let mut cn4: f64 = 0_f64;
+    let mut cn4: f64 = 0.0_f64;
     cn4 = ((cn)[4_usize]) + ((z2) * ((cn)[5_usize]));
-    let mut cn6: f64 = 0_f64;
+    let mut cn6: f64 = 0.0_f64;
     cn6 = (cn)[6_usize];
     cn0 += (z4) * (cn2);
     cn4 += (z4) * (cn6);
     cn0 += (z8) * (cn4);
     cn0 *= z;
-    let mut cd0: f64 = 0_f64;
+    let mut cd0: f64 = 0.0_f64;
     cd0 = ((cd)[0_usize]) + ((z2) * ((cd)[1_usize]));
-    let mut cd2: f64 = 0_f64;
+    let mut cd2: f64 = 0.0_f64;
     cd2 = ((cd)[2_usize]) + ((z2) * ((cd)[3_usize]));
-    let mut cd4: f64 = 0_f64;
+    let mut cd4: f64 = 0.0_f64;
     cd4 = ((cd)[4_usize]) + ((z2) * ((cd)[5_usize]));
-    let mut cd6: f64 = 0_f64;
+    let mut cd6: f64 = 0.0_f64;
     cd6 = (cd)[6_usize];
     cd0 += (z4) * (cd2);
     cd4 += (z4) * (cd6);
     cd0 += (z8) * (cd4);
-    let mut r: f64 = 0_f64;
+    let mut r: f64 = 0.0_f64;
     r = (cn0) / (cd0);
     if (gt) == (0_i32) {
         return (r) as f32;

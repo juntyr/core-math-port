@@ -128,20 +128,30 @@ fn port_f16(commit: &str) {
             writeln!(tests, "    assert y11.dtype == y21.dtype").unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all((y11.view(numpy.uint16) == y21.view(numpy.uint16)) | (numpy.isnan(y11) & numpy.isnan(y21)))"
+                "    i1 = (y11.view(numpy.uint16) == y21.view(numpy.uint16)) | (numpy.isnan(y11) & numpy.isnan(y21))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    assert numpy.all(i1), f'{{numpy.mean(~i1):.2%}} @ {{x[numpy.argmax(~i1)]}}'"
             )
             .unwrap();
             writeln!(tests, "    assert y12.dtype == y22.dtype").unwrap();
             writeln!(tests, "    assert y12.shape == y22.shape").unwrap();
             if ["lgamma"].contains(&name.as_str()) {
-                writeln!(tests, "    assert numpy.all(y12 == y22)").unwrap();
+                writeln!(tests, "    i2 = y12 == y22").unwrap();
             } else if ["sincos"].contains(&name.as_str()) {
                 writeln!(
                         tests,
-                        "    assert numpy.all((y12.view(numpy.uint16) == y22.view(numpy.uint16)) | (numpy.isnan(y12) & numpy.isnan(y22)))"
+                        "    i2 = (y12.view(numpy.uint16) == y22.view(numpy.uint16)) | (numpy.isnan(y12) & numpy.isnan(y22))"
                     )
                     .unwrap();
             }
+            writeln!(
+                tests,
+                "    assert numpy.all(i2), f'{{numpy.mean(~i2):.2%}} @ {{x[numpy.argmax(~i2)]}}'"
+            )
+            .unwrap();
         } else {
             writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
             writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x)").unwrap();
@@ -149,7 +159,12 @@ fn port_f16(commit: &str) {
             writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all((y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (numpy.isnan(y1) & numpy.isnan(y2)))"
+                "    i = (y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ {{x[numpy.argmax(~i)]}}'"
             )
             .unwrap();
         }
@@ -1210,7 +1225,7 @@ impl NumpyPort {
         if x == f16::NEG_INFINITY {
             return writer.write_str("numpy.float16(-numpy.inf)");
         }
-        writer.write_fmt(format_args!("numpy.float16({x})"))
+        writer.write_fmt(format_args!("numpy.float16({x:?})"))
     }
 
     fn write_f32(x: f32, writer: &mut impl fmt::Write) -> fmt::Result {
@@ -1226,7 +1241,7 @@ impl NumpyPort {
         if x == f32::NEG_INFINITY {
             return writer.write_str("numpy.float32(-numpy.inf)");
         }
-        writer.write_fmt(format_args!("numpy.float32({x})"))
+        writer.write_fmt(format_args!("numpy.float32({x:?})"))
     }
 
     fn write_f64(x: f64, writer: &mut impl fmt::Write) -> fmt::Result {
@@ -1242,7 +1257,7 @@ impl NumpyPort {
         if x == f64::NEG_INFINITY {
             return writer.write_str("numpy.float64(-numpy.inf)");
         }
-        writer.write_fmt(format_args!("numpy.float64({x})"))
+        writer.write_fmt(format_args!("numpy.float64({x:?})"))
     }
 
     fn write_u16(x: u16, writer: &mut impl fmt::Write) -> fmt::Result {

@@ -14,22 +14,22 @@ T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(0),
-        numpy.float32(128),
+        numpy.float32(0.0),
+        numpy.float32(128.0),
         numpy.float32(90.50967),
-        numpy.float32(64),
+        numpy.float32(64.0),
         numpy.float32(45.254833),
-        numpy.float32(32),
+        numpy.float32(32.0),
         numpy.float32(22.627417),
-        numpy.float32(16),
+        numpy.float32(16.0),
         numpy.float32(11.313708),
-        numpy.float32(8),
+        numpy.float32(8.0),
         numpy.float32(5.656854),
-        numpy.float32(4),
+        numpy.float32(4.0),
         numpy.float32(2.828427),
-        numpy.float32(2),
+        numpy.float32(2.0),
         numpy.float32(1.4142135),
-        numpy.float32(1),
+        numpy.float32(1.0),
         numpy.float32(0.70710677),
         numpy.float32(0.5),
         numpy.float32(0.35355338),
@@ -45,14 +45,14 @@ T1: typing.Final[
         numpy.float32(0.011048543),
         numpy.float32(0.0078125),
         numpy.float32(0.0055242716),
-        numpy.float32(0),
+        numpy.float32(0.0),
     ]
 )
 T2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(1),
+        numpy.float32(1.0),
         numpy.float32(0.9995121),
         numpy.float32(0.99902487),
         numpy.float32(0.9985384),
@@ -1083,10 +1083,10 @@ T3: typing.Final[
 ] = numpy.array(
     [
         numpy.float32(numpy.inf),
-        numpy.float32(4096),
+        numpy.float32(4096.0),
         numpy.float32(2896.3093),
         numpy.float32(2364.8267),
-        numpy.float32(2048),
+        numpy.float32(2048.0),
         numpy.float32(1831.7869),
         numpy.float32(1672.1849),
         numpy.float32(1548.1426),
@@ -1098,7 +1098,7 @@ T3: typing.Final[
         numpy.float32(1136.026),
         numpy.float32(1094.702),
         numpy.float32(1057.5826),
-        numpy.float32(1024),
+        numpy.float32(1024.0),
         numpy.float32(993.42596),
         numpy.float32(965.4365),
         numpy.float32(939.6868),
@@ -1146,7 +1146,7 @@ T3: typing.Final[
         numpy.float32(524.439),
         numpy.float32(520.1925),
         numpy.float32(516.0475),
-        numpy.float32(512),
+        numpy.float32(512.0),
         numpy.float32(508.04626),
         numpy.float32(504.18274),
         numpy.float32(500.40607),
@@ -1338,7 +1338,7 @@ T3: typing.Final[
         numpy.float32(257.5133),
         numpy.float32(257.00592),
         numpy.float32(256.50146),
-        numpy.float32(256),
+        numpy.float32(256.0),
         numpy.float32(255.50146),
         numpy.float32(255.00583),
         numpy.float32(254.51305),
@@ -2120,7 +2120,7 @@ def cr_rsqrtf16(
 def cr_rsqrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     v = numpy.array(x)
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
@@ -2144,11 +2144,11 @@ def cr_rsqrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         )
     )
     nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     nan = numpy.array(numpy.uint16(31745).view(numpy.float16))
     minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     minus_inf = numpy.array(numpy.float16(-numpy.inf))
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(15))) != (
@@ -2163,7 +2163,7 @@ def cr_rsqrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))) == (
         numpy.int32(31)
     ):
-        return numpy.array((numpy.float16(1)) / (x))
+        return numpy.array((numpy.float16(1.0)) / (x))
 
     if ((i1).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
         return numpy.array(

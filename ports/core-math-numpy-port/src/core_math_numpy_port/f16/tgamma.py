@@ -23,11 +23,11 @@ def cr_tgammaf16_scalar(
 ) -> utils.Scalar[numpy.float16]:
     xf16 = numpy.array(xf16, copy=True)
     x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     x = numpy.array((xf16).astype(numpy.float32, casting="safe"))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     t = numpy.array(x)
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
@@ -44,12 +44,12 @@ def cr_tgammaf16_scalar(
         return numpy.array(((x) + (x)).astype(numpy.float16, casting="unsafe"))
 
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     z = numpy.array((x).astype(numpy.float64, casting="safe"))
     if (ax) <= (numpy.uint32(1862270976)):
         d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0)
+            numpy.float64(0.0)
         )
         d = numpy.array(
             (
@@ -62,17 +62,17 @@ def cr_tgammaf16_scalar(
             - (numpy.float64(0.5772156649015329))
         )
         f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0)
+            numpy.float64(0.0)
         )
-        f = numpy.array(((numpy.float64(1)) / (z)) + (d))
+        f = numpy.array(((numpy.float64(1.0)) / (z)) + (d))
         r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-            numpy.float16(0)
+            numpy.float16(0.0)
         )
         r = numpy.array((f).astype(numpy.float16, casting="unsafe"))
         return numpy.array(r)
 
     fx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     fx = numpy.array(numpy.floor(x))
     if (x) >= (numpy.float32(9.2265625)):
@@ -81,26 +81,26 @@ def cr_tgammaf16_scalar(
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     k = numpy.array((fx).astype(numpy.int32, casting="unsafe"))
     if (fx) == (x):
-        if (x) == (numpy.float32(0)):
+        if (x) == (numpy.float32(0.0)):
             return numpy.array(
-                ((numpy.float32(1)) / (x)).astype(numpy.float16, casting="unsafe")
+                ((numpy.float32(1.0)) / (x)).astype(numpy.float16, casting="unsafe")
             )
 
-        if (x) < (numpy.float32(0)):
+        if (x) < (numpy.float32(0.0)):
             return numpy.array(
-                ((numpy.float32(0)) / (numpy.float32(0))).astype(
+                ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                     numpy.float16, casting="unsafe"
                 )
             )
 
         t0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0)
+            numpy.float64(0.0)
         )
-        t0 = numpy.array(numpy.float64(1))
+        t0 = numpy.array(numpy.float64(1.0))
         x0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0)
+            numpy.float64(0.0)
         )
-        x0 = numpy.array(numpy.float64(1))
+        x0 = numpy.array(numpy.float64(1.0))
         if True:  # scope
             i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
                 numpy.int32(0)
@@ -109,21 +109,16 @@ def cr_tgammaf16_scalar(
             while (i) < (k):
                 t0 = numpy.array((t0) * (x0))
                 i = numpy.array((i) + (numpy.int32(1)))
-                x0 = numpy.array((x0) + (numpy.float64(1)))
+                x0 = numpy.array((x0) + (numpy.float64(1.0)))
 
         return numpy.array((t0).astype(numpy.float16, casting="unsafe"))
 
-    if (x) < (numpy.float32(-16)):
+    if (x) < (numpy.float32(-16.0)):
         sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-        sgn = numpy.array(
-            [
-                numpy.float32(0.000000000000000000000000000000000000005877472),
-                numpy.float32(-0.000000000000000000000000000000000000005877472),
-            ]
-        )
+        sgn = numpy.array([numpy.float32(5.877472e-39), numpy.float32(-5.877472e-39)])
         return numpy.array(
             (
-                (numpy.float32(0.000000000000000000000000000000000000005877472))
+                (numpy.float32(5.877472e-39))
                 * (
                     (sgn)[
                         ((k) & (numpy.int32(1))).astype(numpy.uintp, casting="unsafe")
@@ -145,44 +140,44 @@ def cr_tgammaf16_scalar(
             numpy.float64(0.004228758148929772),
             numpy.float64(0.001097917853717287),
             numpy.float64(0.00019456568933897892),
-            numpy.float64(0.00005197131759674315),
-            numpy.float64(0.000004914144140610218),
-            numpy.float64(0.000002437173471710669),
-            numpy.float64(-0.00000014461519623063317),
-            numpy.float64(0.00000018260131876052383),
-            numpy.float64(-0.00000004919948895618967),
+            numpy.float64(5.197131759674315e-5),
+            numpy.float64(4.914144140610218e-6),
+            numpy.float64(2.437173471710669e-6),
+            numpy.float64(-1.4461519623063317e-7),
+            numpy.float64(1.8260131876052383e-7),
+            numpy.float64(-4.919948895618967e-8),
         ]
     )
     m: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     m = numpy.array((z) - (numpy.float64(2.875)))
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     i = numpy.array(numpy.rint(m))
     step: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
-    step = numpy.array(numpy.copysign(numpy.float64(1), i))
+    step = numpy.array(numpy.copysign(numpy.float64(1.0), i))
     d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     d = numpy.array((m) - (i))
     d2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     d2 = numpy.array((d) * (d))
     d4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     d4 = numpy.array((d2) * (d2))
     d8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     d8 = numpy.array((d4) * (d4))
     f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     f = numpy.array(
         (
@@ -221,9 +216,9 @@ def cr_tgammaf16_scalar(
     jm: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     jm = numpy.array((numpy.abs(i)).astype(numpy.int32, casting="unsafe"))
     w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
-    w = numpy.array(numpy.float64(1))
+    w = numpy.array(numpy.float64(1.0))
     if (jm) != (numpy.int32(0)):
         z = numpy.array((z) - ((numpy.float64(0.5)) + ((step) * (numpy.float64(0.5)))))
         w = numpy.array(z)
@@ -240,11 +235,11 @@ def cr_tgammaf16_scalar(
                 j = numpy.array((j) - (numpy.int32(1)))
 
     if (i) <= (numpy.float64(-0.5)):
-        w = numpy.array((numpy.float64(1)) / (w))
+        w = numpy.array((numpy.float64(1.0)) / (w))
 
     f = numpy.array((f) * (w))
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     r = numpy.array((f).astype(numpy.float16, casting="unsafe"))
     return numpy.array(r)

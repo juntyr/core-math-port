@@ -5,31 +5,31 @@
 // DO NOT EDIT
 
 fn as_special(x: f32) -> f32 {
-    let mut t: f32 = 0_f32;
+    let mut t: f32 = 0.0_f32;
     t = x;
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    (0_f32) / ::core::hint::black_box(0_f32)
+    (0.0_f32) / ::core::hint::black_box(0.0_f32)
 }
 fn poly12(z: f64, c: &[f64]) -> f64 {
-    let mut z2: f64 = 0_f64;
+    let mut z2: f64 = 0.0_f64;
     z2 = (z) * (z);
-    let mut z4: f64 = 0_f64;
+    let mut z4: f64 = 0.0_f64;
     z4 = (z2) * (z2);
-    let mut c0: f64 = 0_f64;
+    let mut c0: f64 = 0.0_f64;
     c0 = ((c)[0_usize]) + ((z) * ((c)[1_usize]));
-    let mut c2: f64 = 0_f64;
+    let mut c2: f64 = 0.0_f64;
     c2 = ((c)[2_usize]) + ((z) * ((c)[3_usize]));
-    let mut c4: f64 = 0_f64;
+    let mut c4: f64 = 0.0_f64;
     c4 = ((c)[4_usize]) + ((z) * ((c)[5_usize]));
-    let mut c6: f64 = 0_f64;
+    let mut c6: f64 = 0.0_f64;
     c6 = ((c)[6_usize]) + ((z) * ((c)[7_usize]));
-    let mut c8: f64 = 0_f64;
+    let mut c8: f64 = 0.0_f64;
     c8 = ((c)[8_usize]) + ((z) * ((c)[9_usize]));
-    let mut c10: f64 = 0_f64;
+    let mut c10: f64 = 0.0_f64;
     c10 = ((c)[10_usize]) + ((z) * ((c)[11_usize]));
     c0 += (c2) * (z2);
     c4 += (c6) * (z2);
@@ -38,12 +38,12 @@ fn poly12(z: f64, c: &[f64]) -> f64 {
     c0
 }
 pub fn cr_asinf(x: f32) -> f32 {
-    let mut pi2: f64 = 0_f64;
+    let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;
-    let mut xs: f64 = 0_f64;
+    let mut xs: f64 = 0.0_f64;
     xs = f64::from(x);
-    let mut r: f64 = 0_f64;
-    let mut t: f32 = 0_f32;
+    let mut r: f64 = 0.0_f64;
+    let mut t: f32 = 0.0_f32;
     t = x;
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
@@ -52,7 +52,7 @@ pub fn cr_asinf(x: f32) -> f32 {
     }
     if ::core::hint::likely((ax) < (2126680064_u32)) {
         if ::core::hint::unlikely((ax) < (1929379840_u32)) {
-            return f32::mul_add(x, 0.000000029802322_f32, x);
+            return f32::mul_add(x, 2.9802322e-8_f32, x);
         }
         let b: &[f64; 16] = &[
             1.000000000000001_f64,
@@ -72,15 +72,15 @@ pub fn cr_asinf(x: f32) -> f32 {
             -182.48552714860514_f64,
             34.63705332873756_f64,
         ];
-        let mut z: f64 = 0_f64;
+        let mut z: f64 = 0.0_f64;
         z = xs;
-        let mut z2: f64 = 0_f64;
+        let mut z2: f64 = 0.0_f64;
         z2 = (z) * (z);
-        let mut z4: f64 = 0_f64;
+        let mut z4: f64 = 0.0_f64;
         z4 = (z2) * (z2);
-        let mut z8: f64 = 0_f64;
+        let mut z8: f64 = 0.0_f64;
         z8 = (z4) * (z4);
-        let mut z16: f64 = 0_f64;
+        let mut z16: f64 = 0.0_f64;
         z16 = (z8) * (z8);
         r = (z)
             * ((((((b)[0_usize]) + ((z2) * ((b)[1_usize])))
@@ -94,10 +94,10 @@ pub fn cr_asinf(x: f32) -> f32 {
                         + ((z8)
                             * ((((b)[12_usize]) + ((z2) * ((b)[13_usize])))
                                 + ((z4) * (((b)[14_usize]) + ((z2) * ((b)[15_usize])))))))));
-        let mut ub: f32 = 0_f32;
+        let mut ub: f32 = 0.0_f32;
         ub = (r) as f32;
-        let mut lb: f32 = 0_f32;
-        lb = ((r) - ((z) * (0.0000000009015999891115456_f64))) as f32;
+        let mut lb: f32 = 0.0_f32;
+        lb = ((r) - ((z) * (9.015999891115456e-10_f64))) as f32;
         if (ub) == (lb) {
             return ub;
         }
@@ -117,25 +117,25 @@ pub fn cr_asinf(x: f32) -> f32 {
             -0.016582844751635805_f64,
             0.03214361520381252_f64,
         ];
-        let mut z: f64 = 0_f64;
+        let mut z: f64 = 0.0_f64;
         z = xs;
-        let mut z2: f64 = 0_f64;
+        let mut z2: f64 = 0.0_f64;
         z2 = (z) * (z);
-        let mut c0: f64 = 0_f64;
+        let mut c0: f64 = 0.0_f64;
         c0 = poly12(z2, c);
         r = (z) + (((z) * (z2)) * (c0));
     } else {
         if ::core::hint::unlikely((ax) == (2119526538_u32)) {
-            return (f32::copysign(0.72992426_f32, x)) + (f32::copysign(0.000000014901161_f32, x));
+            return (f32::copysign(0.72992426_f32, x)) + (f32::copysign(1.4901161e-8_f32, x));
         }
         if ::core::hint::unlikely((ax) == (2115007540_u32)) {
-            return (f32::copysign(0.56112206_f32, x)) + (f32::copysign(0.000000014901161_f32, x));
+            return (f32::copysign(0.56112206_f32, x)) + (f32::copysign(1.4901161e-8_f32, x));
         }
-        let mut bx: f64 = 0_f64;
+        let mut bx: f64 = 0.0_f64;
         bx = f64::abs(xs);
-        let mut z: f64 = 0_f64;
-        z = (1_f64) - (bx);
-        let mut s: f64 = 0_f64;
+        let mut z: f64 = 0.0_f64;
+        z = (1.0_f64) - (bx);
+        let mut s: f64 = 0.0_f64;
         s = f64::sqrt(z);
         let c: &[f64; 12] = &[
             1.4142135623730947_f64,
@@ -146,10 +146,10 @@ pub fn cr_asinf(x: f32) -> f32 {
             0.000988848836905083_f64,
             0.00038253952347123667_f64,
             0.00015842231966484147_f64,
-            0.00005141249514992934_f64,
-            0.00005100236375743145_f64,
-            -0.0000166352623873716_f64,
-            0.000021931983490736225_f64,
+            5.141249514992934e-5_f64,
+            5.100236375743145e-5_f64,
+            -1.66352623873716e-5_f64,
+            2.1931983490736225e-5_f64,
         ];
         r = (pi2) - ((s) * (poly12(z, c)));
         r = f64::copysign(r, xs);

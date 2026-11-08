@@ -12,12 +12,14 @@ from .. import utils
 
 p0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(1), numpy.float32(0.1665927), numpy.float32(0.07895797)])
+] = numpy.array(
+    [numpy.float32(1.0), numpy.float32(0.1665927), numpy.float32(0.07895797)]
+)
 p1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(1),
+        numpy.float32(1.0),
         numpy.float32(0.1668241),
         numpy.float32(0.07166894),
         numpy.float32(0.0646708),
@@ -35,7 +37,7 @@ def cr_asinf16(
 def cr_asinf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
@@ -62,26 +64,26 @@ def cr_asinf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
             return numpy.array((x) + (x))
 
         return numpy.array(
-            ((numpy.float32(0)) / (numpy.float32(0))).astype(
+            ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                 numpy.float16, casting="unsafe"
             )
         )
 
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     t = numpy.array(v)
     tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     reduce: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
         numpy.int32(0)
@@ -91,9 +93,9 @@ def cr_asinf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
         if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
             t = numpy.array(-(t))
 
-        t = numpy.array(numpy.sqrt(((numpy.float32(1)) - (t)) * (numpy.float32(0.5))))
+        t = numpy.array(numpy.sqrt(((numpy.float32(1.0)) - (t)) * (numpy.float32(0.5))))
         w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0)
+            numpy.float32(0.0)
         )
         w = numpy.array(t)
         au = numpy.array(((w).view(numpy.uint32)) & (numpy.uint32(2147483647)))
@@ -106,9 +108,9 @@ def cr_asinf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
 
             return numpy.array(
                 (
-                    ((v) + (numpy.float32(0.000000014901161)))
+                    ((v) + (numpy.float32(1.4901161e-8)))
                     if ((au) == (u))
-                    else ((v) - (numpy.float32(0.000000014901161)))
+                    else ((v) - (numpy.float32(1.4901161e-8)))
                 ).astype(numpy.float16, casting="unsafe")
             )
 
@@ -201,7 +203,7 @@ def cr_asinf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
         y = numpy.array((t) * (y))
 
     if (reduce) != (numpy.int32(0)):
-        y = numpy.array((numpy.float32(1.5707964)) - ((numpy.float32(2)) * (y)))
+        y = numpy.array((numpy.float32(1.5707964)) - ((numpy.float32(2.0)) * (y)))
         if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
             y = numpy.array(-(y))
 

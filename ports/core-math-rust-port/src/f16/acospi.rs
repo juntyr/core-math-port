@@ -26,7 +26,7 @@ const P2: &[f32; 5] = &[
     0.004472453_f32,
 ];
 pub fn cr_acospif16(x: f16) -> f16 {
-    let mut v: f32 = 0_f32;
+    let mut v: f32 = 0.0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -35,23 +35,23 @@ pub fn cr_acospif16(x: f16) -> f16 {
     if (au) >= (1065353216_u32) {
         if (au) == (1065353216_u32) {
             return (if (u) == (1065353216_u32) {
-                0_f32
+                0.0_f32
             } else {
-                1_f32
+                1.0_f32
             }) as f16;
         }
         if (((au) >> (23_u32)) == (1023_u32)) && (((au) & (8388607_u32)) != (0_u32)) {
             return x;
         }
-        return ((0_f32) / ::core::hint::black_box(0_f32)) as f16;
+        return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
     }
-    let mut t: f32 = 0_f32;
+    let mut t: f32 = 0.0_f32;
     t = v;
-    let mut tt: f32 = 0_f32;
+    let mut tt: f32 = 0.0_f32;
     tt = (t) * (t);
-    let mut c1: f32 = 0_f32;
-    let mut c3: f32 = 0_f32;
-    let mut y: f32 = 0_f32;
+    let mut c1: f32 = 0.0_f32;
+    let mut c3: f32 = 0.0_f32;
+    let mut y: f32 = 0.0_f32;
     if ((u) >> (31_u32)) != (0_u32) {
         t = -(t);
     }
@@ -85,7 +85,7 @@ pub fn cr_acospif16(x: f16) -> f16 {
         y = f32::mul_add(y, t, (P0)[0_usize]);
         y *= 0.31830987_f32;
         if ((u) >> (31_u32)) != (0_u32) {
-            y = (1_f32) - (y);
+            y = (1.0_f32) - (y);
         }
     } else {
         if (au) < (1056964608_u32) {
@@ -95,7 +95,7 @@ pub fn cr_acospif16(x: f16) -> f16 {
             y = f32::mul_add(y, t, (P1)[0_usize]);
             y *= 0.31830987_f32;
             if ((u) >> (31_u32)) != (0_u32) {
-                y = (1_f32) - (y);
+                y = (1.0_f32) - (y);
             }
         } else {
             if (au) == (1060937728_u32) {
@@ -109,10 +109,10 @@ pub fn cr_acospif16(x: f16) -> f16 {
             c3 = f32::mul_add((P2)[4_usize], t, (P2)[3_usize]);
             y = f32::mul_add(c3, tt, c1);
             y = f32::mul_add(y, t, (P2)[0_usize]);
-            y *= f32::sqrt((1_f32) - (t));
+            y *= f32::sqrt((1.0_f32) - (t));
             y *= 0.31830987_f32;
             if ((u) >> (31_u32)) != (0_u32) {
-                y = (1_f32) - (y);
+                y = (1.0_f32) - (y);
             }
         }
     }

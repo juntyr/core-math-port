@@ -43,23 +43,23 @@ def cr_hypotf16_scalar(
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
     sx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     sx = numpy.array(x)
     sy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     sy = numpy.array(y)
     tx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     tx = numpy.array((x).astype(numpy.float64, casting="safe"))
     ty: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     ty = numpy.array((y).astype(numpy.float64, casting="safe"))
     ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     ret = numpy.array(numpy.sqrt(((tx) * (tx)) + ((ty) * (ty))))
     if ((is_inf(numpy.array((sx).view(numpy.uint16)))) != (numpy.int32(0))) and (

@@ -10,16 +10,16 @@ import numpy
 
 from .. import utils
 
-poszero: typing.Final[numpy.float16] = numpy.float16(0)
-negzero: typing.Final[numpy.float16] = numpy.float16(-0)
-one: typing.Final[numpy.float16] = numpy.float16(1)
+poszero: typing.Final[numpy.float16] = numpy.float16(0.0)
+negzero: typing.Final[numpy.float16] = numpy.float16(-0.0)
+one: typing.Final[numpy.float16] = numpy.float16(1.0)
 neginf: typing.Final[numpy.float16] = numpy.float16(-numpy.inf)
 posinf: typing.Final[numpy.float16] = numpy.float16(numpy.inf)
 
 
 def isint(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
     v = numpy.array(v, copy=True)
-    if ((v).astype(numpy.float32, casting="safe")) == (numpy.float32(0)):
+    if ((v).astype(numpy.float32, casting="safe")) == (numpy.float32(0.0)):
         return numpy.array(numpy.int32(1))
 
     return numpy.array(
@@ -56,7 +56,7 @@ def isint(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
 
 def isodd(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
     v = numpy.array(v, copy=True)
-    if ((v).astype(numpy.float32, casting="safe")) == (numpy.float32(0)):
+    if ((v).astype(numpy.float32, casting="safe")) == (numpy.float32(0.0)):
         return numpy.array(numpy.int32(0))
 
     return numpy.array(
@@ -368,9 +368,9 @@ def fast_pow(
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
     ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
-    ret = numpy.array(numpy.float64(1))
+    ret = numpy.array(numpy.float64(1.0))
     if ((y) & (numpy.uint64(4))) != (numpy.uint64(0)):
         ret = numpy.array((ret) * (x))
 
@@ -388,17 +388,17 @@ def fast_pow(
 def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     xd = numpy.array(x)
     log2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     log2 = numpy.array(numpy.float64(0.6931471805599453))
     tb: numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
     tb = numpy.array(
         [
-            numpy.float64(0),
+            numpy.float64(0.0),
             numpy.float64(0.015504186535965254),
             numpy.float64(0.030771658666753687),
             numpy.float64(0.0458095360312942),
@@ -467,70 +467,70 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     tl: numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
     tl = numpy.array(
         [
-            numpy.float64(0.0000000000000002220446049250313),
-            numpy.float64(0.00000000000000021862853408003084),
-            numpy.float64(0.0000000000000002153159805333637),
-            numpy.float64(0.00000000000000021210230918211945),
-            numpy.float64(0.00000000000000020898315757650005),
-            numpy.float64(0.00000000000000020595441616234788),
-            numpy.float64(0.00000000000000020301221021717148),
-            numpy.float64(0.00000000000000020015288331270428),
-            numpy.float64(0.00000000000000019737298215558337),
-            numpy.float64(0.00000000000000019466924267400004),
-            numpy.float64(0.00000000000000019203857723245952),
-            numpy.float64(0.00000000000000018947806286936006),
-            numpy.float64(0.00000000000000018698493046318425),
-            numpy.float64(0.00000000000000018455655474288318),
-            numpy.float64(0.00000000000000018219044506669235),
-            numpy.float64(0.00000000000000017988423690129118),
-            numpy.float64(0.00000000000000017763568394002506),
-            numpy.float64(0.000000000000000175442650804963),
-            numpy.float64(0.00000000000000017330310628295127),
-            numpy.float64(0.00000000000000017121511705062656),
-            numpy.float64(0.0000000000000001691768418476429),
-            numpy.float64(0.00000000000000016718652606120004),
-            numpy.float64(0.0000000000000001652424966883954),
-            numpy.float64(0.00000000000000016334315764600004),
-            numpy.float64(0.00000000000000016148698540002277),
-            numpy.float64(0.00000000000000015967252488991015),
-            numpy.float64(0.00000000000000015789838572446671),
-            numpy.float64(0.00000000000000015616323862859346),
-            numpy.float64(0.0000000000000001544658121217609),
-            numpy.float64(0.00000000000000015280488941077425),
-            numpy.float64(0.00000000000000015117930548087238),
-            numpy.float64(0.0000000000000001495879443705474),
-            numpy.float64(0.00000000000000014802973661668753),
-            numpy.float64(0.00000000000000014650365685775261),
-            numpy.float64(0.0000000000000001450087215836939),
-            numpy.float64(0.00000000000000014354398702224247),
-            numpy.float64(0.00000000000000014210854715202004),
-            numpy.float64(0.0000000000000001407015318336832),
-            numpy.float64(0.00000000000000013932210505100003),
-            numpy.float64(0.00000000000000013796946325438837),
-            numpy.float64(0.00000000000000013664283380001927),
-            numpy.float64(0.00000000000000013534147347811433),
-            numpy.float64(0.0000000000000001340646671245472),
-            numpy.float64(0.0000000000000001328117263102991),
-            numpy.float64(0.00000000000000013158198810372225),
-            numpy.float64(0.00000000000000013037481390093582),
-            numpy.float64(0.0000000000000001291895883200182),
-            numpy.float64(0.000000000000000128025718154973),
-            numpy.float64(0.00000000000000012688263138573217),
-            numpy.float64(0.0000000000000001257597762407257),
-            numpy.float64(0.0000000000000001246566203087895),
-            numpy.float64(0.00000000000000012357264969740873),
-            numpy.float64(0.00000000000000012250736823450003),
-            numpy.float64(0.00000000000000012146029671112825),
-            numpy.float64(0.00000000000000012043097216272884),
-            numpy.float64(0.00000000000000011941894718657145),
-            numpy.float64(0.00000000000000011842378929335003),
-            numpy.float64(0.00000000000000011744508029092565),
-            numpy.float64(0.00000000000000011648241569837709),
-            numpy.float64(0.0000000000000001155354041886342),
-            numpy.float64(0.00000000000000011460366705808067),
-            numpy.float64(0.00000000000000011368683772161603),
-            numpy.float64(0.00000000000000011278456123176193),
-            numpy.float64(0.00000000000000011189649382048822),
+            numpy.float64(2.220446049250313e-16),
+            numpy.float64(2.1862853408003084e-16),
+            numpy.float64(2.153159805333637e-16),
+            numpy.float64(2.1210230918211945e-16),
+            numpy.float64(2.0898315757650005e-16),
+            numpy.float64(2.0595441616234788e-16),
+            numpy.float64(2.0301221021717148e-16),
+            numpy.float64(2.0015288331270428e-16),
+            numpy.float64(1.9737298215558337e-16),
+            numpy.float64(1.9466924267400004e-16),
+            numpy.float64(1.9203857723245952e-16),
+            numpy.float64(1.8947806286936006e-16),
+            numpy.float64(1.8698493046318425e-16),
+            numpy.float64(1.8455655474288318e-16),
+            numpy.float64(1.8219044506669235e-16),
+            numpy.float64(1.7988423690129118e-16),
+            numpy.float64(1.7763568394002506e-16),
+            numpy.float64(1.75442650804963e-16),
+            numpy.float64(1.7330310628295127e-16),
+            numpy.float64(1.7121511705062656e-16),
+            numpy.float64(1.691768418476429e-16),
+            numpy.float64(1.6718652606120004e-16),
+            numpy.float64(1.652424966883954e-16),
+            numpy.float64(1.6334315764600004e-16),
+            numpy.float64(1.6148698540002277e-16),
+            numpy.float64(1.5967252488991015e-16),
+            numpy.float64(1.5789838572446671e-16),
+            numpy.float64(1.5616323862859346e-16),
+            numpy.float64(1.544658121217609e-16),
+            numpy.float64(1.5280488941077425e-16),
+            numpy.float64(1.5117930548087238e-16),
+            numpy.float64(1.495879443705474e-16),
+            numpy.float64(1.4802973661668753e-16),
+            numpy.float64(1.4650365685775261e-16),
+            numpy.float64(1.450087215836939e-16),
+            numpy.float64(1.4354398702224247e-16),
+            numpy.float64(1.4210854715202004e-16),
+            numpy.float64(1.407015318336832e-16),
+            numpy.float64(1.3932210505100003e-16),
+            numpy.float64(1.3796946325438837e-16),
+            numpy.float64(1.3664283380001927e-16),
+            numpy.float64(1.3534147347811433e-16),
+            numpy.float64(1.340646671245472e-16),
+            numpy.float64(1.328117263102991e-16),
+            numpy.float64(1.3158198810372225e-16),
+            numpy.float64(1.3037481390093582e-16),
+            numpy.float64(1.291895883200182e-16),
+            numpy.float64(1.28025718154973e-16),
+            numpy.float64(1.2688263138573217e-16),
+            numpy.float64(1.257597762407257e-16),
+            numpy.float64(1.246566203087895e-16),
+            numpy.float64(1.2357264969740873e-16),
+            numpy.float64(1.2250736823450003e-16),
+            numpy.float64(1.2146029671112825e-16),
+            numpy.float64(1.2043097216272884e-16),
+            numpy.float64(1.1941894718657145e-16),
+            numpy.float64(1.1842378929335003e-16),
+            numpy.float64(1.1744508029092565e-16),
+            numpy.float64(1.1648241569837709e-16),
+            numpy.float64(1.155354041886342e-16),
+            numpy.float64(1.1460366705808067e-16),
+            numpy.float64(1.1368683772161603e-16),
+            numpy.float64(1.1278456123176193e-16),
+            numpy.float64(1.1189649382048822e-16),
         ]
     )
     expo: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
@@ -581,7 +581,7 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                     )
                 ),
                 numpy.array(xd),
-                numpy.array(numpy.float64(1)),
+                numpy.array(numpy.float64(1.0)),
             )
         )
     )
@@ -597,21 +597,21 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     xd = numpy.array(x)
     x0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     x0 = numpy.array(numpy.float64(-17.328679513998637))
     x1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     x1 = numpy.array(numpy.float64(11.090354888959125))
     tb: numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
     tb = numpy.array(
         [
-            numpy.float64(1),
+            numpy.float64(1.0),
             numpy.float64(1.0108892860517005),
             numpy.float64(1.0218971486541166),
             numpy.float64(1.0330248790212284),
@@ -681,27 +681,27 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         numpy.uint64(9218868437227405312)
     ):
         if ((xd).view(numpy.uint64)) == (numpy.uint64(8556380160)):
-            return numpy.array(numpy.float64(0))
+            return numpy.array(numpy.float64(0.0))
         else:
             return numpy.array((xd) + (xd))
 
     else:
         if ((xd).view(numpy.uint64)) > ((x0).view(numpy.uint64)):
-            return numpy.array(numpy.float64(0.000000029802322387695313))
+            return numpy.array(numpy.float64(2.9802322387695313e-8))
         else:
             if (xd) > (x1):
-                return numpy.array(numpy.float64(65536))
+                return numpy.array(numpy.float64(65536.0))
 
     sixtyfour_over_log2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-        numpy.array(numpy.float64(0))
+        numpy.array(numpy.float64(0.0))
     )
     sixtyfour_over_log2 = numpy.array(numpy.float64(92.33248261689366))
     minus_log2_over_sixtyfour: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-        numpy.array(numpy.float64(0))
+        numpy.array(numpy.float64(0.0))
     )
     minus_log2_over_sixtyfour = numpy.array(numpy.float64(-0.010830424696249145))
     j: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     j = numpy.array(numpy.rint((sixtyfour_over_log2) * (xd)))
     jint: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(
@@ -711,7 +711,7 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     i = numpy.array(((jint) & (numpy.int64(63))).astype(numpy.int32, casting="unsafe"))
     xp: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     xp = numpy.array(
         utils.mul_add_float64(
@@ -730,15 +730,15 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                         )
                     ),
                     numpy.array(xp),
-                    numpy.array(numpy.float64(1)),
+                    numpy.array(numpy.float64(1.0)),
                 )
             ),
             numpy.array(xp),
-            numpy.array(numpy.float64(1)),
+            numpy.array(numpy.float64(1.0)),
         )
     )
     ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     ret = numpy.array((xp) * ((tb)[(i).astype(numpy.uintp, casting="unsafe")]))
     ret = numpy.array(
@@ -772,11 +772,11 @@ def cr_powf16_scalar(
     flag: None = None
     flag = get_flag()
     vx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     vx = numpy.array(x)
     vy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     vy = numpy.array(y)
     sign: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
@@ -803,7 +803,7 @@ def cr_powf16_scalar(
                 )
 
             return numpy.array(
-                ((numpy.float32(0)) / (numpy.float32(0))).astype(
+                ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                     numpy.float16, casting="unsafe"
                 )
             )
@@ -960,7 +960,7 @@ def cr_powf16_scalar(
 
         if (isint(numpy.array(vy))) == (numpy.int32(0)):
             return numpy.array(
-                ((numpy.float32(0)) / (numpy.float32(0))).astype(
+                ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                     numpy.float16, casting="unsafe"
                 )
             )
@@ -1054,7 +1054,7 @@ def cr_powf16_scalar(
         (((vy).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
         == (numpy.int32(48710))
     ):
-        return numpy.array(numpy.float16(39650))
+        return numpy.array(numpy.float16(39650.0))
 
     if (
         (((vx).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
@@ -1106,7 +1106,7 @@ def cr_powf16_scalar(
     )
     isex = numpy.array(is_exact(numpy.array(vx), numpy.array(vy)))
     ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     if (isex) > (numpy.uint64(255)):
         ret = numpy.array((isex).view(numpy.float64))
@@ -1125,7 +1125,7 @@ def cr_powf16_scalar(
                 )
             )
             test_exact1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                numpy.array(numpy.float64(0))
+                numpy.array(numpy.float64(0.0))
             )
             test_exact1 = numpy.array(
                 fast_pow(
@@ -1134,7 +1134,7 @@ def cr_powf16_scalar(
                 )
             )
             test_exact2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                numpy.array(numpy.float64(0))
+                numpy.array(numpy.float64(0.0))
             )
             test_exact2 = numpy.array(
                 (

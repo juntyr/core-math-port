@@ -14,7 +14,7 @@ T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(1),
+        numpy.float32(1.0),
         numpy.float32(1.0051814),
         numpy.float32(1.01031),
         numpy.float32(1.015387),
@@ -92,11 +92,11 @@ def cr_cbrtf16(
 def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     t = numpy.array(x)
     xf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     xf = numpy.array((x).astype(numpy.float32, casting="safe"))
     e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
@@ -104,7 +104,7 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     if ((e) == (numpy.int32(255))) or ((e) == (numpy.int32(511))):
         return numpy.array((x) + (x))
 
-    if (xf) == (numpy.float32(0)):
+    if (xf) == (numpy.float32(0.0)):
         return numpy.array(x)
 
     tm: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
@@ -263,9 +263,9 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
             return numpy.array(t)
 
     S: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-    S = numpy.array([numpy.float32(1), numpy.float32(-1)])
+    S = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
     sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     sgn = numpy.array(
         (S)[
@@ -281,7 +281,7 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     T0: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
     T0 = numpy.array(
         [
-            numpy.float64(1),
+            numpy.float64(1.0),
             numpy.float64(1.2599210739135742),
             numpy.float64(1.5874011516571045),
         ]
@@ -304,7 +304,7 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
         )
     )
     x1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     x1 = numpy.array(
         (
@@ -319,15 +319,15 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
         ).view(numpy.float32)
     )
     x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
-    x2 = numpy.array((xf) - (numpy.float32(1)))
+    x2 = numpy.array((xf) - (numpy.float32(1.0)))
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0)
+        numpy.float64(0.0)
     )
     r = numpy.array(((x2) / (x1)).astype(numpy.float64, casting="safe"))
     r = numpy.array(
-        (numpy.float64(1))
+        (numpy.float64(1.0))
         + (
             (r)
             * (

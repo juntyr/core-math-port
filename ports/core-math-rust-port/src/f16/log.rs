@@ -5,7 +5,7 @@
 // DO NOT EDIT
 
 const T1: &[f32; 32] = &[
-    0_f32,
+    0.0_f32,
     -9.704061_f32,
     -9.010913_f32,
     -8.317766_f32,
@@ -20,7 +20,7 @@ const T1: &[f32; 32] = &[
     -2.0794415_f32,
     -1.3862944_f32,
     -0.6931472_f32,
-    0_f32,
+    0.0_f32,
     0.6931472_f32,
     1.3862944_f32,
     2.0794415_f32,
@@ -36,10 +36,10 @@ const T1: &[f32; 32] = &[
     9.010913_f32,
     9.704061_f32,
     10.397207_f32,
-    0_f32,
+    0.0_f32,
 ];
 const T2: &[f32; 1024] = &[
-    0_f32,
+    0.0_f32,
     0.00097608595_f32,
     0.0019512201_f32,
     0.0029254043_f32,
@@ -2091,7 +2091,7 @@ const T3: &[f32; 1024] = &[
     -9.705037_f32,
 ];
 pub fn cr_logf16(x: f16) -> f16 {
-    let mut v: f16 = 0_f16;
+    let mut v: f16 = 0.0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
@@ -2099,11 +2099,11 @@ pub fn cr_logf16(x: f16) -> f16 {
     i1 = ((i32::from(u)) >> (10_i32)) as u16;
     let mut i2: u16 = 0_u16;
     i2 = ((i32::from(u)) & (1023_i32)) as u16;
-    let mut nan: f16 = 0_f16;
+    let mut nan: f16 = 0.0_f16;
     nan = ::core::hint::black_box(f16::from_bits(31745))/*NaN*/;
-    let mut inf: f16 = 0_f16;
+    let mut inf: f16 = 0.0_f16;
     inf = f16::INFINITY;
-    let mut minus_inf: f16 = 0_f16;
+    let mut minus_inf: f16 = 0.0_f16;
     minus_inf = f16::NEG_INFINITY;
     if ((i32::from(u)) >> (15_i32)) != (0_i32) {
         return if (i32::from(u)) == (32768_i32) {

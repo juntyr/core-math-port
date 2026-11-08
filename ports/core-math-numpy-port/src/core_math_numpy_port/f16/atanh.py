@@ -1052,7 +1052,7 @@ def cr_atanhf16(
 def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
@@ -1065,7 +1065,7 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (au) >= (numpy.uint32(1065353216)):
         inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0)
+            numpy.float32(0.0)
         )
         inf = numpy.array(numpy.float32(numpy.inf))
         if (au) == (numpy.uint32(1065353216)):
@@ -1079,13 +1079,13 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             return numpy.array((x) + (x))
 
         return numpy.array(
-            ((numpy.float32(0)) / (numpy.float32(0))).astype(
+            ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                 numpy.float16, casting="unsafe"
             )
         )
 
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     t = numpy.array(v)
     neg: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
@@ -1093,9 +1093,9 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
     neg = numpy.array(((u) >> (numpy.uint32(31))).view(numpy.int32))
     Neg: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-    Neg = numpy.array([numpy.float32(1), numpy.float32(-1)])
+    Neg = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
     s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     s = numpy.array((Neg)[(neg).astype(numpy.uintp, casting="unsafe")])
     if (au) >= (numpy.uint32(1056964608)):
@@ -1144,11 +1144,11 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         ]
     )
     tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     tt = numpy.array((t) * (t))
     c9: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c9 = numpy.array(
         utils.mul_add_float32(
@@ -1158,7 +1158,7 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         )
     )
     c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c5 = numpy.array(
         utils.mul_add_float32(
@@ -1168,7 +1168,7 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         )
     )
     c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c1 = numpy.array(
         utils.mul_add_float32(

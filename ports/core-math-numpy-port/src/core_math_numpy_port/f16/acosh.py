@@ -33,7 +33,7 @@ P: typing.Final[
                 numpy.float32(0.040755153),
                 numpy.float32(-0.007475457),
                 numpy.float32(0.0008365489),
-                numpy.float32(-0.000041387022),
+                numpy.float32(-4.1387022e-5),
             ]
         ),
         numpy.array(
@@ -43,7 +43,7 @@ P: typing.Final[
                 numpy.float32(0.018929964),
                 numpy.float32(-0.0019345833),
                 numpy.float32(0.000115111645),
-                numpy.float32(-0.0000029588675),
+                numpy.float32(-2.9588675e-6),
             ]
         ),
         numpy.array(
@@ -52,8 +52,8 @@ P: typing.Final[
                 numpy.float32(-0.0860724),
                 numpy.float32(0.006894034),
                 numpy.float32(-0.00037417497),
-                numpy.float32(0.000011520231),
-                numpy.float32(-0.00000015130117),
+                numpy.float32(1.1520231e-5),
+                numpy.float32(-1.5130117e-7),
             ]
         ),
         numpy.array(
@@ -61,9 +61,9 @@ P: typing.Final[
                 numpy.float32(1.323024),
                 numpy.float32(-0.04863008),
                 numpy.float32(0.002097279),
-                numpy.float32(-0.000058952905),
-                numpy.float32(0.0000009258334),
-                numpy.float32(-0.000000006157236),
+                numpy.float32(-5.8952905e-5),
+                numpy.float32(9.258334e-7),
+                numpy.float32(-6.157236e-9),
             ]
         ),
         numpy.array(
@@ -71,9 +71,9 @@ P: typing.Final[
                 numpy.float32(2.2129352),
                 numpy.float32(0.11073285),
                 numpy.float32(-0.002420697),
-                numpy.float32(0.000034845594),
-                numpy.float32(-0.0000002787925),
-                numpy.float32(0.0000000009407374),
+                numpy.float32(3.4845594e-5),
+                numpy.float32(-2.787925e-7),
+                numpy.float32(9.407374e-10),
             ]
         ),
         numpy.array(
@@ -81,9 +81,9 @@ P: typing.Final[
                 numpy.float32(2.9083622),
                 numpy.float32(0.055276874),
                 numpy.float32(-0.0006036198),
-                numpy.float32(0.000004341555),
-                numpy.float32(-0.00000001735847),
-                numpy.float32(0.00000000002927299),
+                numpy.float32(4.341555e-6),
+                numpy.float32(-1.735847e-8),
+                numpy.float32(2.927299e-11),
             ]
         ),
         numpy.array(
@@ -91,89 +91,89 @@ P: typing.Final[
                 numpy.float32(3.6022618),
                 numpy.float32(0.027622402),
                 numpy.float32(-0.0001507548),
-                numpy.float32(0.0000005419646),
-                numpy.float32(-0.0000000010831095),
-                numpy.float32(0.0000000000009130078),
+                numpy.float32(5.419646e-7),
+                numpy.float32(-1.0831095e-9),
+                numpy.float32(9.130078e-13),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(4.295682),
                 numpy.float32(0.013807999),
-                numpy.float32(-0.00003767286),
-                numpy.float32(0.00000006770567),
-                numpy.float32(-0.000000000067643925),
-                numpy.float32(0.000000000000028506104),
+                numpy.float32(-3.767286e-5),
+                numpy.float32(6.770567e-8),
+                numpy.float32(-6.7643925e-11),
+                numpy.float32(2.8506104e-14),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(4.9890437),
                 numpy.float32(0.0069025666),
-                numpy.float32(-0.000009414391),
-                numpy.float32(0.000000008458124),
-                numpy.float32(-0.000000000004224395),
-                numpy.float32(0.0000000000000008899422),
+                numpy.float32(-9.414391e-6),
+                numpy.float32(8.458124e-9),
+                numpy.float32(-4.224395e-12),
+                numpy.float32(8.899422e-16),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(5.68227),
                 numpy.float32(0.0034510333),
-                numpy.float32(-0.0000023532639),
-                numpy.float32(0.0000000010570521),
-                numpy.float32(-0.00000000000026395745),
-                numpy.float32(0.000000000000000027802083),
+                numpy.float32(-2.3532639e-6),
+                numpy.float32(1.0570521e-9),
+                numpy.float32(-2.6395745e-13),
+                numpy.float32(2.7802083e-17),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(6.3755193),
                 numpy.float32(0.0017253407),
-                numpy.float32(-0.0000005881976),
-                numpy.float32(0.00000000013209145),
-                numpy.float32(-0.000000000000016490656),
-                numpy.float32(0.0000000000000000008683833),
+                numpy.float32(-5.881976e-7),
+                numpy.float32(1.3209145e-10),
+                numpy.float32(-1.6490656e-14),
+                numpy.float32(8.683833e-19),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(7.0687494),
                 numpy.float32(0.0008625986),
-                numpy.float32(-0.00000014702493),
-                numpy.float32(0.000000000016507322),
-                numpy.float32(-0.000000000000001030326),
-                numpy.float32(0.00000000000000000002712589),
+                numpy.float32(-1.4702493e-7),
+                numpy.float32(1.6507322e-11),
+                numpy.float32(-1.030326e-15),
+                numpy.float32(2.712589e-20),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(7.762014),
                 numpy.float32(0.00043124807),
-                numpy.float32(-0.000000036747412),
-                numpy.float32(0.0000000000020626662),
-                numpy.float32(-0.000000000000000064364015),
-                numpy.float32(0.0000000000000000000008471657),
+                numpy.float32(-3.6747412e-8),
+                numpy.float32(2.0626662e-12),
+                numpy.float32(-6.4364015e-17),
+                numpy.float32(8.471657e-22),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(8.455221),
                 numpy.float32(0.00021561106),
-                numpy.float32(-0.000000009185749),
-                numpy.float32(0.00000000000025778706),
-                numpy.float32(-0.0000000000000000040217985),
-                numpy.float32(0.000000000000000000000026466192),
+                numpy.float32(-9.185749e-9),
+                numpy.float32(2.5778706e-13),
+                numpy.float32(-4.0217985e-18),
+                numpy.float32(2.6466192e-23),
             ]
         ),
         numpy.array(
             [
                 numpy.float32(9.148413),
                 numpy.float32(0.00010780076),
-                numpy.float32(-0.0000000022962388),
-                numpy.float32(0.000000000000032219226),
-                numpy.float32(-0.00000000000000000025131986),
-                numpy.float32(0.00000000000000000000000082689613),
+                numpy.float32(-2.2962388e-9),
+                numpy.float32(3.2219226e-14),
+                numpy.float32(-2.5131986e-19),
+                numpy.float32(8.2689613e-25),
             ]
         ),
     ]
@@ -190,7 +190,7 @@ def cr_acoshf16(
 def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
@@ -208,17 +208,17 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             return numpy.array((x) + (x))
 
         return numpy.array(
-            ((numpy.float32(0)) / (numpy.float32(0))).astype(
+            ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                 numpy.float16, casting="unsafe"
             )
         )
 
     if ((u) >= (numpy.uint32(2147483648))) or ((au) <= (numpy.uint32(1065353216))):
         if (u) == (numpy.uint32(1065353216)):
-            return numpy.array(numpy.float16(0))
+            return numpy.array(numpy.float16(0.0))
 
         return numpy.array(
-            ((numpy.float32(0)) / (numpy.float32(0))).astype(
+            ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                 numpy.float16, casting="unsafe"
             )
         )
@@ -228,17 +228,17 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         (((au) >> (numpy.uint32(23))) - (numpy.uint32(127))).view(numpy.int32)
     )
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     t = numpy.array(v)
     tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     tt = numpy.array((t) * (t))
     p: numpy.ndarray[tuple[typing.Literal[6]], numpy.dtype[numpy.float32]]
     p = (P)[(i).astype(numpy.uintp, casting="unsafe")]
     c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c4 = numpy.array(
         utils.mul_add_float32(
@@ -248,7 +248,7 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         )
     )
     c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c2 = numpy.array(
         utils.mul_add_float32(
@@ -261,7 +261,7 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         utils.mul_add_float32(numpy.array(c4), numpy.array(tt), numpy.array(c2))
     )
     c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c0 = numpy.array(
         utils.mul_add_float32(
@@ -271,13 +271,13 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         )
     )
     y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     y = numpy.array(
         utils.mul_add_float32(numpy.array(c2), numpy.array(tt), numpy.array(c0))
     )
     if (i) < (numpy.int32(5)):
-        y = numpy.array((numpy.sqrt((t) - (numpy.float32(1)))) * (y))
+        y = numpy.array((numpy.sqrt((t) - (numpy.float32(1.0)))) * (y))
 
     match i:
         case 1:

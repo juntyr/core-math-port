@@ -14,45 +14,45 @@ T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(0),
-        numpy.float32(-14),
-        numpy.float32(-13),
-        numpy.float32(-12),
-        numpy.float32(-11),
-        numpy.float32(-10),
-        numpy.float32(-9),
-        numpy.float32(-8),
-        numpy.float32(-7),
-        numpy.float32(-6),
-        numpy.float32(-5),
-        numpy.float32(-4),
-        numpy.float32(-3),
-        numpy.float32(-2),
-        numpy.float32(-1),
-        numpy.float32(0),
-        numpy.float32(1),
-        numpy.float32(2),
-        numpy.float32(3),
-        numpy.float32(4),
-        numpy.float32(5),
-        numpy.float32(6),
-        numpy.float32(7),
-        numpy.float32(8),
-        numpy.float32(9),
-        numpy.float32(10),
-        numpy.float32(11),
-        numpy.float32(12),
-        numpy.float32(13),
-        numpy.float32(14),
-        numpy.float32(15),
-        numpy.float32(0),
+        numpy.float32(0.0),
+        numpy.float32(-14.0),
+        numpy.float32(-13.0),
+        numpy.float32(-12.0),
+        numpy.float32(-11.0),
+        numpy.float32(-10.0),
+        numpy.float32(-9.0),
+        numpy.float32(-8.0),
+        numpy.float32(-7.0),
+        numpy.float32(-6.0),
+        numpy.float32(-5.0),
+        numpy.float32(-4.0),
+        numpy.float32(-3.0),
+        numpy.float32(-2.0),
+        numpy.float32(-1.0),
+        numpy.float32(0.0),
+        numpy.float32(1.0),
+        numpy.float32(2.0),
+        numpy.float32(3.0),
+        numpy.float32(4.0),
+        numpy.float32(5.0),
+        numpy.float32(6.0),
+        numpy.float32(7.0),
+        numpy.float32(8.0),
+        numpy.float32(9.0),
+        numpy.float32(10.0),
+        numpy.float32(11.0),
+        numpy.float32(12.0),
+        numpy.float32(13.0),
+        numpy.float32(14.0),
+        numpy.float32(15.0),
+        numpy.float32(0.0),
     ]
 )
 T2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
     [
-        numpy.float32(0),
+        numpy.float32(0.0),
         numpy.float32(0.0014081944),
         numpy.float32(0.0028150156),
         numpy.float32(0.004220466),
@@ -1083,14 +1083,14 @@ T3: typing.Final[
 ] = numpy.array(
     [
         numpy.float32(-numpy.inf),
-        numpy.float32(-24),
-        numpy.float32(-23),
+        numpy.float32(-24.0),
+        numpy.float32(-23.0),
         numpy.float32(-22.415037),
-        numpy.float32(-22),
+        numpy.float32(-22.0),
         numpy.float32(-21.678072),
         numpy.float32(-21.415037),
         numpy.float32(-21.192646),
-        numpy.float32(-21),
+        numpy.float32(-21.0),
         numpy.float32(-20.830074),
         numpy.float32(-20.678072),
         numpy.float32(-20.54057),
@@ -1098,7 +1098,7 @@ T3: typing.Final[
         numpy.float32(-20.29956),
         numpy.float32(-20.192646),
         numpy.float32(-20.09311),
-        numpy.float32(-20),
+        numpy.float32(-20.0),
         numpy.float32(-19.912537),
         numpy.float32(-19.830074),
         numpy.float32(-19.752073),
@@ -1114,7 +1114,7 @@ T3: typing.Final[
         numpy.float32(-19.14202),
         numpy.float32(-19.09311),
         numpy.float32(-19.045803),
-        numpy.float32(-19),
+        numpy.float32(-19.0),
         numpy.float32(-18.955606),
         numpy.float32(-18.912537),
         numpy.float32(-18.870716),
@@ -1146,7 +1146,7 @@ T3: typing.Final[
         numpy.float32(-18.069263),
         numpy.float32(-18.045803),
         numpy.float32(-18.02272),
-        numpy.float32(-18),
+        numpy.float32(-18.0),
         numpy.float32(-17.977633),
         numpy.float32(-17.955606),
         numpy.float32(-17.93391),
@@ -1210,7 +1210,7 @@ T3: typing.Final[
         numpy.float32(-17.034216),
         numpy.float32(-17.02272),
         numpy.float32(-17.011314),
-        numpy.float32(-17),
+        numpy.float32(-17.0),
         numpy.float32(-16.988773),
         numpy.float32(-16.977633),
         numpy.float32(-16.966578),
@@ -1338,7 +1338,7 @@ T3: typing.Final[
         numpy.float32(-16.017006),
         numpy.float32(-16.011314),
         numpy.float32(-16.005646),
-        numpy.float32(-16),
+        numpy.float32(-16.0),
         numpy.float32(-15.994375),
         numpy.float32(-15.988772),
         numpy.float32(-15.9831915),
@@ -1594,7 +1594,7 @@ T3: typing.Final[
         numpy.float32(-15.008478),
         numpy.float32(-15.005647),
         numpy.float32(-15.002821),
-        numpy.float32(-15),
+        numpy.float32(-15.0),
         numpy.float32(-14.997185),
         numpy.float32(-14.994375),
         numpy.float32(-14.991571),
@@ -2120,7 +2120,7 @@ def cr_log2f16(
 def cr_log2f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     v = numpy.array(x)
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
@@ -2144,15 +2144,15 @@ def cr_log2f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
         )
     )
     nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     nan = numpy.array(numpy.uint16(31745).view(numpy.float16))
     inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     inf = numpy.array(numpy.float16(numpy.inf))
     minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0)
+        numpy.float16(0.0)
     )
     minus_inf = numpy.array(numpy.float16(-numpy.inf))
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(15))) != (

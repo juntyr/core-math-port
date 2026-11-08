@@ -55,7 +55,7 @@ def cr_acospif16(
 def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
@@ -70,9 +70,9 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
         if (au) == (numpy.uint32(1065353216)):
             return numpy.array(
                 (
-                    (numpy.float32(0))
+                    (numpy.float32(0.0))
                     if ((u) == (numpy.uint32(1065353216)))
-                    else (numpy.float32(1))
+                    else (numpy.float32(1.0))
                 ).astype(numpy.float16, casting="unsafe")
             )
 
@@ -82,27 +82,27 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
             return numpy.array(x)
 
         return numpy.array(
-            ((numpy.float32(0)) / (numpy.float32(0))).astype(
+            ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                 numpy.float16, casting="unsafe"
             )
         )
 
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     t = numpy.array(v)
     tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     tt = numpy.array((t) * (t))
     c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0)
+        numpy.float32(0.0)
     )
     if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
         t = numpy.array(-(t))
@@ -159,7 +159,7 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
         )
         y = numpy.array((y) * (numpy.float32(0.31830987)))
         if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
-            y = numpy.array((numpy.float32(1)) - (y))
+            y = numpy.array((numpy.float32(1.0)) - (y))
 
     else:
         if (au) < (numpy.uint32(1056964608)):
@@ -187,7 +187,7 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
             )
             y = numpy.array((y) * (numpy.float32(0.31830987)))
             if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
-                y = numpy.array((numpy.float32(1)) - (y))
+                y = numpy.array((numpy.float32(1.0)) - (y))
 
         else:
             if (au) == (numpy.uint32(1060937728)):
@@ -221,10 +221,10 @@ def cr_acospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
                     numpy.array(y), numpy.array(t), numpy.array((p2)[numpy.uintp(0)])
                 )
             )
-            y = numpy.array((numpy.sqrt((numpy.float32(1)) - (t))) * (y))
+            y = numpy.array((numpy.sqrt((numpy.float32(1.0)) - (t))) * (y))
             y = numpy.array((y) * (numpy.float32(0.31830987)))
             if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
-                y = numpy.array((numpy.float32(1)) - (y))
+                y = numpy.array((numpy.float32(1.0)) - (y))
 
     return numpy.array((y).astype(numpy.float16, casting="unsafe"))
 

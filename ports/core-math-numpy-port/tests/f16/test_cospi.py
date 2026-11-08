@@ -9,7 +9,7 @@ def test_cr_cospif16():
     y2 = pyo3.f16.cr_cospif16(x)
     assert y1.shape == y2.shape
     assert y1.dtype == y2.dtype
-    assert numpy.all(
-        (y1.view(numpy.uint16) == y2.view(numpy.uint16))
-        | (numpy.isnan(y1) & numpy.isnan(y2))
+    i = (y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (
+        numpy.isnan(y1) & numpy.isnan(y2)
     )
+    assert numpy.all(i), f"{numpy.mean(~i):.2%} @ {x[numpy.argmax(~i)]}"

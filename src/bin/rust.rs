@@ -879,7 +879,7 @@ impl RustPort {
         if x == f16::NEG_INFINITY {
             return writer.write_str("f16::NEG_INFINITY");
         }
-        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_fmt(format_args!("{x:?}"))?;
         writer.write_str("_f16")
     }
 
@@ -896,7 +896,7 @@ impl RustPort {
         if x == f32::NEG_INFINITY {
             return writer.write_str("f32::NEG_INFINITY");
         }
-        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_fmt(format_args!("{x:?}"))?;
         writer.write_str("_f32")
     }
 
@@ -913,7 +913,7 @@ impl RustPort {
         if x == f64::NEG_INFINITY {
             return writer.write_str("f64::NEG_INFINITY");
         }
-        writer.write_fmt(format_args!("{x}"))?;
+        writer.write_fmt(format_args!("{x:?}"))?;
         writer.write_str("_f64")
     }
 
