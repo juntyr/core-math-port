@@ -2571,9 +2571,9 @@
 <a href=#2571 id=2571 data-nosnippet>2571</a>                <a href="#2480">writer</a>.<a href="https://doc.rust-lang.org/nightly/core/fmt/trait.Write.html#method.write_char">write_char</a>(<span class="string">')'</span>)
 <a href=#2572 id=2572 data-nosnippet>2572</a>            }
 <a href=#2573 id=2573 data-nosnippet>2573</a>            ExpressionU64::<a href="../../core_math_port/enum.ExpressionU64.html#variant.Multiply">Multiply</a> { left, right } =&gt; {
-<a href=#2574 id=2574 data-nosnippet>2574</a>                writer.write_char(<span class="string">'('</span>)<span class="question-mark">?</span>;
+<a href=#2574 id=2574 data-nosnippet>2574</a>                writer.write_str(<span class="string">"u64::wrapping_mul("</span>)<span class="question-mark">?</span>;
 <a href=#2575 id=2575 data-nosnippet>2575</a>                <span class="self">Self</span>::write_expression_u64(left, writer)<span class="question-mark">?</span>;
-<a href=#2576 id=2576 data-nosnippet>2576</a>                writer.write_str(<span class="string">") * ("</span>)<span class="question-mark">?</span>;
+<a href=#2576 id=2576 data-nosnippet>2576</a>                writer.write_str(<span class="string">", "</span>)<span class="question-mark">?</span>;
 <a href=#2577 id=2577 data-nosnippet>2577</a>                <span class="self">Self</span>::write_expression_u64(right, writer)<span class="question-mark">?</span>;
 <a href=#2578 id=2578 data-nosnippet>2578</a>                <a href="#2480">writer</a>.<a href="https://doc.rust-lang.org/nightly/core/fmt/trait.Write.html#method.write_char">write_char</a>(<span class="string">')'</span>)
 <a href=#2579 id=2579 data-nosnippet>2579</a>            }
