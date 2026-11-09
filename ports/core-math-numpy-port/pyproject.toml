@@ -17,3 +17,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "core_math_numpy_port" = ["py.typed"]
+
+[tool.ruff.lint]
+ignore = ["F841"] # unsafe fix cannot be applied automatically

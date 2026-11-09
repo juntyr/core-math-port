@@ -326,7 +326,6 @@ fn port_f64(commit: &str) {
             "acospi",  // int8_t type
             "asinh",   // struct {ushort c0; short c1;} B[] = {...};
             "asinpi",  // uint8_t type
-            "atan",    // https://github.com/rust-lang/rust/issues/165675
             "atan2",   // include of local file
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
@@ -335,14 +334,11 @@ fn port_f64(commit: &str) {
             "cos",     // typedef union {...} dint64_t;
             "cosh",    // while loop break
             "cospi",   // function declaration before definition with pointers
-            "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
             "erfc",    // fetestexcept
             // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp10",   // ^^^
-            "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
             // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp2",   // ^^^
-            "exp2m1", // volatile double __attribute__((unused)) dummy = ...;
             // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
             "expm1",   // ^^^
             "hypot",   // do while loop
