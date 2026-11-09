@@ -1988,7 +1988,7 @@ impl Function {
                     extensions,
                 },
             ..
-        } in parameters.as_slice()
+        } in parameters
         {
             let (ty, r#const) = match specifiers.as_slice() {
                 [
@@ -2397,7 +2397,7 @@ impl Function {
                     },
                 ..
             },
-        ) in parameters.as_slice().iter().enumerate()
+        ) in parameters.iter().enumerate()
         {
             let (ty, r#const) = match specifiers.as_slice() {
                 [
