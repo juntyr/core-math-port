@@ -16,6 +16,7 @@ fn main() {
 
     port_f16(&commit);
     port_f32(&commit);
+    port_f64(&commit);
 
     run_ruff_fix_format();
 }
@@ -232,7 +233,7 @@ fn port_f32(commit: &str) {
             "log10",    // union{float f; uint32_t u;} st[] = {...};
             "log10p1",  // union{float f; uint32_t u;} st[] = {...};
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "pow",      // function declaration before definition
+            "pow",      // while condition post increment expression
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
@@ -289,13 +290,133 @@ fn port_f32(commit: &str) {
     .unwrap();
 }
 
+fn port_f64(commit: &str) {
+    let mut paths = Vec::new();
+    for entry in std::fs::read_dir("core-math/src/binary64").unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().into_string().unwrap();
+        let mut filename = name.clone();
+        filename.push_str(".c");
+        let path = entry.path().join(filename);
+
+        if path.exists() {
+            paths.push((path, name));
+        }
+    }
+    paths.sort();
+
+    let mut module = String::new();
+    write!(
+        module,
+        "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+    )
+    .unwrap();
+
+    let mut module_body = String::new();
+    let mut module_all = Vec::with_capacity(paths.len());
+
+    'skip: for (path, name) in paths {
+        if [
+            "acosh",   // struct {ushort c0; short c1;} B[] = {...};
+            "acospi",  // int8_t type
+            "asinh",   // struct {ushort c0; short c1;} B[] = {...};
+            "asinpi",  // uint8_t type
+            "atan",    // https://github.com/rust-lang/rust/issues/165675
+            "atan2",   // include of local file
+            "atan2pi", // include of local file
+            "atanh",   // struct {ushort c0; short c1;} B[] = {...};
+            "atanpi",  // for loop break
+            "cbrt",    // uint8_t type
+            "cos",     // typedef union {...} dint64_t;
+            "cosh",    // while loop break
+            "cospi",   // function declaration before definition with pointers
+            "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
+            "erfc",    // fetestexcept
+            // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
+            "exp10",   // ^^^
+            "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
+            // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
+            "exp2",   // ^^^
+            "exp2m1", // volatile double __attribute__((unused)) dummy = ...;
+            // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
+            "expm1",   // ^^^
+            "hypot",   // do while loop
+            "lgamma",  // char type
+            "log",     // include of local file
+            "log10",   // include of local file
+            "log10p1", // include of local file
+            "log1p",   // double L[3]; L[0] = ...; ...
+            "log2",    // struct {ushort c0; short c1;} B[] = {...};
+            "log2p1",  // include of local file
+            "pow",     // printf parser failure
+            "rsqrt",   // uint8_t type
+            "sin",     // typedef union {...} dint64_t;
+            "sincos",  // typedef union {...} dint64_t;
+            "sinh",    // while loop break
+            "sinpi",   // function declaration before definition with pointers
+            "tan",     // typedef union {...} dint64_t;
+            "tanh",    // while loop break
+            "tanpi",   // while loop break
+            "tgamma",  // function declaration before definition with pointers
+        ]
+        .contains(&name.as_str())
+        {
+            continue 'skip;
+        }
+
+        let source = std::fs::read_to_string(&path).unwrap();
+        let port = Port::parse(source.as_str());
+        let mut ported = String::new();
+        write!(
+            ported,
+            "\
+# Automatically ported from
+# https://gitlab.inria.fr/core-math/core-math/-/blob/{commit}/src/binary64/{name}/{name}.c
+# using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        let cr_func = format!("cr_{name}");
+        NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+
+        writeln!(module_body, "from .{name} import {cr_func}").unwrap();
+
+        fs::write(
+            Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f64")
+                .join(format!("{name}.py")),
+            ported,
+        )
+        .unwrap();
+
+        module_all.push(cr_func);
+    }
+
+    writeln!(module, "__all__ = {module_all:?}").unwrap();
+    module.push('\n');
+    module.push_str(module_body.as_str());
+
+    fs::write(
+        Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f64/__init__.py"),
+        module,
+    )
+    .unwrap();
+}
+
 trait NumpyPortWritable: 'static {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result;
 }
 
-impl NumpyPortWritable for () {
-    fn write(&self, _writer: &mut impl fmt::Write) -> fmt::Result {
-        Ok(())
+impl NumpyPortWritable for ExpressionUnit {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        NumpyPort::write_expression_unit(self, writer)
     }
 }
 
@@ -2064,6 +2185,23 @@ impl NumpyPort {
         }
     }
 
+    fn write_expression_unit(expr: &ExpressionUnit, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionUnit::Unit => writer.write_str("None"),
+            ExpressionUnit::FunctionCall { name, arguments } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
+            }
+        }
+    }
+
     fn write_expression_f16(expr: &ExpressionF16, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionF16::Constant(value) => Self::write_f16(*value, writer),
@@ -3020,6 +3158,13 @@ impl NumpyPort {
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU64::U64FromU16(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_str(", casting='safe')")
+            }
             ExpressionU64::U64FromU32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
@@ -3089,6 +3234,13 @@ impl NumpyPort {
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU64::Divide { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") // (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU64::Index { table, index } => {
                 writer.write_char('(')?;
                 Self::write_expression_table_u64(table, writer)?;
@@ -3125,6 +3277,13 @@ impl NumpyPort {
                 writer.write_char('(')?;
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionI64::I64FromU16(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::I64, writer)?;
+                writer.write_str(", casting='safe')")
             }
             ExpressionI64::I64FromI32(expr) => {
                 writer.write_char('(')?;
@@ -3214,6 +3373,19 @@ impl NumpyPort {
                 writer.write_str("-(")?;
                 Self::write_expression_i64(expr, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionI64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("( ")?;
+                Self::write_expression_i64(then, writer)?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
+                Self::write_expression_i64(r#else, writer)?;
+                writer.write_str(" )")
             }
             ExpressionI64::FunctionCall { name, arguments } => {
                 Self::write_identifier(name, writer)?;
@@ -3517,6 +3689,13 @@ impl NumpyPort {
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Equals::I64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Equals(Equals::U128 { .. }) => unimplemented!("no uint128 in numpy"),

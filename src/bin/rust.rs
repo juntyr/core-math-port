@@ -269,7 +269,7 @@ fn port_f32(commit: &str) {
             "log10",    // union{float f; uint32_t u;} st[] = {...};
             "log10p1",  // union{float f; uint32_t u;} st[] = {...};
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "pow",      // function declaration before definition
+            "pow",      // while condition post increment expression
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
@@ -372,49 +372,47 @@ fn port_f64(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acos",    // function declaration before definition
-            "acosh",   // function declaration before definition
+            "acosh",   // struct {ushort c0; short c1;} B[] = {...};
             "acospi",  // int8_t type
-            "asin",    // function declaration before definition
-            "asinh",   // function declaration before definition
+            "asinh",   // struct {ushort c0; short c1;} B[] = {...};
             "asinpi",  // uint8_t type
-            "atan",    // cold function
+            "atan",    // https://github.com/rust-lang/rust/issues/165675
             "atan2",   // include of local file
             "atan2pi", // include of local file
-            "atanh",   // function declaration before definition
+            "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "atanpi",  // for loop break
             "cbrt",    // uint8_t type
             "cos",     // typedef union {...} dint64_t;
-            "cosh",    // function declaration before definition, sizeof
-            "cospi",   // function declaration before definition
-            "erf",     // scalar constants
-            "erfc",    // cold function
-            "exp",     // sizeof
-            // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
+            "cosh",    // while loop break
+            "cospi",   // function declaration before definition with pointers
+            "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
+            "erfc",    // fetestexcept
+            // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp10",   // ^^^
-            "exp10m1", // typedef union { double f; uint64_t u; } f64_u;
-            // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp2",    // ^^^
-            "exp2m1",  // typedef union { double f; uint64_t u; } f64_u;
-            "expm1",   // sizeof
+            "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
+            // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
+            "exp2",   // ^^^
+            "exp2m1", // volatile double __attribute__((unused)) dummy = ...;
+            // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
+            "expm1",   // ^^^
             "hypot",   // do while loop
             "lgamma",  // char type
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
-            "log1p",   // function declaration before definition
-            "log2",    // function declaration before definition
+            "log1p",   // double L[3]; L[0] = ...; ...
+            "log2",    // struct {ushort c0; short c1;} B[] = {...};
             "log2p1",  // include of local file
             "pow",     // printf parser failure
             "rsqrt",   // uint8_t type
             "sin",     // typedef union {...} dint64_t;
             "sincos",  // typedef union {...} dint64_t;
-            "sinh",    // post decrement on float bits
-            "sinpi",   // function declaration before definition
+            "sinh",    // while loop break
+            "sinpi",   // function declaration before definition with pointers
             "tan",     // typedef union {...} dint64_t;
-            "tanh",    // function declaration before definition
-            "tanpi",   // sizeof
-            "tgamma",  // function declaration before definition
+            "tanh",    // while loop break
+            "tanpi",   // while loop break
+            "tgamma",  // function declaration before definition with pointers
         ]
         .contains(&name.as_str())
         {
@@ -460,9 +458,9 @@ trait RustPortWritable {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result;
 }
 
-impl RustPortWritable for () {
-    fn write(&self, _writer: &mut impl fmt::Write) -> fmt::Result {
-        Ok(())
+impl RustPortWritable for ExpressionUnit {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_unit(self, writer)
     }
 }
 
@@ -1643,6 +1641,23 @@ impl RustPort {
         }
     }
 
+    fn write_expression_unit(expr: &ExpressionUnit, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionUnit::Unit => writer.write_str("()"),
+            ExpressionUnit::FunctionCall { name, arguments } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
+            }
+        }
+    }
+
     fn write_expression_f16(expr: &ExpressionF16, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionF16::Constant(value) => Self::write_f16(*value, writer),
@@ -2515,6 +2530,11 @@ impl RustPort {
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU64::U64FromU16(expr) => {
+                writer.write_str("u64::from(")?;
+                Self::write_expression_u16(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU64::U64FromU32(expr) => {
                 writer.write_str("u64::from(")?;
                 Self::write_expression_u32(expr, writer)?;
@@ -2586,6 +2606,13 @@ impl RustPort {
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU64::Divide { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u64(left, writer)?;
+                writer.write_str(") / (")?;
+                Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU64::Index { table, index } => {
                 writer.write_char('(')?;
                 Self::write_expression_table_u64(table, writer)?;
@@ -2614,6 +2641,11 @@ impl RustPort {
             ExpressionI64::I64FromBool(expr) => {
                 writer.write_str("i64::from(")?;
                 Self::write_expression_bool(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionI64::I64FromU16(expr) => {
+                writer.write_str("i64::from(")?;
+                Self::write_expression_u16(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionI64::I64FromI32(expr) => {
@@ -2696,6 +2728,19 @@ impl RustPort {
                 writer.write_str("-(")?;
                 Self::write_expression_i64(expr, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionI64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_i64(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_i64(r#else, writer)?;
+                writer.write_str(" }")
             }
             ExpressionI64::FunctionCall { name, arguments } => {
                 Self::write_identifier(name, writer)?;
@@ -3038,6 +3083,13 @@ impl RustPort {
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Equals::I64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Equals(Equals::U128 { left, right }) => {

@@ -174,7 +174,7 @@ fn port_f32(commit: &str) {
             "log10",    // union{float f; uint32_t u;} st[] = {...};
             "log10p1",  // union{float f; uint32_t u;} st[] = {...};
             "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "pow",      // function declaration before definition
+            "pow",      // while condition post increment expression
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
@@ -264,49 +264,47 @@ fn port_f64(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acos",    // function declaration before definition
-            "acosh",   // function declaration before definition
+            "acosh",   // struct {ushort c0; short c1;} B[] = {...};
             "acospi",  // int8_t type
-            "asin",    // function declaration before definition
-            "asinh",   // function declaration before definition
+            "asinh",   // struct {ushort c0; short c1;} B[] = {...};
             "asinpi",  // uint8_t type
-            "atan",    // cold function
+            "atan",    // https://github.com/rust-lang/rust/issues/165675
             "atan2",   // include of local file
             "atan2pi", // include of local file
-            "atanh",   // function declaration before definition
+            "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "atanpi",  // for loop break
             "cbrt",    // uint8_t type
             "cos",     // typedef union {...} dint64_t;
-            "cosh",    // function declaration before definition, sizeof
-            "cospi",   // function declaration before definition
-            "erf",     // scalar constants
-            "erfc",    // cold function
-            "exp",     // sizeof
-            // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
+            "cosh",    // while loop break
+            "cospi",   // function declaration before definition with pointers
+            "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
+            "erfc",    // fetestexcept
+            // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp10",   // ^^^
-            "exp10m1", // typedef union { double f; uint64_t u; } f64_u;
-            // static const double db[] = {..}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp2",    // ^^^
-            "exp2m1",  // typedef union { double f; uint64_t u; } f64_u;
-            "expm1",   // sizeof
+            "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
+            // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
+            "exp2",   // ^^^
+            "exp2m1", // volatile double __attribute__((unused)) dummy = ...;
+            // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
+            "expm1",   // ^^^
             "hypot",   // do while loop
             "lgamma",  // char type
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
-            "log1p",   // function declaration before definition
-            "log2",    // function declaration before definition
+            "log1p",   // double L[3]; L[0] = ...; ...
+            "log2",    // struct {ushort c0; short c1;} B[] = {...};
             "log2p1",  // include of local file
             "pow",     // printf parser failure
             "rsqrt",   // uint8_t type
             "sin",     // typedef union {...} dint64_t;
             "sincos",  // typedef union {...} dint64_t;
-            "sinh",    // post decrement on float bits
-            "sinpi",   // function declaration before definition
+            "sinh",    // while loop break
+            "sinpi",   // function declaration before definition with pointers
             "tan",     // typedef union {...} dint64_t;
-            "tanh",    // function declaration before definition
-            "tanpi",   // sizeof
-            "tgamma",  // function declaration before definition
+            "tanh",    // while loop break
+            "tanpi",   // while loop break
+            "tgamma",  // function declaration before definition with pointers
         ]
         .contains(&name.as_str())
         {
