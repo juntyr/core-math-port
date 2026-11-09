@@ -20,6 +20,7 @@ __all__ = [
     "cr_erff",
     "cr_exp2f",
     "cr_exp2m1f",
+    "cr_exp10f",
     "cr_exp10m1f",
     "cr_expf",
     "cr_hypotf",
@@ -50,6 +51,7 @@ from .erfc import cr_erfcf
 from .exp import cr_expf
 from .exp2 import cr_exp2f
 from .exp2m1 import cr_exp2m1f
+from .exp10 import cr_exp10f
 from .exp10m1 import cr_exp10m1f
 from .hypot import cr_hypotf
 from .log import cr_logf

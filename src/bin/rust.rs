@@ -264,7 +264,6 @@ fn port_f32(commit: &str) {
             "cbrt",     // double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
             "compound", // while condition post increment expression, printf
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "exp10",    // f32 table that parses as i32 table
             "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10",    // union{float f; uint32_t u;} st[] = {...};
@@ -1768,6 +1767,11 @@ impl RustPort {
                 Self::write_expression_i32(expr, writer)?;
                 writer.write_str(") as f32")
             }
+            ExpressionF32::I64AsF32(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_str(") as f32")
+            }
             ExpressionF32::Conditional {
                 condition,
                 then,
@@ -2313,6 +2317,11 @@ impl RustPort {
             ExpressionU32::CountTrailingZerosU64(expr) => {
                 writer.write_str("u64::trailing_zeros(")?;
                 Self::write_expression_u64(expr, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU32::CountOnesU32(expr) => {
+                writer.write_str("u32::count_ones(")?;
+                Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
         }

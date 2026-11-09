@@ -18,6 +18,7 @@ mod cospi;
 mod erf;
 mod erfc;
 mod exp;
+mod exp10;
 mod exp10m1;
 mod exp2;
 mod exp2m1;
@@ -67,6 +68,8 @@ pub mod f32 {
     use super::exp2::cr_exp2f;
     #[pymodule_export]
     use super::exp2m1::cr_exp2m1f;
+    #[pymodule_export]
+    use super::exp10::cr_exp10f;
     #[pymodule_export]
     use super::exp10m1::cr_exp10m1f;
     #[pymodule_export]

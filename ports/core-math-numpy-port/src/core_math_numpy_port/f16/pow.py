@@ -745,11 +745,15 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         (
             ((ret).view(numpy.uint64))
             + (
-                ((jint) >> ((numpy.int32(6)).astype(numpy.int64, casting="safe"))).view(
-                    numpy.uint64
+                (
+                    (
+                        (jint) >> ((numpy.int32(6)).astype(numpy.int64, casting="safe"))
+                    ).view(numpy.uint64)
                 )
-                * (numpy.uint64(1))
-                << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
+                * (
+                    (numpy.uint64(1))
+                    << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
+                )
             )
         ).view(numpy.float64)
     )

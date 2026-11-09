@@ -34,6 +34,8 @@ mod erfc;
 pub use erfc::cr_erfcf;
 mod exp;
 pub use exp::cr_expf;
+mod exp10;
+pub use exp10::cr_exp10f;
 mod exp10m1;
 pub use exp10m1::cr_exp10m1f;
 mod exp2;

@@ -2407,9 +2407,9 @@ impl TypedExpression for ExpressionF32 {
             AnyExpression::F64(expr) => Some(Self::F64AsF32(Box::new(expr))),
             AnyExpression::U32(expr) => Some(Self::U32AsF32(Box::new(expr))),
             AnyExpression::I32(expr) => Some(Self::I32AsF32(Box::new(expr))),
+            AnyExpression::I64(expr) => Some(Self::I64AsF32(Box::new(expr))),
             AnyExpression::U16(_)
             | AnyExpression::U64(_)
-            | AnyExpression::I64(_)
             | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
@@ -2444,6 +2444,10 @@ impl TypedExpression for ExpressionF32 {
             Self::I32AsF32(expr) => match expr.constant_fold() {
                 ExpressionI32::Constant(value) => Self::Constant(value as f32),
                 expr => Self::I32AsF32(Box::new(expr)),
+            },
+            Self::I64AsF32(expr) => match expr.constant_fold() {
+                ExpressionI64::Constant(value) => Self::Constant(value as f32),
+                expr => Self::I64AsF32(Box::new(expr)),
             },
             Self::Conditional {
                 condition,
@@ -3088,6 +3092,10 @@ impl TypedExpression for ExpressionU32 {
             Self::CountTrailingZerosU64(expr) => match expr.constant_fold() {
                 ExpressionU64::Constant(value) => Self::Constant(value.trailing_zeros()),
                 expr => Self::CountTrailingZerosU64(Box::new(expr)),
+            },
+            Self::CountOnesU32(expr) => match expr.constant_fold() {
+                ExpressionU32::Constant(value) => Self::Constant(value.count_ones()),
+                expr => Self::CountOnesU32(Box::new(expr)),
             },
         }
     }
@@ -6340,6 +6348,10 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU32::I32AsU32(Box::new(rhs))),
             })),
+            (Self::I32(lhs), Self::U32(rhs)) => Some(Self::U32(ExpressionU32::ShiftLeft {
+                left: Box::new(ExpressionU32::I32AsU32(Box::new(lhs))),
+                right: Box::new(rhs),
+            })),
             (Self::I32(lhs), Self::I32(rhs)) => Some(Self::I32(ExpressionI32::ShiftLeft {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
@@ -7350,6 +7362,7 @@ impl AnyExpression {
             "__builtin_ctzll" => {
                 Self::parse_count_trailing_zeros_u64(arguments, variables, functions)
             }
+            "__builtin_popcount" => Self::parse_count_ones_u32(arguments, variables, functions),
             "__builtin_inff" => Self::parse_inf_f32(arguments, variables, functions),
             "__builtin_fminf" => Self::parse_fmin_f32(arguments, variables, functions),
             "__builtin_fmaxf" => Self::parse_fmax_f32(arguments, variables, functions),
@@ -7623,6 +7636,20 @@ impl AnyExpression {
         let x = ExpressionU64::parse(x, variables, functions)?;
         Some(Self::I32(ExpressionI32::U32AsI32(Box::new(
             ExpressionU32::CountTrailingZerosU64(Box::new(x)),
+        ))))
+    }
+
+    fn parse_count_ones_u32(
+        args: &[Node<Expression>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [x] = args else {
+            return None;
+        };
+        let x = ExpressionU32::parse(x, variables, functions)?;
+        Some(Self::I32(ExpressionI32::U32AsI32(Box::new(
+            ExpressionU32::CountOnesU32(Box::new(x)),
         ))))
     }
 
@@ -7926,6 +7953,7 @@ pub enum ExpressionU32 {
     CountLeadingZerosU64(Box<ExpressionU64>),
     CountTrailingZerosU32(Box<Self>),
     CountTrailingZerosU64(Box<ExpressionU64>),
+    CountOnesU32(Box<Self>),
 }
 
 pub enum ExpressionI32 {
@@ -8164,6 +8192,7 @@ pub enum ExpressionF32 {
     F64AsF32(Box<ExpressionF64>),
     U32AsF32(Box<ExpressionU32>),
     I32AsF32(Box<ExpressionI32>),
+    I64AsF32(Box<ExpressionI64>),
     Conditional {
         condition: Box<ExpressionBool>,
         then: Box<Self>,
