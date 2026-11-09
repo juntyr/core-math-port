@@ -392,10 +392,10 @@ fn port_f64(commit: &str) {
             "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
             // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp2",   // ^^^
-            "exp2m1", // (NEXT-8) volatile double __attribute__((unused)) dummy = ...;
+            "exp2m1", // E0503: cannot use `h` because it was mutably borrowed
             // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
             "expm1",   // ^^^
-            "hypot",   // (NEXT-9) do while loop
+            "hypot",   // (NEXT-8) do while loop
             "lgamma",  // (NEXT-3) char type
             "log",     // include of local file
             "log10",   // include of local file
@@ -2046,6 +2046,13 @@ impl RustPort {
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionF64::LoadExponent { x, exp } => {
+                writer.write_str("crate::utils::ldexp(")?;
+                Self::write_expression_f64(x, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_i32(exp, writer)?;
                 writer.write_char(')')
             }
             ExpressionF64::Index { table, index } => {

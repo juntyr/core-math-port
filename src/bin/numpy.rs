@@ -2614,6 +2614,13 @@ impl NumpyPort {
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionF64::LoadExponent { x, exp } => {
+                writer.write_str("numpy.ldexp(")?;
+                Self::write_expression_f64(x, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_i32(exp, writer)?;
+                writer.write_char(')')
+            }
             ExpressionF64::Index { table, index } => {
                 writer.write_char('(')?;
                 Self::write_expression_table_f64(table, writer)?;

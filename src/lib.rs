@@ -3233,6 +3233,15 @@ impl TypedExpression for ExpressionF64 {
                     right: Box::new(right),
                 },
             },
+            Self::LoadExponent { x, exp } => match (x.constant_fold(), exp.constant_fold()) {
+                (Self::Constant(x), ExpressionI32::Constant(exp)) => {
+                    Self::Constant(libm::ldexp(x, exp))
+                }
+                (x, exp) => Self::LoadExponent {
+                    x: Box::new(x),
+                    exp: Box::new(exp),
+                },
+            },
             Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
                 (ExpressionTableF64::Constant(array), ExpressionUsize::Constant(index)) => {
                     match array.index_axis(Axis(0), index).into_shape_with_order(()) {
@@ -6699,6 +6708,11 @@ impl AnyExpression {
                 then: Box::new(ExpressionF64::F64FromI32(Box::new(then))),
                 r#else: Box::new(r#else),
             })),
+            (Self::U64(then), Self::F64(r#else)) => Some(Self::F64(ExpressionF64::Conditional {
+                condition: Box::new(condition),
+                then: Box::new(ExpressionF64::U64AsF64(Box::new(then))),
+                r#else: Box::new(r#else),
+            })),
             (Self::F64(then), Self::F64(r#else)) => Some(Self::F64(ExpressionF64::Conditional {
                 condition: Box::new(condition),
                 then: Box::new(then),
@@ -8003,6 +8017,7 @@ impl AnyExpression {
                 Self::parse_round_ties_away_from_zero_f64(arguments, variables, functions)
             }
             "__builtin_nanf" => Self::parse_nan_f32(arguments),
+            "__builtin_ldexp" => Self::parse_load_exponent_f64(arguments, variables, functions),
             _ => None,
         }
     }
@@ -8394,6 +8409,22 @@ impl AnyExpression {
             return None;
         };
         Some(Self::F32(ExpressionF32::Constant(f32::NAN)))
+    }
+
+    fn parse_load_exponent_f64(
+        args: &[Node<Expression>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [x, exp] = args else {
+            return None;
+        };
+        let x = ExpressionF64::parse(x, variables, functions)?;
+        let exp = ExpressionI32::parse(exp, variables, functions)?;
+        Some(Self::F64(ExpressionF64::LoadExponent {
+            x: Box::new(x),
+            exp: Box::new(exp),
+        }))
     }
 
     fn parse_cast(
@@ -8984,6 +9015,10 @@ pub enum ExpressionF64 {
     FMax {
         left: Box<Self>,
         right: Box<Self>,
+    },
+    LoadExponent {
+        x: Box<Self>,
+        exp: Box<ExpressionI32>,
     },
     Index {
         table: Box<ExpressionTableF64>,
@@ -10922,6 +10957,40 @@ impl VariableDeclaration {
                     ..
                 },
             ] => (ty, false),
+            [
+                // TODO: can we really just ignore this volatile?
+                Node {
+                    node:
+                        DeclarationSpecifier::TypeQualifier(Node {
+                            node: TypeQualifier::Volatile,
+                            ..
+                        }),
+                    ..
+                },
+                Node {
+                    node: DeclarationSpecifier::TypeSpecifier(ty),
+                    ..
+                },
+                Node {
+                    node: DeclarationSpecifier::Extension(extensions),
+                    ..
+                },
+            ] => {
+                for extension in extensions {
+                    match extension {
+                        Node {
+                            node:
+                                Extension::Attribute(Attribute {
+                                    name: Node { node: name, .. },
+                                    arguments,
+                                }),
+                            ..
+                        } if name == "unused" => (),
+                        _ => return None,
+                    }
+                }
+                (ty, false)
+            }
             [
                 Node {
                     node: DeclarationSpecifier::TypeSpecifier(ty),
