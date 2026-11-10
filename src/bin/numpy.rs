@@ -331,8 +331,7 @@ fn port_f64(commit: &str) {
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // (NEXT-3) uint8_t type
             "cos",     // typedef union {...} dint64_t;
-            "cospi",   // (next-4) function declaration before definition with pointers
-            "erfc",    // (next-5) fetestexcept
+            "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
             // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp10", // ^^^
             // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
@@ -351,9 +350,9 @@ fn port_f64(commit: &str) {
             "rsqrt",   // (NEXT-3) uint8_t type
             "sin",     // typedef union {...} dint64_t;
             "sincos",  // typedef union {...} dint64_t;
-            "sinpi",   // (next-4) function declaration before definition with pointers
+            "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
-            "tgamma",  // (next-4) function declaration before definition with pointers
+            "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
         ]
         .contains(&name.as_str())
         {
@@ -1847,6 +1846,10 @@ impl NumpyPort {
                     Self::write_statement(statement, writer, indent + 4)?;
                     writer.write_char('\n')?;
                 }
+                if statements.is_empty() {
+                    writer.write_fmt(format_args!("{:indent$}", "", indent = indent + 4))?;
+                    writer.write_str("pass\n")?;
+                }
                 Ok(())
             }
             PortedStatement::If {
@@ -1862,12 +1865,20 @@ impl NumpyPort {
                     Self::write_statement(statement, writer, indent + 4)?;
                     writer.write_char('\n')?;
                 }
+                if then.is_empty() {
+                    writer.write_fmt(format_args!("{:indent$}", "", indent = indent + 4))?;
+                    writer.write_str("pass\n")?;
+                }
                 if let Some(r#else) = r#else {
                     writer.write_fmt(format_args!("{:indent$}", ""))?;
                     writer.write_str("else:\n")?;
                     for statement in r#else {
                         Self::write_statement(statement, writer, indent + 4)?;
                         writer.write_char('\n')?;
+                    }
+                    if r#else.is_empty() {
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = indent + 4))?;
+                        writer.write_str("pass\n")?;
                     }
                 }
                 Ok(())
@@ -1913,6 +1924,10 @@ impl NumpyPort {
                         Self::write_statement(statement, writer, indent + 8)?;
                         writer.write_char('\n')?;
                     }
+                    if branch.is_empty() {
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = indent + 8))?;
+                        writer.write_str("pass\n")?;
+                    }
                 }
                 if !has_default {
                     writer.write_fmt(format_args!("{:indent$}", "", indent = indent + 4))?;
@@ -1930,6 +1945,10 @@ impl NumpyPort {
                 for statement in body {
                     Self::write_statement(statement, writer, indent + 4)?;
                     writer.write_char('\n')?;
+                }
+                if body.is_empty() {
+                    writer.write_fmt(format_args!("{:indent$}", "", indent = indent + 4))?;
+                    writer.write_str("pass\n")?;
                 }
                 Ok(())
             }

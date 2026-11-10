@@ -275,9 +275,9 @@ fn port_f64(commit: &str) {
             "atanpi",  // https://github.com/rust-lang/rust/issues/165675
             "cbrt",    // (NEXT-3) uint8_t type
             "cos",     // typedef union {...} dint64_t;
-            "cospi",   // (next-4) function declaration before definition with pointers
+            "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
             "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
-            "erfc",    // (next-5) fetestexcept
+            "erfc",    // E0503: cannot use `c3h` because it was mutably borrowed
             // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp10",   // ^^^
             "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
@@ -298,9 +298,9 @@ fn port_f64(commit: &str) {
             "rsqrt",   // (NEXT-3) uint8_t type
             "sin",     // typedef union {...} dint64_t;
             "sincos",  // typedef union {...} dint64_t;
-            "sinpi",   // (next-4) function declaration before definition with pointers
+            "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
-            "tgamma",  // (next-4) function declaration before definition with pointers
+            "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
         ]
         .contains(&name.as_str())
         {

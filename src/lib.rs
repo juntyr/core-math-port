@@ -2477,6 +2477,19 @@ impl Function {
                         },
                     ..
                 }) => (Some(name), derived.as_slice(), extensions.as_slice()),
+                Some(Node {
+                    node:
+                        Declarator {
+                            kind:
+                                Node {
+                                    node: DeclaratorKind::Abstract,
+                                    ..
+                                },
+                            derived,
+                            extensions,
+                        },
+                    ..
+                }) => (None, derived.as_slice(), extensions.as_slice()),
                 Some(_) => return None,
             };
 
@@ -4502,6 +4515,7 @@ impl<T: TypedExpression> PortedStatement<T> {
                 }
                 None => None,
             },
+            Statement::Expression(None) => Some(()),
             Statement::Expression(Some(x)) => {
                 Self::parse_expression_statement(x, variables, statements, functions)
             }
@@ -5520,7 +5534,7 @@ impl<T: TypedExpression> PortedStatement<T> {
                 ..
             } => {
                 let Node {
-                    node: CallExpression { callee, arguments },
+                    node: CallExpression { callee, .. },
                     ..
                 } = &**x;
                 let Node {
@@ -5534,25 +5548,34 @@ impl<T: TypedExpression> PortedStatement<T> {
                     node: Identifier { name },
                     ..
                 } = &**identifier;
-                // TODO: actually parse these functions
-                match name.as_str() {
-                    "fegetexceptflag" if arguments.len() == 2 => return Some(()),
-                    "fesetexceptflag" if arguments.len() == 2 => return Some(()),
-                    "feraiseexcept" if arguments.len() == 1 => return Some(()),
-                    _ => (),
+                if let Some(Function::Unit { .. }) = functions.get(name) {
+                    match ExpressionUnit::parse(node, variables, functions)? {
+                        ExpressionUnit::FunctionCall { name, arguments } => {
+                            statements.push(PortedStatement::FunctionCall { name, arguments });
+                            Some(())
+                        }
+                        ExpressionUnit::Unit => None,
+                    }
+                } else {
+                    match AnyExpression::parse_call(x, variables, functions)? {
+                        AnyExpression::F16(ExpressionF16::FunctionCall { name, arguments })
+                        | AnyExpression::F32(ExpressionF32::FunctionCall { name, arguments })
+                        | AnyExpression::F64(ExpressionF64::FunctionCall { name, arguments })
+                        | AnyExpression::U16(ExpressionU16::FunctionCall { name, arguments })
+                        | AnyExpression::U32(ExpressionU32::FunctionCall { name, arguments })
+                        | AnyExpression::I32(ExpressionI32::FunctionCall { name, arguments })
+                        | AnyExpression::U64(ExpressionU64::FunctionCall { name, arguments })
+                        | AnyExpression::I64(ExpressionI64::FunctionCall { name, arguments })
+                        | AnyExpression::FloatingException(
+                            ExpressionFloatingException::FunctionCall { name, arguments },
+                        ) => {
+                            statements.push(PortedStatement::FunctionCall { name, arguments });
+                            Some(())
+                        }
+                        AnyExpression::I32(ExpressionI32::Constant(0)) => Some(()),
+                        _ => None,
+                    }
                 }
-                let function = functions.get(name)?;
-                let typed_arguments = AnyExpression::parse_function_call_parameters(
-                    function, arguments, variables, functions,
-                )?;
-                let Function::Unit { .. } = function else {
-                    return None;
-                };
-                statements.push(PortedStatement::FunctionCall {
-                    name: name.clone(),
-                    arguments: typed_arguments,
-                });
-                Some(())
             }
             _ => None,
         }
@@ -6626,6 +6649,10 @@ impl AnyExpression {
             ..
         } = node;
 
+        if name == "INT64_MIN" && !variables.contains_key("INT64_MIN") {
+            return Some(Self::I64(ExpressionI64::Constant(i64::MIN)));
+        }
+
         match variables.get(name)? {
             Type::F16 => Some(Self::F16(ExpressionF16::Identifier(String::from(name)))),
             Type::F32 => Some(Self::F32(ExpressionF32::Identifier(String::from(name)))),
@@ -6720,6 +6747,11 @@ impl AnyExpression {
             (Self::U64(then), Self::F64(r#else)) => Some(Self::F64(ExpressionF64::Conditional {
                 condition: Box::new(condition),
                 then: Box::new(ExpressionF64::U64AsF64(Box::new(then))),
+                r#else: Box::new(r#else),
+            })),
+            (Self::I64(then), Self::F64(r#else)) => Some(Self::F64(ExpressionF64::Conditional {
+                condition: Box::new(condition),
+                then: Box::new(ExpressionF64::I64AsF64(Box::new(then))),
                 r#else: Box::new(r#else),
             })),
             (Self::F64(then), Self::F64(r#else)) => Some(Self::F64(ExpressionF64::Conditional {
@@ -8034,6 +8066,11 @@ impl AnyExpression {
             }
             "__builtin_nanf" => Self::parse_nan_f32(arguments),
             "__builtin_ldexp" => Self::parse_load_exponent_f64(arguments, variables, functions),
+            "fetestexcept" => Self::parse_fetestexcept(arguments, variables, functions),
+            "feclearexcept" => Self::parse_feclearexcept(arguments, variables, functions),
+            "fegetexceptflag" => Self::parse_fegetexceptflag(arguments, variables, functions),
+            "fesetexceptflag" => Self::parse_fesetexceptflag(arguments, variables, functions),
+            "feraiseexcept" => Self::parse_feraiseexcept(arguments, variables, functions),
             _ => None,
         }
     }
@@ -8441,6 +8478,66 @@ impl AnyExpression {
             x: Box::new(x),
             exp: Box::new(exp),
         }))
+    }
+
+    fn parse_fetestexcept(
+        args: &[Node<Expression>],
+        _variables: &VecMap<String, Type>,
+        _functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [_x] = args else {
+            return None;
+        };
+        // TODO: actually parse the argument
+        Some(Self::I32(ExpressionI32::Constant(0)))
+    }
+
+    fn parse_feclearexcept(
+        args: &[Node<Expression>],
+        _variables: &VecMap<String, Type>,
+        _functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [_x] = args else {
+            return None;
+        };
+        // TODO: actually parse the argument
+        Some(Self::I32(ExpressionI32::Constant(0)))
+    }
+
+    fn parse_fegetexceptflag(
+        args: &[Node<Expression>],
+        _variables: &VecMap<String, Type>,
+        _functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [_x, _y] = args else {
+            return None;
+        };
+        // TODO: actually parse the argument
+        Some(Self::I32(ExpressionI32::Constant(0)))
+    }
+
+    fn parse_fesetexceptflag(
+        args: &[Node<Expression>],
+        _variables: &VecMap<String, Type>,
+        _functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [_x, _y] = args else {
+            return None;
+        };
+        // TODO: actually parse the argument
+        Some(Self::I32(ExpressionI32::Constant(0)))
+    }
+
+    fn parse_feraiseexcept(
+        args: &[Node<Expression>],
+        _variables: &VecMap<String, Type>,
+        _functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [_x] = args else {
+            return None;
+        };
+        // TODO: actually parse the argument
+        Some(Self::I32(ExpressionI32::Constant(0)))
     }
 
     fn parse_cast(
@@ -10175,6 +10272,10 @@ impl GreaterOrEqual {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             }),
+            (AnyExpression::U64(lhs), AnyExpression::I64(rhs)) => Some(Self::U64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::I64AsU64(Box::new(rhs))),
+            }),
             (AnyExpression::I64(lhs), AnyExpression::I32(rhs)) => Some(Self::I64 {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionI64::I64FromI32(Box::new(rhs))),
@@ -10254,6 +10355,10 @@ impl Less {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             }),
+            (AnyExpression::F64(lhs), AnyExpression::I32(rhs)) => Some(Self::F64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionF64::F64FromI32(Box::new(rhs))),
+            }),
             (AnyExpression::U16(lhs), AnyExpression::U16(rhs)) => Some(Self::U16 {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
@@ -10301,6 +10406,10 @@ impl Less {
             (AnyExpression::U64(lhs), AnyExpression::I64(rhs)) => Some(Self::U64 {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I64AsU64(Box::new(rhs))),
+            }),
+            (AnyExpression::I32(lhs), AnyExpression::I64(rhs)) => Some(Self::I64 {
+                left: Box::new(ExpressionI64::I64FromI32(Box::new(lhs))),
+                right: Box::new(rhs),
             }),
             (AnyExpression::I64(lhs), AnyExpression::I32(rhs)) => Some(Self::I64 {
                 left: Box::new(lhs),

@@ -8,7 +8,7 @@
 // FIXME: some renames would clash with existing variables
 #![allow(non_snake_case)]
 // FIXME: clippy fails to otherwise apply other fixes
-#![allow(unused_variables, unused_assignments)]
+#![allow(dead_code, unused_variables, unused_assignments)]
 // FIXME: clippy fails to otherwise apply other fixes
 #![allow(clippy::needless_return)]
 
