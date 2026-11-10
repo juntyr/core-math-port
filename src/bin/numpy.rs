@@ -338,7 +338,7 @@ fn port_f64(commit: &str) {
             "exp2", // ^^^
             // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
             "expm1",   // ^^^
-            "hypot",   // (next-7) do while loop
+            "hypot",   // uint128 in numpy
             "lgamma",  // (NEXT-3) char type
             "log",     // include of local file
             "log10",   // include of local file
@@ -3792,6 +3792,13 @@ impl NumpyPort {
                 writer.write_char('(')?;
                 Self::write_expression_bool(lhs, writer)?;
                 writer.write_str(") or (")?;
+                Self::write_expression_bool(rhs, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LogicalXor { lhs, rhs } => {
+                writer.write_char('(')?;
+                Self::write_expression_bool(lhs, writer)?;
+                writer.write_str(") ^ (")?;
                 Self::write_expression_bool(rhs, writer)?;
                 writer.write_char(')')
             }

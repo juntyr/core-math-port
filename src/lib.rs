@@ -6,15 +6,16 @@ use lang_c::{
     ast::{
         ArrayDeclarator, ArraySize, Attribute, BinaryOperator, BinaryOperatorExpression, BlockItem,
         CallExpression, CastExpression, ConditionalExpression, Constant, Declaration,
-        DeclarationSpecifier, Declarator, DeclaratorKind, DerivedDeclarator, Designator, Ellipsis,
-        Expression, Extension, ExternalDeclaration, Float, FloatBase, FloatFormat, FloatSuffix,
-        ForInitializer, ForStatement, FunctionDeclarator, FunctionDefinition, FunctionSpecifier,
-        Identifier, IfStatement, InitDeclarator, Initializer, InitializerListItem, Integer,
-        IntegerBase, IntegerSize, IntegerSuffix, Label, LabeledStatement, MemberExpression,
-        MemberOperator, ParameterDeclaration, SizeOfVal, SpecifierQualifier, Statement,
-        StorageClassSpecifier, StructDeclaration, StructDeclarator, StructField, StructKind,
-        StructType, SwitchStatement, TS18661FloatFormat, TS18661FloatType, TypeName, TypeQualifier,
-        TypeSpecifier, UnaryOperator, UnaryOperatorExpression, WhileStatement,
+        DeclarationSpecifier, Declarator, DeclaratorKind, DerivedDeclarator, Designator,
+        DoWhileStatement, Ellipsis, Expression, Extension, ExternalDeclaration, Float, FloatBase,
+        FloatFormat, FloatSuffix, ForInitializer, ForStatement, FunctionDeclarator,
+        FunctionDefinition, FunctionSpecifier, Identifier, IfStatement, InitDeclarator,
+        Initializer, InitializerListItem, Integer, IntegerBase, IntegerSize, IntegerSuffix, Label,
+        LabeledStatement, MemberExpression, MemberOperator, ParameterDeclaration, SizeOfVal,
+        SpecifierQualifier, Statement, StorageClassSpecifier, StructDeclaration, StructDeclarator,
+        StructField, StructKind, StructType, SwitchStatement, TS18661FloatFormat, TS18661FloatType,
+        TypeName, TypeQualifier, TypeSpecifier, UnaryOperator, UnaryOperatorExpression,
+        WhileStatement,
     },
     driver::{Config, SyntaxError, parse_preprocessed},
     span::Node,
@@ -4528,6 +4529,7 @@ impl<T: TypedExpression> PortedStatement<T> {
             }
             Statement::For(x) => Self::parse_for_loop(x, variables, statements, functions),
             Statement::While(x) => Self::parse_while_loop(x, variables, statements, functions),
+            Statement::DoWhile(x) => Self::parse_do_while_loop(x, variables, statements, functions),
             Statement::Switch(x) => Self::parse_switch(x, variables, statements, functions),
             Statement::Break => {
                 statements.push(Self::Break);
@@ -5853,6 +5855,38 @@ impl<T: TypedExpression> PortedStatement<T> {
 
         Some(())
     }
+
+    fn parse_do_while_loop(
+        node: &Node<DoWhileStatement>,
+        variables: &VecMap<String, Type>,
+        statements: &mut Vec<Self>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<()> {
+        let Node {
+            node:
+                DoWhileStatement {
+                    statement,
+                    expression,
+                },
+            ..
+        } = node;
+
+        let mut body = Self::parse_statement_as_scope(statement, variables, functions)?;
+
+        let condition = ExpressionBool::parse(expression, variables, functions)?.constant_fold();
+        body.push(PortedStatement::If {
+            condition: Box::new(ExpressionBool::Not(Box::new(condition))),
+            then: vec![PortedStatement::Break],
+            r#else: None,
+        });
+
+        statements.push(PortedStatement::Loop {
+            condition: Box::new(ExpressionBool::Constant(true)),
+            body,
+        });
+
+        Some(())
+    }
 }
 
 pub enum VariableDeclaration {
@@ -6924,6 +6958,10 @@ impl AnyExpression {
         let rhs = Self::parse(rhs, variables, functions)?;
 
         match (lhs, rhs) {
+            (Self::Bool(lhs), Self::Bool(rhs)) => Some(Self::Bool(ExpressionBool::LogicalXor {
+                lhs: Box::new(lhs),
+                rhs: Box::new(rhs),
+            })),
             (Self::Bool(lhs), Self::I32(rhs)) => Some(Self::I32(ExpressionI32::BinaryXor {
                 left: Box::new(ExpressionI32::I32FromBool(Box::new(lhs))),
                 right: Box::new(rhs),
@@ -6978,6 +7016,10 @@ impl AnyExpression {
         let rhs = Self::parse(rhs, variables, functions)?;
 
         match (lhs, rhs) {
+            (Self::Bool(lhs), Self::Bool(rhs)) => Some(Self::I32(ExpressionI32::ShiftLeft {
+                left: Box::new(ExpressionI32::I32FromBool(Box::new(lhs))),
+                right: Box::new(ExpressionI32::I32FromBool(Box::new(rhs))),
+            })),
             (Self::U16(lhs), Self::U16(rhs)) => Some(Self::U16(ExpressionU16::ShiftLeft {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
@@ -7414,6 +7456,10 @@ impl AnyExpression {
                 left: Box::new(ExpressionF64::F64FromI32(Box::new(lhs))),
                 right: Box::new(rhs),
             })),
+            (Self::I32(lhs), Self::Bool(rhs)) => Some(Self::I32(ExpressionI32::Subtract {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionI32::I32FromBool(Box::new(rhs))),
+            })),
             (Self::I32(lhs), Self::I32(rhs)) => Some(Self::I32(ExpressionI32::Subtract {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
@@ -7445,6 +7491,10 @@ impl AnyExpression {
             (Self::U64(lhs), Self::I64(rhs)) => Some(Self::U64(ExpressionU64::Subtract {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I64AsU64(Box::new(rhs))),
+            })),
+            (Self::I64(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::Subtract {
+                left: Box::new(ExpressionU64::I64AsU64(Box::new(lhs))),
+                right: Box::new(rhs),
             })),
             (Self::I64(lhs), Self::I32(rhs)) => Some(Self::I64(ExpressionI64::Subtract {
                 left: Box::new(lhs),
@@ -7495,6 +7545,10 @@ impl AnyExpression {
             (Self::U32(lhs), Self::I32(rhs)) => Some(Self::U32(ExpressionU32::Add {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU32::I32AsU32(Box::new(rhs))),
+            })),
+            (Self::I32(lhs), Self::Bool(rhs)) => Some(Self::I32(ExpressionI32::Add {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionI32::I32FromBool(Box::new(rhs))),
             })),
             (Self::I32(lhs), Self::U32(rhs)) => Some(Self::U32(ExpressionU32::Add {
                 left: Box::new(ExpressionU32::I32AsU32(Box::new(lhs))),
@@ -9440,6 +9494,7 @@ pub enum ExpressionBool {
     NotEqual(NotEqual),
     LogicalAnd { lhs: Box<Self>, rhs: Box<Self> },
     LogicalOr { lhs: Box<Self>, rhs: Box<Self> },
+    LogicalXor { lhs: Box<Self>, rhs: Box<Self> },
     Likely(Box<Self>),
     Unlikely(Box<Self>),
 }
@@ -9989,6 +10044,13 @@ impl TypedExpression for ExpressionBool {
                     rhs: Box::new(rhs),
                 },
             },
+            Self::LogicalXor { lhs, rhs } => match (lhs.constant_fold(), rhs.constant_fold()) {
+                (Self::Constant(lhs), Self::Constant(rhs)) => Self::Constant(lhs ^ rhs),
+                (lhs, rhs) => Self::LogicalXor {
+                    lhs: Box::new(lhs),
+                    rhs: Box::new(rhs),
+                },
+            },
             Self::Likely(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(value),
                 expr => Self::Likely(Box::new(expr)),
@@ -10513,6 +10575,10 @@ impl LessOrEqual {
             (AnyExpression::U64(lhs), AnyExpression::I32(rhs)) => Some(Self::U64 {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I32AsU64(Box::new(rhs))),
+            }),
+            (AnyExpression::U64(lhs), AnyExpression::I64(rhs)) => Some(Self::U64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::I64AsU64(Box::new(rhs))),
             }),
             (AnyExpression::I64(lhs), AnyExpression::I64(rhs)) => Some(Self::I64 {
                 left: Box::new(lhs),

@@ -286,7 +286,6 @@ fn port_f64(commit: &str) {
             "exp2m1", // E0503: cannot use `h` because it was mutably borrowed
             // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
             "expm1",   // ^^^
-            "hypot",   // (next-7) do while loop
             "lgamma",  // (NEXT-3) char type
             "log",     // include of local file
             "log10",   // include of local file

@@ -10,6 +10,8 @@ mod cosh;
 pub use cosh::cr_cosh;
 mod exp;
 pub use exp::cr_exp;
+mod hypot;
+pub use hypot::cr_hypot;
 mod sinh;
 pub use sinh::cr_sinh;
 mod tanh;

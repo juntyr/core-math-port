@@ -6,6 +6,7 @@ mod acos;
 mod asin;
 mod cosh;
 mod exp;
+mod hypot;
 mod sinh;
 mod tanh;
 mod tanpi;
@@ -19,6 +20,8 @@ pub mod f64 {
     use super::cosh::cr_cosh;
     #[pymodule_export]
     use super::exp::cr_exp;
+    #[pymodule_export]
+    use super::hypot::cr_hypot;
     #[pymodule_export]
     use super::sinh::cr_sinh;
     #[pymodule_export]
