@@ -4,7 +4,11 @@
 
 mod acos;
 mod asin;
+mod cosh;
 mod exp;
+mod sinh;
+mod tanh;
+mod tanpi;
 #[numpy::pyo3::pymodule(crate = "numpy::pyo3")]
 pub mod f64 {
     #[pymodule_export]
@@ -12,5 +16,13 @@ pub mod f64 {
     #[pymodule_export]
     use super::asin::cr_asin;
     #[pymodule_export]
+    use super::cosh::cr_cosh;
+    #[pymodule_export]
     use super::exp::cr_exp;
+    #[pymodule_export]
+    use super::sinh::cr_sinh;
+    #[pymodule_export]
+    use super::tanh::cr_tanh;
+    #[pymodule_export]
+    use super::tanpi::cr_tanpi;
 }

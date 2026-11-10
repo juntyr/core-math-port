@@ -6,16 +6,26 @@ __all__ = [
     "cr_acos",
     "cr_asin",
     "cr_atan",
+    "cr_atanpi",
+    "cr_cosh",
     "cr_erf",
     "cr_exp",
     "cr_exp2m1",
     "cr_exp10m1",
+    "cr_sinh",
+    "cr_tanh",
+    "cr_tanpi",
 ]
 
 from .acos import cr_acos
 from .asin import cr_asin
 from .atan import cr_atan
+from .atanpi import cr_atanpi
+from .cosh import cr_cosh
 from .erf import cr_erf
 from .exp import cr_exp
 from .exp2m1 import cr_exp2m1
 from .exp10m1 import cr_exp10m1
+from .sinh import cr_sinh
+from .tanh import cr_tanh
+from .tanpi import cr_tanpi

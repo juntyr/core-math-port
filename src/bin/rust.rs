@@ -261,10 +261,10 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "cbrt",     // (NEXT-7) double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
+            "cbrt",     // (next-6) double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
             "compound", // (NEXT-1) while condition post increment expression, printf
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "expm1", // (NEXT-7) double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
+            "expm1", // (next-6) double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10", // (NEXT-2) union{float f; uint32_t u;} st[] = {...};
             "log10p1", // (NEXT-2) union{float f; uint32_t u;} st[] = {...};
@@ -380,13 +380,12 @@ fn port_f64(commit: &str) {
             "atan2",   // include of local file
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
-            "atanpi",  // for loop break
+            "atanpi",  // https://github.com/rust-lang/rust/issues/165675
             "cbrt",    // (NEXT-3) uint8_t type
             "cos",     // typedef union {...} dint64_t;
-            "cosh",    // (NEXT-4) while loop break
-            "cospi",   // (NEXT-5) function declaration before definition with pointers
+            "cospi",   // (next-4) function declaration before definition with pointers
             "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
-            "erfc",    // (NEXT-6) fetestexcept
+            "erfc",    // (next-5) fetestexcept
             // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
             "exp10",   // ^^^
             "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
@@ -395,7 +394,7 @@ fn port_f64(commit: &str) {
             "exp2m1", // E0503: cannot use `h` because it was mutably borrowed
             // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
             "expm1",   // ^^^
-            "hypot",   // (NEXT-8) do while loop
+            "hypot",   // (next-7) do while loop
             "lgamma",  // (NEXT-3) char type
             "log",     // include of local file
             "log10",   // include of local file
@@ -407,12 +406,9 @@ fn port_f64(commit: &str) {
             "rsqrt",   // (NEXT-3) uint8_t type
             "sin",     // typedef union {...} dint64_t;
             "sincos",  // typedef union {...} dint64_t;
-            "sinh",    // (NEXT-4) while loop break
-            "sinpi",   // (NEXT-5) function declaration before definition with pointers
+            "sinpi",   // (next-4) function declaration before definition with pointers
             "tan",     // typedef union {...} dint64_t;
-            "tanh",    // (NEXT-4) while loop break
-            "tanpi",   // (NEXT-4) while loop break
-            "tgamma",  // (NEXT-5) function declaration before definition with pointers
+            "tgamma",  // (next-4) function declaration before definition with pointers
         ]
         .contains(&name.as_str())
         {
@@ -1412,6 +1408,7 @@ impl RustPort {
                 }
                 writer.write_str(");")
             }
+            PortedStatement::Break => writer.write_str("break;"),
         }
     }
 
@@ -2392,6 +2389,11 @@ impl RustPort {
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_str(") as i32")
             }
+            ExpressionI32::BinaryNot(expr) => {
+                writer.write_str("!(")?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_char(')')
+            }
             ExpressionI32::BinaryAnd { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
@@ -3048,6 +3050,13 @@ impl RustPort {
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_u64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::I64 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Equals(Equals::F32 { left, right }) => {

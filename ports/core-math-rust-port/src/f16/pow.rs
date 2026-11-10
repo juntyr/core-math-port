@@ -125,7 +125,7 @@ fn get_flag() {
     let flag: () = ();
     return flag;
 }
-fn set_flag(_flag: ()) {}
+fn set_flag(flag: ()) {}
 fn fast_pow(x: f64, y: u64) -> f64 {
     let mut ret: f64 = 0.0_f64;
     ret = 1.0_f64;

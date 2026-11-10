@@ -3680,6 +3680,10 @@ impl TypedExpression for ExpressionI32 {
                 ExpressionF64::Constant(value) => Self::Constant(value as i32),
                 expr => Self::F64AsI32(Box::new(expr)),
             },
+            Self::BinaryNot(expr) => match expr.constant_fold() {
+                Self::Constant(value) => Self::Constant(!value),
+                expr => Self::BinaryNot(Box::new(expr)),
+            },
             Self::BinaryAnd { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left & right),
@@ -4465,6 +4469,7 @@ pub enum PortedStatement<T: TypedExpression> {
         name: String,
         arguments: Vec<AnyExpression>,
     },
+    Break,
 }
 
 impl<T: TypedExpression> PortedStatement<T> {
@@ -4510,6 +4515,10 @@ impl<T: TypedExpression> PortedStatement<T> {
             Statement::For(x) => Self::parse_for_loop(x, variables, statements, functions),
             Statement::While(x) => Self::parse_while_loop(x, variables, statements, functions),
             Statement::Switch(x) => Self::parse_switch(x, variables, statements, functions),
+            Statement::Break => {
+                statements.push(Self::Break);
+                Some(())
+            }
             _ => None,
         }
     }
@@ -5780,7 +5789,7 @@ impl<T: TypedExpression> PortedStatement<T> {
         let mut loop_variables = variables_scope.clone();
         Self::parse_statement(statement, &mut loop_variables, &mut loop_scope, functions)?;
 
-        // TODO: this only works as long as break and continue aren't supported
+        // TODO: this only works as long as continue isn't supported
         if let Some(step) = step {
             Self::parse_expression_statement(step, &loop_variables, &mut loop_scope, functions)?;
         }
@@ -7381,6 +7390,10 @@ impl AnyExpression {
                 left: Box::new(ExpressionU32::I32AsU32(Box::new(lhs))),
                 right: Box::new(rhs),
             })),
+            (Self::I32(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::Subtract {
+                left: Box::new(ExpressionU64::I32AsU64(Box::new(lhs))),
+                right: Box::new(rhs),
+            })),
             (Self::I32(lhs), Self::I64(rhs)) => Some(Self::I64(ExpressionI64::Subtract {
                 left: Box::new(ExpressionI64::I64FromI32(Box::new(lhs))),
                 right: Box::new(rhs),
@@ -7677,6 +7690,9 @@ impl AnyExpression {
         match expr {
             AnyExpression::U32(expr) => {
                 Some(AnyExpression::U32(ExpressionU32::BinaryNot(Box::new(expr))))
+            }
+            AnyExpression::I32(expr) => {
+                Some(AnyExpression::I32(ExpressionI32::BinaryNot(Box::new(expr))))
             }
             AnyExpression::U64(expr) => {
                 Some(AnyExpression::U64(ExpressionU64::BinaryNot(Box::new(expr))))
@@ -8678,6 +8694,7 @@ pub enum ExpressionI32 {
     I32FromU16(Box<ExpressionU16>),
     F32AsI32(Box<ExpressionF32>),
     F64AsI32(Box<ExpressionF64>),
+    BinaryNot(Box<Self>),
     BinaryAnd {
         left: Box<Self>,
         right: Box<Self>,
@@ -9684,6 +9701,17 @@ impl TypedExpression for ExpressionBool {
                     }),
                 }
             }
+            Self::LessOrEqual(LessOrEqual::I64 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionI64::Constant(left), ExpressionI64::Constant(right)) => {
+                        Self::Constant(left <= right)
+                    }
+                    (left, right) => Self::LessOrEqual(LessOrEqual::I64 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
             Self::Equals(Equals::F32 { left, right }) => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (ExpressionF32::Constant(left), ExpressionF32::Constant(right)) => {
@@ -10312,6 +10340,10 @@ pub enum LessOrEqual {
         left: Box<ExpressionU64>,
         right: Box<ExpressionU64>,
     },
+    I64 {
+        left: Box<ExpressionI64>,
+        right: Box<ExpressionI64>,
+    },
 }
 
 impl LessOrEqual {
@@ -10372,6 +10404,14 @@ impl LessOrEqual {
             (AnyExpression::U64(lhs), AnyExpression::I32(rhs)) => Some(Self::U64 {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I32AsU64(Box::new(rhs))),
+            }),
+            (AnyExpression::I64(lhs), AnyExpression::I64(rhs)) => Some(Self::I64 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
+            (AnyExpression::I64(lhs), AnyExpression::I32(rhs)) => Some(Self::I64 {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionI64::I64FromI32(Box::new(rhs))),
             }),
             _ => None,
         }
