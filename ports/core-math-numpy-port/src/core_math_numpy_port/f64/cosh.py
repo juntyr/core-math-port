@@ -1,5 +1,5 @@
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/660067dfd3e751c8f07acc31c899ff410aa7206e/src/binary64/cosh/cosh.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/6329007335102e37aba29b5b2ccfbe7b28f7379c/src/binary64/cosh/cosh.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT

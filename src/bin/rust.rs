@@ -89,7 +89,10 @@ fn port_f16(commit: &str) {
         ]
         .contains(&name.as_str())
         {
+            println!("| f16 | {name} | ❌ |");
             continue 'skip;
+        } else {
+            println!("| f16 | {name} | ✅ |");
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
@@ -282,7 +285,10 @@ fn port_f32(commit: &str) {
         ]
         .contains(&name.as_str())
         {
+            println!("| f32 | {name} | ❌ |");
             continue 'skip;
+        } else {
+            println!("| f32 | {name} | ✅ |");
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
@@ -411,7 +417,10 @@ fn port_f64(commit: &str) {
         ]
         .contains(&name.as_str())
         {
+            println!("| f64 | {name} | ❌ |");
             continue 'skip;
+        } else {
+            println!("| f64 | {name} | ✅ |");
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
