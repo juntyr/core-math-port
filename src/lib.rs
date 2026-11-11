@@ -2718,6 +2718,8 @@ pub trait TypedExpression: Sized {
     }
 
     fn constant_fold(self) -> Self;
+
+    fn map(self, mapper: &mut impl Mapper) -> Self;
 }
 
 impl TypedExpression for ExpressionUnit {
@@ -2784,6 +2786,10 @@ impl TypedExpression for ExpressionUnit {
                     .collect(),
             },
         }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_unit(self)
     }
 }
 
@@ -2907,6 +2913,10 @@ impl TypedExpression for ExpressionF16 {
                     .collect(),
             },
         }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_f16(self)
     }
 }
 
@@ -3107,6 +3117,10 @@ impl TypedExpression for ExpressionF32 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_f32(self)
+    }
 }
 
 impl TypedExpression for ExpressionF64 {
@@ -3298,6 +3312,10 @@ impl TypedExpression for ExpressionF64 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_f64(self)
+    }
 }
 
 impl TypedExpression for ExpressionU16 {
@@ -3415,6 +3433,10 @@ impl TypedExpression for ExpressionU16 {
                     .collect(),
             },
         }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_u16(self)
     }
 }
 
@@ -3624,6 +3646,10 @@ impl TypedExpression for ExpressionU32 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_u32(self)
+    }
 }
 
 impl TypedExpression for ExpressionI32 {
@@ -3821,6 +3847,10 @@ impl TypedExpression for ExpressionI32 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_i32(self)
+    }
 }
 
 impl TypedExpression for ExpressionU64 {
@@ -3984,6 +4014,10 @@ impl TypedExpression for ExpressionU64 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_u64(self)
+    }
 }
 
 impl TypedExpression for ExpressionI64 {
@@ -4135,6 +4169,10 @@ impl TypedExpression for ExpressionI64 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_i64(self)
+    }
 }
 
 impl TypedExpression for ExpressionU128 {
@@ -4209,6 +4247,10 @@ impl TypedExpression for ExpressionU128 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_u128(self)
+    }
 }
 
 impl TypedExpression for ExpressionTableF16 {
@@ -4254,6 +4296,10 @@ impl TypedExpression for ExpressionTableF16 {
                 },
             },
         }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_table_f16(self)
     }
 }
 
@@ -4301,6 +4347,10 @@ impl TypedExpression for ExpressionTableF32 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_table_f32(self)
+    }
 }
 
 impl TypedExpression for ExpressionTableF64 {
@@ -4347,6 +4397,10 @@ impl TypedExpression for ExpressionTableF64 {
             }
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_table_f64(self)
+    }
 }
 
 impl TypedExpression for ExpressionTableU16 {
@@ -4374,6 +4428,10 @@ impl TypedExpression for ExpressionTableU16 {
                 },
             },
         }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_table_u16(self)
     }
 }
 
@@ -4403,6 +4461,10 @@ impl TypedExpression for ExpressionTableU32 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_table_u32(self)
+    }
 }
 
 impl TypedExpression for ExpressionTableI32 {
@@ -4431,6 +4493,10 @@ impl TypedExpression for ExpressionTableI32 {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_table_i32(self)
+    }
 }
 
 impl TypedExpression for ExpressionTableU64 {
@@ -4458,6 +4524,10 @@ impl TypedExpression for ExpressionTableU64 {
                 },
             },
         }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_table_u64(self)
     }
 }
 
@@ -10061,6 +10131,10 @@ impl TypedExpression for ExpressionBool {
             },
         }
     }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_bool(self)
+    }
 }
 
 pub enum ExpressionFloatingException {
@@ -10110,6 +10184,10 @@ impl TypedExpression for ExpressionFloatingException {
                     .collect(),
             },
         }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_floating_exception(self)
     }
 }
 
@@ -12093,5 +12171,609 @@ impl VariableDeclaration {
         }
 
         Some(())
+    }
+}
+
+pub trait Mapper: Sized {
+    fn map_port(&mut self, port: Port) -> Port {
+        let Port {
+            constants,
+            functions,
+        } = port;
+
+        Port {
+            constants: self.map_constants(constants),
+            functions: self.map_functions(functions),
+        }
+    }
+
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect()
+    }
+
+    fn map_constant_expression(&mut self, constant: ConstantExpression) -> ConstantExpression {
+        constant
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_function(&mut self, name: &str, function: Function) -> Function {
+        match function {
+            Function::Unit {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_unit_function(name, parameters, statements);
+                Function::Unit {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::F16 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_f16_function(name, parameters, statements);
+                Function::F16 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::F32 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_f32_function(name, parameters, statements);
+                Function::F32 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::F64 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_f64_function(name, parameters, statements);
+                Function::F64 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::U16 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_u16_function(name, parameters, statements);
+                Function::U16 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::U32 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_u32_function(name, parameters, statements);
+                Function::U32 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::I32 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_i32_function(name, parameters, statements);
+                Function::I32 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::U64 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_u64_function(name, parameters, statements);
+                Function::U64 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::I64 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_i64_function(name, parameters, statements);
+                Function::I64 {
+                    parameters,
+                    statements,
+                }
+            }
+            Function::FloatingException {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) =
+                    self.map_floating_exception_function(name, parameters, statements);
+                Function::FloatingException {
+                    parameters,
+                    statements,
+                }
+            }
+        }
+    }
+
+    fn map_unit_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionUnit>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionUnit>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_f16_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionF16>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionF16>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_f32_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionF32>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionF32>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_f64_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionF64>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionF64>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_u16_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionU16>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionU16>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_u32_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionU32>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionU32>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_i32_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionI32>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionI32>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_u64_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionU64>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionU64>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_i64_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionI64>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionI64>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_floating_exception_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionFloatingException>>,
+    ) -> (
+        VecMap<String, Type>,
+        Vec<PortedStatement<ExpressionFloatingException>>,
+    ) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        let _name = name;
+        (
+            self.map_parameters(parameters),
+            self.map_scoped_statements(statements),
+        )
+    }
+
+    fn map_parameters(&mut self, parameters: VecMap<String, Type>) -> VecMap<String, Type> {
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (name, self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_type(&mut self, r#type: Type) -> Type {
+        r#type
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect()
+    }
+
+    fn map_statement<T: TypedExpression>(
+        &mut self,
+        statement: PortedStatement<T>,
+    ) -> PortedStatement<T> {
+        match statement {
+            PortedStatement::VariableDeclaration(declaration) => {
+                PortedStatement::VariableDeclaration(self.map_variable_declaration(declaration))
+            }
+            PortedStatement::VariableAssignment(assignment) => {
+                PortedStatement::VariableAssignment(self.map_variable_assignment(assignment))
+            }
+            PortedStatement::Scope(statements) => {
+                PortedStatement::Scope(self.map_scoped_statements(statements))
+            }
+            PortedStatement::If {
+                condition,
+                then,
+                r#else,
+            } => {
+                let (condition, then, r#else) = self.map_if_statement(*condition, then, r#else);
+                PortedStatement::If {
+                    condition: Box::new(condition),
+                    then,
+                    r#else,
+                }
+            }
+            PortedStatement::Return(expression) => {
+                let expression = self.map_return(*expression);
+                PortedStatement::Return(Box::new(expression))
+            }
+            PortedStatement::MatchI32 { expression, cases } => {
+                let (expression, cases) = self.map_match_i32(*expression, cases);
+                PortedStatement::MatchI32 {
+                    expression: Box::new(expression),
+                    cases,
+                }
+            }
+            PortedStatement::Loop { condition, body } => {
+                let (condition, body) = self.map_loop(*condition, body);
+                PortedStatement::Loop {
+                    condition: Box::new(condition),
+                    body,
+                }
+            }
+            PortedStatement::FunctionCall { name, arguments } => {
+                let (name, arguments) = self.map_any_function_call(name, arguments);
+                PortedStatement::FunctionCall { name, arguments }
+            }
+            PortedStatement::Break => {
+                self.map_break();
+                PortedStatement::Break
+            }
+        }
+    }
+
+    fn map_variable_declaration(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> VariableDeclaration {
+        declaration
+    }
+
+    fn map_variable_assignment(&mut self, assignment: VariableAssignment) -> VariableAssignment {
+        match assignment {
+            VariableAssignment::Normal { name, expr } => {
+                let (name, expr) = self.map_any_assignment(name, *expr);
+                VariableAssignment::Normal {
+                    name,
+                    expr: Box::new(expr),
+                }
+            }
+            VariableAssignment::Out { name, expr } => {
+                let (name, expr) = self.map_any_assignment(name, *expr);
+                VariableAssignment::Out {
+                    name,
+                    expr: Box::new(expr),
+                }
+            }
+        }
+    }
+
+    fn map_any_assignment(
+        &mut self,
+        name: String,
+        expression: AnyExpression,
+    ) -> (String, AnyExpression) {
+        (name, self.map_any_expression(expression))
+    }
+
+    #[expect(clippy::type_complexity)]
+    fn map_if_statement<T: TypedExpression>(
+        &mut self,
+        condition: ExpressionBool,
+        then: Vec<PortedStatement<T>>,
+        r#else: Option<Vec<PortedStatement<T>>>,
+    ) -> (
+        ExpressionBool,
+        Vec<PortedStatement<T>>,
+        Option<Vec<PortedStatement<T>>>,
+    ) {
+        (
+            self.map_expression_bool(condition),
+            self.map_scoped_statements(then),
+            r#else.map(|r#else| self.map_scoped_statements(r#else)),
+        )
+    }
+
+    fn map_return<T: TypedExpression>(&mut self, expression: T) -> T {
+        expression.map(self)
+    }
+
+    fn map_match_i32<T: TypedExpression>(
+        &mut self,
+        expression: ExpressionI32,
+        cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
+    ) -> (ExpressionI32, VecMap<Option<i32>, Vec<PortedStatement<T>>>) {
+        (
+            self.map_expression_i32(expression),
+            cases
+                .into_iter()
+                .map(|(case, statements)| (case, self.map_scoped_statements(statements)))
+                .collect(),
+        )
+    }
+
+    fn map_loop<T: TypedExpression>(
+        &mut self,
+        condition: ExpressionBool,
+        body: Vec<PortedStatement<T>>,
+    ) -> (ExpressionBool, Vec<PortedStatement<T>>) {
+        (
+            self.map_expression_bool(condition),
+            self.map_scoped_statements(body),
+        )
+    }
+
+    fn map_any_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> (String, Vec<AnyExpression>) {
+        (
+            name,
+            arguments
+                .into_iter()
+                .map(|argument| self.map_any_expression(argument))
+                .collect(),
+        )
+    }
+
+    fn map_break(&mut self) {}
+
+    fn map_any_expression(&mut self, expression: AnyExpression) -> AnyExpression {
+        match expression {
+            AnyExpression::Bool(expression) => {
+                AnyExpression::Bool(self.map_expression_bool(expression))
+            }
+            AnyExpression::F16(expression) => {
+                AnyExpression::F16(self.map_expression_f16(expression))
+            }
+            AnyExpression::F32(expression) => {
+                AnyExpression::F32(self.map_expression_f32(expression))
+            }
+            AnyExpression::F64(expression) => {
+                AnyExpression::F64(self.map_expression_f64(expression))
+            }
+            AnyExpression::U16(expression) => {
+                AnyExpression::U16(self.map_expression_u16(expression))
+            }
+            AnyExpression::U32(expression) => {
+                AnyExpression::U32(self.map_expression_u32(expression))
+            }
+            AnyExpression::I32(expression) => {
+                AnyExpression::I32(self.map_expression_i32(expression))
+            }
+            AnyExpression::U64(expression) => {
+                AnyExpression::U64(self.map_expression_u64(expression))
+            }
+            AnyExpression::I64(expression) => {
+                AnyExpression::I64(self.map_expression_i64(expression))
+            }
+            AnyExpression::U128(expression) => {
+                AnyExpression::U128(self.map_expression_u128(expression))
+            }
+            AnyExpression::TableF16(expression) => {
+                AnyExpression::TableF16(self.map_expression_table_f16(expression))
+            }
+            AnyExpression::TableF32(expression) => {
+                AnyExpression::TableF32(self.map_expression_table_f32(expression))
+            }
+            AnyExpression::TableF64(expression) => {
+                AnyExpression::TableF64(self.map_expression_table_f64(expression))
+            }
+            AnyExpression::TableU16(expression) => {
+                AnyExpression::TableU16(self.map_expression_table_u16(expression))
+            }
+            AnyExpression::TableU32(expression) => {
+                AnyExpression::TableU32(self.map_expression_table_u32(expression))
+            }
+            AnyExpression::TableI32(expression) => {
+                AnyExpression::TableI32(self.map_expression_table_i32(expression))
+            }
+            AnyExpression::TableU64(expression) => {
+                AnyExpression::TableU64(self.map_expression_table_u64(expression))
+            }
+            AnyExpression::FloatingException(expression) => {
+                AnyExpression::FloatingException(self.map_expression_floating_exception(expression))
+            }
+        }
+    }
+
+    fn map_expression_unit(&mut self, expression: ExpressionUnit) -> ExpressionUnit {
+        expression // TODO
+    }
+
+    fn map_expression_bool(&mut self, expression: ExpressionBool) -> ExpressionBool {
+        expression // TODO
+    }
+
+    fn map_expression_f16(&mut self, expression: ExpressionF16) -> ExpressionF16 {
+        expression // TODO
+    }
+
+    fn map_expression_f32(&mut self, expression: ExpressionF32) -> ExpressionF32 {
+        expression // TODO
+    }
+
+    fn map_expression_f64(&mut self, expression: ExpressionF64) -> ExpressionF64 {
+        expression // TODO
+    }
+
+    fn map_expression_u16(&mut self, expression: ExpressionU16) -> ExpressionU16 {
+        expression // TODO
+    }
+
+    fn map_expression_u32(&mut self, expression: ExpressionU32) -> ExpressionU32 {
+        expression // TODO
+    }
+
+    fn map_expression_i32(&mut self, expression: ExpressionI32) -> ExpressionI32 {
+        expression // TODO
+    }
+
+    fn map_expression_u64(&mut self, expression: ExpressionU64) -> ExpressionU64 {
+        expression // TODO
+    }
+
+    fn map_expression_i64(&mut self, expression: ExpressionI64) -> ExpressionI64 {
+        expression // TODO
+    }
+
+    fn map_expression_u128(&mut self, expression: ExpressionU128) -> ExpressionU128 {
+        expression // TODO
+    }
+
+    fn map_expression_table_u16(&mut self, expression: ExpressionTableU16) -> ExpressionTableU16 {
+        expression // TODO
+    }
+
+    fn map_expression_table_u32(&mut self, expression: ExpressionTableU32) -> ExpressionTableU32 {
+        expression // TODO
+    }
+
+    fn map_expression_table_i32(&mut self, expression: ExpressionTableI32) -> ExpressionTableI32 {
+        expression // TODO
+    }
+
+    fn map_expression_table_u64(&mut self, expression: ExpressionTableU64) -> ExpressionTableU64 {
+        expression // TODO
+    }
+
+    fn map_expression_table_f16(&mut self, expression: ExpressionTableF16) -> ExpressionTableF16 {
+        expression // TODO
+    }
+
+    fn map_expression_table_f32(&mut self, expression: ExpressionTableF32) -> ExpressionTableF32 {
+        expression // TODO
+    }
+
+    fn map_expression_table_f64(&mut self, expression: ExpressionTableF64) -> ExpressionTableF64 {
+        expression // TODO
+    }
+
+    fn map_expression_floating_exception(
+        &mut self,
+        expression: ExpressionFloatingException,
+    ) -> ExpressionFloatingException {
+        expression // TODO
+    }
+}
+
+pub struct ReorderFunctionsBorrows {
+    functions: VecMap<String, VecMap<String, Type>>,
+}
+
+impl Mapper for ReorderFunctionsBorrows {
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.functions
+            .insert(String::from(name), parameters.clone());
+        (
+            self.map_parameters(parameters),
+            self.map_scoped_statements(statements),
+        )
+    }
+
+    fn map_parameters(&mut self, mut parameters: VecMap<String, Type>) -> VecMap<String, Type> {
+        parameters.sort_by(|(_name1, ty1), (_name2, ty2)| match (ty1, ty2) {
+            (Type::Out(_), Type::Out(_)) => std::cmp::Ordering::Equal,
+            (Type::Out(_), _) => std::cmp::Ordering::Greater,
+            (_, Type::Out(_)) => std::cmp::Ordering::Less,
+            (_, _) => std::cmp::Ordering::Equal,
+        });
+
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (name, self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_any_function_call(
+        &mut self,
+        name: String,
+        _arguments: Vec<AnyExpression>,
+    ) -> (String, Vec<AnyExpression>) {
+        let _parameters = self.functions[name.as_str()].as_slice();
+        todo!()
     }
 }
