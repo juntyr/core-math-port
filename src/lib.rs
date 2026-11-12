@@ -12418,12 +12418,17 @@ pub trait Mapper: Sized {
     ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
         let _name = name;
         (
-            self.map_parameters(parameters),
+            self.map_parameters(name, parameters),
             self.map_scoped_statements(statements),
         )
     }
 
-    fn map_parameters(&mut self, parameters: VecMap<String, Type>) -> VecMap<String, Type> {
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _name = name;
         parameters
             .into_iter()
             .map(|(name, r#type)| (name, self.map_type(r#type)))
@@ -12450,77 +12455,54 @@ pub trait Mapper: Sized {
     ) -> PortedStatement<T> {
         match statement {
             PortedStatement::VariableDeclaration(declaration) => {
-                PortedStatement::VariableDeclaration(self.map_variable_declaration(declaration))
+                self.map_variable_declaration(declaration)
             }
             PortedStatement::VariableAssignment(assignment) => {
-                PortedStatement::VariableAssignment(self.map_variable_assignment(assignment))
+                self.map_variable_assignment(assignment)
             }
-            PortedStatement::Scope(statements) => {
-                PortedStatement::Scope(self.map_scoped_statements(statements))
-            }
+            PortedStatement::Scope(statements) => self.map_scope(statements),
             PortedStatement::If {
                 condition,
                 then,
                 r#else,
-            } => {
-                let (condition, then, r#else) = self.map_if_statement(*condition, then, r#else);
-                PortedStatement::If {
-                    condition: Box::new(condition),
-                    then,
-                    r#else,
-                }
-            }
-            PortedStatement::Return(expression) => {
-                let expression = self.map_return(*expression);
-                PortedStatement::Return(Box::new(expression))
-            }
+            } => self.map_if_statement(*condition, then, r#else),
+            PortedStatement::Return(expression) => self.map_return(*expression),
             PortedStatement::MatchI32 { expression, cases } => {
-                let (expression, cases) = self.map_match_i32(*expression, cases);
-                PortedStatement::MatchI32 {
-                    expression: Box::new(expression),
-                    cases,
-                }
+                self.map_match_i32(*expression, cases)
             }
-            PortedStatement::Loop { condition, body } => {
-                let (condition, body) = self.map_loop(*condition, body);
-                PortedStatement::Loop {
-                    condition: Box::new(condition),
-                    body,
-                }
-            }
+            PortedStatement::Loop { condition, body } => self.map_loop(*condition, body),
             PortedStatement::FunctionCall { name, arguments } => {
-                let (name, arguments) = self.map_any_function_call(name, arguments);
-                PortedStatement::FunctionCall { name, arguments }
+                self.map_function_call_statement(name, arguments)
             }
-            PortedStatement::Break => {
-                self.map_break();
-                PortedStatement::Break
-            }
+            PortedStatement::Break => self.map_break(),
         }
     }
 
-    fn map_variable_declaration(
+    fn map_variable_declaration<T: TypedExpression>(
         &mut self,
         declaration: VariableDeclaration,
-    ) -> VariableDeclaration {
-        declaration
+    ) -> PortedStatement<T> {
+        PortedStatement::VariableDeclaration(declaration)
     }
 
-    fn map_variable_assignment(&mut self, assignment: VariableAssignment) -> VariableAssignment {
+    fn map_variable_assignment<T: TypedExpression>(
+        &mut self,
+        assignment: VariableAssignment,
+    ) -> PortedStatement<T> {
         match assignment {
             VariableAssignment::Normal { name, expr } => {
                 let (name, expr) = self.map_any_assignment(name, *expr);
-                VariableAssignment::Normal {
+                PortedStatement::VariableAssignment(VariableAssignment::Normal {
                     name,
                     expr: Box::new(expr),
-                }
+                })
             }
             VariableAssignment::Out { name, expr } => {
                 let (name, expr) = self.map_any_assignment(name, *expr);
-                VariableAssignment::Out {
+                PortedStatement::VariableAssignment(VariableAssignment::Out {
                     name,
                     expr: Box::new(expr),
-                }
+                })
             }
         }
     }
@@ -12533,51 +12515,62 @@ pub trait Mapper: Sized {
         (name, self.map_any_expression(expression))
     }
 
-    #[expect(clippy::type_complexity)]
+    fn map_scope<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> PortedStatement<T> {
+        PortedStatement::Scope(self.map_scoped_statements(statements))
+    }
+
     fn map_if_statement<T: TypedExpression>(
         &mut self,
         condition: ExpressionBool,
         then: Vec<PortedStatement<T>>,
         r#else: Option<Vec<PortedStatement<T>>>,
-    ) -> (
-        ExpressionBool,
-        Vec<PortedStatement<T>>,
-        Option<Vec<PortedStatement<T>>>,
-    ) {
-        (
-            self.map_expression_bool(condition),
-            self.map_scoped_statements(then),
-            r#else.map(|r#else| self.map_scoped_statements(r#else)),
-        )
+    ) -> PortedStatement<T> {
+        PortedStatement::If {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: self.map_scoped_statements(then),
+            r#else: r#else.map(|r#else| self.map_scoped_statements(r#else)),
+        }
     }
 
-    fn map_return<T: TypedExpression>(&mut self, expression: T) -> T {
-        expression.map(self)
+    fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
+        PortedStatement::Return(Box::new(expression.map(self)))
     }
 
     fn map_match_i32<T: TypedExpression>(
         &mut self,
         expression: ExpressionI32,
         cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
-    ) -> (ExpressionI32, VecMap<Option<i32>, Vec<PortedStatement<T>>>) {
-        (
-            self.map_expression_i32(expression),
-            cases
+    ) -> PortedStatement<T> {
+        PortedStatement::MatchI32 {
+            expression: Box::new(self.map_expression_i32(expression)),
+            cases: cases
                 .into_iter()
                 .map(|(case, statements)| (case, self.map_scoped_statements(statements)))
                 .collect(),
-        )
+        }
     }
 
     fn map_loop<T: TypedExpression>(
         &mut self,
         condition: ExpressionBool,
         body: Vec<PortedStatement<T>>,
-    ) -> (ExpressionBool, Vec<PortedStatement<T>>) {
-        (
-            self.map_expression_bool(condition),
-            self.map_scoped_statements(body),
-        )
+    ) -> PortedStatement<T> {
+        PortedStatement::Loop {
+            condition: Box::new(self.map_expression_bool(condition)),
+            body: self.map_scoped_statements(body),
+        }
+    }
+
+    fn map_function_call_statement<T: TypedExpression>(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> PortedStatement<T> {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        PortedStatement::FunctionCall { name, arguments }
     }
 
     fn map_any_function_call(
@@ -12594,7 +12587,9 @@ pub trait Mapper: Sized {
         )
     }
 
-    fn map_break(&mut self) {}
+    fn map_break<T: TypedExpression>(&mut self) -> PortedStatement<T> {
+        PortedStatement::Break
+    }
 
     fn map_any_expression(&mut self, expression: AnyExpression) -> AnyExpression {
         match expression {
@@ -12656,11 +12651,129 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_unit(&mut self, expression: ExpressionUnit) -> ExpressionUnit {
-        expression // TODO
+        match expression {
+            ExpressionUnit::Unit => self.map_expression_unit_unit(),
+            ExpressionUnit::FunctionCall { name, arguments } => {
+                self.map_expression_unit_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_unit_unit(&mut self) -> ExpressionUnit {
+        ExpressionUnit::Unit
+    }
+
+    fn map_expression_unit_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionUnit {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionUnit::FunctionCall { name, arguments }
     }
 
     fn map_expression_bool(&mut self, expression: ExpressionBool) -> ExpressionBool {
-        expression // TODO
+        match expression {
+            ExpressionBool::Constant(value) => self.map_expression_bool_constant(value),
+            ExpressionBool::Not(expr) => self.map_expression_bool_not(*expr),
+            ExpressionBool::Greater(comparison) => self.map_expression_bool_greater(comparison),
+            ExpressionBool::GreaterOrEqual(comparison) => {
+                self.map_expression_bool_greater_or_equal(comparison)
+            }
+            ExpressionBool::Less(comparison) => self.map_expression_bool_less(comparison),
+            ExpressionBool::LessOrEqual(comparison) => {
+                self.map_expression_bool_less_or_equal(comparison)
+            }
+            ExpressionBool::Equals(comparison) => self.map_expression_bool_equals(comparison),
+            ExpressionBool::NotEqual(comparison) => self.map_expression_bool_not_equal(comparison),
+            ExpressionBool::LogicalAnd { lhs, rhs } => {
+                self.map_expression_bool_logical_and(*lhs, *rhs)
+            }
+            ExpressionBool::LogicalOr { lhs, rhs } => {
+                self.map_expression_bool_logical_or(*lhs, *rhs)
+            }
+            ExpressionBool::LogicalXor { lhs, rhs } => {
+                self.map_expression_bool_logical_xor(*lhs, *rhs)
+            }
+            ExpressionBool::Likely(expr) => self.map_expression_bool_likely(*expr),
+            ExpressionBool::Unlikely(expr) => self.map_expression_bool_unlikely(*expr),
+        }
+    }
+
+    fn map_expression_bool_constant(&mut self, value: bool) -> ExpressionBool {
+        ExpressionBool::Constant(value)
+    }
+
+    fn map_expression_bool_not(&mut self, expr: ExpressionBool) -> ExpressionBool {
+        ExpressionBool::Not(Box::new(self.map_expression_bool(expr)))
+    }
+
+    fn map_expression_bool_greater(&mut self, comparison: Greater) -> ExpressionBool {
+        ExpressionBool::Greater(comparison)
+    }
+
+    fn map_expression_bool_greater_or_equal(
+        &mut self,
+        comparison: GreaterOrEqual,
+    ) -> ExpressionBool {
+        ExpressionBool::GreaterOrEqual(comparison)
+    }
+
+    fn map_expression_bool_less(&mut self, comparison: Less) -> ExpressionBool {
+        ExpressionBool::Less(comparison)
+    }
+
+    fn map_expression_bool_less_or_equal(&mut self, comparison: LessOrEqual) -> ExpressionBool {
+        ExpressionBool::LessOrEqual(comparison)
+    }
+
+    fn map_expression_bool_equals(&mut self, comparison: Equals) -> ExpressionBool {
+        ExpressionBool::Equals(comparison)
+    }
+
+    fn map_expression_bool_not_equal(&mut self, comparison: NotEqual) -> ExpressionBool {
+        ExpressionBool::NotEqual(comparison)
+    }
+
+    fn map_expression_bool_logical_and(
+        &mut self,
+        lhs: ExpressionBool,
+        rhs: ExpressionBool,
+    ) -> ExpressionBool {
+        ExpressionBool::LogicalAnd {
+            lhs: Box::new(self.map_expression_bool(lhs)),
+            rhs: Box::new(self.map_expression_bool(rhs)),
+        }
+    }
+
+    fn map_expression_bool_logical_or(
+        &mut self,
+        lhs: ExpressionBool,
+        rhs: ExpressionBool,
+    ) -> ExpressionBool {
+        ExpressionBool::LogicalOr {
+            lhs: Box::new(self.map_expression_bool(lhs)),
+            rhs: Box::new(self.map_expression_bool(rhs)),
+        }
+    }
+
+    fn map_expression_bool_logical_xor(
+        &mut self,
+        lhs: ExpressionBool,
+        rhs: ExpressionBool,
+    ) -> ExpressionBool {
+        ExpressionBool::LogicalXor {
+            lhs: Box::new(self.map_expression_bool(lhs)),
+            rhs: Box::new(self.map_expression_bool(rhs)),
+        }
+    }
+
+    fn map_expression_bool_likely(&mut self, expr: ExpressionBool) -> ExpressionBool {
+        ExpressionBool::Likely(Box::new(self.map_expression_bool(expr)))
+    }
+
+    fn map_expression_bool_unlikely(&mut self, expr: ExpressionBool) -> ExpressionBool {
+        ExpressionBool::Unlikely(Box::new(self.map_expression_bool(expr)))
     }
 
     fn map_expression_f16(&mut self, expression: ExpressionF16) -> ExpressionF16 {
@@ -12672,7 +12785,21 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_f64(&mut self, expression: ExpressionF64) -> ExpressionF64 {
-        expression // TODO
+        match expression {
+            ExpressionF64::FunctionCall { name, arguments } => {
+                self.map_expression_f64_function_call(name, arguments)
+            }
+            expression => expression, // TODO
+        }
+    }
+
+    fn map_expression_f64_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionF64 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionF64::FunctionCall { name, arguments }
     }
 
     fn map_expression_u16(&mut self, expression: ExpressionU16) -> ExpressionU16 {
@@ -12699,68 +12826,488 @@ pub trait Mapper: Sized {
         expression // TODO
     }
 
+    fn map_expression_usize(&mut self, expression: ExpressionUsize) -> ExpressionUsize {
+        match expression {
+            ExpressionUsize::Constant(value) => self.map_expression_usize_constant(value),
+            ExpressionUsize::I32AsUsize(expr) => self.map_expression_i32_as_usize(*expr),
+            ExpressionUsize::I64AsUsize(expr) => self.map_expression_i64_as_usize(*expr),
+            ExpressionUsize::U32AsUsize(expr) => self.map_expression_u32_as_usize(*expr),
+            ExpressionUsize::U64AsUsize(expr) => self.map_expression_u64_as_usize(*expr),
+            ExpressionUsize::UsizeFromU16(expr) => self.map_expression_usize_from_u16(*expr),
+        }
+    }
+
+    fn map_expression_usize_constant(&mut self, value: usize) -> ExpressionUsize {
+        ExpressionUsize::Constant(value)
+    }
+
+    fn map_expression_i32_as_usize(&mut self, expr: ExpressionI32) -> ExpressionUsize {
+        ExpressionUsize::I32AsUsize(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_i64_as_usize(&mut self, expr: ExpressionI64) -> ExpressionUsize {
+        ExpressionUsize::I64AsUsize(Box::new(self.map_expression_i64(expr)))
+    }
+
+    fn map_expression_u32_as_usize(&mut self, expr: ExpressionU32) -> ExpressionUsize {
+        ExpressionUsize::U32AsUsize(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_u64_as_usize(&mut self, expr: ExpressionU64) -> ExpressionUsize {
+        ExpressionUsize::U64AsUsize(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_usize_from_u16(&mut self, expr: ExpressionU16) -> ExpressionUsize {
+        ExpressionUsize::UsizeFromU16(Box::new(self.map_expression_u16(expr)))
+    }
+
     fn map_expression_table_u16(&mut self, expression: ExpressionTableU16) -> ExpressionTableU16 {
-        expression // TODO
+        match expression {
+            ExpressionTableU16::Constant(value) => self.map_expression_table_u16_constant(value),
+            ExpressionTableU16::Identifier { name, shape } => {
+                self.map_expression_table_u16_identifier(name, shape)
+            }
+            ExpressionTableU16::Index { table, index } => {
+                self.map_expression_table_u16_index(*table, *index)
+            }
+        }
+    }
+
+    fn map_expression_table_u16_constant(
+        &mut self,
+        value: ndarray::Array<u16, IxDyn>,
+    ) -> ExpressionTableU16 {
+        ExpressionTableU16::Constant(value)
+    }
+
+    fn map_expression_table_u16_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU16 {
+        ExpressionTableU16::Identifier {
+            name: self.map_any_identifier(name),
+            shape,
+        }
+    }
+
+    fn map_expression_table_u16_index(
+        &mut self,
+        table: ExpressionTableU16,
+        index: ExpressionUsize,
+    ) -> ExpressionTableU16 {
+        ExpressionTableU16::Index {
+            table: Box::new(self.map_expression_table_u16(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
     }
 
     fn map_expression_table_u32(&mut self, expression: ExpressionTableU32) -> ExpressionTableU32 {
-        expression // TODO
+        match expression {
+            ExpressionTableU32::Constant(value) => self.map_expression_table_u32_constant(value),
+            ExpressionTableU32::Identifier { name, shape } => {
+                self.map_expression_table_u32_identifier(name, shape)
+            }
+            ExpressionTableU32::Index { table, index } => {
+                self.map_expression_table_u32_index(*table, *index)
+            }
+        }
+    }
+
+    fn map_expression_table_u32_constant(
+        &mut self,
+        value: ndarray::Array<u32, IxDyn>,
+    ) -> ExpressionTableU32 {
+        ExpressionTableU32::Constant(value)
+    }
+
+    fn map_expression_table_u32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU32 {
+        ExpressionTableU32::Identifier {
+            name: self.map_any_identifier(name),
+            shape,
+        }
+    }
+
+    fn map_expression_table_u32_index(
+        &mut self,
+        table: ExpressionTableU32,
+        index: ExpressionUsize,
+    ) -> ExpressionTableU32 {
+        ExpressionTableU32::Index {
+            table: Box::new(self.map_expression_table_u32(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
     }
 
     fn map_expression_table_i32(&mut self, expression: ExpressionTableI32) -> ExpressionTableI32 {
-        expression // TODO
+        match expression {
+            ExpressionTableI32::Constant(value) => self.map_expression_table_i32_constant(value),
+            ExpressionTableI32::Identifier { name, shape } => {
+                self.map_expression_table_i32_identifier(name, shape)
+            }
+            ExpressionTableI32::Index { table, index } => {
+                self.map_expression_table_i32_index(*table, *index)
+            }
+        }
+    }
+
+    fn map_expression_table_i32_constant(
+        &mut self,
+        value: ndarray::Array<i32, IxDyn>,
+    ) -> ExpressionTableI32 {
+        ExpressionTableI32::Constant(value)
+    }
+
+    fn map_expression_table_i32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableI32 {
+        ExpressionTableI32::Identifier {
+            name: self.map_any_identifier(name),
+            shape,
+        }
+    }
+
+    fn map_expression_table_i32_index(
+        &mut self,
+        table: ExpressionTableI32,
+        index: ExpressionUsize,
+    ) -> ExpressionTableI32 {
+        ExpressionTableI32::Index {
+            table: Box::new(self.map_expression_table_i32(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
     }
 
     fn map_expression_table_u64(&mut self, expression: ExpressionTableU64) -> ExpressionTableU64 {
-        expression // TODO
+        match expression {
+            ExpressionTableU64::Constant(value) => self.map_expression_table_u64_constant(value),
+            ExpressionTableU64::Identifier { name, shape } => {
+                self.map_expression_table_u64_identifier(name, shape)
+            }
+            ExpressionTableU64::Index { table, index } => {
+                self.map_expression_table_u64_index(*table, *index)
+            }
+        }
+    }
+
+    fn map_expression_table_u64_constant(
+        &mut self,
+        value: ndarray::Array<u64, IxDyn>,
+    ) -> ExpressionTableU64 {
+        ExpressionTableU64::Constant(value)
+    }
+
+    fn map_expression_table_u64_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU64 {
+        ExpressionTableU64::Identifier {
+            name: self.map_any_identifier(name),
+            shape,
+        }
+    }
+
+    fn map_expression_table_u64_index(
+        &mut self,
+        table: ExpressionTableU64,
+        index: ExpressionUsize,
+    ) -> ExpressionTableU64 {
+        ExpressionTableU64::Index {
+            table: Box::new(self.map_expression_table_u64(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
     }
 
     fn map_expression_table_f16(&mut self, expression: ExpressionTableF16) -> ExpressionTableF16 {
-        expression // TODO
+        match expression {
+            ExpressionTableF16::Constant(value) => self.map_expression_table_f16_constant(value),
+            ExpressionTableF16::Identifier { name, shape } => {
+                self.map_expression_table_f16_identifier(name, shape)
+            }
+            ExpressionTableF16::Index { table, index } => {
+                self.map_expression_table_f16_index(*table, *index)
+            }
+            ExpressionTableF16::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_table_f16_conditional(*condition, *then, *r#else),
+        }
+    }
+
+    fn map_expression_table_f16_constant(
+        &mut self,
+        value: ndarray::Array<f16, IxDyn>,
+    ) -> ExpressionTableF16 {
+        ExpressionTableF16::Constant(value)
+    }
+
+    fn map_expression_table_f16_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF16 {
+        ExpressionTableF16::Identifier {
+            name: self.map_any_identifier(name),
+            shape,
+        }
+    }
+
+    fn map_expression_table_f16_index(
+        &mut self,
+        table: ExpressionTableF16,
+        index: ExpressionUsize,
+    ) -> ExpressionTableF16 {
+        ExpressionTableF16::Index {
+            table: Box::new(self.map_expression_table_f16(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_table_f16_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionTableF16,
+        r#else: ExpressionTableF16,
+    ) -> ExpressionTableF16 {
+        ExpressionTableF16::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_table_f16(then)),
+            r#else: Box::new(self.map_expression_table_f16(r#else)),
+        }
     }
 
     fn map_expression_table_f32(&mut self, expression: ExpressionTableF32) -> ExpressionTableF32 {
-        expression // TODO
+        match expression {
+            ExpressionTableF32::Constant(value) => self.map_expression_table_f32_constant(value),
+            ExpressionTableF32::Identifier { name, shape } => {
+                self.map_expression_table_f32_identifier(name, shape)
+            }
+            ExpressionTableF32::Index { table, index } => {
+                self.map_expression_table_f32_index(*table, *index)
+            }
+            ExpressionTableF32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_table_f32_conditional(*condition, *then, *r#else),
+        }
+    }
+
+    fn map_expression_table_f32_constant(
+        &mut self,
+        value: ndarray::Array<f32, IxDyn>,
+    ) -> ExpressionTableF32 {
+        ExpressionTableF32::Constant(value)
+    }
+
+    fn map_expression_table_f32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF32 {
+        ExpressionTableF32::Identifier {
+            name: self.map_any_identifier(name),
+            shape,
+        }
+    }
+
+    fn map_expression_table_f32_index(
+        &mut self,
+        table: ExpressionTableF32,
+        index: ExpressionUsize,
+    ) -> ExpressionTableF32 {
+        ExpressionTableF32::Index {
+            table: Box::new(self.map_expression_table_f32(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_table_f32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionTableF32,
+        r#else: ExpressionTableF32,
+    ) -> ExpressionTableF32 {
+        ExpressionTableF32::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_table_f32(then)),
+            r#else: Box::new(self.map_expression_table_f32(r#else)),
+        }
     }
 
     fn map_expression_table_f64(&mut self, expression: ExpressionTableF64) -> ExpressionTableF64 {
-        expression // TODO
+        match expression {
+            ExpressionTableF64::Constant(value) => self.map_expression_table_f64_constant(value),
+            ExpressionTableF64::Identifier { name, shape } => {
+                self.map_expression_table_f64_identifier(name, shape)
+            }
+            ExpressionTableF64::Index { table, index } => {
+                self.map_expression_table_f64_index(*table, *index)
+            }
+            ExpressionTableF64::SliceFrom { table, start } => {
+                self.map_expression_table_f64_slice_from(*table, *start)
+            }
+        }
+    }
+
+    fn map_expression_table_f64_constant(
+        &mut self,
+        value: ndarray::Array<f64, IxDyn>,
+    ) -> ExpressionTableF64 {
+        ExpressionTableF64::Constant(value)
+    }
+
+    fn map_expression_table_f64_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF64 {
+        ExpressionTableF64::Identifier {
+            name: self.map_any_identifier(name),
+            shape,
+        }
+    }
+
+    fn map_expression_table_f64_index(
+        &mut self,
+        table: ExpressionTableF64,
+        index: ExpressionUsize,
+    ) -> ExpressionTableF64 {
+        ExpressionTableF64::Index {
+            table: Box::new(self.map_expression_table_f64(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_table_f64_slice_from(
+        &mut self,
+        table: ExpressionTableF64,
+        start: ExpressionUsize,
+    ) -> ExpressionTableF64 {
+        ExpressionTableF64::SliceFrom {
+            table: Box::new(self.map_expression_table_f64(table)),
+            start: Box::new(self.map_expression_usize(start)),
+        }
     }
 
     fn map_expression_floating_exception(
         &mut self,
         expression: ExpressionFloatingException,
     ) -> ExpressionFloatingException {
-        expression // TODO
+        match expression {
+            ExpressionFloatingException::Identifier(name) => {
+                self.map_expression_floating_exception_identifier(name)
+            }
+            ExpressionFloatingException::FunctionCall { name, arguments } => {
+                self.map_expression_floating_exception_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_floating_exception_identifier(
+        &mut self,
+        name: String,
+    ) -> ExpressionFloatingException {
+        ExpressionFloatingException::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_floating_exception_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionFloatingException {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionFloatingException::FunctionCall { name, arguments }
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        name
     }
 }
 
 pub struct ReorderFunctionsBorrows {
-    functions: VecMap<String, VecMap<String, Type>>,
+    functions: VecMap<String, VecMap<String, usize>>,
+}
+
+impl ReorderFunctionsBorrows {
+    pub fn new() -> Self {
+        Self {
+            functions: VecMap::new(),
+        }
+    }
+}
+
+impl Default for ReorderFunctionsBorrows {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Mapper for ReorderFunctionsBorrows {
-    fn map_typed_function<T: TypedExpression>(
-        &mut self,
-        name: &str,
-        parameters: VecMap<String, Type>,
-        statements: Vec<PortedStatement<T>>,
-    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
-        self.functions
-            .insert(String::from(name), parameters.clone());
-        (
-            self.map_parameters(parameters),
-            self.map_scoped_statements(statements),
-        )
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        for (name, function) in &functions {
+            eprintln!("define {name}");
+            match function {
+                Function::Unit { parameters, .. }
+                | Function::F16 { parameters, .. }
+                | Function::F32 { parameters, .. }
+                | Function::F64 { parameters, .. }
+                | Function::U16 { parameters, .. }
+                | Function::U32 { parameters, .. }
+                | Function::I32 { parameters, .. }
+                | Function::U64 { parameters, .. }
+                | Function::I64 { parameters, .. }
+                | Function::FloatingException { parameters, .. } => {
+                    let num_in = parameters
+                        .values()
+                        .filter(|ty| !matches!(ty, Type::Out(_)))
+                        .count();
+
+                    let mut i_in: usize = 0;
+                    let mut i_out: usize = 0;
+                    let indices = parameters
+                        .iter()
+                        .map(|(name, ty)| {
+                            let i = if matches!(ty, Type::Out(_)) {
+                                i_out += 1;
+                                num_in + i_out
+                            } else {
+                                i_in += 1;
+                                i_in
+                            } - 1;
+                            (String::from(name), i)
+                        })
+                        .collect();
+
+                    self.functions.insert(String::from(name), indices);
+                }
+            }
+        }
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
     }
 
-    fn map_parameters(&mut self, mut parameters: VecMap<String, Type>) -> VecMap<String, Type> {
-        parameters.sort_by(|(_name1, ty1), (_name2, ty2)| match (ty1, ty2) {
-            (Type::Out(_), Type::Out(_)) => std::cmp::Ordering::Equal,
-            (Type::Out(_), _) => std::cmp::Ordering::Greater,
-            (_, Type::Out(_)) => std::cmp::Ordering::Less,
-            (_, _) => std::cmp::Ordering::Equal,
-        });
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        mut parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let indices = &self.functions[name];
+        parameters.sort_by(|(name1, _ty1), (name2, _ty2)| indices[name1].cmp(&indices[name2]));
 
         parameters
             .into_iter()
@@ -12771,9 +13318,23 @@ impl Mapper for ReorderFunctionsBorrows {
     fn map_any_function_call(
         &mut self,
         name: String,
-        _arguments: Vec<AnyExpression>,
+        arguments: Vec<AnyExpression>,
     ) -> (String, Vec<AnyExpression>) {
-        let _parameters = self.functions[name.as_str()].as_slice();
-        todo!()
+        eprintln!("call {name}");
+        let indices = &self.functions[name.as_str()];
+
+        let mut argument_indices: Vec<(AnyExpression, usize)> = arguments
+            .into_iter()
+            .zip(indices.values().copied())
+            .collect();
+        argument_indices.sort_by_key(|(_arg, i)| *i);
+
+        (
+            name,
+            argument_indices
+                .into_iter()
+                .map(|(argument, _i)| self.map_any_expression(argument))
+                .collect(),
+        )
     }
 }

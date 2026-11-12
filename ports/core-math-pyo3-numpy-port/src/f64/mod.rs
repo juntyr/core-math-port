@@ -5,7 +5,11 @@
 mod acos;
 mod asin;
 mod cosh;
+mod erf;
+mod erfc;
 mod exp;
+mod exp10m1;
+mod exp2m1;
 mod hypot;
 mod sinh;
 mod tanh;
@@ -19,7 +23,15 @@ pub mod f64 {
     #[pymodule_export]
     use super::cosh::cr_cosh;
     #[pymodule_export]
+    use super::erf::cr_erf;
+    #[pymodule_export]
+    use super::erfc::cr_erfc;
+    #[pymodule_export]
     use super::exp::cr_exp;
+    #[pymodule_export]
+    use super::exp2m1::cr_exp2m1;
+    #[pymodule_export]
+    use super::exp10m1::cr_exp10m1;
     #[pymodule_export]
     use super::hypot::cr_hypot;
     #[pymodule_export]

@@ -97,6 +97,7 @@ fn port_f16(commit: &str) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let port = Port::parse(source.as_str());
+        let port = ReorderFunctionsBorrows::new().map_port(port);
         let mut ported = String::new();
         write!(
             ported,
@@ -293,6 +294,7 @@ fn port_f32(commit: &str) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let port = Port::parse(source.as_str());
+        let port = ReorderFunctionsBorrows::new().map_port(port);
         let mut ported = String::new();
         write!(
             ported,
@@ -390,14 +392,14 @@ fn port_f64(commit: &str) {
             "cbrt",    // (NEXT-3) uint8_t type
             "cos",     // typedef union {...} dint64_t;
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
-            "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
-            "erfc",    // E0503: cannot use `c3h` because it was mutably borrowed
+            // "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
+            // "erfc",    // E0503: cannot use `c3h` because it was mutably borrowed
             // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp10",   // ^^^
-            "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
+            "exp10", // ^^^
+            // "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
             // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp2",   // ^^^
-            "exp2m1", // E0503: cannot use `h` because it was mutably borrowed
+            "exp2", // ^^^
+            // "exp2m1", // E0503: cannot use `h` because it was mutably borrowed
             // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
             "expm1",   // ^^^
             "lgamma",  // (NEXT-3) char type
@@ -425,6 +427,7 @@ fn port_f64(commit: &str) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let port = Port::parse(source.as_str());
+        let port = ReorderFunctionsBorrows::new().map_port(port);
         let mut ported = String::new();
         write!(
             ported,
