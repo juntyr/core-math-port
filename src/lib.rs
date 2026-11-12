@@ -12911,15 +12911,466 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_f32(&mut self, expression: ExpressionF32) -> ExpressionF32 {
-        expression // TODO
+        match expression {
+            ExpressionF32::Constant(value) => self.map_expression_f32_constant(value),
+            ExpressionF32::Identifier(name) => self.map_expression_f32_identifier(name),
+            ExpressionF32::F32FromBits(expr) => self.map_expression_f32_from_bits(*expr),
+            ExpressionF32::F32FromF16(expr) => self.map_expression_f32_from_f16(*expr),
+            ExpressionF32::F64AsF32(expr) => self.map_expression_f64_as_f32(*expr),
+            ExpressionF32::U32AsF32(expr) => self.map_expression_u32_as_f32(*expr),
+            ExpressionF32::I32AsF32(expr) => self.map_expression_i32_as_f32(*expr),
+            ExpressionF32::I64AsF32(expr) => self.map_expression_i64_as_f32(*expr),
+            ExpressionF32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_f32_conditional(*condition, *then, *r#else),
+            ExpressionF32::Add { left, right } => self.map_expression_f32_add(*left, *right),
+            ExpressionF32::Subtract { left, right } => {
+                self.map_expression_f32_subtract(*left, *right)
+            }
+            ExpressionF32::Multiply { left, right } => {
+                self.map_expression_f32_multiply(*left, *right)
+            }
+            ExpressionF32::Divide { left, right } => self.map_expression_f32_divide(*left, *right),
+            ExpressionF32::FusedMultiplyAdd { a, b, c } => {
+                self.map_expression_f32_fused_multiply_add(*a, *b, *c)
+            }
+            ExpressionF32::Copysign { left, right } => {
+                self.map_expression_f32_copysign(*left, *right)
+            }
+            ExpressionF32::FMin { left, right } => self.map_expression_f32_fmin(*left, *right),
+            ExpressionF32::FMax { left, right } => self.map_expression_f32_fmax(*left, *right),
+            ExpressionF32::Negate(expr) => self.map_expression_f32_negate(*expr),
+            ExpressionF32::Sqrt(expr) => self.map_expression_f32_sqrt(*expr),
+            ExpressionF32::Cbrt(expr) => self.map_expression_f32_cbrt(*expr),
+            ExpressionF32::Abs(expr) => self.map_expression_f32_abs(*expr),
+            ExpressionF32::Floor(expr) => self.map_expression_f32_floor(*expr),
+            ExpressionF32::RoundTiesEven(expr) => self.map_expression_f32_round_ties_even(*expr),
+            ExpressionF32::RoundTiesAwayFromZero(expr) => {
+                self.map_expression_f32_round_ties_away_from_zero(*expr)
+            }
+            ExpressionF32::Index { table, index } => self.map_expression_f32_index(*table, *index),
+            ExpressionF32::FunctionCall { name, arguments } => {
+                self.map_expression_f32_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_f32_constant(&mut self, value: f32) -> ExpressionF32 {
+        ExpressionF32::Constant(value)
+    }
+
+    fn map_expression_f32_identifier(&mut self, name: String) -> ExpressionF32 {
+        ExpressionF32::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_f32_from_bits(&mut self, expr: ExpressionU32) -> ExpressionF32 {
+        ExpressionF32::F32FromBits(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_f32_from_f16(&mut self, expr: ExpressionF16) -> ExpressionF32 {
+        ExpressionF32::F32FromF16(Box::new(self.map_expression_f16(expr)))
+    }
+
+    fn map_expression_f64_as_f32(&mut self, expr: ExpressionF64) -> ExpressionF32 {
+        ExpressionF32::F64AsF32(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_u32_as_f32(&mut self, expr: ExpressionU32) -> ExpressionF32 {
+        ExpressionF32::U32AsF32(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_i32_as_f32(&mut self, expr: ExpressionI32) -> ExpressionF32 {
+        ExpressionF32::I32AsF32(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_i64_as_f32(&mut self, expr: ExpressionI64) -> ExpressionF32 {
+        ExpressionF32::I64AsF32(Box::new(self.map_expression_i64(expr)))
+    }
+
+    fn map_expression_f32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF32,
+        r#else: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_f32(then)),
+            r#else: Box::new(self.map_expression_f32(r#else)),
+        }
+    }
+
+    fn map_expression_f32_add(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::Add {
+            left: Box::new(self.map_expression_f32(left)),
+            right: Box::new(self.map_expression_f32(right)),
+        }
+    }
+
+    fn map_expression_f32_subtract(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::Subtract {
+            left: Box::new(self.map_expression_f32(left)),
+            right: Box::new(self.map_expression_f32(right)),
+        }
+    }
+
+    fn map_expression_f32_multiply(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::Multiply {
+            left: Box::new(self.map_expression_f32(left)),
+            right: Box::new(self.map_expression_f32(right)),
+        }
+    }
+
+    fn map_expression_f32_divide(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::Divide {
+            left: Box::new(self.map_expression_f32(left)),
+            right: Box::new(self.map_expression_f32(right)),
+        }
+    }
+
+    fn map_expression_f32_fused_multiply_add(
+        &mut self,
+        a: ExpressionF32,
+        b: ExpressionF32,
+        c: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::FusedMultiplyAdd {
+            a: Box::new(self.map_expression_f32(a)),
+            b: Box::new(self.map_expression_f32(b)),
+            c: Box::new(self.map_expression_f32(c)),
+        }
+    }
+
+    fn map_expression_f32_copysign(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::Copysign {
+            left: Box::new(self.map_expression_f32(left)),
+            right: Box::new(self.map_expression_f32(right)),
+        }
+    }
+
+    fn map_expression_f32_fmin(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::FMin {
+            left: Box::new(self.map_expression_f32(left)),
+            right: Box::new(self.map_expression_f32(right)),
+        }
+    }
+
+    fn map_expression_f32_fmax(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::FMax {
+            left: Box::new(self.map_expression_f32(left)),
+            right: Box::new(self.map_expression_f32(right)),
+        }
+    }
+
+    fn map_expression_f32_negate(&mut self, expr: ExpressionF32) -> ExpressionF32 {
+        ExpressionF32::Negate(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_sqrt(&mut self, expr: ExpressionF32) -> ExpressionF32 {
+        ExpressionF32::Sqrt(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_cbrt(&mut self, expr: ExpressionF32) -> ExpressionF32 {
+        ExpressionF32::Cbrt(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_abs(&mut self, expr: ExpressionF32) -> ExpressionF32 {
+        ExpressionF32::Abs(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_floor(&mut self, expr: ExpressionF32) -> ExpressionF32 {
+        ExpressionF32::Floor(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_round_ties_even(&mut self, expr: ExpressionF32) -> ExpressionF32 {
+        ExpressionF32::RoundTiesEven(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_round_ties_away_from_zero(
+        &mut self,
+        expr: ExpressionF32,
+    ) -> ExpressionF32 {
+        ExpressionF32::RoundTiesAwayFromZero(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_index(
+        &mut self,
+        table: ExpressionTableF32,
+        index: ExpressionUsize,
+    ) -> ExpressionF32 {
+        ExpressionF32::Index {
+            table: Box::new(self.map_expression_table_f32(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_f32_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionF32 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionF32::FunctionCall { name, arguments }
     }
 
     fn map_expression_f64(&mut self, expression: ExpressionF64) -> ExpressionF64 {
         match expression {
+            ExpressionF64::Constant(value) => self.map_expression_f64_constant(value),
+            ExpressionF64::Identifier(name) => self.map_expression_f64_identifier(name),
+            ExpressionF64::AsMut(name) => self.map_expression_f64_as_mut(name),
+            ExpressionF64::Deref(name) => self.map_expression_f64_deref(name),
+            ExpressionF64::F64FromBits(expr) => self.map_expression_f64_from_bits(*expr),
+            ExpressionF64::F64FromF16(expr) => self.map_expression_f64_from_f16(*expr),
+            ExpressionF64::F64FromF32(expr) => self.map_expression_f64_from_f32(*expr),
+            ExpressionF64::F64FromI32(expr) => self.map_expression_f64_from_i32(*expr),
+            ExpressionF64::U64AsF64(expr) => self.map_expression_u64_as_f64(*expr),
+            ExpressionF64::I64AsF64(expr) => self.map_expression_i64_as_f64(*expr),
+            ExpressionF64::Negate(expr) => self.map_expression_f64_negate(*expr),
+            ExpressionF64::Sqrt(expr) => self.map_expression_f64_sqrt(*expr),
+            ExpressionF64::Abs(expr) => self.map_expression_f64_abs(*expr),
+            ExpressionF64::Floor(expr) => self.map_expression_f64_floor(*expr),
+            ExpressionF64::RoundTiesEven(expr) => self.map_expression_f64_round_ties_even(*expr),
+            ExpressionF64::RoundTiesAwayFromZero(expr) => {
+                self.map_expression_f64_round_ties_away_from_zero(*expr)
+            }
+            ExpressionF64::Add { left, right } => self.map_expression_f64_add(*left, *right),
+            ExpressionF64::Subtract { left, right } => {
+                self.map_expression_f64_subtract(*left, *right)
+            }
+            ExpressionF64::Multiply { left, right } => {
+                self.map_expression_f64_multiply(*left, *right)
+            }
+            ExpressionF64::Divide { left, right } => self.map_expression_f64_divide(*left, *right),
+            ExpressionF64::FusedMultiplyAdd { a, b, c } => {
+                self.map_expression_f64_fused_multiply_add(*a, *b, *c)
+            }
+            ExpressionF64::Copysign { left, right } => {
+                self.map_expression_f64_copysign(*left, *right)
+            }
+            ExpressionF64::FMax { left, right } => self.map_expression_f64_fmax(*left, *right),
+            ExpressionF64::LoadExponent { x, exp } => {
+                self.map_expression_f64_load_exponent(*x, *exp)
+            }
+            ExpressionF64::Index { table, index } => self.map_expression_f64_index(*table, *index),
+            ExpressionF64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_f64_conditional(*condition, *then, *r#else),
             ExpressionF64::FunctionCall { name, arguments } => {
                 self.map_expression_f64_function_call(name, arguments)
             }
-            expression => expression, // TODO
+        }
+    }
+
+    fn map_expression_f64_constant(&mut self, value: f64) -> ExpressionF64 {
+        ExpressionF64::Constant(value)
+    }
+
+    fn map_expression_f64_identifier(&mut self, name: String) -> ExpressionF64 {
+        ExpressionF64::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_f64_as_mut(&mut self, name: String) -> ExpressionF64 {
+        ExpressionF64::AsMut(self.map_any_identifier(name))
+    }
+
+    fn map_expression_f64_deref(&mut self, name: String) -> ExpressionF64 {
+        ExpressionF64::Deref(self.map_any_identifier(name))
+    }
+
+    fn map_expression_f64_from_bits(&mut self, expr: ExpressionU64) -> ExpressionF64 {
+        ExpressionF64::F64FromBits(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_f64_from_f16(&mut self, expr: ExpressionF16) -> ExpressionF64 {
+        ExpressionF64::F64FromF16(Box::new(self.map_expression_f16(expr)))
+    }
+
+    fn map_expression_f64_from_f32(&mut self, expr: ExpressionF32) -> ExpressionF64 {
+        ExpressionF64::F64FromF32(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f64_from_i32(&mut self, expr: ExpressionI32) -> ExpressionF64 {
+        ExpressionF64::F64FromI32(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_u64_as_f64(&mut self, expr: ExpressionU64) -> ExpressionF64 {
+        ExpressionF64::U64AsF64(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_i64_as_f64(&mut self, expr: ExpressionI64) -> ExpressionF64 {
+        ExpressionF64::I64AsF64(Box::new(self.map_expression_i64(expr)))
+    }
+
+    fn map_expression_f64_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF64,
+        r#else: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_f64(then)),
+            r#else: Box::new(self.map_expression_f64(r#else)),
+        }
+    }
+
+    fn map_expression_f64_add(
+        &mut self,
+        left: ExpressionF64,
+        right: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::Add {
+            left: Box::new(self.map_expression_f64(left)),
+            right: Box::new(self.map_expression_f64(right)),
+        }
+    }
+
+    fn map_expression_f64_subtract(
+        &mut self,
+        left: ExpressionF64,
+        right: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::Subtract {
+            left: Box::new(self.map_expression_f64(left)),
+            right: Box::new(self.map_expression_f64(right)),
+        }
+    }
+
+    fn map_expression_f64_multiply(
+        &mut self,
+        left: ExpressionF64,
+        right: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::Multiply {
+            left: Box::new(self.map_expression_f64(left)),
+            right: Box::new(self.map_expression_f64(right)),
+        }
+    }
+
+    fn map_expression_f64_divide(
+        &mut self,
+        left: ExpressionF64,
+        right: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::Divide {
+            left: Box::new(self.map_expression_f64(left)),
+            right: Box::new(self.map_expression_f64(right)),
+        }
+    }
+
+    fn map_expression_f64_fused_multiply_add(
+        &mut self,
+        a: ExpressionF64,
+        b: ExpressionF64,
+        c: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::FusedMultiplyAdd {
+            a: Box::new(self.map_expression_f64(a)),
+            b: Box::new(self.map_expression_f64(b)),
+            c: Box::new(self.map_expression_f64(c)),
+        }
+    }
+
+    fn map_expression_f64_copysign(
+        &mut self,
+        left: ExpressionF64,
+        right: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::Copysign {
+            left: Box::new(self.map_expression_f64(left)),
+            right: Box::new(self.map_expression_f64(right)),
+        }
+    }
+
+    fn map_expression_f64_fmax(
+        &mut self,
+        left: ExpressionF64,
+        right: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::FMax {
+            left: Box::new(self.map_expression_f64(left)),
+            right: Box::new(self.map_expression_f64(right)),
+        }
+    }
+
+    fn map_expression_f64_load_exponent(
+        &mut self,
+        x: ExpressionF64,
+        exp: ExpressionI32,
+    ) -> ExpressionF64 {
+        ExpressionF64::LoadExponent {
+            x: Box::new(self.map_expression_f64(x)),
+            exp: Box::new(self.map_expression_i32(exp)),
+        }
+    }
+
+    fn map_expression_f64_negate(&mut self, expr: ExpressionF64) -> ExpressionF64 {
+        ExpressionF64::Negate(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_f64_sqrt(&mut self, expr: ExpressionF64) -> ExpressionF64 {
+        ExpressionF64::Sqrt(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_f64_abs(&mut self, expr: ExpressionF64) -> ExpressionF64 {
+        ExpressionF64::Abs(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_f64_floor(&mut self, expr: ExpressionF64) -> ExpressionF64 {
+        ExpressionF64::Floor(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_f64_round_ties_even(&mut self, expr: ExpressionF64) -> ExpressionF64 {
+        ExpressionF64::RoundTiesEven(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_f64_round_ties_away_from_zero(
+        &mut self,
+        expr: ExpressionF64,
+    ) -> ExpressionF64 {
+        ExpressionF64::RoundTiesAwayFromZero(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_f64_index(
+        &mut self,
+        table: ExpressionTableF64,
+        index: ExpressionUsize,
+    ) -> ExpressionF64 {
+        ExpressionF64::Index {
+            table: Box::new(self.map_expression_table_f64(table)),
+            index: Box::new(self.map_expression_usize(index)),
         }
     }
 
