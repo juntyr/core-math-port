@@ -13404,7 +13404,82 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_u128(&mut self, expression: ExpressionU128) -> ExpressionU128 {
-        expression // TODO
+        match expression {
+            ExpressionU128::Constant(value) => self.map_expression_u128_constant(value),
+            ExpressionU128::Identifier(name) => self.map_expression_u128_identifier(name),
+            ExpressionU128::I32AsU128(expr) => self.map_expression_i32_as_u128(*expr),
+            ExpressionU128::U128FromU64(expr) => self.map_expression_u128_from_u64(*expr),
+            ExpressionU128::ShiftLeft { left, right } => {
+                self.map_expression_u128_shift_left(*left, *right)
+            }
+            ExpressionU128::ShiftRight { left, right } => {
+                self.map_expression_u128_shift_right(*left, *right)
+            }
+            ExpressionU128::Add { left, right } => self.map_expression_u128_add(*left, *right),
+            ExpressionU128::Multiply { left, right } => {
+                self.map_expression_u128_multiply(*left, *right)
+            }
+        }
+    }
+
+    fn map_expression_u128_constant(&mut self, value: u128) -> ExpressionU128 {
+        ExpressionU128::Constant(value)
+    }
+
+    fn map_expression_u128_identifier(&mut self, name: String) -> ExpressionU128 {
+        ExpressionU128::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u128_from_u64(&mut self, expr: ExpressionU64) -> ExpressionU128 {
+        ExpressionU128::U128FromU64(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_i32_as_u128(&mut self, expr: ExpressionI32) -> ExpressionU128 {
+        ExpressionU128::I32AsU128(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_u128_shift_left(
+        &mut self,
+        left: ExpressionU128,
+        right: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::ShiftLeft {
+            left: Box::new(self.map_expression_u128(left)),
+            right: Box::new(self.map_expression_u128(right)),
+        }
+    }
+
+    fn map_expression_u128_shift_right(
+        &mut self,
+        left: ExpressionU128,
+        right: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::ShiftRight {
+            left: Box::new(self.map_expression_u128(left)),
+            right: Box::new(self.map_expression_u128(right)),
+        }
+    }
+
+    fn map_expression_u128_add(
+        &mut self,
+        left: ExpressionU128,
+        right: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::Add {
+            left: Box::new(self.map_expression_u128(left)),
+            right: Box::new(self.map_expression_u128(right)),
+        }
+    }
+
+    fn map_expression_u128_multiply(
+        &mut self,
+        left: ExpressionU128,
+        right: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::Multiply {
+            left: Box::new(self.map_expression_u128(left)),
+            right: Box::new(self.map_expression_u128(right)),
+        }
     }
 
     fn map_expression_usize(&mut self, expression: ExpressionUsize) -> ExpressionUsize {
