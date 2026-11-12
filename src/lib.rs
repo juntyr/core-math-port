@@ -12777,7 +12777,137 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_f16(&mut self, expression: ExpressionF16) -> ExpressionF16 {
-        expression // TODO
+        match expression {
+            ExpressionF16::Constant(value) => self.map_expression_f16_constant(value),
+            ExpressionF16::Identifier(name) => self.map_expression_f16_identifier(name),
+            ExpressionF16::F16FromBits(expr) => self.map_expression_f16_from_bits(*expr),
+            ExpressionF16::F32AsF16(expr) => self.map_expression_f32_as_f16(*expr),
+            ExpressionF16::F64AsF16(expr) => self.map_expression_f64_as_f16(*expr),
+            ExpressionF16::I32AsF16(expr) => self.map_expression_i32_as_f16(*expr),
+            ExpressionF16::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_f16_conditional(*condition, *then, *r#else),
+            ExpressionF16::Add { left, right } => self.map_expression_f16_add(*left, *right),
+            ExpressionF16::Subtract { left, right } => {
+                self.map_expression_f16_subtract(*left, *right)
+            }
+            ExpressionF16::Multiply { left, right } => {
+                self.map_expression_f16_multiply(*left, *right)
+            }
+            ExpressionF16::Divide { left, right } => self.map_expression_f16_divide(*left, *right),
+            ExpressionF16::Index { table, index } => self.map_expression_f16_index(*table, *index),
+            ExpressionF16::Negate(expr) => self.map_expression_f16_negate(*expr),
+            ExpressionF16::FunctionCall { name, arguments } => {
+                self.map_expression_f16_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_f16_constant(&mut self, value: f16) -> ExpressionF16 {
+        ExpressionF16::Constant(value)
+    }
+
+    fn map_expression_f16_identifier(&mut self, name: String) -> ExpressionF16 {
+        ExpressionF16::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_f16_from_bits(&mut self, expr: ExpressionU16) -> ExpressionF16 {
+        ExpressionF16::F16FromBits(Box::new(self.map_expression_u16(expr)))
+    }
+
+    fn map_expression_f32_as_f16(&mut self, expr: ExpressionF32) -> ExpressionF16 {
+        ExpressionF16::F32AsF16(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f64_as_f16(&mut self, expr: ExpressionF64) -> ExpressionF16 {
+        ExpressionF16::F64AsF16(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_i32_as_f16(&mut self, expr: ExpressionI32) -> ExpressionF16 {
+        ExpressionF16::I32AsF16(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_f16_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF16,
+        r#else: ExpressionF16,
+    ) -> ExpressionF16 {
+        ExpressionF16::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_f16(then)),
+            r#else: Box::new(self.map_expression_f16(r#else)),
+        }
+    }
+
+    fn map_expression_f16_add(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        ExpressionF16::Add {
+            left: Box::new(self.map_expression_f16(left)),
+            right: Box::new(self.map_expression_f16(right)),
+        }
+    }
+
+    fn map_expression_f16_subtract(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        ExpressionF16::Subtract {
+            left: Box::new(self.map_expression_f16(left)),
+            right: Box::new(self.map_expression_f16(right)),
+        }
+    }
+
+    fn map_expression_f16_multiply(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        ExpressionF16::Multiply {
+            left: Box::new(self.map_expression_f16(left)),
+            right: Box::new(self.map_expression_f16(right)),
+        }
+    }
+
+    fn map_expression_f16_divide(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        ExpressionF16::Divide {
+            left: Box::new(self.map_expression_f16(left)),
+            right: Box::new(self.map_expression_f16(right)),
+        }
+    }
+
+    fn map_expression_f16_index(
+        &mut self,
+        table: ExpressionTableF16,
+        index: ExpressionUsize,
+    ) -> ExpressionF16 {
+        ExpressionF16::Index {
+            table: Box::new(self.map_expression_table_f16(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_f16_negate(&mut self, expr: ExpressionF16) -> ExpressionF16 {
+        ExpressionF16::Negate(Box::new(self.map_expression_f16(expr)))
+    }
+
+    fn map_expression_f16_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionF16 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionF16::FunctionCall { name, arguments }
     }
 
     fn map_expression_f32(&mut self, expression: ExpressionF32) -> ExpressionF32 {
