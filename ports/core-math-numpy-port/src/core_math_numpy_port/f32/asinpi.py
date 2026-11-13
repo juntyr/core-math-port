@@ -303,31 +303,31 @@ def cr_asinpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.floa
             numpy.float64(0.0)
         )
         f = numpy.array(numpy.sqrt((numpy.float64(1.0)) - (az)))
-        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        c0 = numpy.array(((c)[numpy.uintp(0)]) + ((az) * ((c)[numpy.uintp(1)])))
-        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        c0_0 = numpy.array(((c)[numpy.uintp(0)]) + ((az) * ((c)[numpy.uintp(1)])))
+        c2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        c2 = numpy.array(((c)[numpy.uintp(2)]) + ((az) * ((c)[numpy.uintp(3)])))
-        c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        c2_0 = numpy.array(((c)[numpy.uintp(2)]) + ((az) * ((c)[numpy.uintp(3)])))
+        c4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        c4 = numpy.array(((c)[numpy.uintp(4)]) + ((az) * ((c)[numpy.uintp(5)])))
-        c6: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        c4_0 = numpy.array(((c)[numpy.uintp(4)]) + ((az) * ((c)[numpy.uintp(5)])))
+        c6_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        c6 = numpy.array(((c)[numpy.uintp(6)]) + ((az) * ((c)[numpy.uintp(7)])))
-        c0 = numpy.array((c0) + ((c2) * (z2)))
-        c4 = numpy.array((c4) + ((c6) * (z2)))
-        c0 = numpy.array((c0) + ((c4) * (z4)))
+        c6_0 = numpy.array(((c)[numpy.uintp(6)]) + ((az) * ((c)[numpy.uintp(7)])))
+        c0_0 = numpy.array((c0_0) + ((c2_0) * (z2)))
+        c4_0 = numpy.array((c4_0) + ((c6_0) * (z2)))
+        c0_0 = numpy.array((c0_0) + ((c4_0) * (z4)))
         r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
         r = numpy.array(
             utils.mul_add_float64(
-                numpy.array(-(c0)),
+                numpy.array(-(c0_0)),
                 numpy.array(
                     numpy.copysign(f, (x).astype(numpy.float64, casting="safe"))
                 ),

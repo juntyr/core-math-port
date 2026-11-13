@@ -379,14 +379,14 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             numpy.float64(0.0)
         )
         xd = numpy.array(numpy.abs(xs))
-        x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        x2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        x2 = numpy.array((xd) * (xd))
+        x2_0 = numpy.array((xd) * (xd))
         tp: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        tp = numpy.array((xd) + (numpy.sqrt((x2) + (numpy.float64(1.0)))))
+        tp = numpy.array((xd) + (numpy.sqrt((x2_0) + (numpy.float64(1.0)))))
         m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
             numpy.uint64(0)
         )
@@ -418,8 +418,8 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             ((w) * ((ix)[(j).astype(numpy.uintp, casting="unsafe")]))
             - (numpy.float64(1.0))
         )
-        c: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-        c = numpy.array(
+        c_0: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
+        c_0 = numpy.array(
             [
                 numpy.float64(1.0000000000932958),
                 numpy.float64(-0.5000037855050093),
@@ -430,10 +430,10 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             numpy.float64(0.0)
         )
         z2 = numpy.array((z) * (z))
-        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        r = numpy.array(
+        r_0 = numpy.array(
             (
                 (
                     (
@@ -442,12 +442,12 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                     )
                     + ((lix)[(j).astype(numpy.uintp, casting="unsafe")])
                 )
-                + ((z) * ((c)[numpy.uintp(0)]))
+                + ((z) * ((c_0)[numpy.uintp(0)]))
             )
-            + ((z2) * (((c)[numpy.uintp(1)]) + ((z) * ((c)[numpy.uintp(2)]))))
+            + ((z2) * (((c_0)[numpy.uintp(1)]) + ((z) * ((c_0)[numpy.uintp(2)]))))
         )
         if (
-            (((r).view(numpy.uint64)) + (numpy.uint64(259000)))
+            (((r_0).view(numpy.uint64)) + (numpy.uint64(259000)))
             & (numpy.uint64(268435455))
         ) < (numpy.uint64(260000)):
             cp: numpy.ndarray[tuple[typing.Literal[6]], numpy.dtype[numpy.float64]]
@@ -491,14 +491,14 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                 numpy.float64(0.0)
             )
             Ll = numpy.array((ln2l) * ((e).astype(numpy.float64, casting="safe")))
-            r = numpy.array(
+            r_0 = numpy.array(
                 (
                     ((z) * (c0))
                     + ((Ll) + ((lix)[(j).astype(numpy.uintp, casting="unsafe")]))
                 )
                 + (Lh)
             )
-            if (((r).view(numpy.uint64)) & (numpy.uint64(268435455))) == (
+            if (((r_0).view(numpy.uint64)) & (numpy.uint64(268435455))) == (
                 numpy.uint64(0)
             ):
                 h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -509,15 +509,15 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                         ((z) * (c0))
                         + ((Ll) + ((lix)[(j).astype(numpy.uintp, casting="unsafe")]))
                     )
-                    + ((Lh) - (r))
+                    + ((Lh) - (r_0))
                 )
-                r = numpy.array(
-                    (r)
+                r_0 = numpy.array(
+                    (r_0)
                     + (((numpy.int32(64)).astype(numpy.float64, casting="safe")) * (h))
                 )
 
         return numpy.array(
-            (numpy.copysign(r, xs)).astype(numpy.float32, casting="unsafe")
+            (numpy.copysign(r_0, xs)).astype(numpy.float32, casting="unsafe")
         )
 
 

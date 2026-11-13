@@ -193,10 +193,10 @@ def is_exact(
                 ).view(numpy.int32)
             )
         ) == (numpy.int32(31)):
-            E: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
+            E_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
                 numpy.int32(0)
             )
-            E = numpy.array(
+            E_0 = numpy.array(
                 (numpy.int32(-24))
                 + (
                     (
@@ -210,12 +210,12 @@ def is_exact(
                     ).view(numpy.int32)
                 )
             )
-            yE: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
+            yE_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
                 numpy.int32(0)
             )
-            yE = numpy.array(
+            yE_0 = numpy.array(
                 (
-                    ((E).astype(numpy.float32, casting="unsafe"))
+                    ((E_0).astype(numpy.float32, casting="unsafe"))
                     * ((y).astype(numpy.float32, casting="safe"))
                 ).astype(numpy.int32, casting="unsafe")
             )
@@ -254,19 +254,19 @@ def is_exact(
                         + (
                             (
                                 utils.count_trailing_zeros_uint32(
-                                    numpy.array((E).view(numpy.uint32))
+                                    numpy.array((E_0).view(numpy.uint32))
                                 )
                             ).view(numpy.int32)
                         )
                     )
                     >= (numpy.int32(25))
                 )
-                and ((numpy.int32(-25)) <= (yE))
-            ) and ((yE) <= (numpy.int32(15))):
+                and ((numpy.int32(-25)) <= (yE_0))
+            ) and ((yE_0) <= (numpy.int32(15))):
                 return numpy.array(
                     (
                         (numpy.uint64(1023))
-                        + ((yE).astype(numpy.uint64, casting="unsafe"))
+                        + ((yE_0).astype(numpy.uint64, casting="unsafe"))
                     )
                     << (numpy.uint64(52))
                 )
@@ -774,7 +774,7 @@ def cr_powf16_scalar(
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
     flag: None = None
-    flag = get_flag()
+    flag = get_flag()  # type: ignore[func-returns-value]
     vx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
     )
@@ -1177,7 +1177,7 @@ def cr_powf16_scalar(
                         )
                     ).view(numpy.float64)
                 )
-                _: None = set_flag(flag)
+                set_flag(flag)
 
         else:
             ret = numpy.array(

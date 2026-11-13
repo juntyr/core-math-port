@@ -281,23 +281,23 @@ def cr_atan2pif_scalar(
                 numpy.float32(-0.75),
             ]
         )
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+        i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
             numpy.uint32(0)
         )
-        i = numpy.array(
+        i_0 = numpy.array(
             (((uy) >> (numpy.uint32(31))) * (numpy.uint32(2)))
             + ((ux) >> (numpy.uint32(31)))
         )
-        return numpy.array((s)[(i).astype(numpy.uintp, casting="safe")])
+        return numpy.array((s)[(i_0).astype(numpy.uintp, casting="safe")])
 
     gt: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
     gt = numpy.array(numpy.uint32((ay) > (ax)))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+    i_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    i = numpy.array(
+    i_0_1 = numpy.array(
         (
             (((uy) >> (numpy.uint32(31))) * (numpy.uint32(4)))
             + (((ux) >> (numpy.uint32(31))) * (numpy.uint32(2)))
@@ -389,7 +389,7 @@ def cr_atan2pif_scalar(
         cd0 = numpy.array((cd0) + ((z8) * (cd4)))
         r = numpy.array((cn0) / (cd0))
 
-    r = numpy.array(((z) * (r)) + ((off)[(i).astype(numpy.uintp, casting="safe")]))
+    r = numpy.array(((z) * (r)) + ((off)[(i_0_1).astype(numpy.uintp, casting="safe")]))
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -690,12 +690,14 @@ def cr_atan2pif_scalar(
             sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            sh = numpy.array((ph) + ((off)[(i).astype(numpy.uintp, casting="safe")]))
+            sh = numpy.array(
+                (ph) + ((off)[(i_0_1).astype(numpy.uintp, casting="safe")])
+            )
             sl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
             sl = numpy.array(
-                ((((off)[(i).astype(numpy.uintp, casting="safe")]) - (sh)) + (ph))
+                ((((off)[(i_0_1).astype(numpy.uintp, casting="safe")]) - (sh)) + (ph))
                 + (pl)
             )
             rf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
@@ -734,11 +736,11 @@ def cr_atan2pif_scalar(
                 if (ad) < (am):
                     r = numpy.array((r) + ((d) * (numpy.float64(0.0009765625))))
 
-    rf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+    rf_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
-    rf = numpy.array((r).astype(numpy.float32, casting="unsafe"))
-    return numpy.array(rf)
+    rf_0 = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+    return numpy.array(rf_0)
 
 
 cr_atan2pif_vectorised = numpy.vectorize(

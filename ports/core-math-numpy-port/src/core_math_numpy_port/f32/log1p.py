@@ -250,14 +250,14 @@ def cr_log1pf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             numpy.float64(0.0)
         )
         ln2 = numpy.array(numpy.float64(0.6931471805599453))
-        z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        z2 = numpy.array((z) * (z))
-        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        z2_0 = numpy.array((z) * (z))
+        r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        r = numpy.array(
+        r_0 = numpy.array(
             (
                 ((ln2) * ((e).astype(numpy.float64, casting="safe")))
                 + ((lix)[(j).astype(numpy.uintp, casting="safe")])
@@ -266,7 +266,7 @@ def cr_log1pf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                 (z)
                 * (
                     (((c)[numpy.uintp(0)]) + ((z) * ((c)[numpy.uintp(1)])))
-                    + ((z2) * (((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)]))))
+                    + ((z2_0) * (((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)]))))
                 )
             )
         )
@@ -277,31 +277,31 @@ def cr_log1pf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
         ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0.0)
         )
-        ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+        ub = numpy.array((r_0).astype(numpy.float32, casting="unsafe"))
         lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0.0)
         )
-        lb = numpy.array(((r) - (eps)).astype(numpy.float32, casting="unsafe"))
+        lb = numpy.array(((r_0) - (eps)).astype(numpy.float32, casting="unsafe"))
         if (ub) != (lb):
-            z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            z4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            z4 = numpy.array((z2) * (z2))
-            f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            z4_0 = numpy.array((z2_0) * (z2_0))
+            f_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            f = numpy.array(
-                (z2)
+            f_0 = numpy.array(
+                (z2_0)
                 * (
                     (
                         (((b)[numpy.uintp(1)]) + ((z) * ((b)[numpy.uintp(2)])))
                         + (
-                            (z2)
+                            (z2_0)
                             * (((b)[numpy.uintp(3)]) + ((z) * ((b)[numpy.uintp(4)])))
                         )
                     )
                     + (
-                        (z4)
+                        (z4_0)
                         * (
                             ((b)[numpy.uintp(5)])
                             + (
@@ -346,7 +346,7 @@ def cr_log1pf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             rl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            rl = numpy.array((((Lh) - (rh)) + (lj)) + ((Ll) + (f)))
+            rl = numpy.array((((Lh) - (rh)) + (lj)) + ((Ll) + (f_0)))
             fh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
                 numpy.float32(0.0)
             )

@@ -278,8 +278,8 @@ def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
         x2 = numpy.array((xs) * (xs))
         r = numpy.array(((pi2) - (xs)) - (((xs) * (x2)) * (poly12(numpy.array(x2), c))))
     else:
-        c: numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
-        c = numpy.array(
+        c_0: numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
+        c_0 = numpy.array(
             [
                 numpy.float64(1.4142135623730947),
                 numpy.float64(0.11785113019794026),
@@ -299,14 +299,14 @@ def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
             numpy.float64(0.0)
         )
         bx = numpy.array(numpy.abs(xs))
-        z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        z = numpy.array((numpy.float64(1.0)) - (bx))
+        z_0 = numpy.array((numpy.float64(1.0)) - (bx))
         s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        s = numpy.array(numpy.copysign(numpy.sqrt(z), xs))
+        s = numpy.array(numpy.copysign(numpy.sqrt(z_0), xs))
         r = numpy.array(
             (
                 (o)[
@@ -315,7 +315,7 @@ def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
                     )
                 ]
             )
-            + ((s) * (poly12(numpy.array(z), c)))
+            + ((s) * (poly12(numpy.array(z_0), c_0)))
         )
 
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))

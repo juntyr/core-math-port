@@ -993,11 +993,11 @@ def cr_exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
             return numpy.array((z) * (z))
 
         if (aix) >= (numpy.uint64(4649765476928139346)):
-            z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            z = numpy.array(numpy.float64(2.2250738585072014e-308))
-            return numpy.array((z) * (z))
+            z_0 = numpy.array(numpy.float64(2.2250738585072014e-308))
+            return numpy.array((z_0) * (z_0))
 
     s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1125,18 +1125,18 @@ def cr_exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
 
         fh = numpy.array(as_todenormal(numpy.array(lb)))
     else:
-        ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        ub_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        ub = numpy.array((fh) + ((fl) + (eps)))
-        lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        ub_0 = numpy.array((fh) + ((fl) + (eps)))
+        lb_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        lb = numpy.array((fh) + ((fl) - (eps)))
-        if (ub) != (lb):
+        lb_0 = numpy.array((fh) + ((fl) - (eps)))
+        if (ub_0) != (lb_0):
             return numpy.array(as_exp_accurate(numpy.array(x)))
 
-        fh = numpy.array(as_ldexp(numpy.array(lb), numpy.array(ie)))
+        fh = numpy.array(as_ldexp(numpy.array(lb_0), numpy.array(ie)))
 
     return numpy.array(fh)
 

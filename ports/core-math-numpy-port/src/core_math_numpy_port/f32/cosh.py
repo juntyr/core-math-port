@@ -210,19 +210,19 @@ def cr_coshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
         numpy.float64(0.0)
     )
     rm = numpy.array((sm) * ((te) - ((h) * (to))))
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    r = numpy.array((rp) + (rm))
+    r_0 = numpy.array((rp) + (rm))
     ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
-    ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+    ub = numpy.array((r_0).astype(numpy.float32, casting="unsafe"))
     lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
     lb = numpy.array(
-        ((r) - ((numpy.float64(1.45e-10)) * (r))).astype(
+        ((r_0) - ((numpy.float64(1.45e-10)) * (r_0))).astype(
             numpy.float32, casting="unsafe"
         )
     )
@@ -248,8 +248,10 @@ def cr_coshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
             ((ch)[numpy.uintp(1)])
             + ((h2) * (((ch)[numpy.uintp(3)]) + ((h2) * ((ch)[numpy.uintp(5)]))))
         )
-        r = numpy.array(((sp) * ((te) + ((h) * (to)))) + ((sm) * ((te) - ((h) * (to)))))
-        ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+        r_0 = numpy.array(
+            ((sp) * ((te) + ((h) * (to)))) + ((sm) * ((te) - ((h) * (to))))
+        )
+        ub = numpy.array((r_0).astype(numpy.float32, casting="unsafe"))
 
     return numpy.array(ub)
 

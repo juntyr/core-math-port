@@ -200,11 +200,11 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                                         )
 
                                 else:
-                                    cp: numpy.ndarray[
+                                    cp_0: numpy.ndarray[
                                         tuple[typing.Literal[5]],
                                         numpy.dtype[numpy.float64],
                                     ]
-                                    cp = numpy.array(
+                                    cp_0 = numpy.array(
                                         [
                                             numpy.float64(2.302585092994046),
                                             numpy.float64(2.650949055238795),
@@ -215,18 +215,21 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                                     )
                                     r = numpy.array(
                                         (
-                                            ((cp)[numpy.uintp(0)])
-                                            + ((z) * ((cp)[numpy.uintp(1)]))
+                                            ((cp_0)[numpy.uintp(0)])
+                                            + ((z) * ((cp_0)[numpy.uintp(1)]))
                                         )
                                         + (
                                             (z2)
                                             * (
-                                                ((cp)[numpy.uintp(2)])
+                                                ((cp_0)[numpy.uintp(2)])
                                                 + (
                                                     (z)
                                                     * (
-                                                        ((cp)[numpy.uintp(3)])
-                                                        + ((z) * ((cp)[numpy.uintp(4)]))
+                                                        ((cp_0)[numpy.uintp(3)])
+                                                        + (
+                                                            (z)
+                                                            * ((cp_0)[numpy.uintp(4)])
+                                                        )
                                                     )
                                                 )
                                             )
@@ -234,10 +237,10 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                                     )
 
                             else:
-                                cp: numpy.ndarray[
+                                cp_0_1: numpy.ndarray[
                                     tuple[typing.Literal[6]], numpy.dtype[numpy.float64]
                                 ]
-                                cp = numpy.array(
+                                cp_0_1 = numpy.array(
                                     [
                                         numpy.float64(2.302585092994046),
                                         numpy.float64(2.6509490552391983),
@@ -249,21 +252,21 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                                 )
                                 r = numpy.array(
                                     (
-                                        ((cp)[numpy.uintp(0)])
-                                        + ((z) * ((cp)[numpy.uintp(1)]))
+                                        ((cp_0_1)[numpy.uintp(0)])
+                                        + ((z) * ((cp_0_1)[numpy.uintp(1)]))
                                     )
                                     + (
                                         (z2)
                                         * (
                                             (
-                                                ((cp)[numpy.uintp(2)])
-                                                + ((z) * ((cp)[numpy.uintp(3)]))
+                                                ((cp_0_1)[numpy.uintp(2)])
+                                                + ((z) * ((cp_0_1)[numpy.uintp(3)]))
                                             )
                                             + (
                                                 (z2)
                                                 * (
-                                                    ((cp)[numpy.uintp(4)])
-                                                    + ((z) * ((cp)[numpy.uintp(5)]))
+                                                    ((cp_0_1)[numpy.uintp(4)])
+                                                    + ((z) * ((cp_0_1)[numpy.uintp(5)]))
                                                 )
                                             )
                                         )
@@ -271,10 +274,10 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                                 )
 
                         else:
-                            cp: numpy.ndarray[
+                            cp_0_1_2: numpy.ndarray[
                                 tuple[typing.Literal[7]], numpy.dtype[numpy.float64]
                             ]
-                            cp = numpy.array(
+                            cp_0_1_2 = numpy.array(
                                 [
                                     numpy.float64(2.302585092994046),
                                     numpy.float64(2.650949055239251),
@@ -287,25 +290,32 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                             )
                             r = numpy.array(
                                 (
-                                    ((cp)[numpy.uintp(0)])
-                                    + ((z) * ((cp)[numpy.uintp(1)]))
+                                    ((cp_0_1_2)[numpy.uintp(0)])
+                                    + ((z) * ((cp_0_1_2)[numpy.uintp(1)]))
                                 )
                                 + (
                                     (z2)
                                     * (
                                         (
-                                            ((cp)[numpy.uintp(2)])
-                                            + ((z) * ((cp)[numpy.uintp(3)]))
+                                            ((cp_0_1_2)[numpy.uintp(2)])
+                                            + ((z) * ((cp_0_1_2)[numpy.uintp(3)]))
                                         )
                                         + (
                                             (z2)
                                             * (
-                                                ((cp)[numpy.uintp(4)])
+                                                ((cp_0_1_2)[numpy.uintp(4)])
                                                 + (
                                                     (z)
                                                     * (
-                                                        ((cp)[numpy.uintp(5)])
-                                                        + ((z) * ((cp)[numpy.uintp(6)]))
+                                                        ((cp_0_1_2)[numpy.uintp(5)])
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                (cp_0_1_2)[
+                                                                    numpy.uintp(6)
+                                                                ]
+                                                            )
+                                                        )
                                                     )
                                                 )
                                             )
@@ -315,10 +325,10 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                             )
 
                     else:
-                        cp: numpy.ndarray[
+                        cp_0_1_2_3: numpy.ndarray[
                             tuple[typing.Literal[8]], numpy.dtype[numpy.float64]
                         ]
-                        cp = numpy.array(
+                        cp_0_1_2_3 = numpy.array(
                             [
                                 numpy.float64(2.3025850929940455),
                                 numpy.float64(2.6509490552391997),
@@ -333,14 +343,14 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                         r = numpy.array(
                             (
                                 (
-                                    ((cp)[numpy.uintp(0)])
-                                    + ((z) * ((cp)[numpy.uintp(1)]))
+                                    ((cp_0_1_2_3)[numpy.uintp(0)])
+                                    + ((z) * ((cp_0_1_2_3)[numpy.uintp(1)]))
                                 )
                                 + (
                                     (z2)
                                     * (
-                                        ((cp)[numpy.uintp(2)])
-                                        + ((z) * ((cp)[numpy.uintp(3)]))
+                                        ((cp_0_1_2_3)[numpy.uintp(2)])
+                                        + ((z) * ((cp_0_1_2_3)[numpy.uintp(3)]))
                                     )
                                 )
                             )
@@ -348,14 +358,14 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                                 ((z2) * (z2))
                                 * (
                                     (
-                                        ((cp)[numpy.uintp(4)])
-                                        + ((z) * ((cp)[numpy.uintp(5)]))
+                                        ((cp_0_1_2_3)[numpy.uintp(4)])
+                                        + ((z) * ((cp_0_1_2_3)[numpy.uintp(5)]))
                                     )
                                     + (
                                         (z2)
                                         * (
-                                            ((cp)[numpy.uintp(6)])
-                                            + ((z) * ((cp)[numpy.uintp(7)]))
+                                            ((cp_0_1_2_3)[numpy.uintp(6)])
+                                            + ((z) * ((cp_0_1_2_3)[numpy.uintp(7)]))
                                         )
                                     )
                                 )
@@ -363,10 +373,10 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                         )
 
                 else:
-                    cp: numpy.ndarray[
+                    cp_0_1_2_3_4: numpy.ndarray[
                         tuple[typing.Literal[9]], numpy.dtype[numpy.float64]
                     ]
-                    cp = numpy.array(
+                    cp_0_1_2_3_4 = numpy.array(
                         [
                             numpy.float64(2.3025850929940455),
                             numpy.float64(2.650949055239182),
@@ -381,12 +391,15 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                     )
                     r = numpy.array(
                         (
-                            (((cp)[numpy.uintp(0)]) + ((z) * ((cp)[numpy.uintp(1)])))
+                            (
+                                ((cp_0_1_2_3_4)[numpy.uintp(0)])
+                                + ((z) * ((cp_0_1_2_3_4)[numpy.uintp(1)]))
+                            )
                             + (
                                 (z2)
                                 * (
-                                    ((cp)[numpy.uintp(2)])
-                                    + ((z) * ((cp)[numpy.uintp(3)]))
+                                    ((cp_0_1_2_3_4)[numpy.uintp(2)])
+                                    + ((z) * ((cp_0_1_2_3_4)[numpy.uintp(3)]))
                                 )
                             )
                         )
@@ -394,18 +407,21 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                             ((z2) * (z2))
                             * (
                                 (
-                                    ((cp)[numpy.uintp(4)])
-                                    + ((z) * ((cp)[numpy.uintp(5)]))
+                                    ((cp_0_1_2_3_4)[numpy.uintp(4)])
+                                    + ((z) * ((cp_0_1_2_3_4)[numpy.uintp(5)]))
                                 )
                                 + (
                                     (z2)
                                     * (
-                                        ((cp)[numpy.uintp(6)])
+                                        ((cp_0_1_2_3_4)[numpy.uintp(6)])
                                         + (
                                             (z)
                                             * (
-                                                ((cp)[numpy.uintp(7)])
-                                                + ((z) * ((cp)[numpy.uintp(8)]))
+                                                ((cp_0_1_2_3_4)[numpy.uintp(7)])
+                                                + (
+                                                    (z)
+                                                    * ((cp_0_1_2_3_4)[numpy.uintp(8)])
+                                                )
                                             )
                                         )
                                     )

@@ -507,7 +507,7 @@ def s_mul(
     a = numpy.array(a, copy=True)
     bh = numpy.array(bh, copy=True)
     bl = numpy.array(bl, copy=True)
-    _: None = a_mul(numpy.array(hi), numpy.array(lo), numpy.array(a), numpy.array(bh))
+    a_mul(numpy.array(hi), numpy.array(lo), numpy.array(a), numpy.array(bh))
     lo[()] = utils.mul_add_float64(numpy.array(a), numpy.array(bl), numpy.array(lo))
 
 
@@ -523,7 +523,7 @@ def d_mul(
     al = numpy.array(al, copy=True)
     bh = numpy.array(bh, copy=True)
     bl = numpy.array(bl, copy=True)
-    _: None = a_mul(numpy.array(hi), numpy.array(lo), numpy.array(ah), numpy.array(bh))
+    a_mul(numpy.array(hi), numpy.array(lo), numpy.array(ah), numpy.array(bh))
     lo[()] = utils.mul_add_float64(numpy.array(ah), numpy.array(bl), numpy.array(lo))
     lo[()] = utils.mul_add_float64(numpy.array(al), numpy.array(bh), numpy.array(lo))
 
@@ -554,9 +554,7 @@ def fast_sum(
     a = numpy.array(a, copy=True)
     bh = numpy.array(bh, copy=True)
     bl = numpy.array(bl, copy=True)
-    _: None = fast_two_sum(
-        numpy.array(hi), numpy.array(lo), numpy.array(a), numpy.array(bh)
-    )
+    fast_two_sum(numpy.array(hi), numpy.array(lo), numpy.array(a), numpy.array(bh))
     lo[()] = (lo) + (bl)
 
 
@@ -587,13 +585,13 @@ def q_1(
             numpy.array(q), numpy.array(z), numpy.array((Q_1)[numpy.uintp(2)])
         )
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array((Q_1)[(numpy.int32(1)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array((q) * (z)),
     )
-    _: None = d_mul(
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(zh),
@@ -601,7 +599,7 @@ def q_1(
         numpy.array(hi),
         numpy.array(lo),
     )
-    _: None = fast_sum(
+    fast_sum(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array((Q_1)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
@@ -628,7 +626,7 @@ def exp_1(
     kl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    _: None = s_mul(
+    s_mul(
         kh,
         kl,
         numpy.array(k),
@@ -641,7 +639,7 @@ def exp_1(
     yl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    _: None = fast_two_sum(yh, yl, numpy.array((xh) - (kh)), numpy.array(xl))
+    fast_two_sum(yh, yl, numpy.array((xh) - (kh)), numpy.array(xl))
     yl = numpy.array((yl) - (kl))
     K: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
     K = numpy.array((k).astype(numpy.int64, casting="unsafe"))
@@ -675,7 +673,7 @@ def exp_1(
     t2l = numpy.array(
         ((T2)[(i1).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
     )
-    _: None = d_mul(
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(t2h),
@@ -689,8 +687,8 @@ def exp_1(
     ql: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    _: None = q_1(qh, ql, numpy.array(yh), numpy.array(yl))
-    _: None = d_mul(
+    q_1(qh, ql, numpy.array(yh), numpy.array(yl))
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(hi),
@@ -756,18 +754,18 @@ def q_2(
             numpy.array(q), numpy.array(z), numpy.array((Q_2)[numpy.uintp(5)])
         )
     )
-    _: None = a_mul(numpy.array(hi), numpy.array(lo), numpy.array(q), numpy.array(z))
+    a_mul(numpy.array(hi), numpy.array(lo), numpy.array(q), numpy.array(z))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(hi),
         t,
         numpy.array((Q_2)[(numpy.int32(3)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(hi),
     )
     lo[()] = (lo) + ((t) + ((Q_2)[numpy.uintp(4)]))
-    _: None = d_mul(
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(hi),
@@ -775,14 +773,14 @@ def q_2(
         numpy.array(zh),
         numpy.array(zl),
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(hi),
         t,
         numpy.array((Q_2)[(numpy.int32(2)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(hi),
     )
     lo[()] = (lo) + (t)
-    _: None = d_mul(
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(hi),
@@ -790,14 +788,14 @@ def q_2(
         numpy.array(zh),
         numpy.array(zl),
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(hi),
         t,
         numpy.array((Q_2)[(numpy.int32(1)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(hi),
     )
     lo[()] = (lo) + (t)
-    _: None = d_mul(
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(hi),
@@ -805,7 +803,7 @@ def q_2(
         numpy.array(zh),
         numpy.array(zl),
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(hi),
         t,
         numpy.array((Q_2)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
@@ -846,7 +844,7 @@ def exp_2(
             numpy.array(x),
         )
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         yh,
         yl,
         numpy.array(yh),
@@ -859,7 +857,7 @@ def exp_2(
             numpy.array(yl),
         )
     )
-    _: None = s_mul(
+    s_mul(
         eh,
         el,
         numpy.array(yh),
@@ -906,7 +904,7 @@ def exp_2(
     t2l = numpy.array(
         ((T2)[(i1).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
     )
-    _: None = d_mul(
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(t2h),
@@ -920,8 +918,8 @@ def exp_2(
     ql: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    _: None = q_2(qh, ql, numpy.array(yh), numpy.array(yl))
-    _: None = d_mul(
+    q_2(qh, ql, numpy.array(yh), numpy.array(yl))
+    d_mul(
         numpy.array(hi),
         numpy.array(lo),
         numpy.array(hi),
@@ -1013,45 +1011,45 @@ def exp10m1_fast_tiny(
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    _: None = a_mul(numpy.array(h), numpy.array(l), numpy.array(c5), numpy.array(x))
-    _: None = fast_two_sum(
+    a_mul(numpy.array(h), numpy.array(l), numpy.array(c5), numpy.array(x))
+    fast_two_sum(
         numpy.array(h),
         t,
         numpy.array((P)[(numpy.int32(6)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l[()] = (l) + (t)
-    _: None = s_mul(
+    s_mul(
         numpy.array(h), numpy.array(l), numpy.array(x), numpy.array(h), numpy.array(l)
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(h),
         t,
         numpy.array((P)[(numpy.int32(4)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l[()] = (l) + ((t) + ((P)[numpy.uintp(5)]))
-    _: None = s_mul(
+    s_mul(
         numpy.array(h), numpy.array(l), numpy.array(x), numpy.array(h), numpy.array(l)
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(h),
         t,
         numpy.array((P)[(numpy.int32(2)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l[()] = (l) + ((t) + ((P)[numpy.uintp(3)]))
-    _: None = s_mul(
+    s_mul(
         numpy.array(h), numpy.array(l), numpy.array(x), numpy.array(h), numpy.array(l)
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         numpy.array(h),
         t,
         numpy.array((P)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l[()] = (l) + ((t) + ((P)[numpy.uintp(1)]))
-    _: None = s_mul(
+    s_mul(
         numpy.array(h), numpy.array(l), numpy.array(x), numpy.array(h), numpy.array(l)
     )
     return numpy.array((numpy.float64(3.520480687025686e-21)) * (h))
@@ -1070,23 +1068,23 @@ def exp10m1_fast(
             exp10m1_fast_tiny(numpy.array(h), numpy.array(l), numpy.array(x))
         )
 
-    _: None = s_mul(
+    s_mul(
         numpy.array(h),
         numpy.array(l),
         numpy.array(x),
         numpy.array(numpy.float64(2.302585092994046)),
         numpy.array(-(numpy.float64(2.1707562233822494e-16))),
     )
-    _: None = exp_1(numpy.array(h), numpy.array(l), numpy.array(h), numpy.array(l))
+    exp_1(numpy.array(h), numpy.array(l), numpy.array(h), numpy.array(l))
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     if (x) >= (numpy.float64(0.0)):
-        _: None = fast_two_sum(
+        fast_two_sum(
             numpy.array(h), u, numpy.array(h), numpy.array(-(numpy.float64(1.0)))
         )
     else:
-        _: None = fast_two_sum(
+        fast_two_sum(
             numpy.array(h), u, numpy.array(-(numpy.float64(1.0))), numpy.array(h)
         )
 
@@ -2192,7 +2190,7 @@ def exp10m1_accurate_tiny(
             numpy.array((Q)[numpy.uintp(24)]), numpy.array(x2), numpy.array(c15)
         )
     )
-    _: None = fast_two_sum(
+    fast_two_sum(
         h,
         l,
         numpy.array((Q)[(numpy.int32(18)).astype(numpy.uintp, casting="unsafe")]),
@@ -2204,87 +2202,87 @@ def exp10m1_accurate_tiny(
             + ((c15) * (x4))
         ),
     )
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(17)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + (t))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(16)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + (t))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(14)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(15)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(12)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(13)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(10)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(11)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(8)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(9)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(6)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(7)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(4)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(5)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(2)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(3)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
-    _: None = fast_two_sum(
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    fast_two_sum(
         h,
         t,
         numpy.array((Q)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
         numpy.array(h),
     )
     l = numpy.array((l) + ((t) + ((Q)[numpy.uintp(1)])))
-    _: None = s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
+    s_mul(h, l, numpy.array(x), numpy.array(h), numpy.array(l))
     return numpy.array((h) + (l))
 
 
@@ -2861,14 +2859,14 @@ def exp10m1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
     l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    _: None = exp_2(h, l, numpy.array(x))
+    exp_2(h, l, numpy.array(x))
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     if (x) >= (numpy.float64(0.0)):
-        _: None = fast_two_sum(h, u, numpy.array(h), numpy.array(-(numpy.float64(1.0))))
+        fast_two_sum(h, u, numpy.array(h), numpy.array(-(numpy.float64(1.0))))
     else:
-        _: None = fast_two_sum(h, u, numpy.array(-(numpy.float64(1.0))), numpy.array(h))
+        fast_two_sum(h, u, numpy.array(-(numpy.float64(1.0))), numpy.array(h))
 
     l = numpy.array((l) + (u))
     return numpy.array((h) + (l))
@@ -2962,7 +2960,7 @@ def cr_exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.floa
                         numpy.array(numpy.float64(0.0))
                     )
                     sx = numpy.array((x) * (numpy.float64(8.112963841460668e31)))
-                    _: None = a_mul(
+                    a_mul(
                         h,
                         l,
                         numpy.array(numpy.float64(2.302585092994046)),
@@ -3574,7 +3572,7 @@ def cr_exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.floa
                         numpy.array(numpy.float64(0.0))
                     )
                     C2 = numpy.array(numpy.float64(2.650949055239199))
-                    _: None = a_mul(
+                    a_mul(
                         h,
                         l,
                         numpy.array(numpy.float64(2.302585092994046)),
@@ -3629,16 +3627,16 @@ def cr_exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.floa
     err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    l_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     err = numpy.array(
         exp10m1_fast(
-            h,
-            l,
+            h_0,
+            l_0,
             numpy.array(x),
             numpy.array(numpy.uint32((ax) <= (numpy.uint64(4589168020290535424)))),
         )
@@ -3646,11 +3644,11 @@ def cr_exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.floa
     left: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    left = numpy.array((h) + ((l) - (err)))
+    left = numpy.array((h_0) + ((l_0) - (err)))
     right: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    right = numpy.array((h) + ((l) + (err)))
+    right = numpy.array((h_0) + ((l_0) + (err)))
     if (left) == (right):
         return numpy.array(left)
 

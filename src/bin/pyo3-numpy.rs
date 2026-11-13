@@ -274,22 +274,16 @@ fn port_f64(commit: &str) {
             "acospi",  // (NEXT-3) int8_t type
             "asinh",   // struct {ushort c0; short c1;} B[] = {...};
             "asinpi",  // (NEXT-3) uint8_t type
-            "atan",    // https://github.com/rust-lang/rust/issues/165675
             "atan2",   // include of local file
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
-            "atanpi",  // https://github.com/rust-lang/rust/issues/165675
             "cbrt",    // (NEXT-3) uint8_t type
             "cos",     // typedef union {...} dint64_t;
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
-            "erf",     // E0503: cannot use `c3h` because it was mutably borrowed
-            "erfc",    // E0503: cannot use `c3h` because it was mutably borrowed
             // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp10",   // ^^^
-            "exp10m1", // E0503: cannot use `h` because it was mutably borrowed
+            "exp10", // ^^^
             // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp2",   // ^^^
-            "exp2m1", // E0503: cannot use `h` because it was mutably borrowed
+            "exp2", // ^^^
             // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
             "expm1",   // ^^^
             "lgamma",  // (NEXT-3) char type

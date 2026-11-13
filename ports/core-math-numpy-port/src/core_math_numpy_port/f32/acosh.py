@@ -414,29 +414,29 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                 w = numpy.array(
                     ((m) | (numpy.uint64(4607182418800017408))).view(numpy.float64)
                 )
-                z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+                z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                     numpy.float64(0.0)
                 )
-                z = numpy.array(
+                z_0 = numpy.array(
                     ((w) * ((ix)[(j).astype(numpy.uintp, casting="unsafe")]))
                     - (numpy.float64(1.0))
                 )
-                c: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-                c = numpy.array(
+                c_0: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
+                c_0 = numpy.array(
                     [
                         numpy.float64(1.0000000000932958),
                         numpy.float64(-0.5000037855050093),
                         numpy.float64(0.33332252602066714),
                     ]
                 )
-                z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+                z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
+                    numpy.array(numpy.float64(0.0))
+                )
+                z2_0 = numpy.array((z_0) * (z_0))
+                r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                     numpy.float64(0.0)
                 )
-                z2 = numpy.array((z) * (z))
-                r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                    numpy.float64(0.0)
-                )
-                r = numpy.array(
+                r_0 = numpy.array(
                     (
                         (
                             (
@@ -445,12 +445,15 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                             )
                             + ((lix)[(j).astype(numpy.uintp, casting="unsafe")])
                         )
-                        + ((z) * ((c)[numpy.uintp(0)]))
+                        + ((z_0) * ((c_0)[numpy.uintp(0)]))
                     )
-                    + ((z2) * (((c)[numpy.uintp(1)]) + ((z) * ((c)[numpy.uintp(2)]))))
+                    + (
+                        (z2_0)
+                        * (((c_0)[numpy.uintp(1)]) + ((z_0) * ((c_0)[numpy.uintp(2)])))
+                    )
                 )
                 if (
-                    (((r).view(numpy.uint64)) + (numpy.uint64(259000)))
+                    (((r_0).view(numpy.uint64)) + (numpy.uint64(259000)))
                     & (numpy.uint64(268435455))
                 ) < (numpy.uint64(260000)):
                     cp: numpy.ndarray[
@@ -466,26 +469,26 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                             numpy.float64(-0.16666993701509006),
                         ]
                     )
-                    z2 = numpy.array((z) * (z))
+                    z2_0 = numpy.array((z_0) * (z_0))
                     c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                         numpy.array(numpy.float64(0.0))
                     )
                     c0 = numpy.array(
-                        ((cp)[numpy.uintp(0)]) + ((z) * ((cp)[numpy.uintp(1)]))
+                        ((cp)[numpy.uintp(0)]) + ((z_0) * ((cp)[numpy.uintp(1)]))
                     )
                     c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                         numpy.array(numpy.float64(0.0))
                     )
                     c2 = numpy.array(
-                        ((cp)[numpy.uintp(2)]) + ((z) * ((cp)[numpy.uintp(3)]))
+                        ((cp)[numpy.uintp(2)]) + ((z_0) * ((cp)[numpy.uintp(3)]))
                     )
                     c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                         numpy.array(numpy.float64(0.0))
                     )
                     c4 = numpy.array(
-                        ((cp)[numpy.uintp(4)]) + ((z) * ((cp)[numpy.uintp(5)]))
+                        ((cp)[numpy.uintp(4)]) + ((z_0) * ((cp)[numpy.uintp(5)]))
                     )
-                    c0 = numpy.array((c0) + ((z2) * ((c2) + ((z2) * (c4)))))
+                    c0 = numpy.array((c0) + ((z2_0) * ((c2) + ((z2_0) * (c4)))))
                     ln2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                         numpy.array(numpy.float64(0.0))
                     )
@@ -506,9 +509,9 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                     Ll = numpy.array(
                         (ln2l) * ((e).astype(numpy.float64, casting="safe"))
                     )
-                    r = numpy.array(
+                    r_0 = numpy.array(
                         (
-                            ((z) * (c0))
+                            ((z_0) * (c0))
                             + (
                                 (Ll)
                                 + ((lix)[(j).astype(numpy.uintp, casting="unsafe")])
@@ -516,7 +519,7 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                         )
                         + (Lh)
                     )
-                    if (((r).view(numpy.uint64)) & (numpy.uint64(268435455))) == (
+                    if (((r_0).view(numpy.uint64)) & (numpy.uint64(268435455))) == (
                         numpy.uint64(0)
                     ):
                         h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
@@ -524,17 +527,17 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                         )
                         h = numpy.array(
                             (
-                                ((z) * (c0))
+                                ((z_0) * (c0))
                                 + (
                                     (Ll)
                                     + ((lix)[(j).astype(numpy.uintp, casting="unsafe")])
                                 )
                             )
-                            + ((Lh) - (r))
+                            + ((Lh) - (r_0))
                         )
-                        r = numpy.array((r) + ((numpy.float64(64.0)) * (h)))
+                        r_0 = numpy.array((r_0) + ((numpy.float64(64.0)) * (h)))
 
-                return numpy.array((r).astype(numpy.float32, casting="unsafe"))
+                return numpy.array((r_0).astype(numpy.float32, casting="unsafe"))
             else:
                 return numpy.array(as_special(numpy.array(x)))
 

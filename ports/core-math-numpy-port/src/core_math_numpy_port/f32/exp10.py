@@ -170,11 +170,11 @@ def cr_exp10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             return numpy.array(r)
 
         if ((t).view(numpy.uint32)) < (numpy.uint32(2147483648)):
-            r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+            r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
                 numpy.float32(0.0)
             )
-            r = numpy.array(numpy.float32(numpy.inf))
-            return numpy.array(r)
+            r_0 = numpy.array(numpy.float32(numpy.inf))
+            return numpy.array(r_0)
 
     if (((t).view(numpy.uint32)) << (numpy.uint32(12))) == (numpy.uint32(0)):
         k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
@@ -232,10 +232,10 @@ def cr_exp10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
         numpy.float64(0.0)
     )
     h2 = numpy.array((h) * (h))
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    r_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    r = numpy.array(
+    r_0_1 = numpy.array(
         (
             (((b)[numpy.uintp(0)]) + ((h) * ((b)[numpy.uintp(1)])))
             + ((h2) * (((b)[numpy.uintp(2)]) + ((h) * ((b)[numpy.uintp(3)]))))
@@ -245,12 +245,12 @@ def cr_exp10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
-    ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+    ub = numpy.array((r_0_1).astype(numpy.float32, casting="unsafe"))
     lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
     lb = numpy.array(
-        ((r) - ((r) * (numpy.float64(1.45e-10)))).astype(
+        ((r_0_1) - ((r_0_1) * (numpy.float64(1.45e-10)))).astype(
             numpy.float32, casting="unsafe"
         )
     )
@@ -267,7 +267,7 @@ def cr_exp10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             numpy.float64(0.0)
         )
         w = numpy.array((s) * (h))
-        r = numpy.array(
+        r_0_1 = numpy.array(
             (s)
             + (
                 (w)
@@ -289,7 +289,7 @@ def cr_exp10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                 )
             )
         )
-        ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+        ub = numpy.array((r_0_1).astype(numpy.float32, casting="unsafe"))
 
     return numpy.array(ub)
 

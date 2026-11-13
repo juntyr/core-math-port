@@ -244,14 +244,14 @@ def cr_cospif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
         (((m).view(numpy.uint32)) << ((p).view(numpy.uint32))).view(numpy.int32)
     )
     if (k) == (numpy.int32(0)):
-        iq: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
+        iq_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
             numpy.int32(0)
         )
-        iq = numpy.array((m) >> ((numpy.int32(32)) - (p)))
+        iq_0 = numpy.array((m) >> ((numpy.int32(32)) - (p)))
         return numpy.array(
             (
                 (S)[
-                    (((iq) + (numpy.int32(32))) & (numpy.int32(127))).astype(
+                    (((iq_0) + (numpy.int32(32))) & (numpy.int32(127))).astype(
                         numpy.uintp, casting="unsafe"
                     )
                 ]
@@ -280,19 +280,19 @@ def cr_cospif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
         ((cn)[numpy.uintp(0)])
         + ((z2) * (((cn)[numpy.uintp(1)]) + ((z2) * ((cn)[numpy.uintp(2)]))))
     )
-    iq: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+    iq_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    iq = numpy.array(((m) >> (s)).view(numpy.uint32))
-    iq = numpy.array(((iq) + (numpy.uint32(1))) >> (numpy.uint32(1)))
+    iq_0_1 = numpy.array(((m) >> (s)).view(numpy.uint32))
+    iq_0_1 = numpy.array(((iq_0_1) + (numpy.uint32(1))) >> (numpy.uint32(1)))
     r_is: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    r_is = numpy.array((iq) & (numpy.uint32(127)))
+    r_is = numpy.array((iq_0_1) & (numpy.uint32(127)))
     ic: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    ic = numpy.array(((iq) + (numpy.uint32(32))) & (numpy.uint32(127)))
+    ic = numpy.array(((iq_0_1) + (numpy.uint32(32))) & (numpy.uint32(127)))
     ts: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
