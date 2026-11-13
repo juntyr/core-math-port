@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 [dependency-groups]
 dev = ["ruff~=0.17"]
 test = ["pytest~=9.1"]
+typecheck = ["mypy~=2.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
