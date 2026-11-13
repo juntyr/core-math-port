@@ -274,11 +274,9 @@ fn port_f64(commit: &str) {
             "acospi",  // (NEXT-3) int8_t type
             "asinh",   // struct {ushort c0; short c1;} B[] = {...};
             "asinpi",  // (NEXT-3) uint8_t type
-            "atan",    // https://github.com/rust-lang/rust/issues/165675
             "atan2",   // include of local file
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
-            "atanpi",  // https://github.com/rust-lang/rust/issues/165675
             "cbrt",    // (NEXT-3) uint8_t type
             "cos",     // typedef union {...} dint64_t;
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};

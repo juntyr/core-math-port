@@ -4,6 +4,8 @@
 
 mod acos;
 mod asin;
+mod atan;
+mod atanpi;
 mod cosh;
 mod erf;
 mod erfc;
@@ -20,6 +22,10 @@ pub mod f64 {
     use super::acos::cr_acos;
     #[pymodule_export]
     use super::asin::cr_asin;
+    #[pymodule_export]
+    use super::atan::cr_atan;
+    #[pymodule_export]
+    use super::atanpi::cr_atanpi;
     #[pymodule_export]
     use super::cosh::cr_cosh;
     #[pymodule_export]
