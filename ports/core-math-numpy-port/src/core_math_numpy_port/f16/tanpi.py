@@ -8341,10 +8341,10 @@ def cr_tanpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
                     )
                 ).astype(numpy.int32, casting="safe")
             ) == (numpy.int32(0)):
-                b: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
+                b_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
                     numpy.int32(0)
                 )
-                b = numpy.array(
+                b_0 = numpy.array(
                     numpy.uint32(
                         ((e) == (numpy.int32(14)))
                         or (
@@ -8356,14 +8356,14 @@ def cr_tanpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
                         )
                     )
                 )
-                c: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
+                c_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
                     numpy.int32(0)
                 )
-                c = numpy.array(numpy.uint32((au) == (u)))
+                c_0 = numpy.array(numpy.uint32((au) == (u)))
                 return numpy.array(
                     (
                         ((numpy.float32(1.0)) / (numpy.float32(0.0)))
-                        if ((b) == (c))
+                        if ((b_0) == (c_0))
                         else ((numpy.float32(-1.0)) / (numpy.float32(0.0)))
                     ).astype(numpy.float16, casting="unsafe")
                 )
@@ -8404,10 +8404,10 @@ def cr_tanpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             ),
         )
     )
-    c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+    c_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
-    c = numpy.array(
+    c_0_1 = numpy.array(
         utils.mul_add_float32(
             numpy.array((C1)[(i1).astype(numpy.uintp, casting="safe")]),
             numpy.array((C2)[(i2).astype(numpy.uintp, casting="safe")]),
@@ -8417,7 +8417,7 @@ def cr_tanpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
             ),
         )
     )
-    return numpy.array(((s) / (c)).astype(numpy.float16, casting="unsafe"))
+    return numpy.array(((s) / (c_0_1)).astype(numpy.float16, casting="unsafe"))
 
 
 cr_tanpif16_vectorised = numpy.vectorize(

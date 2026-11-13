@@ -255,41 +255,41 @@ def cr_sinpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             ((m).view(numpy.uint32)) << (((numpy.int32(31)) - (s)).view(numpy.uint32))
         ).view(numpy.int32)
     )
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    z = numpy.array((k).astype(numpy.float64, casting="safe"))
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    z_0 = numpy.array((k).astype(numpy.float64, casting="safe"))
+    z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    z2 = numpy.array((z) * (z))
+    z2_0 = numpy.array((z_0) * (z_0))
     fs: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     fs = numpy.array(
         ((sn)[numpy.uintp(0)])
-        + ((z2) * (((sn)[numpy.uintp(1)]) + ((z2) * ((sn)[numpy.uintp(2)]))))
+        + ((z2_0) * (((sn)[numpy.uintp(1)]) + ((z2_0) * ((sn)[numpy.uintp(2)]))))
     )
     fc: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     fc = numpy.array(
         ((cn)[numpy.uintp(0)])
-        + ((z2) * (((cn)[numpy.uintp(1)]) + ((z2) * ((cn)[numpy.uintp(2)]))))
+        + ((z2_0) * (((cn)[numpy.uintp(1)]) + ((z2_0) * ((cn)[numpy.uintp(2)]))))
     )
-    iq: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+    iq_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    iq = numpy.array(((m) >> (s)).view(numpy.uint32))
-    iq = numpy.array(((iq) + (numpy.uint32(1))) >> (numpy.uint32(1)))
+    iq_0 = numpy.array(((m) >> (s)).view(numpy.uint32))
+    iq_0 = numpy.array(((iq_0) + (numpy.uint32(1))) >> (numpy.uint32(1)))
     r_is: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    r_is = numpy.array((iq) & (numpy.uint32(127)))
+    r_is = numpy.array((iq_0) & (numpy.uint32(127)))
     ic: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    ic = numpy.array(((iq) + (numpy.uint32(32))) & (numpy.uint32(127)))
+    ic = numpy.array(((iq_0) + (numpy.uint32(32))) & (numpy.uint32(127)))
     ts: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -301,7 +301,7 @@ def cr_sinpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    r = numpy.array(((ts) + (((ts) * (z2)) * (fc))) + (((tc) * (z)) * (fs)))
+    r = numpy.array(((ts) + (((ts) * (z2_0)) * (fc))) + (((tc) * (z_0)) * (fs)))
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 

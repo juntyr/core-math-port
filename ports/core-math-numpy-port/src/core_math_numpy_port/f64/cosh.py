@@ -1491,20 +1491,20 @@ def cr_cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
             )
             rh = numpy.array(th)
             rl = numpy.array((tl) + ((th) * (pp)))
-            e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            e_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            e = numpy.array((numpy.float64(1.2e-19)) * (th))
-            lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            e_0 = numpy.array((numpy.float64(1.2e-19)) * (th))
+            lb_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            lb = numpy.array((rh) + ((rl) - (e)))
-            ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            lb_0 = numpy.array((rh) + ((rl) - (e_0)))
+            ub_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            ub = numpy.array((rh) + ((rl) + (e)))
-            if (lb) == (ub):
-                return numpy.array(((lb) * (sp)) * (numpy.float64(2.0)))
+            ub_0 = numpy.array((rh) + ((rl) + (e_0)))
+            if (lb_0) == (ub_0):
+                return numpy.array(((lb_0) * (sp)) * (numpy.float64(2.0)))
 
             th = numpy.array(
                 as_exp_accurate(
@@ -1572,20 +1572,20 @@ def cr_cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         em = numpy.array((qh) + ((qh) * (pm)))
         rh = numpy.array(th)
         rl = numpy.array(((tl) + (em)) + ((th) * (pp)))
-        e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        e_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        e = numpy.array((numpy.float64(1.2202568396382264e-19)) * (rh))
-        lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        e_0_1 = numpy.array((numpy.float64(1.2202568396382264e-19)) * (rh))
+        lb_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        lb = numpy.array((rh) + ((rl) - (e)))
-        ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        lb_0_1 = numpy.array((rh) + ((rl) - (e_0_1)))
+        ub_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        ub = numpy.array((rh) + ((rl) + (e)))
-        if (lb) == (ub):
-            return numpy.array(lb)
+        ub_0_1 = numpy.array((rh) + ((rl) + (e_0_1)))
+        if (lb_0_1) == (ub_0_1):
+            return numpy.array(lb_0_1)
 
         th = numpy.array(
             as_exp_accurate(
@@ -1635,53 +1635,53 @@ def cr_cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
             rl = numpy.array(((((th) - (rh)) + (qh)) + (ql)) + (tl))
 
     else:
-        q0h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        q0h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        q0h = numpy.array(
+        q0h_0 = numpy.array(
             ((t0)[(j0).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
         )
-        q0l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        q0l_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        q0l = numpy.array(
+        q0l_0 = numpy.array(
             ((t0)[(j0).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
         )
-        q1h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        q1h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        q1h = numpy.array(
+        q1h_0 = numpy.array(
             ((t1)[(j1).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
         )
-        q1l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        q1l_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        q1l = numpy.array(
+        q1l_0 = numpy.array(
             ((t1)[(j1).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
         )
-        qh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        qh_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        qh = numpy.array((q0h) * (q1h))
-        ql: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        qh_0 = numpy.array((q0h_0) * (q1h_0))
+        ql_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        ql = numpy.array(
-            (((q0h) * (q1l)) + ((q1h) * (q0l)))
+        ql_0 = numpy.array(
+            (((q0h_0) * (q1l_0)) + ((q1h_0) * (q0l_0)))
             + (
                 utils.mul_add_float64(
-                    numpy.array(q0h), numpy.array(q1h), numpy.array(-(qh))
+                    numpy.array(q0h_0), numpy.array(q1h_0), numpy.array(-(qh_0))
                 )
             )
         )
         th = numpy.array((th) * (sp))
         tl = numpy.array((tl) * (sp))
-        qh = numpy.array((qh) * (sm))
-        ql = numpy.array((ql) * (sm))
-        pm: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        qh_0 = numpy.array((qh_0) * (sm))
+        ql_0 = numpy.array((ql_0) * (sm))
+        pm_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        pm = numpy.array(
+        pm_0 = numpy.array(
             (mx)
             * (
                 (((ch)[numpy.uintp(0)]) + ((mx) * ((ch)[numpy.uintp(1)])))
@@ -1699,58 +1699,60 @@ def cr_cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         fmh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        fmh = numpy.array(qh)
+        fmh = numpy.array(qh_0)
         fml: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        fml = numpy.array((ql) + ((qh) * (pm)))
+        fml = numpy.array((ql_0) + ((qh_0) * (pm_0)))
         rh = numpy.array((fph) + (fmh))
         rl = numpy.array(((((fph) - (rh)) + (fmh)) + (fml)) + (fpl))
-        e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        e_0_1_2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        e = numpy.array((numpy.float64(3.800001559619605e-19)) * (rh))
-        lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        e_0_1_2 = numpy.array((numpy.float64(3.800001559619605e-19)) * (rh))
+        lb_0_1_2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        lb = numpy.array((rh) + ((rl) - (e)))
-        ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        lb_0_1_2 = numpy.array((rh) + ((rl) - (e_0_1_2)))
+        ub_0_1_2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        ub = numpy.array((rh) + ((rl) + (e)))
-        if (lb) == (ub):
-            return numpy.array(lb)
+        ub_0_1_2 = numpy.array((rh) + ((rl) + (e_0_1_2)))
+        if (lb_0_1_2) == (ub_0_1_2):
+            return numpy.array(lb_0_1_2)
 
         th = numpy.array(
             as_exp_accurate(
                 numpy.array(ax), numpy.array(t), numpy.array(th), numpy.array(tl), tl
             )
         )
-        qh = numpy.array(
+        qh_0 = numpy.array(
             as_exp_accurate(
                 numpy.array(-(ax)),
                 numpy.array(-(t)),
-                numpy.array(qh),
-                numpy.array(ql),
-                ql,
+                numpy.array(qh_0),
+                numpy.array(ql_0),
+                ql_0,
             )
         )
-        rh = numpy.array((th) + (qh))
-        rl = numpy.array(((((th) - (rh)) + (qh)) + (ql)) + (tl))
+        rh = numpy.array((th) + (qh_0))
+        rl = numpy.array(((((th) - (rh)) + (qh_0)) + (ql_0)) + (tl))
 
     rh = numpy.array(fasttwosum(numpy.array(rh), numpy.array(rl), rl))
-    ul: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    ul_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    ul = numpy.array(rl)
-    ml: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
-    ml = numpy.array(
+    ul_0 = numpy.array(rl)
+    ml_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(
+        numpy.int64(0)
+    )
+    ml_0 = numpy.array(
         (
-            (((ul).view(numpy.uint64)) + (numpy.uint64(8))) & (numpy.uint64(1048575))
+            (((ul_0).view(numpy.uint64)) + (numpy.uint64(8))) & (numpy.uint64(1048575))
         ).view(numpy.int64)
     )
     rh = numpy.array((rh) + (rl))
-    if (ml) <= (numpy.int64(16)):
+    if (ml_0) <= (numpy.int64(16)):
         return numpy.array(as_cosh_database(numpy.array(x), numpy.array(rh)))
 
     return numpy.array(rh)

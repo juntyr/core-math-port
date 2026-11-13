@@ -405,10 +405,10 @@ def cr_lgammaf16_scalar_impl(
                     )
                 else:
                     if (ax) > (numpy.float32(10.666667)):
-                        c: numpy.ndarray[
+                        c_0: numpy.ndarray[
                             tuple[typing.Literal[4]], numpy.dtype[numpy.float64]
                         ]
-                        c = numpy.array(
+                        c_0 = numpy.array(
                             [
                                 numpy.float64(0.08333333333290953),
                                 numpy.float64(-0.0027777773522524095),
@@ -426,24 +426,24 @@ def cr_lgammaf16_scalar_impl(
                                 (iz)
                                 * (
                                     (
-                                        ((c)[numpy.uintp(0)])
-                                        + ((iz2) * ((c)[numpy.uintp(1)]))
+                                        ((c_0)[numpy.uintp(0)])
+                                        + ((iz2) * ((c_0)[numpy.uintp(1)]))
                                     )
                                     + (
                                         (iz4)
                                         * (
-                                            ((c)[numpy.uintp(2)])
-                                            + ((iz2) * ((c)[numpy.uintp(3)]))
+                                            ((c_0)[numpy.uintp(2)])
+                                            + ((iz2) * ((c_0)[numpy.uintp(3)]))
                                         )
                                     )
                                 )
                             )
                         )
                     else:
-                        c: numpy.ndarray[
+                        c_0_1: numpy.ndarray[
                             tuple[typing.Literal[8]], numpy.dtype[numpy.float64]
                         ]
-                        c = numpy.array(
+                        c_0_1 = numpy.array(
                             [
                                 numpy.float64(0.08333333333309598),
                                 numpy.float64(-0.002777777717605562),
@@ -455,28 +455,28 @@ def cr_lgammaf16_scalar_impl(
                                 numpy.float64(-0.00511695529630956),
                             ]
                         )
-                        iz4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
+                        iz4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                             numpy.array(numpy.float64(0.0))
                         )
-                        iz4 = numpy.array((iz2) * (iz2))
+                        iz4_0 = numpy.array((iz2) * (iz2))
                         iz8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                             numpy.array(numpy.float64(0.0))
                         )
-                        iz8 = numpy.array((iz4) * (iz4))
+                        iz8 = numpy.array((iz4_0) * (iz4_0))
                         p: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                             numpy.array(numpy.float64(0.0))
                         )
                         p = numpy.array(
                             (
                                 (
-                                    ((c)[numpy.uintp(0)])
-                                    + ((iz2) * ((c)[numpy.uintp(1)]))
+                                    ((c_0_1)[numpy.uintp(0)])
+                                    + ((iz2) * ((c_0_1)[numpy.uintp(1)]))
                                 )
                                 + (
-                                    (iz4)
+                                    (iz4_0)
                                     * (
-                                        ((c)[numpy.uintp(2)])
-                                        + ((iz2) * ((c)[numpy.uintp(3)]))
+                                        ((c_0_1)[numpy.uintp(2)])
+                                        + ((iz2) * ((c_0_1)[numpy.uintp(3)]))
                                     )
                                 )
                             )
@@ -484,14 +484,14 @@ def cr_lgammaf16_scalar_impl(
                                 (iz8)
                                 * (
                                     (
-                                        ((c)[numpy.uintp(4)])
-                                        + ((iz2) * ((c)[numpy.uintp(5)]))
+                                        ((c_0_1)[numpy.uintp(4)])
+                                        + ((iz2) * ((c_0_1)[numpy.uintp(5)]))
                                     )
                                     + (
-                                        (iz4)
+                                        (iz4_0)
                                         * (
-                                            ((c)[numpy.uintp(6)])
-                                            + ((iz2) * ((c)[numpy.uintp(7)]))
+                                            ((c_0_1)[numpy.uintp(6)])
+                                            + ((iz2) * ((c_0_1)[numpy.uintp(7)]))
                                         )
                                     )
                                 )
@@ -518,8 +518,8 @@ def cr_lgammaf16_scalar_impl(
                 f = numpy.array((f) - (lp))
 
         else:
-            rn: numpy.ndarray[tuple[typing.Literal[7]], numpy.dtype[numpy.float64]]
-            rn = numpy.array(
+            rn_0: numpy.ndarray[tuple[typing.Literal[7]], numpy.dtype[numpy.float64]]
+            rn_0 = numpy.array(
                 [
                     numpy.float64(-44.80915068895768),
                     numpy.float64(-9.412835290371454),
@@ -530,12 +530,12 @@ def cr_lgammaf16_scalar_impl(
                     numpy.float64(-0.048874810545154704),
                 ]
             )
-            c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+            c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            c0 = numpy.array(numpy.float64(4.949273735344536))
-            rd: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-            rd = numpy.array(
+            c0_0 = numpy.array(numpy.float64(4.949273735344536))
+            rd_0: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
+            rd_0 = numpy.array(
                 [
                     numpy.float64(-82.27591560063709),
                     numpy.float64(-14.56281571764002),
@@ -551,11 +551,11 @@ def cr_lgammaf16_scalar_impl(
                 (
                     (
                         (((z) - (numpy.float64(1.0))) * ((z) - (numpy.float64(2.0))))
-                        * (c0)
+                        * (c0_0)
                     )
-                    * (as_r7(numpy.array(z), rn))
+                    * (as_r7(numpy.array(z), rn_0))
                 )
-                / (as_r8(numpy.array(z), rd))
+                / (as_r8(numpy.array(z), rd_0))
             )
             if (x) < (numpy.float32(0.0)):
                 if (((t).view(numpy.uint32)) < (numpy.uint32(1076894611))) and (
@@ -576,10 +576,10 @@ def cr_lgammaf16_scalar_impl(
                         numpy.array(numpy.float64(0.0))
                     )
                     h4 = numpy.array((h2) * (h2))
-                    c: numpy.ndarray[
+                    c_0_1_2: numpy.ndarray[
                         tuple[typing.Literal[8]], numpy.dtype[numpy.float64]
                     ]
-                    c = numpy.array(
+                    c_0_1_2 = numpy.array(
                         [
                             numpy.float64(-1.9143501856115988),
                             numpy.float64(9.57518947570967),
@@ -595,12 +595,15 @@ def cr_lgammaf16_scalar_impl(
                         (h)
                         * (
                             (
-                                (((c)[numpy.uintp(0)]) + ((h) * ((c)[numpy.uintp(1)])))
+                                (
+                                    ((c_0_1_2)[numpy.uintp(0)])
+                                    + ((h) * ((c_0_1_2)[numpy.uintp(1)]))
+                                )
                                 + (
                                     (h2)
                                     * (
-                                        ((c)[numpy.uintp(2)])
-                                        + ((h) * ((c)[numpy.uintp(3)]))
+                                        ((c_0_1_2)[numpy.uintp(2)])
+                                        + ((h) * ((c_0_1_2)[numpy.uintp(3)]))
                                     )
                                 )
                             )
@@ -608,14 +611,14 @@ def cr_lgammaf16_scalar_impl(
                                 (h4)
                                 * (
                                     (
-                                        ((c)[numpy.uintp(4)])
-                                        + ((h) * ((c)[numpy.uintp(5)]))
+                                        ((c_0_1_2)[numpy.uintp(4)])
+                                        + ((h) * ((c_0_1_2)[numpy.uintp(5)]))
                                     )
                                     + (
                                         (h2)
                                         * (
-                                            ((c)[numpy.uintp(6)])
-                                            + ((h) * ((c)[numpy.uintp(7)]))
+                                            ((c_0_1_2)[numpy.uintp(6)])
+                                            + ((h) * ((c_0_1_2)[numpy.uintp(7)]))
                                         )
                                     )
                                 )
@@ -626,25 +629,25 @@ def cr_lgammaf16_scalar_impl(
                     if (((t).view(numpy.uint32)) > (numpy.uint32(1075637451))) and (
                         ((t).view(numpy.uint32)) < (numpy.uint32(1075680714))
                     ):
-                        h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
+                        h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                             numpy.array(numpy.float64(0.0))
                         )
-                        h = numpy.array(
+                        h_0 = numpy.array(
                             ((s) + (numpy.float64(2.4570247382208006)))
                             + (numpy.float64(3.7075610815513266e-17))
                         )
-                        h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
+                        h2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                             numpy.array(numpy.float64(0.0))
                         )
-                        h2 = numpy.array((h) * (h))
-                        h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
+                        h2_0 = numpy.array((h_0) * (h_0))
+                        h4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                             numpy.array(numpy.float64(0.0))
                         )
-                        h4 = numpy.array((h2) * (h2))
-                        c: numpy.ndarray[
+                        h4_0 = numpy.array((h2_0) * (h2_0))
+                        c_0_1_2_3: numpy.ndarray[
                             tuple[typing.Literal[7]], numpy.dtype[numpy.float64]
                         ]
-                        c = numpy.array(
+                        c_0_1_2_3 = numpy.array(
                             [
                                 numpy.float64(1.5156034480216574),
                                 numpy.float64(4.858320951634164),
@@ -656,29 +659,29 @@ def cr_lgammaf16_scalar_impl(
                             ]
                         )
                         f = numpy.array(
-                            (h)
+                            (h_0)
                             * (
                                 (
                                     (
-                                        ((c)[numpy.uintp(0)])
-                                        + ((h) * ((c)[numpy.uintp(1)]))
+                                        ((c_0_1_2_3)[numpy.uintp(0)])
+                                        + ((h_0) * ((c_0_1_2_3)[numpy.uintp(1)]))
                                     )
                                     + (
-                                        (h2)
+                                        (h2_0)
                                         * (
-                                            ((c)[numpy.uintp(2)])
-                                            + ((h) * ((c)[numpy.uintp(3)]))
+                                            ((c_0_1_2_3)[numpy.uintp(2)])
+                                            + ((h_0) * ((c_0_1_2_3)[numpy.uintp(3)]))
                                         )
                                     )
                                 )
                                 + (
-                                    (h4)
+                                    (h4_0)
                                     * (
                                         (
-                                            ((c)[numpy.uintp(4)])
-                                            + ((h) * ((c)[numpy.uintp(5)]))
+                                            ((c_0_1_2_3)[numpy.uintp(4)])
+                                            + ((h_0) * ((c_0_1_2_3)[numpy.uintp(5)]))
                                         )
-                                        + ((h2) * ((c)[numpy.uintp(6)]))
+                                        + ((h2_0) * ((c_0_1_2_3)[numpy.uintp(6)]))
                                     )
                                 )
                             )
@@ -687,25 +690,25 @@ def cr_lgammaf16_scalar_impl(
                         if (((t).view(numpy.uint32)) > (numpy.uint32(1078534153))) and (
                             ((t).view(numpy.uint32)) < (numpy.uint32(1078542575))
                         ):
-                            h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                                numpy.array(numpy.float64(0.0))
-                            )
-                            h = numpy.array(
+                            h_0_1: numpy.ndarray[
+                                tuple[()], numpy.dtype[numpy.float64]
+                            ] = numpy.array(numpy.float64(0.0))
+                            h_0_1 = numpy.array(
                                 ((s) + (numpy.float64(3.14358088834998)))
                                 + (numpy.float64(2.1818179852331714e-16))
                             )
-                            h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                                numpy.array(numpy.float64(0.0))
-                            )
-                            h2 = numpy.array((h) * (h))
-                            h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                                numpy.array(numpy.float64(0.0))
-                            )
-                            h4 = numpy.array((h2) * (h2))
-                            c: numpy.ndarray[
+                            h2_0_1: numpy.ndarray[
+                                tuple[()], numpy.dtype[numpy.float64]
+                            ] = numpy.array(numpy.float64(0.0))
+                            h2_0_1 = numpy.array((h_0_1) * (h_0_1))
+                            h4_0_1: numpy.ndarray[
+                                tuple[()], numpy.dtype[numpy.float64]
+                            ] = numpy.array(numpy.float64(0.0))
+                            h4_0_1 = numpy.array((h2_0_1) * (h2_0_1))
+                            c_0_1_2_3_4: numpy.ndarray[
                                 tuple[typing.Literal[7]], numpy.dtype[numpy.float64]
                             ]
-                            c = numpy.array(
+                            c_0_1_2_3_4 = numpy.array(
                                 [
                                     numpy.float64(7.781884658131351),
                                     numpy.float64(25.831338372388036),
@@ -717,39 +720,51 @@ def cr_lgammaf16_scalar_impl(
                                 ]
                             )
                             f = numpy.array(
-                                (h)
+                                (h_0_1)
                                 * (
                                     (
                                         (
-                                            ((c)[numpy.uintp(0)])
-                                            + ((h) * ((c)[numpy.uintp(1)]))
+                                            ((c_0_1_2_3_4)[numpy.uintp(0)])
+                                            + (
+                                                (h_0_1)
+                                                * ((c_0_1_2_3_4)[numpy.uintp(1)])
+                                            )
                                         )
                                         + (
-                                            (h2)
+                                            (h2_0_1)
                                             * (
-                                                ((c)[numpy.uintp(2)])
-                                                + ((h) * ((c)[numpy.uintp(3)]))
+                                                ((c_0_1_2_3_4)[numpy.uintp(2)])
+                                                + (
+                                                    (h_0_1)
+                                                    * ((c_0_1_2_3_4)[numpy.uintp(3)])
+                                                )
                                             )
                                         )
                                     )
                                     + (
-                                        (h4)
+                                        (h4_0_1)
                                         * (
                                             (
-                                                ((c)[numpy.uintp(4)])
-                                                + ((h) * ((c)[numpy.uintp(5)]))
+                                                ((c_0_1_2_3_4)[numpy.uintp(4)])
+                                                + (
+                                                    (h_0_1)
+                                                    * ((c_0_1_2_3_4)[numpy.uintp(5)])
+                                                )
                                             )
-                                            + ((h2) * ((c)[numpy.uintp(6)]))
+                                            + (
+                                                (h2_0_1)
+                                                * ((c_0_1_2_3_4)[numpy.uintp(6)])
+                                            )
                                         )
                                     )
                                 )
                             )
                         else:
                             f = numpy.array((numpy.float64(1.1447298858494002)) - (f))
-                            lp: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                                numpy.array(numpy.float64(0.0))
-                            )
-                            lp = numpy.array(
+                            lp_0: numpy.ndarray[
+                                tuple[()], numpy.dtype[numpy.float64]
+                            ] = numpy.array(numpy.float64(0.0))
+                            lp_0 = numpy.array(
                                 as_ln(
                                     numpy.array(
                                         (
@@ -765,13 +780,13 @@ def cr_lgammaf16_scalar_impl(
                                     )
                                 )
                             )
-                            f = numpy.array((f) - (lp))
+                            f = numpy.array((f) - (lp_0))
 
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
+    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
     )
-    r = numpy.array((f).astype(numpy.float16, casting="unsafe"))
-    return numpy.array(r)
+    r_0 = numpy.array((f).astype(numpy.float16, casting="unsafe"))
+    return numpy.array(r_0)
 
 
 cr_lgammaf16_vectorised = numpy.vectorize(

@@ -382,10 +382,10 @@ def cr_atan2f_scalar(
         numpy.uint32(0)
     )
     gt = numpy.array(numpy.uint32((ay) > (ax)))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
+    i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
-    i = numpy.array(
+    i_0 = numpy.array(
         (
             (((uy) >> (numpy.uint32(31))) * (numpy.uint32(4)))
             + (((ux) >> (numpy.uint32(31))) * (numpy.uint32(2)))
@@ -480,7 +480,7 @@ def cr_atan2f_scalar(
         r = numpy.array(numpy.float64(1.0))
 
     z = numpy.array((z) * ((sgn)[(gt).astype(numpy.uintp, casting="safe")]))
-    r = numpy.array(((z) * (r)) + ((off)[(i).astype(numpy.uintp, casting="safe")]))
+    r = numpy.array(((z) * (r)) + ((off)[(i_0).astype(numpy.uintp, casting="safe")]))
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -745,13 +745,16 @@ def cr_atan2f_scalar(
         sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        sh = numpy.array((ph) + ((off)[(i).astype(numpy.uintp, casting="safe")]))
+        sh = numpy.array((ph) + ((off)[(i_0).astype(numpy.uintp, casting="safe")]))
         sl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
         sl = numpy.array(
-            (((((off)[(i).astype(numpy.uintp, casting="safe")]) - (sh)) + (ph)) + (pl))
-            + ((offl)[(i).astype(numpy.uintp, casting="safe")])
+            (
+                ((((off)[(i_0).astype(numpy.uintp, casting="safe")]) - (sh)) + (ph))
+                + (pl)
+            )
+            + ((offl)[(i_0).astype(numpy.uintp, casting="safe")])
         )
         rf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0.0)
@@ -801,11 +804,11 @@ def cr_atan2f_scalar(
 
         r = numpy.array((th) + (tm))
 
-    rf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+    rf_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
-    rf = numpy.array((r).astype(numpy.float32, casting="unsafe"))
-    return numpy.array(rf)
+    rf_0 = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+    return numpy.array(rf_0)
 
 
 cr_atan2f_vectorised = numpy.vectorize(

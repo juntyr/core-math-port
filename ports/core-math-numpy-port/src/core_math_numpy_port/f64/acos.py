@@ -1223,8 +1223,8 @@ def cr_acos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
 
     j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
     j = numpy.array((jd).astype(numpy.int64, casting="unsafe"))
-    c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-    c = (cc)[(j).astype(numpy.uintp, casting="unsafe")]
+    c_0: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
+    c_0 = (cc)[(j).astype(numpy.uintp, casting="unsafe")]
     t2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1235,12 +1235,15 @@ def cr_acos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     d = numpy.array(
         (t)
         * (
-            (((c)[numpy.uintp(2)]) + ((t) * ((c)[numpy.uintp(3)])))
+            (((c_0)[numpy.uintp(2)]) + ((t) * ((c_0)[numpy.uintp(3)])))
             + (
                 (t2)
                 * (
-                    (((c)[numpy.uintp(4)]) + ((t) * ((c)[numpy.uintp(5)])))
-                    + ((t2) * (((c)[numpy.uintp(6)]) + ((t) * ((c)[numpy.uintp(7)]))))
+                    (((c_0)[numpy.uintp(4)]) + ((t) * ((c_0)[numpy.uintp(5)])))
+                    + (
+                        (t2)
+                        * (((c_0)[numpy.uintp(6)]) + ((t) * ((c_0)[numpy.uintp(7)])))
+                    )
                 )
             )
         )
@@ -1248,11 +1251,11 @@ def cr_acos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     fh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    fh = numpy.array((c)[numpy.uintp(0)])
+    fh = numpy.array((c_0)[numpy.uintp(0)])
     fl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    fl = numpy.array(((c)[numpy.uintp(1)]) + (d))
+    fl = numpy.array(((c_0)[numpy.uintp(1)]) + (d))
     fh = numpy.array(
         muldd(numpy.array(z), numpy.array(zl), numpy.array(fh), numpy.array(fl), fl)
     )
@@ -1261,18 +1264,18 @@ def cr_acos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
             numpy.array(f0h), numpy.array(f0l), numpy.array(fh), numpy.array(fl), fl
         )
     )
-    lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    lb_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    lb = numpy.array((fh) + ((fl) - (eps)))
-    ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    lb_0 = numpy.array((fh) + ((fl) - (eps)))
+    ub_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    ub = numpy.array((fh) + ((fl) + (eps)))
-    if (lb) != (ub):
-        return numpy.array(as_acos_refine(numpy.array(x), numpy.array(lb)))
+    ub_0 = numpy.array((fh) + ((fl) + (eps)))
+    if (lb_0) != (ub_0):
+        return numpy.array(as_acos_refine(numpy.array(x), numpy.array(lb_0)))
 
-    return numpy.array(lb)
+    return numpy.array(lb_0)
 
 
 cr_acos_vectorised = numpy.vectorize(

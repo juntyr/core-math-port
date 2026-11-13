@@ -303,17 +303,17 @@ def cr_erfcf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
             numpy.float64(0.008333328785338493),
         ]
     )
-    d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    d_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    d = numpy.array(
+    d_0 = numpy.array(
         ((x2) + ((ln2h) * ((j).astype(numpy.float64, casting="unsafe"))))
         + ((ln2l) * ((j).astype(numpy.float64, casting="unsafe")))
     )
     d2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    d2 = numpy.array((d) * (d))
+    d2 = numpy.array((d_0) * (d_0))
     e0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -324,12 +324,12 @@ def cr_erfcf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
         numpy.float64(0.0)
     )
     f = numpy.array(
-        (d)
+        (d_0)
         + (
             (d2)
             * (
-                (((ch)[numpy.uintp(0)]) + ((d) * ((ch)[numpy.uintp(1)])))
-                + ((d2) * (((ch)[numpy.uintp(2)]) + ((d) * ((ch)[numpy.uintp(3)]))))
+                (((ch)[numpy.uintp(0)]) + ((d_0) * ((ch)[numpy.uintp(1)])))
+                + ((d2) * (((ch)[numpy.uintp(2)]) + ((d_0) * ((ch)[numpy.uintp(3)]))))
             )
         )
     )
@@ -399,22 +399,25 @@ def cr_erfcf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
         numpy.float64(0.0)
     )
     z8 = numpy.array((z4) * (z4))
-    c: numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]
-    c = ((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(3) :]
+    c_0: numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]
+    c_0 = ((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(3) :]
     s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     s = numpy.array(
         (
             (
-                (((c)[numpy.uintp(0)]) + ((z) * ((c)[numpy.uintp(1)])))
-                + ((z2) * (((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)]))))
+                (((c_0)[numpy.uintp(0)]) + ((z) * ((c_0)[numpy.uintp(1)])))
+                + ((z2) * (((c_0)[numpy.uintp(2)]) + ((z) * ((c_0)[numpy.uintp(3)]))))
             )
             + (
                 (z4)
                 * (
-                    (((c)[numpy.uintp(4)]) + ((z) * ((c)[numpy.uintp(5)])))
-                    + ((z2) * (((c)[numpy.uintp(6)]) + ((z) * ((c)[numpy.uintp(7)]))))
+                    (((c_0)[numpy.uintp(4)]) + ((z) * ((c_0)[numpy.uintp(5)])))
+                    + (
+                        (z2)
+                        * (((c_0)[numpy.uintp(6)]) + ((z) * ((c_0)[numpy.uintp(7)])))
+                    )
                 )
             )
         )
@@ -422,10 +425,13 @@ def cr_erfcf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
             (z8)
             * (
                 (
-                    (((c)[numpy.uintp(8)]) + ((z) * ((c)[numpy.uintp(9)])))
-                    + ((z2) * (((c)[numpy.uintp(10)]) + ((z) * ((c)[numpy.uintp(11)]))))
+                    (((c_0)[numpy.uintp(8)]) + ((z) * ((c_0)[numpy.uintp(9)])))
+                    + (
+                        (z2)
+                        * (((c_0)[numpy.uintp(10)]) + ((z) * ((c_0)[numpy.uintp(11)])))
+                    )
                 )
-                + ((z4) * ((c)[numpy.uintp(12)]))
+                + ((z4) * ((c_0)[numpy.uintp(12)]))
             )
         )
     )

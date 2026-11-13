@@ -519,7 +519,7 @@ def polydd(
     xh: utils.Scalar[numpy.float64],
     xl: utils.Scalar[numpy.float64],
     n: utils.Scalar[numpy.int32],
-    c: numpy.ndarray[tuple[int, typing.Literal[2]], numpy.dtype[numpy.float64]],
+    c_0: numpy.ndarray[tuple[int, typing.Literal[2]], numpy.dtype[numpy.float64]],
     l: utils.Scalar[numpy.float64],
 ) -> utils.Scalar[numpy.float64]:
     xh = numpy.array(xh, copy=True)
@@ -531,17 +531,20 @@ def polydd(
         numpy.float64(0.0)
     )
     ch = numpy.array(
-        (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) + (l)
+        (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) + (l)
     )
     cl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     cl = numpy.array(
         (
-            ((((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) - (ch))
+            (
+                (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+                - (ch)
+            )
             + (l)
         )
-        + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+        + (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     )
     while (i := i - 1) >= (numpy.int32(0)):
         ch = numpy.array(
@@ -553,13 +556,16 @@ def polydd(
             numpy.float64(0.0)
         )
         th = numpy.array(
-            (ch) + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+            (ch) + (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
         )
         tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
         tl = numpy.array(
-            ((((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) - (th))
+            (
+                (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+                - (th)
+            )
             + (ch)
         )
         ch = numpy.array(th)
@@ -567,7 +573,7 @@ def polydd(
             (cl)
             + (
                 (tl)
-                + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+                + (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
             )
         )
 
@@ -1179,32 +1185,32 @@ def cr_atan_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         numpy.float64(0.0)
     )
     h4 = numpy.array((h2) * (h2))
-    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    f_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    f = numpy.array(
+    f_0 = numpy.array(
         (((ch)[numpy.uintp(0)]) + ((h2) * ((ch)[numpy.uintp(1)])))
         + ((h4) * (((ch)[numpy.uintp(2)]) + ((h2) * ((ch)[numpy.uintp(3)]))))
     )
     al = numpy.array(
-        utils.mul_add_float64(numpy.array(h), numpy.array(f), numpy.array(al))
+        utils.mul_add_float64(numpy.array(h), numpy.array(f_0), numpy.array(al))
     )
     e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     e = numpy.array((h) * (numpy.float64(8.743006318923108e-16)))
-    ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    ub_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    ub = numpy.array(((al) + (e)) + (ah))
-    lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    ub_0 = numpy.array(((al) + (e)) + (ah))
+    lb_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    lb = numpy.array(((al) - (e)) + (ah))
-    if (ub) == (lb):
-        return numpy.array(ub)
+    lb_0 = numpy.array(((al) - (e)) + (ah))
+    if (ub_0) == (lb_0):
+        return numpy.array(ub_0)
 
-    return numpy.array(as_atan_refine2(numpy.array(x), numpy.array(ub)))
+    return numpy.array(as_atan_refine2(numpy.array(x), numpy.array(ub_0)))
 
 
 cr_atan_vectorised = numpy.vectorize(

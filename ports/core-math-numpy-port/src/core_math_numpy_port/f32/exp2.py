@@ -54,11 +54,11 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         r = numpy.array((y).astype(numpy.float32, casting="unsafe"))
         return numpy.array(r)
 
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
+    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
-    r = numpy.array(numpy.float32(numpy.inf))
-    return numpy.array(r)
+    r_0 = numpy.array(numpy.float32(numpy.inf))
+    return numpy.array(r_0)
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")

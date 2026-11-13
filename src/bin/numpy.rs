@@ -91,6 +91,8 @@ fn port_f16(commit: &str) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let port = Port::parse(source.as_str());
+        let port = NoVariableShadowing::apply(port);
+        let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
         write!(
             ported,
@@ -257,6 +259,8 @@ fn port_f32(commit: &str) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let port = Port::parse(source.as_str());
+        let port = NoVariableShadowing::apply(port);
+        let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
         write!(
             ported,
@@ -370,6 +374,8 @@ fn port_f64(commit: &str) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let port = Port::parse(source.as_str());
+        let port = NoVariableShadowing::apply(port);
+        let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
         write!(
             ported,
@@ -1963,7 +1969,6 @@ impl NumpyPort {
             }
             PortedStatement::FunctionCall { name, arguments } => {
                 writer.write_fmt(format_args!("{:indent$}", ""))?;
-                writer.write_str("_: None = ")?;
                 Self::write_identifier(name, writer)?;
                 writer.write_char('(')?;
                 for (i, arg) in arguments.iter().enumerate() {
@@ -2172,6 +2177,9 @@ impl NumpyPort {
                         | AnyExpression::U128(_)
                 ) {
                     writer.write_char(')')?;
+                }
+                if matches!(&**expr, AnyExpression::FloatingException(_)) {
+                    writer.write_str("  # type: ignore[func-returns-value]")?;
                 }
                 Ok(())
             }

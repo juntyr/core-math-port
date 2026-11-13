@@ -798,36 +798,38 @@ def cr_erff16_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
         return numpy.array(((s) * (c0)).astype(numpy.float16, casting="unsafe"))
 
     z = numpy.array(((z) - (numpy.float64(0.03125))) - ((numpy.float64(0.0625)) * (v)))
-    c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-    c = (C)[((i) - (numpy.uint32(7))).astype(numpy.uintp, casting="safe")]
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    c_0: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
+    c_0 = (C)[((i) - (numpy.uint32(7))).astype(numpy.uintp, casting="safe")]
+    z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    z2 = numpy.array((z) * (z))
-    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    z2_0 = numpy.array((z) * (z))
+    z4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    z4 = numpy.array((z2) * (z2))
-    c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    z4_0 = numpy.array((z2_0) * (z2_0))
+    c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    c0 = numpy.array(((c)[numpy.uintp(0)]) + ((z) * ((c)[numpy.uintp(1)])))
-    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    c0_0 = numpy.array(((c_0)[numpy.uintp(0)]) + ((z) * ((c_0)[numpy.uintp(1)])))
+    c2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    c2 = numpy.array(((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)])))
-    c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    c2_0 = numpy.array(((c_0)[numpy.uintp(2)]) + ((z) * ((c_0)[numpy.uintp(3)])))
+    c4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    c4 = numpy.array(((c)[numpy.uintp(4)]) + ((z) * ((c)[numpy.uintp(5)])))
-    c6: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    c4_0 = numpy.array(((c_0)[numpy.uintp(4)]) + ((z) * ((c_0)[numpy.uintp(5)])))
+    c6_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    c6 = numpy.array(((c)[numpy.uintp(6)]) + ((z) * ((c)[numpy.uintp(7)])))
-    c0 = numpy.array((c0) + ((z2) * (c2)))
-    c4 = numpy.array((c4) + ((z2) * (c6)))
-    c0 = numpy.array((c0) + ((z4) * (c4)))
-    return numpy.array((numpy.copysign(c0, s)).astype(numpy.float16, casting="unsafe"))
+    c6_0 = numpy.array(((c_0)[numpy.uintp(6)]) + ((z) * ((c_0)[numpy.uintp(7)])))
+    c0_0 = numpy.array((c0_0) + ((z2_0) * (c2_0)))
+    c4_0 = numpy.array((c4_0) + ((z2_0) * (c6_0)))
+    c0_0 = numpy.array((c0_0) + ((z4_0) * (c4_0)))
+    return numpy.array(
+        (numpy.copysign(c0_0, s)).astype(numpy.float16, casting="unsafe")
+    )
 
 
 cr_erff16_vectorised = numpy.vectorize(

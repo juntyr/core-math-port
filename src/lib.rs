@@ -22,7 +22,7 @@ use lang_c::{
     visit::Visit,
 };
 use ndarray::{ArrayViewMut, Axis, IxDyn};
-use vecmap::VecMap;
+use vecmap::{VecMap, VecSet};
 
 // see https://alexanderobregon.substack.com/p/integer-types-and-overflow-rules
 
@@ -12512,7 +12512,10 @@ pub trait Mapper: Sized {
         name: String,
         expression: AnyExpression,
     ) -> (String, AnyExpression) {
-        (name, self.map_any_expression(expression))
+        (
+            self.map_any_identifier(name),
+            self.map_any_expression(expression),
+        )
     }
 
     fn map_scope<T: TypedExpression>(
@@ -12709,30 +12712,230 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_bool_greater(&mut self, comparison: Greater) -> ExpressionBool {
-        ExpressionBool::Greater(comparison)
+        match comparison {
+            Greater::F16 { left, right } => ExpressionBool::Greater(Greater::F16 {
+                left: Box::new(self.map_expression_f16(*left)),
+                right: Box::new(self.map_expression_f16(*right)),
+            }),
+            Greater::F32 { left, right } => ExpressionBool::Greater(Greater::F32 {
+                left: Box::new(self.map_expression_f32(*left)),
+                right: Box::new(self.map_expression_f32(*right)),
+            }),
+            Greater::F64 { left, right } => ExpressionBool::Greater(Greater::F64 {
+                left: Box::new(self.map_expression_f64(*left)),
+                right: Box::new(self.map_expression_f64(*right)),
+            }),
+            Greater::U16 { left, right } => ExpressionBool::Greater(Greater::U16 {
+                left: Box::new(self.map_expression_u16(*left)),
+                right: Box::new(self.map_expression_u16(*right)),
+            }),
+            Greater::U32 { left, right } => ExpressionBool::Greater(Greater::U32 {
+                left: Box::new(self.map_expression_u32(*left)),
+                right: Box::new(self.map_expression_u32(*right)),
+            }),
+            Greater::I32 { left, right } => ExpressionBool::Greater(Greater::I32 {
+                left: Box::new(self.map_expression_i32(*left)),
+                right: Box::new(self.map_expression_i32(*right)),
+            }),
+            Greater::U64 { left, right } => ExpressionBool::Greater(Greater::U64 {
+                left: Box::new(self.map_expression_u64(*left)),
+                right: Box::new(self.map_expression_u64(*right)),
+            }),
+            Greater::I64 { left, right } => ExpressionBool::Greater(Greater::I64 {
+                left: Box::new(self.map_expression_i64(*left)),
+                right: Box::new(self.map_expression_i64(*right)),
+            }),
+        }
     }
 
     fn map_expression_bool_greater_or_equal(
         &mut self,
         comparison: GreaterOrEqual,
     ) -> ExpressionBool {
-        ExpressionBool::GreaterOrEqual(comparison)
+        match comparison {
+            GreaterOrEqual::F32 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::F32 {
+                    left: Box::new(self.map_expression_f32(*left)),
+                    right: Box::new(self.map_expression_f32(*right)),
+                })
+            }
+            GreaterOrEqual::F64 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::F64 {
+                    left: Box::new(self.map_expression_f64(*left)),
+                    right: Box::new(self.map_expression_f64(*right)),
+                })
+            }
+            GreaterOrEqual::U16 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::U16 {
+                    left: Box::new(self.map_expression_u16(*left)),
+                    right: Box::new(self.map_expression_u16(*right)),
+                })
+            }
+            GreaterOrEqual::U32 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::U32 {
+                    left: Box::new(self.map_expression_u32(*left)),
+                    right: Box::new(self.map_expression_u32(*right)),
+                })
+            }
+            GreaterOrEqual::I32 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::I32 {
+                    left: Box::new(self.map_expression_i32(*left)),
+                    right: Box::new(self.map_expression_i32(*right)),
+                })
+            }
+            GreaterOrEqual::U64 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::U64 {
+                    left: Box::new(self.map_expression_u64(*left)),
+                    right: Box::new(self.map_expression_u64(*right)),
+                })
+            }
+            GreaterOrEqual::I64 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::I64 {
+                    left: Box::new(self.map_expression_i64(*left)),
+                    right: Box::new(self.map_expression_i64(*right)),
+                })
+            }
+        }
     }
 
     fn map_expression_bool_less(&mut self, comparison: Less) -> ExpressionBool {
-        ExpressionBool::Less(comparison)
+        match comparison {
+            Less::F16 { left, right } => ExpressionBool::Less(Less::F16 {
+                left: Box::new(self.map_expression_f16(*left)),
+                right: Box::new(self.map_expression_f16(*right)),
+            }),
+            Less::F32 { left, right } => ExpressionBool::Less(Less::F32 {
+                left: Box::new(self.map_expression_f32(*left)),
+                right: Box::new(self.map_expression_f32(*right)),
+            }),
+            Less::F64 { left, right } => ExpressionBool::Less(Less::F64 {
+                left: Box::new(self.map_expression_f64(*left)),
+                right: Box::new(self.map_expression_f64(*right)),
+            }),
+            Less::U16 { left, right } => ExpressionBool::Less(Less::U16 {
+                left: Box::new(self.map_expression_u16(*left)),
+                right: Box::new(self.map_expression_u16(*right)),
+            }),
+            Less::U32 { left, right } => ExpressionBool::Less(Less::U32 {
+                left: Box::new(self.map_expression_u32(*left)),
+                right: Box::new(self.map_expression_u32(*right)),
+            }),
+            Less::I32 { left, right } => ExpressionBool::Less(Less::I32 {
+                left: Box::new(self.map_expression_i32(*left)),
+                right: Box::new(self.map_expression_i32(*right)),
+            }),
+            Less::U64 { left, right } => ExpressionBool::Less(Less::U64 {
+                left: Box::new(self.map_expression_u64(*left)),
+                right: Box::new(self.map_expression_u64(*right)),
+            }),
+            Less::I64 { left, right } => ExpressionBool::Less(Less::I64 {
+                left: Box::new(self.map_expression_i64(*left)),
+                right: Box::new(self.map_expression_i64(*right)),
+            }),
+        }
     }
 
     fn map_expression_bool_less_or_equal(&mut self, comparison: LessOrEqual) -> ExpressionBool {
-        ExpressionBool::LessOrEqual(comparison)
+        match comparison {
+            LessOrEqual::F32 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::F32 {
+                left: Box::new(self.map_expression_f32(*left)),
+                right: Box::new(self.map_expression_f32(*right)),
+            }),
+            LessOrEqual::F64 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::F64 {
+                left: Box::new(self.map_expression_f64(*left)),
+                right: Box::new(self.map_expression_f64(*right)),
+            }),
+            LessOrEqual::U16 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U16 {
+                left: Box::new(self.map_expression_u16(*left)),
+                right: Box::new(self.map_expression_u16(*right)),
+            }),
+            LessOrEqual::U32 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U32 {
+                left: Box::new(self.map_expression_u32(*left)),
+                right: Box::new(self.map_expression_u32(*right)),
+            }),
+            LessOrEqual::I32 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::I32 {
+                left: Box::new(self.map_expression_i32(*left)),
+                right: Box::new(self.map_expression_i32(*right)),
+            }),
+            LessOrEqual::U64 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U64 {
+                left: Box::new(self.map_expression_u64(*left)),
+                right: Box::new(self.map_expression_u64(*right)),
+            }),
+            LessOrEqual::I64 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::I64 {
+                left: Box::new(self.map_expression_i64(*left)),
+                right: Box::new(self.map_expression_i64(*right)),
+            }),
+        }
     }
 
     fn map_expression_bool_equals(&mut self, comparison: Equals) -> ExpressionBool {
-        ExpressionBool::Equals(comparison)
+        match comparison {
+            Equals::F32 { left, right } => ExpressionBool::Equals(Equals::F32 {
+                left: Box::new(self.map_expression_f32(*left)),
+                right: Box::new(self.map_expression_f32(*right)),
+            }),
+            Equals::F64 { left, right } => ExpressionBool::Equals(Equals::F64 {
+                left: Box::new(self.map_expression_f64(*left)),
+                right: Box::new(self.map_expression_f64(*right)),
+            }),
+            Equals::U16 { left, right } => ExpressionBool::Equals(Equals::U16 {
+                left: Box::new(self.map_expression_u16(*left)),
+                right: Box::new(self.map_expression_u16(*right)),
+            }),
+            Equals::U32 { left, right } => ExpressionBool::Equals(Equals::U32 {
+                left: Box::new(self.map_expression_u32(*left)),
+                right: Box::new(self.map_expression_u32(*right)),
+            }),
+            Equals::I32 { left, right } => ExpressionBool::Equals(Equals::I32 {
+                left: Box::new(self.map_expression_i32(*left)),
+                right: Box::new(self.map_expression_i32(*right)),
+            }),
+            Equals::U64 { left, right } => ExpressionBool::Equals(Equals::U64 {
+                left: Box::new(self.map_expression_u64(*left)),
+                right: Box::new(self.map_expression_u64(*right)),
+            }),
+            Equals::I64 { left, right } => ExpressionBool::Equals(Equals::I64 {
+                left: Box::new(self.map_expression_i64(*left)),
+                right: Box::new(self.map_expression_i64(*right)),
+            }),
+            Equals::U128 { left, right } => ExpressionBool::Equals(Equals::U128 {
+                left: Box::new(self.map_expression_u128(*left)),
+                right: Box::new(self.map_expression_u128(*right)),
+            }),
+        }
     }
 
     fn map_expression_bool_not_equal(&mut self, comparison: NotEqual) -> ExpressionBool {
-        ExpressionBool::NotEqual(comparison)
+        match comparison {
+            NotEqual::F16 { left, right } => ExpressionBool::NotEqual(NotEqual::F16 {
+                left: Box::new(self.map_expression_f16(*left)),
+                right: Box::new(self.map_expression_f16(*right)),
+            }),
+            NotEqual::F32 { left, right } => ExpressionBool::NotEqual(NotEqual::F32 {
+                left: Box::new(self.map_expression_f32(*left)),
+                right: Box::new(self.map_expression_f32(*right)),
+            }),
+            NotEqual::F64 { left, right } => ExpressionBool::NotEqual(NotEqual::F64 {
+                left: Box::new(self.map_expression_f64(*left)),
+                right: Box::new(self.map_expression_f64(*right)),
+            }),
+            NotEqual::U32 { left, right } => ExpressionBool::NotEqual(NotEqual::U32 {
+                left: Box::new(self.map_expression_u32(*left)),
+                right: Box::new(self.map_expression_u32(*right)),
+            }),
+            NotEqual::I32 { left, right } => ExpressionBool::NotEqual(NotEqual::I32 {
+                left: Box::new(self.map_expression_i32(*left)),
+                right: Box::new(self.map_expression_i32(*right)),
+            }),
+            NotEqual::U64 { left, right } => ExpressionBool::NotEqual(NotEqual::U64 {
+                left: Box::new(self.map_expression_u64(*left)),
+                right: Box::new(self.map_expression_u64(*right)),
+            }),
+            NotEqual::I64 { left, right } => ExpressionBool::NotEqual(NotEqual::I64 {
+                left: Box::new(self.map_expression_i64(*left)),
+                right: Box::new(self.map_expression_i64(*right)),
+            }),
+        }
     }
 
     fn map_expression_bool_logical_and(
@@ -15074,6 +15277,23 @@ impl Mapper for NoVariableShadowing {
             .collect()
     }
 
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
     fn map_typed_function<T: TypedExpression>(
         &mut self,
         name: &str,
@@ -15085,6 +15305,195 @@ impl Mapper for NoVariableShadowing {
         let parameters = self.map_parameters(name, parameters);
         let statements = self.map_scoped_statements(statements);
         self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _name = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (self.define_variable(name), self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        let statements = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        PortedStatement::VariableDeclaration(match declaration {
+            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::FloatingException { name } => {
+                VariableDeclaration::FloatingException {
+                    name: self.define_variable(name),
+                }
+            }
+        })
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name)
+    }
+}
+
+pub struct NoVariableShadowingWithoutScopes {
+    reserved: VecSet<String>,
+    all_identifiers: VecSet<String>,
+    frames: Vec<VecMap<String, String>>,
+}
+
+impl NoVariableShadowingWithoutScopes {
+    pub fn apply(port: Port) -> Port {
+        Self {
+            reserved: VecSet::new(),
+            all_identifiers: VecSet::new(),
+            frames: Vec::new(),
+        }
+        .map_port(port)
+    }
+
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            if !self.all_identifiers.contains(&new) {
+                self.all_identifiers.insert(new.clone());
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    fn resolve_variable(&self, name: &str) -> String {
+        for frame in self.frames.iter().rev() {
+            if let Some(new) = frame.get(name) {
+                return String::from(new);
+            }
+        }
+        unreachable!("unresolved unshadowed variable")
+    }
+}
+
+impl Mapper for NoVariableShadowingWithoutScopes {
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.reserved.extend(constants.keys().cloned());
+
+        constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.reserved.extend(functions.keys().cloned());
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        let _name = name;
+        self.all_identifiers.clear();
+        self.all_identifiers.extend(self.reserved.iter().cloned());
+        self.frames.clear();
+        self.frames.push(
+            self.reserved
+                .iter()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+        self.frames.push(VecMap::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.frames.clear();
+        self.all_identifiers.clear();
         (parameters, statements)
     }
 

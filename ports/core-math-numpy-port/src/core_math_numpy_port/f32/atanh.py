@@ -380,25 +380,25 @@ def cr_atanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
         )
         + ((zd2) * (((b)[numpy.uintp(1)]) + ((zd) * ((b)[numpy.uintp(2)]))))
     )
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    r = numpy.array((sgn) * ((rd) - (rn)))
+    r_0 = numpy.array((sgn) * ((rd) - (rn)))
     ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
-    ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
+    ub = numpy.array((r_0).astype(numpy.float32, casting="unsafe"))
     lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
     )
     lb = numpy.array(
-        ((r) + ((sgn) * (numpy.float64(2.26e-10)))).astype(
+        ((r_0) + ((sgn) * (numpy.float64(2.26e-10)))).astype(
             numpy.float32, casting="unsafe"
         )
     )
     if (ub) != (lb):
-        c: numpy.ndarray[tuple[typing.Literal[7]], numpy.dtype[numpy.float64]]
-        c = numpy.array(
+        c_0: numpy.ndarray[tuple[typing.Literal[7]], numpy.dtype[numpy.float64]]
+        c_0 = numpy.array(
             [
                 numpy.float64(0.5),
                 numpy.float64(-0.2500000000000015),
@@ -424,14 +424,17 @@ def cr_atanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             (zn)
             * (
                 (
-                    (((c)[numpy.uintp(0)]) + ((zn) * ((c)[numpy.uintp(1)])))
-                    + ((zn2) * (((c)[numpy.uintp(2)]) + ((zn) * ((c)[numpy.uintp(3)]))))
+                    (((c_0)[numpy.uintp(0)]) + ((zn) * ((c_0)[numpy.uintp(1)])))
+                    + (
+                        (zn2)
+                        * (((c_0)[numpy.uintp(2)]) + ((zn) * ((c_0)[numpy.uintp(3)])))
+                    )
                 )
                 + (
                     (zn4)
                     * (
-                        (((c)[numpy.uintp(4)]) + ((zn) * ((c)[numpy.uintp(5)])))
-                        + ((zn2) * ((c)[numpy.uintp(6)]))
+                        (((c_0)[numpy.uintp(4)]) + ((zn) * ((c_0)[numpy.uintp(5)])))
+                        + ((zn2) * ((c_0)[numpy.uintp(6)]))
                     )
                 )
             )
@@ -458,21 +461,24 @@ def cr_atanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
             (zd)
             * (
                 (
-                    (((c)[numpy.uintp(0)]) + ((zd) * ((c)[numpy.uintp(1)])))
-                    + ((zd2) * (((c)[numpy.uintp(2)]) + ((zd) * ((c)[numpy.uintp(3)]))))
+                    (((c_0)[numpy.uintp(0)]) + ((zd) * ((c_0)[numpy.uintp(1)])))
+                    + (
+                        (zd2)
+                        * (((c_0)[numpy.uintp(2)]) + ((zd) * ((c_0)[numpy.uintp(3)])))
+                    )
                 )
                 + (
                     (zd4)
                     * (
-                        (((c)[numpy.uintp(4)]) + ((zd) * ((c)[numpy.uintp(5)])))
-                        + ((zd2) * ((c)[numpy.uintp(6)]))
+                        (((c_0)[numpy.uintp(4)]) + ((zd) * ((c_0)[numpy.uintp(5)])))
+                        + ((zd2) * ((c_0)[numpy.uintp(6)]))
                     )
                 )
             )
         )
         fd = numpy.array((fd) + ((tl)[(jd).astype(numpy.uintp, casting="safe")]))
-        r = numpy.array(((fd) - (fn)) + (en))
-        ub = numpy.array(((sgn) * (r)).astype(numpy.float32, casting="unsafe"))
+        r_0 = numpy.array(((fd) - (fn)) + (en))
+        ub = numpy.array(((sgn) * (r_0)).astype(numpy.float32, casting="unsafe"))
 
     return numpy.array(ub)
 
