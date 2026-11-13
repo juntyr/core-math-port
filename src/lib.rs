@@ -14035,11 +14035,399 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_u64(&mut self, expression: ExpressionU64) -> ExpressionU64 {
-        expression // TODO
+        match expression {
+            ExpressionU64::Constant(value) => self.map_expression_u64_constant(value),
+            ExpressionU64::Identifier(name) => self.map_expression_u64_identifier(name),
+            ExpressionU64::U64FromBool(expr) => self.map_expression_u64_from_bool(*expr),
+            ExpressionU64::U64FromU16(expr) => self.map_expression_u64_from_u16(*expr),
+            ExpressionU64::U64FromU32(expr) => self.map_expression_u64_from_u32(*expr),
+            ExpressionU64::I32AsU64(expr) => self.map_expression_i32_as_u64(*expr),
+            ExpressionU64::I64AsU64(expr) => self.map_expression_i64_as_u64(*expr),
+            ExpressionU64::U128AsU64(expr) => self.map_expression_u128_as_u64(*expr),
+            ExpressionU64::F64ToBits(expr) => self.map_expression_f64_to_bits(*expr),
+            ExpressionU64::F64AsU64(expr) => self.map_expression_f64_as_u64(*expr),
+            ExpressionU64::BinaryNot(expr) => self.map_expression_u64_binary_not(*expr),
+            ExpressionU64::BinaryAnd { left, right } => {
+                self.map_expression_u64_binary_and(*left, *right)
+            }
+            ExpressionU64::BinaryOr { left, right } => {
+                self.map_expression_u64_binary_or(*left, *right)
+            }
+            ExpressionU64::BinaryXor { left, right } => {
+                self.map_expression_u64_binary_xor(*left, *right)
+            }
+            ExpressionU64::ShiftLeft { left, right } => {
+                self.map_expression_u64_shift_left(*left, *right)
+            }
+            ExpressionU64::ShiftRight { left, right } => {
+                self.map_expression_u64_shift_right(*left, *right)
+            }
+            ExpressionU64::Add { left, right } => self.map_expression_u64_add(*left, *right),
+            ExpressionU64::Subtract { left, right } => {
+                self.map_expression_u64_subtract(*left, *right)
+            }
+            ExpressionU64::Multiply { left, right } => {
+                self.map_expression_u64_multiply(*left, *right)
+            }
+            ExpressionU64::Divide { left, right } => self.map_expression_u64_divide(*left, *right),
+            ExpressionU64::Index { table, index } => self.map_expression_u64_index(*table, *index),
+            ExpressionU64::FunctionCall { name, arguments } => {
+                self.map_expression_u64_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_u64_constant(&mut self, value: u64) -> ExpressionU64 {
+        ExpressionU64::Constant(value)
+    }
+
+    fn map_expression_u64_identifier(&mut self, name: String) -> ExpressionU64 {
+        ExpressionU64::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u64_from_bool(&mut self, expr: ExpressionBool) -> ExpressionU64 {
+        ExpressionU64::U64FromBool(Box::new(self.map_expression_bool(expr)))
+    }
+
+    fn map_expression_u64_from_u16(&mut self, expr: ExpressionU16) -> ExpressionU64 {
+        ExpressionU64::U64FromU16(Box::new(self.map_expression_u16(expr)))
+    }
+
+    fn map_expression_u64_from_u32(&mut self, expr: ExpressionU32) -> ExpressionU64 {
+        ExpressionU64::U64FromU32(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_i32_as_u64(&mut self, expr: ExpressionI32) -> ExpressionU64 {
+        ExpressionU64::I32AsU64(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_i64_as_u64(&mut self, expr: ExpressionI64) -> ExpressionU64 {
+        ExpressionU64::I64AsU64(Box::new(self.map_expression_i64(expr)))
+    }
+
+    fn map_expression_u128_as_u64(&mut self, expr: ExpressionU128) -> ExpressionU64 {
+        ExpressionU64::U128AsU64(Box::new(self.map_expression_u128(expr)))
+    }
+
+    fn map_expression_f64_to_bits(&mut self, expr: ExpressionF64) -> ExpressionU64 {
+        ExpressionU64::F64ToBits(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_f64_as_u64(&mut self, expr: ExpressionF64) -> ExpressionU64 {
+        ExpressionU64::F64AsU64(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_u64_binary_not(&mut self, expr: ExpressionU64) -> ExpressionU64 {
+        ExpressionU64::BinaryNot(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_u64_binary_and(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::BinaryAnd {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_binary_or(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::BinaryOr {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_binary_xor(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::BinaryXor {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_shift_left(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::ShiftLeft {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_shift_right(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::ShiftRight {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_add(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::Add {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_subtract(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::Subtract {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_multiply(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::Multiply {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_divide(
+        &mut self,
+        left: ExpressionU64,
+        right: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::Divide {
+            left: Box::new(self.map_expression_u64(left)),
+            right: Box::new(self.map_expression_u64(right)),
+        }
+    }
+
+    fn map_expression_u64_index(
+        &mut self,
+        table: ExpressionTableU64,
+        index: ExpressionUsize,
+    ) -> ExpressionU64 {
+        ExpressionU64::Index {
+            table: Box::new(self.map_expression_table_u64(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_u64_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionU64 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionU64::FunctionCall { name, arguments }
     }
 
     fn map_expression_i64(&mut self, expression: ExpressionI64) -> ExpressionI64 {
-        expression // TODO
+        match expression {
+            ExpressionI64::Constant(value) => self.map_expression_i64_constant(value),
+            ExpressionI64::Identifier(name) => self.map_expression_i64_identifier(name),
+            ExpressionI64::I64FromBool(expr) => self.map_expression_i64_from_bool(*expr),
+            ExpressionI64::I64FromU16(expr) => self.map_expression_i64_from_u16(*expr),
+            ExpressionI64::I64FromU32(expr) => self.map_expression_i64_from_u32(*expr),
+            ExpressionI64::I64FromI32(expr) => self.map_expression_i64_from_i32(*expr),
+            ExpressionI64::U64AsI64(expr) => self.map_expression_u64_as_i64(*expr),
+            ExpressionI64::F64AsI64(expr) => self.map_expression_f64_as_i64(*expr),
+            ExpressionI64::BinaryAnd { left, right } => {
+                self.map_expression_i64_binary_and(*left, *right)
+            }
+            ExpressionI64::BinaryOr { left, right } => {
+                self.map_expression_i64_binary_or(*left, *right)
+            }
+            ExpressionI64::BinaryXor { left, right } => {
+                self.map_expression_i64_binary_xor(*left, *right)
+            }
+            ExpressionI64::ShiftLeft { left, right } => {
+                self.map_expression_i64_shift_left(*left, *right)
+            }
+            ExpressionI64::ShiftRight { left, right } => {
+                self.map_expression_i64_shift_right(*left, *right)
+            }
+            ExpressionI64::Add { left, right } => self.map_expression_i64_add(*left, *right),
+            ExpressionI64::Subtract { left, right } => {
+                self.map_expression_i64_subtract(*left, *right)
+            }
+            ExpressionI64::Multiply { left, right } => {
+                self.map_expression_i64_multiply(*left, *right)
+            }
+            ExpressionI64::Negate(expr) => self.map_expression_i64_negate(*expr),
+            ExpressionI64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_i64_conditional(*condition, *then, *r#else),
+            ExpressionI64::FunctionCall { name, arguments } => {
+                self.map_expression_i64_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_i64_constant(&mut self, value: i64) -> ExpressionI64 {
+        ExpressionI64::Constant(value)
+    }
+
+    fn map_expression_i64_identifier(&mut self, name: String) -> ExpressionI64 {
+        ExpressionI64::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i64_from_bool(&mut self, expr: ExpressionBool) -> ExpressionI64 {
+        ExpressionI64::I64FromBool(Box::new(self.map_expression_bool(expr)))
+    }
+
+    fn map_expression_i64_from_u16(&mut self, expr: ExpressionU16) -> ExpressionI64 {
+        ExpressionI64::I64FromU16(Box::new(self.map_expression_u16(expr)))
+    }
+
+    fn map_expression_i64_from_u32(&mut self, expr: ExpressionU32) -> ExpressionI64 {
+        ExpressionI64::I64FromU32(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_i64_from_i32(&mut self, expr: ExpressionI32) -> ExpressionI64 {
+        ExpressionI64::I64FromI32(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_u64_as_i64(&mut self, expr: ExpressionU64) -> ExpressionI64 {
+        ExpressionI64::U64AsI64(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_f64_as_i64(&mut self, expr: ExpressionF64) -> ExpressionI64 {
+        ExpressionI64::F64AsI64(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_i64_binary_and(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::BinaryAnd {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_binary_or(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::BinaryOr {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_binary_xor(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::BinaryXor {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_shift_left(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::ShiftLeft {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_shift_right(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::ShiftRight {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_add(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::Add {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_subtract(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::Subtract {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_multiply(
+        &mut self,
+        left: ExpressionI64,
+        right: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::Multiply {
+            left: Box::new(self.map_expression_i64(left)),
+            right: Box::new(self.map_expression_i64(right)),
+        }
+    }
+
+    fn map_expression_i64_negate(&mut self, expr: ExpressionI64) -> ExpressionI64 {
+        ExpressionI64::Negate(Box::new(self.map_expression_i64(expr)))
+    }
+
+    fn map_expression_i64_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionI64,
+        r#else: ExpressionI64,
+    ) -> ExpressionI64 {
+        ExpressionI64::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_i64(then)),
+            r#else: Box::new(self.map_expression_i64(r#else)),
+        }
+    }
+
+    fn map_expression_i64_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionI64 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionI64::FunctionCall { name, arguments }
     }
 
     fn map_expression_u128(&mut self, expression: ExpressionU128) -> ExpressionU128 {
