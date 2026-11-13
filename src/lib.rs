@@ -13384,15 +13384,654 @@ pub trait Mapper: Sized {
     }
 
     fn map_expression_u16(&mut self, expression: ExpressionU16) -> ExpressionU16 {
-        expression // TODO
+        match expression {
+            ExpressionU16::Constant(value) => self.map_expression_u16_constant(value),
+            ExpressionU16::Identifier(name) => self.map_expression_u16_identifier(name),
+            ExpressionU16::U32AsU16(expr) => self.map_expression_u32_as_u16(*expr),
+            ExpressionU16::I32AsU16(expr) => self.map_expression_i32_as_u16(*expr),
+            ExpressionU16::F16ToBits(expr) => self.map_expression_f16_to_bits(*expr),
+            ExpressionU16::BinaryAnd { left, right } => {
+                self.map_expression_u16_binary_and(*left, *right)
+            }
+            ExpressionU16::BinaryOr { left, right } => {
+                self.map_expression_u16_binary_or(*left, *right)
+            }
+            ExpressionU16::BinaryXor { left, right } => {
+                self.map_expression_u16_binary_xor(*left, *right)
+            }
+            ExpressionU16::ShiftLeft { left, right } => {
+                self.map_expression_u16_shift_left(*left, *right)
+            }
+            ExpressionU16::ShiftRight { left, right } => {
+                self.map_expression_u16_shift_right(*left, *right)
+            }
+            ExpressionU16::Modulo { left, right } => self.map_expression_u16_modulo(*left, *right),
+            ExpressionU16::Index { table, index } => self.map_expression_u16_index(*table, *index),
+            ExpressionU16::FunctionCall { name, arguments } => {
+                self.map_expression_u16_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_u16_constant(&mut self, value: u16) -> ExpressionU16 {
+        ExpressionU16::Constant(value)
+    }
+
+    fn map_expression_u16_identifier(&mut self, name: String) -> ExpressionU16 {
+        ExpressionU16::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u32_as_u16(&mut self, expr: ExpressionU32) -> ExpressionU16 {
+        ExpressionU16::U32AsU16(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_i32_as_u16(&mut self, expr: ExpressionI32) -> ExpressionU16 {
+        ExpressionU16::I32AsU16(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_f16_to_bits(&mut self, expr: ExpressionF16) -> ExpressionU16 {
+        ExpressionU16::F16ToBits(Box::new(self.map_expression_f16(expr)))
+    }
+
+    fn map_expression_u16_binary_and(
+        &mut self,
+        left: ExpressionU16,
+        right: ExpressionU16,
+    ) -> ExpressionU16 {
+        ExpressionU16::BinaryAnd {
+            left: Box::new(self.map_expression_u16(left)),
+            right: Box::new(self.map_expression_u16(right)),
+        }
+    }
+
+    fn map_expression_u16_binary_or(
+        &mut self,
+        left: ExpressionU16,
+        right: ExpressionU16,
+    ) -> ExpressionU16 {
+        ExpressionU16::BinaryOr {
+            left: Box::new(self.map_expression_u16(left)),
+            right: Box::new(self.map_expression_u16(right)),
+        }
+    }
+
+    fn map_expression_u16_binary_xor(
+        &mut self,
+        left: ExpressionU16,
+        right: ExpressionU16,
+    ) -> ExpressionU16 {
+        ExpressionU16::BinaryXor {
+            left: Box::new(self.map_expression_u16(left)),
+            right: Box::new(self.map_expression_u16(right)),
+        }
+    }
+
+    fn map_expression_u16_shift_left(
+        &mut self,
+        left: ExpressionU16,
+        right: ExpressionU16,
+    ) -> ExpressionU16 {
+        ExpressionU16::ShiftLeft {
+            left: Box::new(self.map_expression_u16(left)),
+            right: Box::new(self.map_expression_u16(right)),
+        }
+    }
+
+    fn map_expression_u16_shift_right(
+        &mut self,
+        left: ExpressionU16,
+        right: ExpressionU16,
+    ) -> ExpressionU16 {
+        ExpressionU16::ShiftRight {
+            left: Box::new(self.map_expression_u16(left)),
+            right: Box::new(self.map_expression_u16(right)),
+        }
+    }
+
+    fn map_expression_u16_modulo(
+        &mut self,
+        left: ExpressionU16,
+        right: ExpressionU16,
+    ) -> ExpressionU16 {
+        ExpressionU16::Modulo {
+            left: Box::new(self.map_expression_u16(left)),
+            right: Box::new(self.map_expression_u16(right)),
+        }
+    }
+
+    fn map_expression_u16_index(
+        &mut self,
+        table: ExpressionTableU16,
+        index: ExpressionUsize,
+    ) -> ExpressionU16 {
+        ExpressionU16::Index {
+            table: Box::new(self.map_expression_table_u16(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_u16_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionU16 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionU16::FunctionCall { name, arguments }
     }
 
     fn map_expression_u32(&mut self, expression: ExpressionU32) -> ExpressionU32 {
-        expression // TODO
+        match expression {
+            ExpressionU32::Constant(value) => self.map_expression_u32_constant(value),
+            ExpressionU32::Identifier(name) => self.map_expression_u32_identifier(name),
+            ExpressionU32::U32FromBool(expr) => self.map_expression_u32_from_bool(*expr),
+            ExpressionU32::U32FromU16(expr) => self.map_expression_u32_from_u16(*expr),
+            ExpressionU32::I32AsU32(expr) => self.map_expression_i32_as_u32(*expr),
+            ExpressionU32::F32ToBits(expr) => self.map_expression_f32_to_bits(*expr),
+            ExpressionU32::F32AsU32(expr) => self.map_expression_f32_as_u32(*expr),
+            ExpressionU32::F64AsU32(expr) => self.map_expression_f64_as_u32(*expr),
+            ExpressionU32::U64AsU32(expr) => self.map_expression_u64_as_u32(*expr),
+            ExpressionU32::BinaryNot(expr) => self.map_expression_u32_binary_not(*expr),
+            ExpressionU32::BinaryAnd { left, right } => {
+                self.map_expression_u32_binary_and(*left, *right)
+            }
+            ExpressionU32::BinaryOr { left, right } => {
+                self.map_expression_u32_binary_or(*left, *right)
+            }
+            ExpressionU32::BinaryXor { left, right } => {
+                self.map_expression_u32_binary_xor(*left, *right)
+            }
+            ExpressionU32::ShiftLeft { left, right } => {
+                self.map_expression_u32_shift_left(*left, *right)
+            }
+            ExpressionU32::ShiftRight { left, right } => {
+                self.map_expression_u32_shift_right(*left, *right)
+            }
+            ExpressionU32::Add { left, right } => self.map_expression_u32_add(*left, *right),
+            ExpressionU32::Subtract { left, right } => {
+                self.map_expression_u32_subtract(*left, *right)
+            }
+            ExpressionU32::Multiply { left, right } => {
+                self.map_expression_u32_multiply(*left, *right)
+            }
+            ExpressionU32::Divide { left, right } => self.map_expression_u32_divide(*left, *right),
+            ExpressionU32::Modulo { left, right } => self.map_expression_u32_modulo(*left, *right),
+            ExpressionU32::WrappingNegate(expr) => self.map_expression_u32_wrapping_negate(*expr),
+            ExpressionU32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_u32_conditional(*condition, *then, *r#else),
+            ExpressionU32::Index { table, index } => self.map_expression_u32_index(*table, *index),
+            ExpressionU32::FunctionCall { name, arguments } => {
+                self.map_expression_u32_function_call(name, arguments)
+            }
+            ExpressionU32::CountLeadingZerosU32(expr) => {
+                self.map_expression_count_leading_zeros_u32(*expr)
+            }
+            ExpressionU32::CountLeadingZerosU64(expr) => {
+                self.map_expression_count_leading_zeros_u64(*expr)
+            }
+            ExpressionU32::CountTrailingZerosU32(expr) => {
+                self.map_expression_count_trailing_zeros_u32(*expr)
+            }
+            ExpressionU32::CountTrailingZerosU64(expr) => {
+                self.map_expression_count_trailing_zeros_u64(*expr)
+            }
+            ExpressionU32::CountOnesU32(expr) => self.map_expression_count_ones_u32(*expr),
+        }
+    }
+
+    fn map_expression_u32_constant(&mut self, value: u32) -> ExpressionU32 {
+        ExpressionU32::Constant(value)
+    }
+
+    fn map_expression_u32_identifier(&mut self, name: String) -> ExpressionU32 {
+        ExpressionU32::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u32_from_bool(&mut self, expr: ExpressionBool) -> ExpressionU32 {
+        ExpressionU32::U32FromBool(Box::new(self.map_expression_bool(expr)))
+    }
+
+    fn map_expression_u32_from_u16(&mut self, expr: ExpressionU16) -> ExpressionU32 {
+        ExpressionU32::U32FromU16(Box::new(self.map_expression_u16(expr)))
+    }
+
+    fn map_expression_i32_as_u32(&mut self, expr: ExpressionI32) -> ExpressionU32 {
+        ExpressionU32::I32AsU32(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_f32_to_bits(&mut self, expr: ExpressionF32) -> ExpressionU32 {
+        ExpressionU32::F32ToBits(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f32_as_u32(&mut self, expr: ExpressionF32) -> ExpressionU32 {
+        ExpressionU32::F32AsU32(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f64_as_u32(&mut self, expr: ExpressionF64) -> ExpressionU32 {
+        ExpressionU32::F64AsU32(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_u64_as_u32(&mut self, expr: ExpressionU64) -> ExpressionU32 {
+        ExpressionU32::U64AsU32(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_u32_binary_not(&mut self, expr: ExpressionU32) -> ExpressionU32 {
+        ExpressionU32::BinaryNot(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_u32_binary_and(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::BinaryAnd {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_binary_or(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::BinaryOr {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_binary_xor(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::BinaryXor {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_shift_left(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::ShiftLeft {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_shift_right(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::ShiftRight {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_add(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::Add {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_subtract(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::Subtract {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_multiply(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::Multiply {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_divide(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::Divide {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_modulo(
+        &mut self,
+        left: ExpressionU32,
+        right: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::Modulo {
+            left: Box::new(self.map_expression_u32(left)),
+            right: Box::new(self.map_expression_u32(right)),
+        }
+    }
+
+    fn map_expression_u32_wrapping_negate(&mut self, expr: ExpressionU32) -> ExpressionU32 {
+        ExpressionU32::WrappingNegate(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_u32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionU32,
+        r#else: ExpressionU32,
+    ) -> ExpressionU32 {
+        ExpressionU32::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_u32(then)),
+            r#else: Box::new(self.map_expression_u32(r#else)),
+        }
+    }
+
+    fn map_expression_u32_index(
+        &mut self,
+        table: ExpressionTableU32,
+        index: ExpressionUsize,
+    ) -> ExpressionU32 {
+        ExpressionU32::Index {
+            table: Box::new(self.map_expression_table_u32(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_u32_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionU32 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionU32::FunctionCall { name, arguments }
+    }
+
+    fn map_expression_count_leading_zeros_u32(&mut self, expr: ExpressionU32) -> ExpressionU32 {
+        ExpressionU32::CountLeadingZerosU32(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_count_leading_zeros_u64(&mut self, expr: ExpressionU64) -> ExpressionU32 {
+        ExpressionU32::CountLeadingZerosU64(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_count_trailing_zeros_u32(&mut self, expr: ExpressionU32) -> ExpressionU32 {
+        ExpressionU32::CountTrailingZerosU32(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_count_trailing_zeros_u64(&mut self, expr: ExpressionU64) -> ExpressionU32 {
+        ExpressionU32::CountTrailingZerosU64(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_count_ones_u32(&mut self, expr: ExpressionU32) -> ExpressionU32 {
+        ExpressionU32::CountOnesU32(Box::new(self.map_expression_u32(expr)))
     }
 
     fn map_expression_i32(&mut self, expression: ExpressionI32) -> ExpressionI32 {
-        expression // TODO
+        match expression {
+            ExpressionI32::Constant(value) => self.map_expression_i32_constant(value),
+            ExpressionI32::Identifier(name) => self.map_expression_i32_identifier(name),
+            ExpressionI32::AsMut(name) => self.map_expression_i32_as_mut(name),
+            ExpressionI32::I32FromBool(expr) => self.map_expression_i32_from_bool(*expr),
+            ExpressionI32::I32FromU16(expr) => self.map_expression_i32_from_u16(*expr),
+            ExpressionI32::U32AsI32(expr) => self.map_expression_u32_as_i32(*expr),
+            ExpressionI32::U64AsI32(expr) => self.map_expression_u64_as_i32(*expr),
+            ExpressionI32::I64AsI32(expr) => self.map_expression_i64_as_i32(*expr),
+            ExpressionI32::F32AsI32(expr) => self.map_expression_f32_as_i32(*expr),
+            ExpressionI32::F64AsI32(expr) => self.map_expression_f64_as_i32(*expr),
+            ExpressionI32::BinaryNot(expr) => self.map_expression_i32_binary_not(*expr),
+            ExpressionI32::BinaryAnd { left, right } => {
+                self.map_expression_i32_binary_and(*left, *right)
+            }
+            ExpressionI32::BinaryOr { left, right } => {
+                self.map_expression_i32_binary_or(*left, *right)
+            }
+            ExpressionI32::BinaryXor { left, right } => {
+                self.map_expression_i32_binary_xor(*left, *right)
+            }
+            ExpressionI32::ShiftLeft { left, right } => {
+                self.map_expression_i32_shift_left(*left, *right)
+            }
+            ExpressionI32::ShiftRight { left, right } => {
+                self.map_expression_i32_shift_right(*left, *right)
+            }
+            ExpressionI32::Add { left, right } => self.map_expression_i32_add(*left, *right),
+            ExpressionI32::Subtract { left, right } => {
+                self.map_expression_i32_subtract(*left, *right)
+            }
+            ExpressionI32::PreDecrement(name) => self.map_expression_i32_pre_decrement(name),
+            ExpressionI32::Multiply { left, right } => {
+                self.map_expression_i32_multiply(*left, *right)
+            }
+            ExpressionI32::Divide { left, right } => self.map_expression_i32_divide(*left, *right),
+            ExpressionI32::Modulo { left, right } => self.map_expression_i32_modulo(*left, *right),
+            ExpressionI32::Negate(expr) => self.map_expression_i32_negate(*expr),
+            ExpressionI32::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_i32_conditional(*condition, *then, *r#else),
+            ExpressionI32::Index { table, index } => self.map_expression_i32_index(*table, *index),
+            ExpressionI32::FunctionCall { name, arguments } => {
+                self.map_expression_i32_function_call(name, arguments)
+            }
+        }
+    }
+
+    fn map_expression_i32_constant(&mut self, value: i32) -> ExpressionI32 {
+        ExpressionI32::Constant(value)
+    }
+
+    fn map_expression_i32_identifier(&mut self, name: String) -> ExpressionI32 {
+        ExpressionI32::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i32_as_mut(&mut self, name: String) -> ExpressionI32 {
+        ExpressionI32::AsMut(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i32_from_bool(&mut self, expr: ExpressionBool) -> ExpressionI32 {
+        ExpressionI32::I32FromBool(Box::new(self.map_expression_bool(expr)))
+    }
+
+    fn map_expression_i32_from_u16(&mut self, expr: ExpressionU16) -> ExpressionI32 {
+        ExpressionI32::I32FromU16(Box::new(self.map_expression_u16(expr)))
+    }
+
+    fn map_expression_u32_as_i32(&mut self, expr: ExpressionU32) -> ExpressionI32 {
+        ExpressionI32::U32AsI32(Box::new(self.map_expression_u32(expr)))
+    }
+
+    fn map_expression_u64_as_i32(&mut self, expr: ExpressionU64) -> ExpressionI32 {
+        ExpressionI32::U64AsI32(Box::new(self.map_expression_u64(expr)))
+    }
+
+    fn map_expression_i64_as_i32(&mut self, expr: ExpressionI64) -> ExpressionI32 {
+        ExpressionI32::I64AsI32(Box::new(self.map_expression_i64(expr)))
+    }
+
+    fn map_expression_f32_as_i32(&mut self, expr: ExpressionF32) -> ExpressionI32 {
+        ExpressionI32::F32AsI32(Box::new(self.map_expression_f32(expr)))
+    }
+
+    fn map_expression_f64_as_i32(&mut self, expr: ExpressionF64) -> ExpressionI32 {
+        ExpressionI32::F64AsI32(Box::new(self.map_expression_f64(expr)))
+    }
+
+    fn map_expression_i32_binary_not(&mut self, expr: ExpressionI32) -> ExpressionI32 {
+        ExpressionI32::BinaryNot(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_i32_binary_and(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::BinaryAnd {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_binary_or(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::BinaryOr {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_binary_xor(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::BinaryXor {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_shift_left(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::ShiftLeft {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_shift_right(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::ShiftRight {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_add(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::Add {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_subtract(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::Subtract {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_pre_decrement(&mut self, name: String) -> ExpressionI32 {
+        ExpressionI32::PreDecrement(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i32_multiply(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::Multiply {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_divide(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::Divide {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_modulo(
+        &mut self,
+        left: ExpressionI32,
+        right: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::Modulo {
+            left: Box::new(self.map_expression_i32(left)),
+            right: Box::new(self.map_expression_i32(right)),
+        }
+    }
+
+    fn map_expression_i32_negate(&mut self, expr: ExpressionI32) -> ExpressionI32 {
+        ExpressionI32::Negate(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_i32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionI32,
+        r#else: ExpressionI32,
+    ) -> ExpressionI32 {
+        ExpressionI32::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_i32(then)),
+            r#else: Box::new(self.map_expression_i32(r#else)),
+        }
+    }
+
+    fn map_expression_i32_index(
+        &mut self,
+        table: ExpressionTableI32,
+        index: ExpressionUsize,
+    ) -> ExpressionI32 {
+        ExpressionI32::Index {
+            table: Box::new(self.map_expression_table_i32(table)),
+            index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_i32_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionI32 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionI32::FunctionCall { name, arguments }
     }
 
     fn map_expression_u64(&mut self, expression: ExpressionU64) -> ExpressionU64 {
@@ -13910,7 +14549,6 @@ impl Default for ReorderFunctionsBorrows {
 impl Mapper for ReorderFunctionsBorrows {
     fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
         for (name, function) in &functions {
-            eprintln!("define {name}");
             match function {
                 Function::Unit { parameters, .. }
                 | Function::F16 { parameters, .. }
@@ -13976,7 +14614,6 @@ impl Mapper for ReorderFunctionsBorrows {
         name: String,
         arguments: Vec<AnyExpression>,
     ) -> (String, Vec<AnyExpression>) {
-        eprintln!("call {name}");
         let indices = &self.functions[name.as_str()];
 
         let mut argument_indices: Vec<(AnyExpression, usize)> = arguments
