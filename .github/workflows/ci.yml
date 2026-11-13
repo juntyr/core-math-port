@@ -301,6 +301,8 @@ jobs:
             --resolution ${{ matrix.resolution }} \
             --no-build \
             --project ports/core-math-numpy-port
+        env:
+          UV_PROJECT_ENVIRONMENT: ../../.venv
 
       - name: Install the port packages
         run: |
