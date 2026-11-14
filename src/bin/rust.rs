@@ -306,8 +306,8 @@ fn port_f32(commit: &str) {
         let cr_func = format!("cr_{name}f");
         RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
-        // TODO: test hypot
-        if !["atan2", "atan2pi", "hypot"].contains(&name.as_str()) {
+        // TODO: test via fuzzing
+        if !["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(ported, "\
 #[cfg(test)]
 mod tests {{
