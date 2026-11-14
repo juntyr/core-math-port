@@ -3648,7 +3648,7 @@ impl TypedExpression for ExpressionU32 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::PostDecrement(_) => self,
             Self::U32FromBool(expr) => match expr.constant_fold() {
                 ExpressionBool::Constant(value) => Self::Constant(u32::from(value)),
                 expr => Self::U32FromBool(Box::new(expr)),
@@ -3860,9 +3860,12 @@ impl TypedExpression for ExpressionI32 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) | Self::PreDecrement(_) => {
-                self
-            }
+            Self::Constant(_)
+            | Self::Identifier(_)
+            | Self::AsMut(_)
+            | Self::PreDecrement(_)
+            | Self::PostIncrement(_)
+            | Self::PostDecrement(_) => self,
             Self::U32AsI32(expr) => match expr.constant_fold() {
                 ExpressionU32::Constant(value) => Self::Constant(value.cast_signed()),
                 expr => Self::U32AsI32(Box::new(expr)),
@@ -6703,6 +6706,14 @@ impl AnyExpression {
                         node: UnaryOperator::Indirection,
                         ..
                     } => Self::parse_indirection(operand, variables),
+                    Node {
+                        node: UnaryOperator::PostIncrement,
+                        ..
+                    } => Self::parse_post_increment(operand, variables, functions),
+                    Node {
+                        node: UnaryOperator::PostDecrement,
+                        ..
+                    } => Self::parse_post_decrement(operand, variables, functions),
                     _ => None,
                 }
             }
@@ -7256,6 +7267,10 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
+            (Self::Bool(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::BinaryXor {
+                left: Box::new(ExpressionU64::U64FromBool(Box::new(lhs))),
+                right: Box::new(rhs),
+            })),
             (Self::U64(lhs), Self::I32(rhs)) => Some(Self::U64(ExpressionU64::BinaryXor {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I32AsU64(Box::new(rhs))),
@@ -7434,6 +7449,10 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
+            (Self::I32(lhs), Self::F32(rhs)) => Some(Self::F32(ExpressionF32::Divide {
+                left: Box::new(ExpressionF32::I32AsF32(Box::new(lhs))),
+                right: Box::new(rhs),
+            })),
             (Self::F64(lhs), Self::F64(rhs)) => Some(Self::F64(ExpressionF64::Divide {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
@@ -7538,6 +7557,10 @@ impl AnyExpression {
             })),
             (Self::U32(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::Multiply {
                 left: Box::new(ExpressionU64::U64FromU32(Box::new(lhs))),
+                right: Box::new(rhs),
+            })),
+            (Self::I32(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::Multiply {
+                left: Box::new(ExpressionU64::I32AsU64(Box::new(lhs))),
                 right: Box::new(rhs),
             })),
             (Self::U64(lhs), Self::U16(rhs)) => Some(Self::U64(ExpressionU64::Multiply {
@@ -8093,6 +8116,39 @@ impl AnyExpression {
 
         match &**ty {
             Type::F64 => Some(Self::F64(ExpressionF64::Deref(String::from(name)))),
+            _ => None,
+        }
+    }
+
+    fn parse_post_increment(
+        expr: &Node<Expression>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let expr = Self::parse(expr, variables, functions)?;
+
+        match expr {
+            AnyExpression::I32(ExpressionI32::Identifier(name)) => {
+                Some(AnyExpression::I32(ExpressionI32::PostIncrement(name)))
+            }
+            _ => None,
+        }
+    }
+
+    fn parse_post_decrement(
+        expr: &Node<Expression>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let expr = Self::parse(expr, variables, functions)?;
+
+        match expr {
+            AnyExpression::U32(ExpressionU32::Identifier(name)) => {
+                Some(AnyExpression::U32(ExpressionU32::PostDecrement(name)))
+            }
+            AnyExpression::I32(ExpressionI32::Identifier(name)) => {
+                Some(AnyExpression::I32(ExpressionI32::PostDecrement(name)))
+            }
             _ => None,
         }
     }
@@ -9111,6 +9167,7 @@ pub enum ExpressionU32 {
         left: Box<Self>,
         right: Box<Self>,
     },
+    PostDecrement(String),
     Multiply {
         left: Box<Self>,
         right: Box<Self>,
@@ -9185,6 +9242,8 @@ pub enum ExpressionI32 {
         right: Box<Self>,
     },
     PreDecrement(String),
+    PostIncrement(String),
+    PostDecrement(String),
     Multiply {
         left: Box<Self>,
         right: Box<Self>,
@@ -13995,6 +14054,7 @@ pub trait Mapper: Sized {
             ExpressionU32::Subtract { left, right } => {
                 self.map_expression_u32_subtract(*left, *right)
             }
+            ExpressionU32::PostDecrement(name) => self.map_expression_u32_post_decrement(name),
             ExpressionU32::Multiply { left, right } => {
                 self.map_expression_u32_multiply(*left, *right)
             }
@@ -14143,6 +14203,10 @@ pub trait Mapper: Sized {
         }
     }
 
+    fn map_expression_u32_post_decrement(&mut self, name: String) -> ExpressionU32 {
+        ExpressionU32::PostDecrement(self.map_any_identifier(name))
+    }
+
     fn map_expression_u32_multiply(
         &mut self,
         left: ExpressionU32,
@@ -14266,6 +14330,8 @@ pub trait Mapper: Sized {
                 self.map_expression_i32_subtract(*left, *right)
             }
             ExpressionI32::PreDecrement(name) => self.map_expression_i32_pre_decrement(name),
+            ExpressionI32::PostIncrement(name) => self.map_expression_i32_post_increment(name),
+            ExpressionI32::PostDecrement(name) => self.map_expression_i32_post_decrement(name),
             ExpressionI32::Multiply { left, right } => {
                 self.map_expression_i32_multiply(*left, *right)
             }
@@ -14407,6 +14473,14 @@ pub trait Mapper: Sized {
 
     fn map_expression_i32_pre_decrement(&mut self, name: String) -> ExpressionI32 {
         ExpressionI32::PreDecrement(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i32_post_increment(&mut self, name: String) -> ExpressionI32 {
+        ExpressionI32::PostIncrement(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i32_post_decrement(&mut self, name: String) -> ExpressionI32 {
+        ExpressionI32::PostDecrement(self.map_any_identifier(name))
     }
 
     fn map_expression_i32_multiply(

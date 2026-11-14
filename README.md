@@ -22,7 +22,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f16    | atanh    | ✅   | ✅    |
 | f16    | atanpi   | ✅   | ✅    |
 | f16    | cbrt     | ✅   | ✅    |
-| f16    | compound | ❌   | ❌    |
+| f16    | compound | ✅   | ❌    |
 | f16    | cos      | ✅   | ✅    |
 | f16    | cosh     | ✅   | ✅    |
 | f16    | cospi    | ✅   | ✅    |
@@ -85,7 +85,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f32    | log1p    | ✅   | ✅    |
 | f32    | log2     | ✅   | ✅    |
 | f32    | log2p1   | ❌   | ❌    |
-| f32    | pow      | ❌   | ❌    |
+| f32    | pow      | ✅   | ❌    |
 | f32    | rsqrt    | ✅   | ✅    |
 | f32    | sin      | ❌   | ❌    |
 | f32    | sincos   | ❌   | ❌    |

@@ -83,11 +83,7 @@ fn port_f16(commit: &str) {
     let mut exports = Vec::with_capacity(paths.len());
 
     'skip: for (path, name) in paths {
-        if [
-            "compound", // while condition post increment expression
-        ]
-        .contains(&name.as_str())
-        {
+        if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
         } else {
@@ -169,13 +165,12 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "compound", // (NEXT-1) while condition post increment expression, printf
+            "compound", // (NEXT-1) printf
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "expm1", // (next-6) double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log2p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "pow",   // (NEXT-1) while condition post increment expression
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};

@@ -14,6 +14,7 @@ mod atan2pi;
 mod atanh;
 mod atanpi;
 mod cbrt;
+mod compound;
 mod cos;
 mod cosh;
 mod cospi;
@@ -70,6 +71,8 @@ pub mod f16 {
     use super::atanpi::cr_atanpif16;
     #[pymodule_export]
     use super::cbrt::cr_cbrtf16;
+    #[pymodule_export]
+    use super::compound::cr_compoundf16;
     #[pymodule_export]
     use super::cos::cr_cosf16;
     #[pymodule_export]
