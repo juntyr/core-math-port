@@ -13,6 +13,7 @@ mod atan2;
 mod atan2pi;
 mod atanh;
 mod atanpi;
+mod cbrt;
 mod cosh;
 mod cospi;
 mod erf;
@@ -54,6 +55,8 @@ pub mod f32 {
     use super::atanh::cr_atanhf;
     #[pymodule_export]
     use super::atanpi::cr_atanpif;
+    #[pymodule_export]
+    use super::cbrt::cr_cbrtf;
     #[pymodule_export]
     use super::cosh::cr_coshf;
     #[pymodule_export]

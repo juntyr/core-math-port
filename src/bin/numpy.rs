@@ -230,7 +230,6 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "cbrt",     // (next-6) double escale[3] = {...}; uint64_t isc = ((const uint64_t*)escale)[it];
             "compound", // (NEXT-1) while condition post increment expression, printf
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "expm1", // (next-6) double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
@@ -3882,6 +3881,13 @@ impl NumpyPort {
         match expr {
             ExpressionTableU64::Constant(value) => Self::write_array_u64(value.view(), writer),
             ExpressionTableU64::Identifier { name, .. } => Self::write_identifier(name, writer),
+            ExpressionTableU64::TableF64ToBits(table) => {
+                writer.write_char('(')?;
+                Self::write_expression_table_f64(table, writer)?;
+                writer.write_str(").view(")?;
+                Self::write_type(&Type::U64, writer)?;
+                writer.write_char(')')
+            }
             ExpressionTableU64::Index { table, index } => {
                 writer.write_char('(')?;
                 Self::write_expression_table_u64(table, writer)?;

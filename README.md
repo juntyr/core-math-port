@@ -64,7 +64,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f32    | atan2pi  | ✅   | ✅    |
 | f32    | atanh    | ✅   | ✅    |
 | f32    | atanpi   | ✅   | ✅    |
-| f32    | cbrt     | ❌   | ❌    |
+| f32    | cbrt     | ✅   | ✅    |
 | f32    | compound | ❌   | ❌    |
 | f32    | cos      | ❌   | ❌    |
 | f32    | cosh     | ✅   | ✅    |

@@ -14,6 +14,7 @@ __all__ = [
     "cr_atanf",
     "cr_atanhf",
     "cr_atanpif",
+    "cr_cbrtf",
     "cr_coshf",
     "cr_cospif",
     "cr_erfcf",
@@ -44,6 +45,7 @@ from .atan2 import cr_atan2f
 from .atan2pi import cr_atan2pif
 from .atanh import cr_atanhf
 from .atanpi import cr_atanpif
+from .cbrt import cr_cbrtf
 from .cosh import cr_coshf
 from .cospi import cr_cospif
 from .erf import cr_erff

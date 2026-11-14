@@ -4000,6 +4000,12 @@ impl TypedExpression for ExpressionU64 {
                         },
                     }
                 }
+                (ExpressionTableU64::TableF64ToBits(table), index) => {
+                    Self::F64ToBits(Box::new(ExpressionF64::Index {
+                        table,
+                        index: Box::new(index),
+                    }))
+                }
                 (table, index) => Self::Index {
                     table: Box::new(table),
                     index: Box::new(index),
@@ -4514,9 +4520,21 @@ impl TypedExpression for ExpressionTableU64 {
     fn constant_fold(self) -> Self {
         match self {
             Self::Constant(_) | Self::Identifier { .. } => self,
+            Self::TableF64ToBits(table) => match table.constant_fold() {
+                ExpressionTableF64::Constant(array) => {
+                    Self::Constant(array.mapv_into_any(f64::to_bits))
+                }
+                table => Self::TableF64ToBits(Box::new(table)),
+            },
             Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
                 (Self::Constant(array), ExpressionUsize::Constant(index)) => {
                     Self::Constant(array.index_axis_move(Axis(0), index))
+                }
+                (Self::TableF64ToBits(table), index) => {
+                    Self::TableF64ToBits(Box::new(ExpressionTableF64::Index {
+                        table,
+                        index: Box::new(index),
+                    }))
                 }
                 (table, index) => Self::Index {
                     table: Box::new(table),
@@ -8677,59 +8695,99 @@ impl AnyExpression {
                             node:
                                 TypeName {
                                     specifiers,
-                                    declarator: None,
+                                    declarator,
                                 },
                             ..
                         },
                     expression,
                 },
             ..
-        } = node
-        else {
-            return None;
+        } = node;
+        let (ty, table_cast) = match (specifiers.as_slice(), declarator) {
+            (
+                [
+                    Node {
+                        node:
+                            SpecifierQualifier::TypeQualifier(Node {
+                                node: TypeQualifier::Const,
+                                ..
+                            }),
+                        ..
+                    },
+                    Node {
+                        node: SpecifierQualifier::TypeSpecifier(ty),
+                        ..
+                    },
+                ],
+                Some(Node {
+                    node:
+                        Declarator {
+                            kind:
+                                Node {
+                                    node: DeclaratorKind::Abstract,
+                                    ..
+                                },
+                            derived,
+                            extensions,
+                        },
+                    ..
+                }),
+            ) if extensions.is_empty()
+                && matches!(derived.as_slice(), [Node { node: DerivedDeclarator::Pointer(qualifiers), .. }] if qualifiers.is_empty()) =>
+            {
+                (ty, true)
+            }
+            (
+                [
+                    Node {
+                        node: SpecifierQualifier::TypeSpecifier(ty),
+                        ..
+                    },
+                ],
+                None,
+            ) => (ty, false),
+            _ => return None,
         };
-        let [
-            Node {
-                node: SpecifierQualifier::TypeSpecifier(ty),
-                ..
-            },
-        ] = specifiers.as_slice()
-        else {
-            return None;
-        };
-        match Type::parse(ty)? {
-            Type::U32 => {
+        match (Type::parse(ty)?, table_cast) {
+            (Type::U32, false) => {
                 let expr = ExpressionU32::parse(expression, variables, functions)?;
                 Some(Self::U32(expr))
             }
-            Type::I32 => {
+            (Type::I32, false) => {
                 let expr = ExpressionI32::parse(expression, variables, functions)?;
                 Some(Self::I32(expr))
             }
-            Type::U64 => {
+            (Type::U64, false) => {
                 let expr = ExpressionU64::parse(expression, variables, functions)?;
                 Some(Self::U64(expr))
             }
-            Type::I64 => {
+            (Type::I64, false) => {
                 let expr = ExpressionI64::parse(expression, variables, functions)?;
                 Some(Self::I64(expr))
             }
-            Type::U128 => {
+            (Type::U128, false) => {
                 let expr = ExpressionU128::parse(expression, variables, functions)?;
                 Some(Self::U128(expr))
             }
-            Type::F16 => {
+            (Type::F16, false) => {
                 let expr = ExpressionF16::parse(expression, variables, functions)?;
                 Some(Self::F16(expr))
             }
-            Type::F32 => {
+            (Type::F32, false) => {
                 let expr = ExpressionF32::parse(expression, variables, functions)?;
                 Some(Self::F32(expr))
             }
-            Type::F64 => {
+            (Type::F64, false) => {
                 let expr = ExpressionF64::parse(expression, variables, functions)?;
                 Some(Self::F64(expr))
             }
+            (Type::U64, true) => match AnyExpression::parse(expression, variables, functions)? {
+                AnyExpression::TableF64(table) => Some(Self::TableU64(
+                    ExpressionTableU64::TableF64ToBits(Box::new(table)),
+                )),
+                AnyExpression::TableU64(table) => Some(Self::TableU64(table)),
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -9393,6 +9451,7 @@ pub enum ExpressionTableU64 {
         name: String,
         shape: TableShapeVec,
     },
+    TableF64ToBits(Box<ExpressionTableF64>),
     Index {
         table: Box<Self>,
         index: Box<ExpressionUsize>,
@@ -9404,6 +9463,7 @@ impl ExpressionTableU64 {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
+            Self::TableF64ToBits(table) => table.shape(),
             Self::Index { table, .. } => match table.shape() {
                 TableShapeRef::Array(shape) => TableShapeRef::Array(&shape[1..]),
                 TableShapeRef::Slice(shape) => TableShapeRef::Array(shape),
@@ -14876,6 +14936,9 @@ pub trait Mapper: Sized {
             ExpressionTableU64::Identifier { name, shape } => {
                 self.map_expression_table_u64_identifier(name, shape)
             }
+            ExpressionTableU64::TableF64ToBits(table) => {
+                self.map_expression_table_f16_to_bits(*table)
+            }
             ExpressionTableU64::Index { table, index } => {
                 self.map_expression_table_u64_index(*table, *index)
             }
@@ -14898,6 +14961,13 @@ pub trait Mapper: Sized {
             name: self.map_any_identifier(name),
             shape,
         }
+    }
+
+    fn map_expression_table_f16_to_bits(
+        &mut self,
+        table: ExpressionTableF64,
+    ) -> ExpressionTableU64 {
+        ExpressionTableU64::TableF64ToBits(Box::new(self.map_expression_table_f64(table)))
     }
 
     fn map_expression_table_u64_index(
