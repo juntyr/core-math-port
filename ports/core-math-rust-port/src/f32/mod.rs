@@ -48,6 +48,8 @@ mod hypot;
 pub use hypot::cr_hypotf;
 mod log;
 pub use log::cr_logf;
+mod log10;
+pub use log10::cr_log10f;
 mod log1p;
 pub use log1p::cr_log1pf;
 mod log2;

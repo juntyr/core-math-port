@@ -234,8 +234,7 @@ fn port_f32(commit: &str) {
             "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "expm1", // (next-6) double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "log10", // (NEXT-2) union{float f; uint32_t u;} st[] = {...};
-            "log10p1", // (NEXT-2) union{float f; uint32_t u;} st[] = {...};
+            "log10p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log2p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "pow",   // (NEXT-1) while condition post increment expression
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};

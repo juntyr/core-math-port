@@ -27,6 +27,7 @@ __all__ = [
     "cr_hypotf",
     "cr_log1pf",
     "cr_log2f",
+    "cr_log10f",
     "cr_logf",
     "cr_rsqrtf",
     "cr_sinpif",
@@ -59,6 +60,7 @@ from .hypot import cr_hypotf
 from .log import cr_logf
 from .log1p import cr_log1pf
 from .log2 import cr_log2f
+from .log10 import cr_log10f
 from .rsqrt import cr_rsqrtf
 from .sinpi import cr_sinpif
 from .tanh import cr_tanhf

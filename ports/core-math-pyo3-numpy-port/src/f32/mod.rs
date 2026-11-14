@@ -25,6 +25,7 @@ mod exp2;
 mod exp2m1;
 mod hypot;
 mod log;
+mod log10;
 mod log1p;
 mod log2;
 mod rsqrt;
@@ -83,6 +84,8 @@ pub mod f32 {
     use super::log1p::cr_log1pf;
     #[pymodule_export]
     use super::log2::cr_log2f;
+    #[pymodule_export]
+    use super::log10::cr_log10f;
     #[pymodule_export]
     use super::rsqrt::cr_rsqrtf;
     #[pymodule_export]

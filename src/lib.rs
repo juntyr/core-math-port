@@ -955,6 +955,184 @@ impl ConstantExpression {
                 constants.insert(String::from(varname), Self::TableF64(array));
                 Some(())
             }
+            TypeSpecifier::Struct(Node {
+                node:
+                    StructType {
+                        kind:
+                            Node {
+                                node: StructKind::Union,
+                                ..
+                            },
+                        identifier: None,
+                        declarations: Some(declarations),
+                    },
+                ..
+            }) => {
+                let [
+                    Node {
+                        node:
+                            StructDeclaration::Field(Node {
+                                node:
+                                    StructField {
+                                        specifiers: f1s,
+                                        declarators: f1d,
+                                    },
+                                ..
+                            }),
+                        ..
+                    },
+                    Node {
+                        node:
+                            StructDeclaration::Field(Node {
+                                node:
+                                    StructField {
+                                        specifiers: f2s,
+                                        declarators: f2d,
+                                    },
+                                ..
+                            }),
+                        ..
+                    },
+                ] = declarations.as_slice()
+                else {
+                    return None;
+                };
+
+                let [
+                    Node {
+                        node: SpecifierQualifier::TypeSpecifier(Node { node: fty, .. }),
+                        ..
+                    },
+                ] = f1s.as_slice()
+                else {
+                    return None;
+                };
+
+                let [
+                    Node {
+                        node:
+                            StructDeclarator {
+                                declarator:
+                                    Some(Node {
+                                        node:
+                                            Declarator {
+                                                kind:
+                                                    Node {
+                                                        node:
+                                                            DeclaratorKind::Identifier(Node {
+                                                                node: Identifier { name },
+                                                                ..
+                                                            }),
+                                                        ..
+                                                    },
+                                                derived,
+                                                extensions,
+                                            },
+                                        ..
+                                    }),
+                                bit_width: None,
+                            },
+                        ..
+                    },
+                ] = f1d.as_slice()
+                else {
+                    return None;
+                };
+
+                if !derived.is_empty() {
+                    return None;
+                }
+
+                if !extensions.is_empty() {
+                    return None;
+                }
+
+                if name != "f" {
+                    return None;
+                }
+
+                let [
+                    Node {
+                        node:
+                            SpecifierQualifier::TypeSpecifier(Node {
+                                node:
+                                    TypeSpecifier::TypedefName(Node {
+                                        node: Identifier { name: iname },
+                                        ..
+                                    }),
+                                ..
+                            }),
+                        ..
+                    },
+                ] = f2s.as_slice()
+                else {
+                    return None;
+                };
+
+                let [
+                    Node {
+                        node:
+                            StructDeclarator {
+                                declarator:
+                                    Some(Node {
+                                        node:
+                                            Declarator {
+                                                kind:
+                                                    Node {
+                                                        node:
+                                                            DeclaratorKind::Identifier(Node {
+                                                                node: Identifier { name },
+                                                                ..
+                                                            }),
+                                                        ..
+                                                    },
+                                                derived,
+                                                extensions,
+                                            },
+                                        ..
+                                    }),
+                                bit_width: None,
+                            },
+                        ..
+                    },
+                ] = f2d.as_slice()
+                else {
+                    return None;
+                };
+
+                if !derived.is_empty() {
+                    return None;
+                }
+
+                if !extensions.is_empty() {
+                    return None;
+                }
+
+                if name != "u" {
+                    return None;
+                }
+
+                if !derived.is_empty() {
+                    return None;
+                }
+
+                if !extensions.is_empty() {
+                    return None;
+                }
+
+                match (fty, iname.as_str()) {
+                    (TypeSpecifier::Float, "uint32_t") => {
+                        let mut array = ndarray::Array::from_elem(shape, 0.0);
+                        Self::parse_table_binary32_initializer(
+                            array.view_mut(),
+                            initializers.as_slice(),
+                        )?;
+                        constants.insert(String::from(varname), Self::TableF32(array));
+                        Some(())
+                    }
+                    _ => None,
+                }
+            }
             _ => None,
         }
     }
@@ -7030,6 +7208,10 @@ impl AnyExpression {
             })),
             (Self::I64(lhs), Self::I64(rhs)) => Some(Self::I64(ExpressionI64::BinaryOr {
                 left: Box::new(lhs),
+                right: Box::new(rhs),
+            })),
+            (Self::I64(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::BinaryOr {
+                left: Box::new(ExpressionU64::I64AsU64(Box::new(lhs))),
                 right: Box::new(rhs),
             })),
             _ => None,
