@@ -26,6 +26,8 @@ mod atanpi;
 pub use atanpi::cr_atanpif;
 mod cbrt;
 pub use cbrt::cr_cbrtf;
+mod compound;
+pub use compound::cr_compoundf;
 mod cosh;
 pub use cosh::cr_coshf;
 mod cospi;

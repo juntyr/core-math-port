@@ -10,8 +10,10 @@ mod cosh;
 mod erf;
 mod erfc;
 mod exp;
+mod exp10;
 mod exp10m1;
 mod exp2m1;
+mod expm1;
 mod hypot;
 mod sinh;
 mod tanh;
@@ -37,7 +39,11 @@ pub mod f64 {
     #[pymodule_export]
     use super::exp2m1::cr_exp2m1;
     #[pymodule_export]
+    use super::exp10::cr_exp10;
+    #[pymodule_export]
     use super::exp10m1::cr_exp10m1;
+    #[pymodule_export]
+    use super::expm1::cr_expm1;
     #[pymodule_export]
     use super::hypot::cr_hypot;
     #[pymodule_export]

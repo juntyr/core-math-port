@@ -165,8 +165,7 @@ fn port_f32(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "compound", // (NEXT-1) printf
-            "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
+            "cos",     // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "expm1", // (next-6) double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
@@ -264,32 +263,27 @@ fn port_f64(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "acosh",   // struct {ushort c0; short c1;} B[] = {...};
-            "acospi",  // (NEXT-3) int8_t type
+            "acospi",  // int8_t type
             "asinh",   // struct {ushort c0; short c1;} B[] = {...};
-            "asinpi",  // (NEXT-3) uint8_t type
+            "asinpi",  // uint8_t type
             "atan2",   // include of local file
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
-            "cbrt",    // (NEXT-3) uint8_t type
-            "cos",     // typedef union {...} dint64_t;
+            "cbrt",    // uint8_t type
+            "cos",     // TableU128
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
-            // static const double db[] = {...}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp10", // ^^^
-            // static const double db[] = {..,}; const b64u64_u *idb = (const b64u64_u*)db;
-            "exp2", // ^^^
-            // static const double db[] = {...}; const b64u64_u *c = (const b64u64_u*)db;
-            "expm1",   // ^^^
-            "lgamma",  // (NEXT-3) char type
+            "exp2",    // literal overflow
+            "lgamma",  // char type
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
             "log1p",   // double L[3]; L[0] = ...; ...
             "log2",    // struct {ushort c0; short c1;} B[] = {...};
             "log2p1",  // include of local file
-            "pow",     // printf parser failure
-            "rsqrt",   // (NEXT-3) uint8_t type
-            "sin",     // typedef union {...} dint64_t;
-            "sincos",  // typedef union {...} dint64_t;
+            "pow",     // include of local file
+            "rsqrt",   // uint8_t type
+            "sin",     // TableU128
+            "sincos",  // TableU128
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};

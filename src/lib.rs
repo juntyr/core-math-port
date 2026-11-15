@@ -3845,8 +3845,8 @@ impl TypedExpression for ExpressionI32 {
             AnyExpression::F64(expr) => Some(Self::F64AsI32(Box::new(expr))),
             AnyExpression::U64(expr) => Some(Self::U64AsI32(Box::new(expr))),
             AnyExpression::I64(expr) => Some(Self::I64AsI32(Box::new(expr))),
+            AnyExpression::U128(expr) => Some(Self::U128AsI32(Box::new(expr))),
             AnyExpression::F16(_)
-            | AnyExpression::U128(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -3877,6 +3877,10 @@ impl TypedExpression for ExpressionI32 {
             Self::I64AsI32(expr) => match expr.constant_fold() {
                 ExpressionI64::Constant(value) => Self::Constant(value as i32),
                 expr => Self::I64AsI32(Box::new(expr)),
+            },
+            Self::U128AsI32(expr) => match expr.constant_fold() {
+                ExpressionU128::Constant(value) => Self::Constant(value as i32),
+                expr => Self::U128AsI32(Box::new(expr)),
             },
             Self::I32FromBool(expr) => match expr.constant_fold() {
                 ExpressionBool::Constant(value) => Self::Constant(value.into()),
@@ -4401,6 +4405,15 @@ impl TypedExpression for ExpressionU128 {
                 ExpressionU64::Constant(value) => Self::Constant(u128::from(value)),
                 expr => Self::U128FromU64(Box::new(expr)),
             },
+            Self::BinaryAnd { left, right } => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (Self::Constant(left), Self::Constant(right)) => Self::Constant(left & right),
+                    (left, right) => Self::BinaryAnd {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    },
+                }
+            }
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
@@ -4752,7 +4765,12 @@ pub enum PortedStatement<T: TypedExpression> {
         name: String,
         arguments: Vec<AnyExpression>,
     },
+    Print {
+        format: Vec<String>,
+        arguments: Vec<AnyExpression>,
+    },
     Break,
+    Panic,
 }
 
 impl<T: TypedExpression> PortedStatement<T> {
@@ -5819,6 +5837,12 @@ impl<T: TypedExpression> PortedStatement<T> {
                     node: Identifier { name },
                     ..
                 } = &**identifier;
+                if Self::parse_printf(x, variables, statements, functions).is_some() {
+                    return Some(());
+                }
+                if Self::parse_exit(x, variables, statements, functions).is_some() {
+                    return Some(());
+                }
                 if let Some(Function::Unit { .. }) = functions.get(name) {
                     match ExpressionUnit::parse(node, variables, functions)? {
                         ExpressionUnit::FunctionCall { name, arguments } => {
@@ -6153,6 +6177,158 @@ impl<T: TypedExpression> PortedStatement<T> {
             condition: Box::new(ExpressionBool::Constant(true)),
             body,
         });
+
+        Some(())
+    }
+
+    fn parse_printf(
+        node: &Node<CallExpression>,
+        variables: &VecMap<String, Type>,
+        statements: &mut Vec<Self>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<()> {
+        let Node {
+            node: CallExpression { callee, arguments },
+            ..
+        } = node;
+        let Node {
+            node: Expression::Identifier(callee),
+            ..
+        } = &**callee
+        else {
+            return None;
+        };
+        let Node {
+            node: Identifier { name: callee },
+            ..
+        } = &**callee;
+
+        if callee != "printf" {
+            return None;
+        }
+
+        let [msg, args @ ..] = arguments.as_slice() else {
+            return None;
+        };
+        let Node {
+            node: Expression::StringLiteral(msg),
+            ..
+        } = msg
+        else {
+            return None;
+        };
+        let Node { node: msg, .. } = &**msg;
+
+        let mut format = Vec::new();
+        for m in msg {
+            let mut m = m.trim_matches('"');
+            'next: while let Some((a, b)) = m.split_once('%') {
+                if !a.is_empty() {
+                    format.push(String::from(a));
+                }
+                if let Some(c) = b.strip_prefix("%") {
+                    format.push(String::from("%%"));
+                    m = c;
+                    continue;
+                }
+                let (c, d) = match b.strip_prefix([
+                    '-', '+', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '#', '.', '*',
+                ]) {
+                    None => ("", b),
+                    Some(d) => (&b[..b.len() - d.len()], d),
+                };
+                for specifier in [
+                    "p", "lc", "c", "ls", "s", "hhd", "hd", "d", "ld", "lld", "jd", "zd", "td",
+                    "hhi", "hi", "i", "li", "lli", "ji", "zi", "ti", "hhu", "hu", "u", "lu", "llu",
+                    "ju", "zu", "tu", "hhx", "hx", "x", "lx", "llx", "jx", "zx", "tx", "hhX", "hX",
+                    "X", "lX", "llX", "jX", "zX", "tX", "hhb", "hb", "b", "lb", "llb", "jb", "zb",
+                    "tb", "hho", "ho", "o", "lo", "llo", "jo", "zo", "to", "f", "lf", "Lf", "Hf",
+                    "Df", "DDf", "F", "lF", "LF", "HF", "DF", "DDF", "e", "le", "Le", "He", "De",
+                    "DDe", "E", "lE", "LE", "HE", "DE", "DDE", "g", "lg", "Lg", "Hg", "Dg", "DDg",
+                    "G", "lG", "LG", "HG", "DG", "DDG", "a", "la", "La", "Ha", "Da", "DDa", "A",
+                    "lA", "LA", "HA", "DA", "DDA",
+                ] {
+                    if let Some(e) = d.strip_prefix(specifier) {
+                        format.push(format!("%{c}{specifier}"));
+                        m = e;
+                        continue 'next;
+                    }
+                }
+                if let Some(e) = d.strip_prefix("w") {
+                    if let Some(f) =
+                        e.strip_prefix(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])
+                    {
+                        format.push(format!("%{c}w{}", &e[..e.len() - f.len()]));
+                        m = f;
+                        continue 'next;
+                    }
+                }
+                if let Some(e) = d.strip_prefix("wf") {
+                    if let Some(f) =
+                        e.strip_prefix(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])
+                    {
+                        format.push(format!("%{c}w{}", &e[..e.len() - f.len()]));
+                        m = f;
+                        continue 'next;
+                    }
+                }
+                if d.strip_prefix("n").is_some() {
+                    return None;
+                }
+                return None;
+            }
+            if !m.is_empty() {
+                format.push(String::from(m));
+            }
+        }
+
+        let arguments = args
+            .iter()
+            .map(|arg| AnyExpression::parse(arg, variables, functions))
+            .collect::<Option<Vec<_>>>()?;
+
+        statements.push(PortedStatement::Print { format, arguments });
+
+        Some(())
+    }
+
+    fn parse_exit(
+        node: &Node<CallExpression>,
+        variables: &VecMap<String, Type>,
+        statements: &mut Vec<Self>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<()> {
+        let Node {
+            node: CallExpression { callee, arguments },
+            ..
+        } = node;
+        let Node {
+            node: Expression::Identifier(callee),
+            ..
+        } = &**callee
+        else {
+            return None;
+        };
+        let Node {
+            node: Identifier { name: callee },
+            ..
+        } = &**callee;
+
+        if callee != "exit" {
+            return None;
+        }
+
+        let [arg] = arguments.as_slice() else {
+            return None;
+        };
+
+        let AnyExpression::I32(ExpressionI32::Constant(1)) =
+            AnyExpression::parse(arg, variables, functions)?
+        else {
+            return None;
+        };
+
+        statements.push(PortedStatement::Panic);
 
         Some(())
     }
@@ -7159,6 +7335,14 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
+            (Self::U128(lhs), Self::U128(rhs)) => Some(Self::U128(ExpressionU128::BinaryAnd {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            })),
+            (Self::U128(lhs), Self::I32(rhs)) => Some(Self::U128(ExpressionU128::BinaryAnd {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU128::I32AsU128(Box::new(rhs))),
+            })),
             _ => None,
         }
     }
@@ -7216,6 +7400,10 @@ impl AnyExpression {
             (Self::U64(lhs), Self::I64(rhs)) => Some(Self::U64(ExpressionU64::BinaryOr {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I64AsU64(Box::new(rhs))),
+            })),
+            (Self::I32(lhs), Self::I64(rhs)) => Some(Self::I64(ExpressionI64::BinaryOr {
+                left: Box::new(ExpressionI64::I64FromI32(Box::new(lhs))),
+                right: Box::new(rhs),
             })),
             (Self::I64(lhs), Self::I64(rhs)) => Some(Self::I64(ExpressionI64::BinaryOr {
                 left: Box::new(lhs),
@@ -7418,6 +7606,10 @@ impl AnyExpression {
             (Self::U128(lhs), Self::I32(rhs)) => Some(Self::U128(ExpressionU128::ShiftRight {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU128::I32AsU128(Box::new(rhs))),
+            })),
+            (Self::U128(lhs), Self::U64(rhs)) => Some(Self::U128(ExpressionU128::ShiftRight {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU128::U128FromU64(Box::new(rhs))),
             })),
             (Self::U128(lhs), Self::U128(rhs)) => Some(Self::U128(ExpressionU128::ShiftRight {
                 left: Box::new(lhs),
@@ -8047,6 +8239,12 @@ impl AnyExpression {
                 Some(AnyExpression::Bool(ExpressionBool::Equals(Equals::U64 {
                     left: Box::new(expr),
                     right: Box::new(ExpressionU64::Constant(0)),
+                })))
+            }
+            AnyExpression::I64(expr) => {
+                Some(AnyExpression::Bool(ExpressionBool::Equals(Equals::I64 {
+                    left: Box::new(expr),
+                    right: Box::new(ExpressionI64::Constant(0)),
                 })))
             }
             AnyExpression::U128(expr) => {
@@ -8956,6 +9154,12 @@ impl AnyExpression {
                         node: SpecifierQualifier::TypeSpecifier(ty),
                         ..
                     },
+                ]
+                | [
+                    Node {
+                        node: SpecifierQualifier::TypeSpecifier(ty),
+                        ..
+                    },
                 ],
                 Some(Node {
                     node:
@@ -9024,6 +9228,10 @@ impl AnyExpression {
                     ExpressionTableU64::TableF64ToBits(Box::new(table)),
                 )),
                 AnyExpression::TableU64(table) => Some(Self::TableU64(table)),
+                _ => None,
+            },
+            (Type::F64, true) => match AnyExpression::parse(expression, variables, functions)? {
+                AnyExpression::TableF64(table) => Some(Self::TableF64(table)),
                 _ => None,
             },
             _ => None,
@@ -9208,6 +9416,7 @@ pub enum ExpressionI32 {
     U32AsI32(Box<ExpressionU32>),
     U64AsI32(Box<ExpressionU64>),
     I64AsI32(Box<ExpressionI64>),
+    U128AsI32(Box<ExpressionU128>),
     I32FromBool(Box<ExpressionBool>),
     I32FromU16(Box<ExpressionU16>),
     F32AsI32(Box<ExpressionF32>),
@@ -9388,6 +9597,7 @@ pub enum ExpressionU128 {
     Identifier(String),
     I32AsU128(Box<ExpressionI32>),
     U128FromU64(Box<ExpressionU64>),
+    BinaryAnd { left: Box<Self>, right: Box<Self> },
     ShiftLeft { left: Box<Self>, right: Box<Self> },
     ShiftRight { left: Box<Self>, right: Box<Self> },
     Add { left: Box<Self>, right: Box<Self> },
@@ -12775,7 +12985,9 @@ pub trait Mapper: Sized {
             PortedStatement::FunctionCall { name, arguments } => {
                 self.map_function_call_statement(name, arguments)
             }
+            PortedStatement::Print { format, arguments } => self.map_print(format, arguments),
             PortedStatement::Break => self.map_break(),
+            PortedStatement::Panic => self.map_panic(),
         }
     }
 
@@ -12891,8 +13103,26 @@ pub trait Mapper: Sized {
         )
     }
 
+    fn map_print<T: TypedExpression>(
+        &mut self,
+        format: Vec<String>,
+        arguments: Vec<AnyExpression>,
+    ) -> PortedStatement<T> {
+        PortedStatement::Print {
+            format,
+            arguments: arguments
+                .into_iter()
+                .map(|argument| self.map_any_expression(argument))
+                .collect(),
+        }
+    }
+
     fn map_break<T: TypedExpression>(&mut self) -> PortedStatement<T> {
         PortedStatement::Break
+    }
+
+    fn map_panic<T: TypedExpression>(&mut self) -> PortedStatement<T> {
+        PortedStatement::Panic
     }
 
     fn map_any_expression(&mut self, expression: AnyExpression) -> AnyExpression {
@@ -14307,6 +14537,7 @@ pub trait Mapper: Sized {
             ExpressionI32::U32AsI32(expr) => self.map_expression_u32_as_i32(*expr),
             ExpressionI32::U64AsI32(expr) => self.map_expression_u64_as_i32(*expr),
             ExpressionI32::I64AsI32(expr) => self.map_expression_i64_as_i32(*expr),
+            ExpressionI32::U128AsI32(expr) => self.map_expression_u128_as_i32(*expr),
             ExpressionI32::F32AsI32(expr) => self.map_expression_f32_as_i32(*expr),
             ExpressionI32::F64AsI32(expr) => self.map_expression_f64_as_i32(*expr),
             ExpressionI32::BinaryNot(expr) => self.map_expression_i32_binary_not(*expr),
@@ -14380,6 +14611,10 @@ pub trait Mapper: Sized {
 
     fn map_expression_i64_as_i32(&mut self, expr: ExpressionI64) -> ExpressionI32 {
         ExpressionI32::I64AsI32(Box::new(self.map_expression_i64(expr)))
+    }
+
+    fn map_expression_u128_as_i32(&mut self, expr: ExpressionU128) -> ExpressionI32 {
+        ExpressionI32::U128AsI32(Box::new(self.map_expression_u128(expr)))
     }
 
     fn map_expression_f32_as_i32(&mut self, expr: ExpressionF32) -> ExpressionI32 {
@@ -14955,6 +15190,9 @@ pub trait Mapper: Sized {
             ExpressionU128::Identifier(name) => self.map_expression_u128_identifier(name),
             ExpressionU128::I32AsU128(expr) => self.map_expression_i32_as_u128(*expr),
             ExpressionU128::U128FromU64(expr) => self.map_expression_u128_from_u64(*expr),
+            ExpressionU128::BinaryAnd { left, right } => {
+                self.map_expression_u128_binary_and(*left, *right)
+            }
             ExpressionU128::ShiftLeft { left, right } => {
                 self.map_expression_u128_shift_left(*left, *right)
             }
@@ -14982,6 +15220,17 @@ pub trait Mapper: Sized {
 
     fn map_expression_i32_as_u128(&mut self, expr: ExpressionI32) -> ExpressionU128 {
         ExpressionU128::I32AsU128(Box::new(self.map_expression_i32(expr)))
+    }
+
+    fn map_expression_u128_binary_and(
+        &mut self,
+        left: ExpressionU128,
+        right: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::BinaryAnd {
+            left: Box::new(self.map_expression_u128(left)),
+            right: Box::new(self.map_expression_u128(right)),
+        }
     }
 
     fn map_expression_u128_shift_left(

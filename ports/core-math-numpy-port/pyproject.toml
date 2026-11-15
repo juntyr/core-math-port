@@ -20,4 +20,5 @@ where = ["src"]
 "core_math_numpy_port" = ["py.typed"]
 
 [tool.ruff.lint]
-ignore = ["F841"] # unsafe fix cannot be applied automatically
+# fixes that cannot be applied automatically
+ignore = ["F841", "SIM102"]

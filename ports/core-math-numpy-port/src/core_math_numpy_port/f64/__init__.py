@@ -12,7 +12,9 @@ __all__ = [
     "cr_erfc",
     "cr_exp",
     "cr_exp2m1",
+    "cr_exp10",
     "cr_exp10m1",
+    "cr_expm1",
     "cr_sinh",
     "cr_tanh",
     "cr_tanpi",
@@ -27,7 +29,9 @@ from .erf import cr_erf
 from .erfc import cr_erfc
 from .exp import cr_exp
 from .exp2m1 import cr_exp2m1
+from .exp10 import cr_exp10
 from .exp10m1 import cr_exp10m1
+from .expm1 import cr_expm1
 from .sinh import cr_sinh
 from .tanh import cr_tanh
 from .tanpi import cr_tanpi
