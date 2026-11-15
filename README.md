@@ -115,7 +115,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f64    | exp      | ✅   | ✅    |
 | f64    | exp10    | ✅   | ✅    |
 | f64    | exp10m1  | ✅   | ✅    |
-| f64    | exp2     | ❌   | ❌    |
+| f64    | exp2     | ✅   | ✅    |
 | f64    | exp2m1   | ✅   | ✅    |
 | f64    | expm1    | ✅   | ✅    |
 | f64    | hypot    | ✅   | ❌    |

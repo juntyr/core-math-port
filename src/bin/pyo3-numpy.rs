@@ -270,9 +270,8 @@ fn port_f64(commit: &str) {
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // uint8_t type
-            "cos",     // TableU128
+            "cos",     // Function::U128
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
-            "exp2",    // literal overflow
             "lgamma",  // char type
             "log",     // include of local file
             "log10",   // include of local file
@@ -282,8 +281,8 @@ fn port_f64(commit: &str) {
             "log2p1",  // include of local file
             "pow",     // include of local file
             "rsqrt",   // uint8_t type
-            "sin",     // TableU128
-            "sincos",  // TableU128
+            "sin",     // Function::U128
+            "sincos",  // Function::U128
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
@@ -410,6 +409,7 @@ impl RustPort {
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
                             | Type::ArrayU64 { .. }
+                            | Type::ArrayU128 { .. }
                             | Type::ArrayF16 { .. }
                             | Type::ArrayF32 { .. }
                             | Type::ArrayF64 { .. }
@@ -450,6 +450,7 @@ impl RustPort {
                     | Type::ArrayU32 { .. }
                     | Type::ArrayI32 { .. }
                     | Type::ArrayU64 { .. }
+                    | Type::ArrayU128 { .. }
                     | Type::ArrayF16 { .. }
                     | Type::ArrayF32 { .. }
                     | Type::ArrayF64 { .. }
@@ -511,6 +512,7 @@ impl RustPort {
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
                             | Type::ArrayU64 { .. }
+                            | Type::ArrayU128 { .. }
                             | Type::ArrayF16 { .. }
                             | Type::ArrayF32 { .. }
                             | Type::ArrayF64 { .. }
@@ -535,6 +537,7 @@ impl RustPort {
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
                                 | Type::ArrayU64 { .. }
+                                | Type::ArrayU128 { .. }
                                 | Type::ArrayF16 { .. }
                                 | Type::ArrayF32 { .. }
                                 | Type::ArrayF64 { .. }
@@ -608,6 +611,7 @@ impl RustPort {
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
                             | Type::ArrayU64 { .. }
+                            | Type::ArrayU128 { .. }
                             | Type::ArrayF16 { .. }
                             | Type::ArrayF32 { .. }
                             | Type::ArrayF64 { .. }
@@ -632,6 +636,7 @@ impl RustPort {
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
                                 | Type::ArrayU64 { .. }
+                                | Type::ArrayU128 { .. }
                                 | Type::ArrayF16 { .. }
                                 | Type::ArrayF32 { .. }
                                 | Type::ArrayF64 { .. }
@@ -696,6 +701,7 @@ impl RustPort {
             | Type::ArrayU32 { .. }
             | Type::ArrayI32 { .. }
             | Type::ArrayU64 { .. }
+            | Type::ArrayU128 { .. }
             | Type::ArrayF16 { .. }
             | Type::ArrayF32 { .. }
             | Type::ArrayF64 { .. }

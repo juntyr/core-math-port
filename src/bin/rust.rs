@@ -382,9 +382,8 @@ fn port_f64(commit: &str) {
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // (NEXT-2) uint8_t type
-            "cos",     // (NEXT-3) TableU128
+            "cos",     // (NEXT-3) Function::U128
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
-            "exp2",    // (REPORTED) literal overflow
             "lgamma",  // (NEXT-2) char type
             "log",     // include of local file
             "log10",   // include of local file
@@ -394,8 +393,8 @@ fn port_f64(commit: &str) {
             "log2p1",  // include of local file
             "pow",     // include of local file
             "rsqrt",   // (NEXT-2) uint8_t type
-            "sin",     // (NEXT-4) TableU128
-            "sincos",  // (NEXT-4) TableU128
+            "sin",     // (NEXT-4) Function::U128
+            "sincos",  // (NEXT-4) Function::U128
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
@@ -658,6 +657,20 @@ impl RustPort {
                     )?;
                     writer.write_str(" = &")?;
                     Self::write_array_u64(array.view(), writer)?;
+                    writer.write_str(";\n")?;
+                }
+                ConstantExpression::TableU128(array) => {
+                    writer.write_str("const ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": &")?;
+                    Self::write_type(
+                        &Type::ArrayU128 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str(" = &")?;
+                    Self::write_array_u128(array.view(), writer)?;
                     writer.write_str(";\n")?;
                 }
                 ConstantExpression::TableF16(array) => {
@@ -1025,6 +1038,25 @@ impl RustPort {
                 }
                 Ok(())
             }
+            Type::ArrayU128 { shape } => {
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char('[')?;
+                }
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for _ in shape {
+                        writer.write_char('[')?;
+                    }
+                    Self::write_type(&Type::U128, writer)?;
+                    for s in shape.iter().rev() {
+                        writer.write_fmt(format_args!("; {s}]"))?;
+                    }
+                }
+                if let TableShapeVec::Slice(_) = shape {
+                    writer.write_char(']')?;
+                }
+                Ok(())
+            }
             Type::ArrayF16 { shape } => {
                 if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
@@ -1169,6 +1201,27 @@ impl RustPort {
                 writer.write_str(", ")?;
             }
             Self::write_array_u64(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
+    fn write_array_u128<'a>(
+        array: ArrayView<'a, u128, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_u128(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_u128(array, writer)?;
         }
         writer.write_char(']')?;
         Ok(())
@@ -1564,6 +1617,18 @@ impl RustPort {
                 )?;
                 writer.write_char(';')
             }
+            VariableDeclaration::TableU128 { name, shape } => {
+                writer.write_str("let mut ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": &")?;
+                Self::write_type(
+                    &Type::ArrayU128 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )?;
+                writer.write_char(';')
+            }
             VariableDeclaration::TableF16 { name, shape } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
@@ -1650,6 +1715,7 @@ impl RustPort {
             AnyExpression::TableU32(expr) => Self::write_expression_table_u32(expr, writer),
             AnyExpression::TableI32(expr) => Self::write_expression_table_i32(expr, writer),
             AnyExpression::TableU64(expr) => Self::write_expression_table_u64(expr, writer),
+            AnyExpression::TableU128(expr) => Self::write_expression_table_u128(expr, writer),
             AnyExpression::FloatingException(expr) => {
                 Self::write_expression_floating_exception(expr, writer)
             }
@@ -2818,6 +2884,11 @@ impl RustPort {
                 Self::write_expression_i32(expr, writer)?;
                 writer.write_str(") as u128")
             }
+            ExpressionU128::I64AsU128(expr) => {
+                writer.write_char('(')?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_str(") as u128")
+            }
             ExpressionU128::U128FromU64(expr) => {
                 writer.write_str("u128::from(")?;
                 Self::write_expression_u64(expr, writer)?;
@@ -2827,6 +2898,13 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(") & (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionU128::BinaryOr { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") | (")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
@@ -2857,6 +2935,13 @@ impl RustPort {
                 writer.write_str(") * (")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionU128::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_u128(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
             }
         }
     }
@@ -3325,6 +3410,26 @@ impl RustPort {
             ExpressionTableU64::Index { table, index } => {
                 writer.write_str("&(")?;
                 Self::write_expression_table_u64(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
+    fn write_expression_table_u128(
+        expr: &ExpressionTableU128,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableU128::Constant(value) => {
+                writer.write_char('&')?;
+                Self::write_array_u128(value.view(), writer)
+            }
+            ExpressionTableU128::Identifier { name, .. } => Self::write_identifier(name, writer),
+            ExpressionTableU128::Index { table, index } => {
+                writer.write_str("&(")?;
+                Self::write_expression_table_u128(table, writer)?;
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')

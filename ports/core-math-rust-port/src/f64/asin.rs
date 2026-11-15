@@ -1,5 +1,5 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/6329007335102e37aba29b5b2ccfbe7b28f7379c/src/binary64/asin/asin.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/a44b8b08c3e3feae8b51a9684b50464f9f24fb15/src/binary64/asin/asin.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -159,12 +159,18 @@ fn as_asin_refine(x: f64, phi: f64) -> f64 {
     let mut fh: f64 = 0.0_f64;
     fh = polydd(v2, dv2, 5_i32, c, &mut fl);
     fh = muldd(v, dv, fh, fl, &mut fl);
+    let mut pih: f64 = 0.0_f64;
+    pih = 0.04908738521234035_f64;
+    let mut pil: f64 = 0.0_f64;
+    pil = 1.684469643174416e-16_f64;
+    let mut pis: f64 = 0.0_f64;
+    pis = -3.917809439666406e-31_f64;
     let mut ph: f64 = 0.0_f64;
-    ph = (jt) * (0.04908738521234035_f64);
+    ph = (jt) * (pih);
     let mut pl: f64 = 0.0_f64;
-    pl = (1.684469643174416e-16_f64) * (jt);
+    pl = (jt) * (pil);
     let mut ps: f64 = 0.0_f64;
-    ps = (-3.917809439666406e-31_f64) * (jt);
+    ps = (jt) * (pis);
     pl = fastsum(fh, fl, pl, ps, &mut ps);
     ph = fasttwosum(ph, pl, &mut pl);
     pl = fasttwosum(pl, ps, &mut ps);

@@ -22,6 +22,8 @@ mod exp10;
 pub use exp10::cr_exp10;
 mod exp10m1;
 pub use exp10m1::cr_exp10m1;
+mod exp2;
+pub use exp2::cr_exp2;
 mod exp2m1;
 pub use exp2m1::cr_exp2m1;
 mod expm1;

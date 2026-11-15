@@ -1,5 +1,5 @@
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/6329007335102e37aba29b5b2ccfbe7b28f7379c/src/binary64/asin/asin.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/a44b8b08c3e3feae8b51a9684b50464f9f24fb15/src/binary64/asin/asin.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -532,18 +532,30 @@ def as_asin_refine(
     fh = numpy.array(
         muldd(numpy.array(v), numpy.array(dv), numpy.array(fh), numpy.array(fl), fl)
     )
+    pih: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0.0)
+    )
+    pih = numpy.array(numpy.float64(0.04908738521234035))
+    pil: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0.0)
+    )
+    pil = numpy.array(numpy.float64(1.684469643174416e-16))
+    pis: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
+        numpy.float64(0.0)
+    )
+    pis = numpy.array(numpy.float64(-3.917809439666406e-31))
     ph: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    ph = numpy.array((jt) * (numpy.float64(0.04908738521234035)))
+    ph = numpy.array((jt) * (pih))
     pl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    pl = numpy.array((numpy.float64(1.684469643174416e-16)) * (jt))
+    pl = numpy.array((jt) * (pil))
     ps: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    ps = numpy.array((numpy.float64(-3.917809439666406e-31)) * (jt))
+    ps = numpy.array((jt) * (pis))
     pl = numpy.array(
         fastsum(numpy.array(fh), numpy.array(fl), numpy.array(pl), numpy.array(ps), ps)
     )

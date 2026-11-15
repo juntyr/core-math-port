@@ -338,9 +338,8 @@ fn port_f64(commit: &str) {
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // uint8_t type
-            "cos",     // TableU128
+            "cos",     // Function::U128
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
-            "exp2", // literal overflow
             "hypot",   // uint128 in numpy
             "lgamma",  // char type
             "log",     // include of local file
@@ -351,8 +350,8 @@ fn port_f64(commit: &str) {
             "log2p1",  // include of local file
             "pow",     // include of local file
             "rsqrt",   // uint8_t type
-            "sin",     // TableU128
-            "sincos",  // TableU128
+            "sin",     // Function::U128
+            "sincos",  // Function::U128
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
@@ -607,6 +606,7 @@ impl NumpyPort {
                     Self::write_array_u64(array.view(), writer)?;
                     writer.write_char('\n')?;
                 }
+                ConstantExpression::TableU128(_) => unimplemented!("no uint128 in numpy"),
                 ConstantExpression::TableF16(array) => {
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": typing.Final[")?;
@@ -714,6 +714,7 @@ impl NumpyPort {
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
                                 | Type::ArrayU64 { .. }
+                                | Type::ArrayU128 { .. }
                                 | Type::ArrayF16 { .. }
                                 | Type::ArrayF32 { .. }
                                 | Type::ArrayF64 { .. }
@@ -753,6 +754,7 @@ impl NumpyPort {
                         | Type::ArrayU32 { .. }
                         | Type::ArrayI32 { .. }
                         | Type::ArrayU64 { .. }
+                        | Type::ArrayU128 { .. }
                         | Type::ArrayF16 { .. }
                         | Type::ArrayF32 { .. }
                         | Type::ArrayF64 { .. }
@@ -803,6 +805,7 @@ impl NumpyPort {
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
                                 | Type::ArrayU64 { .. }
+                                | Type::ArrayU128 { .. }
                                 | Type::ArrayF16 { .. }
                                 | Type::ArrayF32 { .. }
                                 | Type::ArrayF64 { .. }
@@ -861,6 +864,7 @@ impl NumpyPort {
                                     | Type::ArrayU32 { .. }
                                     | Type::ArrayI32 { .. }
                                     | Type::ArrayU64 { .. }
+                                    | Type::ArrayU128 { .. }
                                     | Type::ArrayF16 { .. }
                                     | Type::ArrayF32 { .. }
                                     | Type::ArrayF64 { .. }
@@ -905,6 +909,7 @@ impl NumpyPort {
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
                             | Type::ArrayU64 { .. }
+                            | Type::ArrayU128 { .. }
                             | Type::ArrayF16 { .. }
                             | Type::ArrayF32 { .. }
                             | Type::ArrayF64 { .. }
@@ -1600,6 +1605,7 @@ impl NumpyPort {
                 Self::write_type(&Type::U64, writer)?;
                 writer.write_str("]]")
             }
+            Type::ArrayU128 { .. } => unimplemented!("no uint128 in numpy"),
             Type::ArrayF16 { shape } => {
                 writer.write_str("numpy.ndarray[tuple[")?;
                 if let TableShapeVec::Slice(shape) = shape {
@@ -2117,6 +2123,7 @@ impl NumpyPort {
                     writer,
                 )
             }
+            VariableDeclaration::TableU128 { .. } => unimplemented!("no uint128 in numpy"),
             VariableDeclaration::TableF16 { name, shape } => {
                 Self::write_identifier(name, writer)?;
                 writer.write_str(": ")?;
@@ -2225,6 +2232,7 @@ impl NumpyPort {
             AnyExpression::TableU32(expr) => Self::write_expression_table_u32(expr, writer),
             AnyExpression::TableI32(expr) => Self::write_expression_table_i32(expr, writer),
             AnyExpression::TableU64(expr) => Self::write_expression_table_u64(expr, writer),
+            AnyExpression::TableU128(_) => unimplemented!("no uint128 in numpy"),
             AnyExpression::FloatingException(expr) => {
                 Self::write_expression_floating_exception(expr, writer)
             }
@@ -4065,6 +4073,7 @@ impl NumpyPort {
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
             | AnyExpression::TableU64(_)
+            | AnyExpression::TableU128(_)
             | AnyExpression::FloatingException(_) => false,
         }
     }

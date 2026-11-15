@@ -12,6 +12,7 @@ mod erfc;
 mod exp;
 mod exp10;
 mod exp10m1;
+mod exp2;
 mod exp2m1;
 mod expm1;
 mod hypot;
@@ -36,6 +37,8 @@ pub mod f64 {
     use super::erfc::cr_erfc;
     #[pymodule_export]
     use super::exp::cr_exp;
+    #[pymodule_export]
+    use super::exp2::cr_exp2;
     #[pymodule_export]
     use super::exp2m1::cr_exp2m1;
     #[pymodule_export]
