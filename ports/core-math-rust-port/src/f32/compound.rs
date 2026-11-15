@@ -544,21 +544,23 @@ fn is_exact_or_midpoint(x: f32, y: f32, midpoint: &mut i32) -> i32 {
         }
         let mut ez: i32 = 0_i32;
         if (e) >= (0_i32) {
-            ez = u32::cast_signed(
-                (i32::cast_unsigned(if (f) >= (0_i32) {
+            ez = u32::cast_signed(u32::wrapping_mul(
+                i32::cast_unsigned(if (f) >= (0_i32) {
                     -((e) << (f))
                 } else {
                     -((e) >> (-(f)))
-                })) * (n),
-            );
+                }),
+                n,
+            ));
         } else {
-            ez = u32::cast_signed(
-                (i32::cast_unsigned(if (f) >= (0_i32) {
+            ez = u32::cast_signed(u32::wrapping_mul(
+                i32::cast_unsigned(if (f) >= (0_i32) {
                     (-(e)) << (f)
                 } else {
                     (-(e)) >> (-(f))
-                })) * (n),
-            );
+                }),
+                n,
+            ));
         }
         return i32::from(((-149_i32)..128_i32).contains(&(ez)));
     }

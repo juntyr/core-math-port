@@ -133,7 +133,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
             if ((f32::to_bits(t)) << (1_u32)) == (0_u32) {
                 *signgam = u32::cast_signed(u32::wrapping_sub(
                     1_u32,
-                    (2_u32) * ((f32::to_bits(t)) >> (31_u32)),
+                    u32::wrapping_mul(2_u32, (f32::to_bits(t)) >> (31_u32)),
                 ));
             }
             return ((1.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;

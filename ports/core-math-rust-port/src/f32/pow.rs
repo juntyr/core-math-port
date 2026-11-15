@@ -284,7 +284,7 @@ fn is_exact(x: f32, y: f32) -> i32 {
             return 0_i32;
         }
         let mut my: u64 = 0_u64;
-        my = u64::from((m) * (m));
+        my = u64::from(u32::wrapping_mul(m, m));
         {
             let mut i: i32 = 0_i32;
             i = 2_i32;
@@ -338,19 +338,20 @@ fn is_exact(x: f32, y: f32) -> i32 {
             return 0_i32;
         }
         if (f) >= (0_i32) {
-            ez = u32::cast_signed(
-                (i32::cast_unsigned(if (e) >= (0_i32) {
+            ez = u32::cast_signed(u32::wrapping_mul(
+                i32::cast_unsigned(if (e) >= (0_i32) {
                     -((e) << (f))
                 } else {
                     (-(e)) << (f)
-                })) * (n),
-            );
+                }),
+                n,
+            ));
         } else {
             t = u32::cast_signed(u32::trailing_zeros(i32::cast_unsigned(e)));
             if (-(f)) > (t) {
                 return 0_i32;
             }
-            ez = u32::cast_signed((i32::cast_unsigned((-(e)) >> (-(f)))) * (n));
+            ez = u32::cast_signed(u32::wrapping_mul(i32::cast_unsigned((-(e)) >> (-(f))), n));
         }
         return i32::from(((-149_i32)..128_i32).contains(&(ez)));
     }
@@ -389,7 +390,7 @@ fn is_exact(x: f32, y: f32) -> i32 {
         n0 + 1
     }) > (1_u32)
     {
-        my *= m;
+        my = u32::wrapping_mul(my, m);
     }
     t = (32_i32) - (u32::cast_signed(u32::leading_zeros(my)));
     return i32::from(

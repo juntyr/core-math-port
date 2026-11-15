@@ -114,7 +114,10 @@ pub fn cr_atan2pif16(yf16: f16, xf16: f16) -> f16 {
     if ::core::hint::unlikely((ay) == (0_u32)) {
         if ::core::hint::unlikely(((ay) | (ax)) == (0_u32)) {
             let mut i: u32 = 0_u32;
-            i = u32::wrapping_add(((uy) >> (31_u32)) * (4_u32), ((ux) >> (31_u32)) * (2_u32));
+            i = u32::wrapping_add(
+                u32::wrapping_mul((uy) >> (31_u32), 4_u32),
+                u32::wrapping_mul((ux) >> (31_u32), 2_u32),
+            );
             return ((off)[(i) as usize]) as f16;
         }
         if ((ux) >> (31_u32)) == (0_u32) {
@@ -124,14 +127,17 @@ pub fn cr_atan2pif16(yf16: f16, xf16: f16) -> f16 {
     if ::core::hint::unlikely((ax) == (ay)) {
         let s: &[f32; 4] = &[0.25_f32, 0.75_f32, -0.25_f32, -0.75_f32];
         let mut i: u32 = 0_u32;
-        i = u32::wrapping_add(((uy) >> (31_u32)) * (2_u32), (ux) >> (31_u32));
+        i = u32::wrapping_add(u32::wrapping_mul((uy) >> (31_u32), 2_u32), (ux) >> (31_u32));
         return ((s)[(i) as usize]) as f16;
     }
     let mut gt: u32 = 0_u32;
     gt = u32::from((ay) > (ax));
     let mut i: u32 = 0_u32;
     i = u32::wrapping_add(
-        u32::wrapping_add(((uy) >> (31_u32)) * (4_u32), ((ux) >> (31_u32)) * (2_u32)),
+        u32::wrapping_add(
+            u32::wrapping_mul((uy) >> (31_u32), 4_u32),
+            u32::wrapping_mul((ux) >> (31_u32), 2_u32),
+        ),
         gt,
     );
     let mut zx: f64 = 0.0_f64;
@@ -184,8 +190,10 @@ pub fn cr_atan2pif16(yf16: f16, xf16: f16) -> f16 {
     ) {
         if (ax) == (ay) {
             let off2: &[f64; 4] = &[0.25_f64, 0.75_f64, -0.25_f64, -0.75_f64];
-            r = (off2)
-                [(u32::wrapping_add(((uy) >> (31_u32)) * (2_u32), (ux) >> (31_u32))) as usize];
+            r = (off2)[(u32::wrapping_add(
+                u32::wrapping_mul((uy) >> (31_u32), 2_u32),
+                (ux) >> (31_u32),
+            )) as usize];
         } else {
             let mut zh: f64 = 0.0_f64;
             let mut zl: f64 = 0.0_f64;

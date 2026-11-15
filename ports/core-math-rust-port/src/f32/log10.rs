@@ -209,7 +209,7 @@ pub fn cr_log10f(x: f32) -> f32 {
     ) {
         let mut je: u32 = 0_u32;
         je = i32::cast_unsigned(((u32::cast_signed(ux)) >> (23_i32)) - (126_i32));
-        je = ((je) * (80807124_u32)) >> (28_u32);
+        je = (u32::wrapping_mul(je, 80807124_u32)) >> (28_u32);
         return (je) as f32;
     }
     if ::core::hint::unlikely((ux) < (8388608_u32)) {

@@ -2369,9 +2369,9 @@ impl RustPort {
                 writer.write_str(" + 1 }")
             }
             ExpressionU32::Multiply { left, right } => {
-                writer.write_char('(')?;
+                writer.write_str("u32::wrapping_mul(")?; // FIXME
                 Self::write_expression_u32(left, writer)?;
-                writer.write_str(") * (")?;
+                writer.write_str(", ")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }

@@ -155,7 +155,10 @@ pub fn cr_atan2f(y: f32, x: f32) -> f32 {
     if ::core::hint::unlikely((ay) == (0_u32)) {
         if ::core::hint::unlikely((ax) == (0_u32)) {
             let mut i: u32 = 0_u32;
-            i = u32::wrapping_add(((uy) >> (31_u32)) * (4_u32), ((ux) >> (31_u32)) * (2_u32));
+            i = u32::wrapping_add(
+                u32::wrapping_mul((uy) >> (31_u32), 4_u32),
+                u32::wrapping_mul((ux) >> (31_u32), 2_u32),
+            );
             if ((ux) >> (31_u32)) != (0_u32) {
                 return (((off)[(i) as usize]) + ((offl)[(i) as usize])) as f32;
             } else {
@@ -170,7 +173,10 @@ pub fn cr_atan2f(y: f32, x: f32) -> f32 {
     gt = u32::from((ay) > (ax));
     let mut i: u32 = 0_u32;
     i = u32::wrapping_add(
-        u32::wrapping_add(((uy) >> (31_u32)) * (4_u32), ((ux) >> (31_u32)) * (2_u32)),
+        u32::wrapping_add(
+            u32::wrapping_mul((uy) >> (31_u32), 4_u32),
+            u32::wrapping_mul((ux) >> (31_u32), 2_u32),
+        ),
         gt,
     );
     let mut zx: f64 = 0.0_f64;
