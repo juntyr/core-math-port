@@ -375,24 +375,24 @@
 <a href=#375 id=375 data-nosnippet>375</a>    <span class="lifetime">'skip</span>: <span class="kw">for </span>(path, name) <span class="kw">in </span>paths {
 <a href=#376 id=376 data-nosnippet>376</a>        <span class="kw">if </span>[
 <a href=#377 id=377 data-nosnippet>377</a>            <span class="string">"acosh"</span>,   <span class="comment">// struct {ushort c0; short c1;} B[] = {...};
-<a href=#378 id=378 data-nosnippet>378</a>            </span><span class="string">"acospi"</span>,  <span class="comment">// (NEXT-2) int8_t type
+<a href=#378 id=378 data-nosnippet>378</a>            </span><span class="string">"acospi"</span>,  <span class="comment">// typedef union { double x; uint32_t i[2]; } union_t;
 <a href=#379 id=379 data-nosnippet>379</a>            </span><span class="string">"asinh"</span>,   <span class="comment">// struct {ushort c0; short c1;} B[] = {...};
-<a href=#380 id=380 data-nosnippet>380</a>            </span><span class="string">"asinpi"</span>,  <span class="comment">// (NEXT-2) uint8_t type
+<a href=#380 id=380 data-nosnippet>380</a>            </span><span class="string">"asinpi"</span>,  <span class="comment">// typedef struct {...} fpcr_bitfield;
 <a href=#381 id=381 data-nosnippet>381</a>            </span><span class="string">"atan2"</span>,   <span class="comment">// include of local file
 <a href=#382 id=382 data-nosnippet>382</a>            </span><span class="string">"atan2pi"</span>, <span class="comment">// include of local file
 <a href=#383 id=383 data-nosnippet>383</a>            </span><span class="string">"atanh"</span>,   <span class="comment">// struct {ushort c0; short c1;} B[] = {...};
-<a href=#384 id=384 data-nosnippet>384</a>            </span><span class="string">"cbrt"</span>,    <span class="comment">// (NEXT-2) uint8_t type
+<a href=#384 id=384 data-nosnippet>384</a>            </span><span class="string">"cbrt"</span>,    <span class="comment">// typedef struct {...} fpcr_bitfield;
 <a href=#385 id=385 data-nosnippet>385</a>            </span><span class="string">"cos"</span>,     <span class="comment">// return +=, literal overflow
 <a href=#386 id=386 data-nosnippet>386</a>            </span><span class="string">"cospi"</span>,   <span class="comment">// struct {int iq; double x, r, d;} db[] = {...};
-<a href=#387 id=387 data-nosnippet>387</a>            </span><span class="string">"lgamma"</span>,  <span class="comment">// (NEXT-2) char type
+<a href=#387 id=387 data-nosnippet>387</a>            </span><span class="string">"lgamma"</span>,  <span class="comment">// struct {ushort c0; short c1;} B[] = {...};
 <a href=#388 id=388 data-nosnippet>388</a>            </span><span class="string">"log"</span>,     <span class="comment">// include of local file
 <a href=#389 id=389 data-nosnippet>389</a>            </span><span class="string">"log10"</span>,   <span class="comment">// include of local file
 <a href=#390 id=390 data-nosnippet>390</a>            </span><span class="string">"log10p1"</span>, <span class="comment">// include of local file
-<a href=#391 id=391 data-nosnippet>391</a>            </span><span class="string">"log1p"</span>,   <span class="comment">// double L[3]; L[0] = ...; ...
+<a href=#391 id=391 data-nosnippet>391</a>            </span><span class="string">"log1p"</span>,   <span class="comment">// non-const double array double L[3]; L[0] = ...; ...
 <a href=#392 id=392 data-nosnippet>392</a>            </span><span class="string">"log2"</span>,    <span class="comment">// struct {ushort c0; short c1;} B[] = {...};
 <a href=#393 id=393 data-nosnippet>393</a>            </span><span class="string">"log2p1"</span>,  <span class="comment">// include of local file
 <a href=#394 id=394 data-nosnippet>394</a>            </span><span class="string">"pow"</span>,     <span class="comment">// include of local file
-<a href=#395 id=395 data-nosnippet>395</a>            </span><span class="string">"rsqrt"</span>,   <span class="comment">// (NEXT-2) uint8_t type
+<a href=#395 id=395 data-nosnippet>395</a>            </span><span class="string">"rsqrt"</span>,   <span class="comment">// typedef struct {...} fpcr_bitfield;
 <a href=#396 id=396 data-nosnippet>396</a>            </span><span class="string">"sin"</span>,     <span class="comment">// return +=, literal overflow
 <a href=#397 id=397 data-nosnippet>397</a>            </span><span class="string">"sincos"</span>,  <span class="comment">// return +=, literal overflow, optional out
 <a href=#398 id=398 data-nosnippet>398</a>            </span><span class="string">"sinpi"</span>,   <span class="comment">// struct {int iq; double x, r, d;} db[] = {...};
