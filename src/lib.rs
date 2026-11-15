@@ -134,9 +134,11 @@ impl Port {
         let source = String::from_utf8(output.stdout).unwrap();
 
         let mut preprocessed = String::with_capacity(source.len());
+        preprocessed.push_str("typedef unsigned char uint8_t;\n");
         preprocessed.push_str("typedef unsigned short uint16_t;\n");
         preprocessed.push_str("typedef unsigned int uint32_t;\n");
         preprocessed.push_str("typedef unsigned long long uint64_t;\n");
+        preprocessed.push_str("typedef char int8_t;\n");
         preprocessed.push_str("typedef int int32_t;\n");
         preprocessed.push_str("typedef long long int64_t;\n");
         preprocessed.push_str("typedef int fexcept_t;\n");
@@ -177,7 +179,7 @@ impl Port {
 
         for node in &parsed.unit.0 {
             match &node.node {
-                ExternalDeclaration::Declaration(x) if UInt16_32_64_128::parse(x).is_some() => {
+                ExternalDeclaration::Declaration(x) if UInt8_16_32_64_128::parse(x).is_some() => {
                     // typedef unsigned short uint16_t;
                     // typedef unsigned int uint32_t;
                     // typedef unsigned long long uint64_t;
@@ -224,9 +226,9 @@ impl Port {
     }
 }
 
-struct UInt16_32_64_128;
+struct UInt8_16_32_64_128;
 
-impl UInt16_32_64_128 {
+impl UInt8_16_32_64_128 {
     fn parse(node: &Node<Declaration>) -> Option<Self> {
         let (ity, signed, rest) = match node.node.specifiers.as_slice() {
             [
@@ -310,7 +312,9 @@ impl UInt16_32_64_128 {
         }
 
         match (ity, signed, rest, name.as_str()) {
-            (TypeSpecifier::Short, false, [], "uint16_t" | "ushort")
+            (TypeSpecifier::Char, false, [], "uint8_t")
+            | (TypeSpecifier::Char, true, [], "int8_t")
+            | (TypeSpecifier::Short, false, [], "uint16_t" | "ushort")
             | (TypeSpecifier::Int, false, [], "uint32_t")
             | (TypeSpecifier::Int, true, [], "int32_t" | "fexcept_t")
             | (
@@ -888,6 +892,12 @@ impl ConstantExpression {
                 constants.insert(String::from(varname), Self::TableU16(array));
                 Some(())
             }
+            TypeSpecifier::Unsigned => {
+                let mut array = ndarray::Array::from_elem(shape, 0);
+                Self::parse_table_u32_initializer(array.view_mut(), initializers.as_slice())?;
+                constants.insert(String::from(varname), Self::TableU32(array));
+                Some(())
+            }
             TypeSpecifier::TypedefName(Node {
                 node: Identifier { name },
                 ..
@@ -1174,7 +1184,9 @@ impl ConstantExpression {
             let size = match size {
                 ArraySize::Unknown => None,
                 ArraySize::VariableExpression(expr) => {
-                    match AnyExpression::parse(expr, &VecMap::new(), &VecMap::new())? {
+                    match AnyExpression::parse(expr, &VecMap::new(), &VecMap::new())?
+                        .constant_fold()
+                    {
                         AnyExpression::U32(ExpressionU32::Constant(value)) => value.try_into().ok(),
                         AnyExpression::I32(ExpressionI32::Constant(value)) => value.try_into().ok(),
                         _ => return None,
@@ -2399,7 +2411,7 @@ impl Function {
             params.insert(String::from(name), param_ty);
         }
 
-        if name == "cr_lgammaf16" {
+        if ["cr_lgammaf16", "cr_lgammaf", "cr_lgamma"].contains(&name.as_str()) {
             params.insert(String::from("signgam"), Type::Out(Box::new(Type::I32)));
         }
 
@@ -8272,6 +8284,10 @@ impl AnyExpression {
                 left: Box::new(ExpressionF32::I32AsF32(Box::new(lhs))),
                 right: Box::new(rhs),
             })),
+            (Self::U64(lhs), Self::U32(rhs)) => Some(Self::U64(ExpressionU64::Subtract {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU64::U64FromU32(Box::new(rhs))),
+            })),
             (Self::U64(lhs), Self::I32(rhs)) => Some(Self::U64(ExpressionU64::Subtract {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU64::I32AsU64(Box::new(rhs))),
@@ -8402,7 +8418,7 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
-            (Self::TableF64(lhs), Self::I32(rhs)) if lhs.shape().ndim() == 1 => {
+            (Self::TableF64(lhs), Self::I32(rhs)) if lhs.shape().ndim() >= 1 => {
                 Some(Self::TableF64(ExpressionTableF64::SliceFrom {
                     table: Box::new(lhs),
                     start: Box::new(ExpressionUsize::I32AsUsize(Box::new(rhs))),

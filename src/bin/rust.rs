@@ -375,24 +375,24 @@ fn port_f64(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "acosh",   // struct {ushort c0; short c1;} B[] = {...};
-            "acospi",  // (NEXT-2) int8_t type
+            "acospi",  // typedef union { double x; uint32_t i[2]; } union_t;
             "asinh",   // struct {ushort c0; short c1;} B[] = {...};
-            "asinpi",  // (NEXT-2) uint8_t type
+            "asinpi",  // typedef struct {...} fpcr_bitfield;
             "atan2",   // include of local file
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
-            "cbrt",    // (NEXT-2) uint8_t type
+            "cbrt",    // typedef struct {...} fpcr_bitfield;
             "cos",     // return +=, literal overflow
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
-            "lgamma",  // (NEXT-2) char type
+            "lgamma",  // struct {ushort c0; short c1;} B[] = {...};
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
-            "log1p",   // double L[3]; L[0] = ...; ...
+            "log1p",   // non-const double array double L[3]; L[0] = ...; ...
             "log2",    // struct {ushort c0; short c1;} B[] = {...};
             "log2p1",  // include of local file
             "pow",     // include of local file
-            "rsqrt",   // (NEXT-2) uint8_t type
+            "rsqrt",   // typedef struct {...} fpcr_bitfield;
             "sin",     // return +=, literal overflow
             "sincos",  // return +=, literal overflow, optional out
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
