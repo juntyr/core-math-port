@@ -263,10 +263,10 @@ fn port_f32(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "cos",     // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "expm1", // (NEXT-1-then-free) double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
-            "lgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "expm1",   // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
+            "lgamma",  // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "log2p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "log2p1",  // struct {b32u32_u x; float f, df;} tb[] = {...};
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
@@ -382,7 +382,7 @@ fn port_f64(commit: &str) {
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // (NEXT-2) uint8_t type
-            "cos",     // (NEXT-3) Function::U128
+            "cos",     // return +=, literal overflow
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
             "lgamma",  // (NEXT-2) char type
             "log",     // include of local file
@@ -393,8 +393,8 @@ fn port_f64(commit: &str) {
             "log2p1",  // include of local file
             "pow",     // include of local file
             "rsqrt",   // (NEXT-2) uint8_t type
-            "sin",     // (NEXT-4) Function::U128
-            "sincos",  // (NEXT-4) Function::U128
+            "sin",     // return +=, literal overflow
+            "sincos",  // return +=, literal overflow, optional out
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
@@ -499,6 +499,12 @@ impl RustPortWritable for ExpressionU64 {
 impl RustPortWritable for ExpressionI64 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
         RustPort::write_expression_i64(self, writer)
+    }
+}
+
+impl RustPortWritable for ExpressionU128 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        RustPort::write_expression_u128(self, writer)
     }
 }
 
@@ -735,6 +741,7 @@ impl RustPort {
                 | Function::I32 { parameters, .. }
                 | Function::U64 { parameters, .. }
                 | Function::I64 { parameters, .. }
+                | Function::U128 { parameters, .. }
                 | Function::FloatingException { parameters, .. } => {
                     for (i, (name, ty)) in parameters.iter().enumerate() {
                         if i > 0 {
@@ -841,6 +848,15 @@ impl RustPort {
                 Function::I64 { statements, .. } => {
                     writer.write_str(") -> ")?;
                     Self::write_type(&Type::I64, writer)?;
+                    writer.write_str(" {\n")?;
+                    for statement in statements {
+                        Self::write_statement(statement, writer)?;
+                        writer.write_char('\n')?;
+                    }
+                }
+                Function::U128 { statements, .. } => {
+                    writer.write_str(") -> ")?;
+                    Self::write_type(&Type::U128, writer)?;
                     writer.write_str(" {\n")?;
                     for statement in statements {
                         Self::write_statement(statement, writer)?;
@@ -2445,6 +2461,10 @@ impl RustPort {
                 writer.write_str("&mut ")?;
                 Self::write_identifier(name, writer)
             }
+            ExpressionI32::Deref(name) => {
+                writer.write_char('*')?;
+                Self::write_identifier(name, writer)
+            }
             ExpressionI32::U32AsI32(expr) => {
                 writer.write_str("u32::cast_signed(")?;
                 Self::write_expression_u32(expr, writer)?;
@@ -2739,6 +2759,19 @@ impl RustPort {
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
             }
+            ExpressionU64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_u64(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_u64(r#else, writer)?;
+                writer.write_str(" }")
+            }
             ExpressionU64::FunctionCall { name, arguments } => {
                 Self::write_identifier(name, writer)?;
                 writer.write_char('(')?;
@@ -2879,6 +2912,10 @@ impl RustPort {
         match expr {
             ExpressionU128::Constant(value) => Self::write_u128(*value, writer),
             ExpressionU128::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionU128::AsMut(name) => {
+                writer.write_str("&mut ")?;
+                Self::write_identifier(name, writer)
+            }
             ExpressionU128::I32AsU128(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(expr, writer)?;
@@ -2908,6 +2945,13 @@ impl RustPort {
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU128::BinaryXor { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") ^ (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU128::ShiftLeft { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u128(left, writer)?;
@@ -2929,6 +2973,13 @@ impl RustPort {
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionU128::Subtract { left, right } => {
+                writer.write_str("u128::wrapping_sub(")?; // FIXME
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionU128::Multiply { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u128(left, writer)?;
@@ -2942,6 +2993,30 @@ impl RustPort {
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
+            }
+            ExpressionU128::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_u128(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_u128(r#else, writer)?;
+                writer.write_str(" }")
+            }
+            ExpressionU128::FunctionCall { name, arguments } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                }
+                writer.write_char(')')
             }
         }
     }
@@ -3146,6 +3221,13 @@ impl RustPort {
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionBool::Less(Less::U128 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") < (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
             ExpressionBool::LessOrEqual(LessOrEqual::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
@@ -3193,6 +3275,13 @@ impl RustPort {
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::U128 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Equals(Equals::F32 { left, right }) => {

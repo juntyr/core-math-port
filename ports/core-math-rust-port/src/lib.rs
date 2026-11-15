@@ -12,7 +12,7 @@
 // FIXME: clippy fails to otherwise apply other fixes
 #![allow(clippy::needless_return)]
 // FIXME: constant propagation could see through that
-#![allow(clippy::if_same_then_else)]
+#![allow(clippy::if_same_then_else, clippy::no_effect, unused_must_use)]
 
 #[cfg(feature = "f16")]
 pub mod f16;

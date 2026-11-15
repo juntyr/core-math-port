@@ -231,21 +231,17 @@ fn port_f32(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "compound", // round ties away from zero in numpy
-            "cos",      // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "expm1",    // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
-            "lgamma",   // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "log10p1",  // struct {b32u32_u x; float f, df;} tb[] = {...};
-            "log2p1",   // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "cos",      // see rust port
+            "expm1",    // see rust port
+            "lgamma",   // see rust port
+            "log10p1",  // see rust port
+            "log2p1",   // see rust port
             "pow",      // round ties away from zero in numpy
-            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "sin", // ^^^
-            // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
-            "sincos", // ^^^
-            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "sinh", // ^^^
-            // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "tan",    // ^^^
-            "tgamma", // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "sin",      // see rust port
+            "sincos",   // see rust port
+            "sinh",     // see rust port
+            "tan",      // see rust port
+            "tgamma",   // see rust port
         ]
         .contains(&name.as_str())
         {
@@ -330,31 +326,31 @@ fn port_f64(commit: &str) {
 
     'skip: for (path, name) in paths {
         if [
-            "acosh",   // struct {ushort c0; short c1;} B[] = {...};
-            "acospi",  // int8_t type
-            "asinh",   // struct {ushort c0; short c1;} B[] = {...};
-            "asinpi",  // uint8_t type
-            "atan2",   // include of local file
-            "atan2pi", // include of local file
-            "atanh",   // struct {ushort c0; short c1;} B[] = {...};
-            "cbrt",    // uint8_t type
-            "cos",     // Function::U128
-            "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
+            "acosh",   // see rust port
+            "acospi",  // see rust port
+            "asinh",   // see rust port
+            "asinpi",  // see rust port
+            "atan2",   // see rust port
+            "atan2pi", // see rust port
+            "atanh",   // see rust port
+            "cbrt",    // see rust port
+            "cos",     // see rust port
+            "cospi",   // see rust port
             "hypot",   // uint128 in numpy
-            "lgamma",  // char type
-            "log",     // include of local file
-            "log10",   // include of local file
-            "log10p1", // include of local file
-            "log1p",   // double L[3]; L[0] = ...; ...
-            "log2",    // struct {ushort c0; short c1;} B[] = {...};
-            "log2p1",  // include of local file
-            "pow",     // include of local file
-            "rsqrt",   // uint8_t type
-            "sin",     // Function::U128
-            "sincos",  // Function::U128
-            "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
-            "tan",     // typedef union {...} dint64_t;
-            "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
+            "lgamma",  // see rust port
+            "log",     // see rust port
+            "log10",   // see rust port
+            "log10p1", // see rust port
+            "log1p",   // see rust port
+            "log2",    // see rust port
+            "log2p1",  // see rust port
+            "pow",     // see rust port
+            "rsqrt",   // see rust port
+            "sin",     // see rust port
+            "sincos",  // see rust port
+            "sinpi",   // see rust port
+            "tan",     // see rust port
+            "tgamma",  // see rust port
         ]
         .contains(&name.as_str())
         {
@@ -670,6 +666,8 @@ impl NumpyPort {
                     Function::I32 { .. } => out_parameters.push(("out", &Type::I32)),
                     Function::U64 { .. } => out_parameters.push(("out", &Type::U64)),
                     Function::I64 { .. } => out_parameters.push(("out", &Type::I64)),
+
+                    Function::U128 { .. } => unimplemented!("no uint128 in numpy"),
                     Function::FloatingException { .. } => {
                         unimplemented!("unsupported exported function return type")
                     }
@@ -684,6 +682,7 @@ impl NumpyPort {
                     | Function::I32 { parameters, .. }
                     | Function::U64 { parameters, .. }
                     | Function::I64 { parameters, .. }
+                    | Function::U128 { parameters, .. }
                     | Function::FloatingException { parameters, .. } => {
                         let mut i: usize = 0;
                         for (name, ty) in parameters {
@@ -782,6 +781,7 @@ impl NumpyPort {
                     | Function::I32 { parameters, .. }
                     | Function::U64 { parameters, .. }
                     | Function::I64 { parameters, .. }
+                    | Function::U128 { parameters, .. }
                     | Function::FloatingException { parameters, .. } => {
                         let mut i: usize = 0;
                         for (name, ty) in parameters {
@@ -836,6 +836,7 @@ impl NumpyPort {
                         | Function::I32 { parameters, .. }
                         | Function::U64 { parameters, .. }
                         | Function::I64 { parameters, .. }
+                        | Function::U128 { parameters, .. }
                         | Function::FloatingException { parameters, .. } => {
                             let mut i: usize = 0;
                             for (name, ty) in parameters {
@@ -950,6 +951,7 @@ impl NumpyPort {
                         | Function::I32 { parameters, .. }
                         | Function::U64 { parameters, .. }
                         | Function::I64 { parameters, .. }
+                        | Function::U128 { parameters, .. }
                         | Function::FloatingException { parameters, .. } => {
                             for (i, (name, _ty)) in parameters.iter().enumerate() {
                                 if i > 0 {
@@ -986,6 +988,7 @@ impl NumpyPort {
                         | Function::I32 { parameters, .. }
                         | Function::U64 { parameters, .. }
                         | Function::I64 { parameters, .. }
+                        | Function::U128 { parameters, .. }
                         | Function::FloatingException { parameters, .. } => {
                             for (i, _) in parameters.iter().enumerate() {
                                 if i > 0 {
@@ -1014,6 +1017,7 @@ impl NumpyPort {
                 | Function::I32 { parameters, .. }
                 | Function::U64 { parameters, .. }
                 | Function::I64 { parameters, .. }
+                | Function::U128 { parameters, .. }
                 | Function::FloatingException { parameters, .. } => {
                     for (i, (name, ty)) in parameters.iter().enumerate() {
                         if i > 0 {
@@ -1372,6 +1376,7 @@ impl NumpyPort {
                         writer.write_char('\n')?;
                     }
                 }
+                Function::U128 { .. } => unimplemented!("no uint128 in numpy"),
                 Function::FloatingException {
                     parameters,
                     statements,
@@ -3018,6 +3023,7 @@ impl NumpyPort {
             ExpressionI32::Constant(value) => Self::write_i32(*value, writer),
             ExpressionI32::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionI32::AsMut(name) => Self::write_identifier(name, writer),
+            ExpressionI32::Deref(name) => Self::write_identifier(name, writer),
             ExpressionI32::U32AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
@@ -3335,6 +3341,19 @@ impl NumpyPort {
                 writer.write_str(")[")?;
                 Self::write_expression_usize(index, writer)?;
                 writer.write_char(']')
+            }
+            ExpressionU64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("( ")?;
+                Self::write_expression_u64(then, writer)?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
+                Self::write_expression_u64(r#else, writer)?;
+                writer.write_str(" )")
             }
             ExpressionU64::FunctionCall { name, arguments } => {
                 Self::write_identifier(name, writer)?;
@@ -3695,6 +3714,7 @@ impl NumpyPort {
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
+            ExpressionBool::Less(Less::U128 { .. }) => unimplemented!("no uint128 in numpy"),
             ExpressionBool::LessOrEqual(LessOrEqual::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
@@ -3743,6 +3763,9 @@ impl NumpyPort {
                 writer.write_str(") <= (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(LessOrEqual::U128 { .. }) => {
+                unimplemented!("no uint128 in numpy")
             }
             ExpressionBool::Equals(Equals::F32 { left, right }) => {
                 writer.write_char('(')?;

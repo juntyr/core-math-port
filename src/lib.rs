@@ -68,6 +68,10 @@ pub enum Function {
         parameters: VecMap<String, Type>,
         statements: Vec<PortedStatement<ExpressionI64>>,
     },
+    U128 {
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionU128>>,
+    },
     FloatingException {
         parameters: VecMap<String, Type>,
         statements: Vec<PortedStatement<ExpressionFloatingException>>,
@@ -2486,6 +2490,10 @@ impl Function {
                     parameters: params,
                     statements: PortedStatement::parse_scope(blocks, &variables, functions)?,
                 },
+                Some(Type::U128) => Self::U128 {
+                    parameters: params,
+                    statements: PortedStatement::parse_scope(blocks, &variables, functions)?,
+                },
                 Some(Type::FloatingException) => Self::FloatingException {
                     parameters: params,
                     statements: PortedStatement::parse_scope(blocks, &variables, functions)?,
@@ -3953,6 +3961,7 @@ impl TypedExpression for ExpressionI32 {
             Self::Constant(_)
             | Self::Identifier(_)
             | Self::AsMut(_)
+            | Self::Deref(_)
             | Self::PreDecrement(_)
             | Self::PostIncrement(_)
             | Self::PostDecrement(_) => self,
@@ -4287,6 +4296,24 @@ impl TypedExpression for ExpressionU64 {
                     index: Box::new(index),
                 },
             },
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => match condition.constant_fold() {
+                ExpressionBool::Constant(condition) => {
+                    if condition {
+                        then.constant_fold()
+                    } else {
+                        r#else.constant_fold()
+                    }
+                }
+                condition => Self::Conditional {
+                    condition: Box::new(condition),
+                    then: Box::new(then.constant_fold()),
+                    r#else: Box::new(r#else.constant_fold()),
+                },
+            },
             Self::FunctionCall { name, arguments } => Self::FunctionCall {
                 name,
                 arguments: arguments
@@ -4489,7 +4516,7 @@ impl TypedExpression for ExpressionU128 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) => self,
             Self::I32AsU128(expr) => match expr.constant_fold() {
                 ExpressionI32::Constant(value) => Self::Constant(value as u128),
                 expr => Self::I32AsU128(Box::new(expr)),
@@ -4518,6 +4545,15 @@ impl TypedExpression for ExpressionU128 {
                     right: Box::new(right),
                 },
             },
+            Self::BinaryXor { left, right } => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (Self::Constant(left), Self::Constant(right)) => Self::Constant(left ^ right),
+                    (left, right) => Self::BinaryXor {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    },
+                }
+            }
             Self::ShiftLeft { left, right } => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (Self::Constant(left), Self::Constant(right)) => Self::Constant(left << right),
@@ -4538,6 +4574,13 @@ impl TypedExpression for ExpressionU128 {
             Self::Add { left, right } => match (left.constant_fold(), right.constant_fold()) {
                 (Self::Constant(left), Self::Constant(right)) => Self::Constant(left + right),
                 (left, right) => Self::Add {
+                    left: Box::new(left),
+                    right: Box::new(right),
+                },
+            },
+            Self::Subtract { left, right } => match (left.constant_fold(), right.constant_fold()) {
+                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left - right),
+                (left, right) => Self::Subtract {
                     left: Box::new(left),
                     right: Box::new(right),
                 },
@@ -4563,6 +4606,31 @@ impl TypedExpression for ExpressionU128 {
                     table: Box::new(table),
                     index: Box::new(index),
                 },
+            },
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => match condition.constant_fold() {
+                ExpressionBool::Constant(condition) => {
+                    if condition {
+                        then.constant_fold()
+                    } else {
+                        r#else.constant_fold()
+                    }
+                }
+                condition => Self::Conditional {
+                    condition: Box::new(condition),
+                    then: Box::new(then.constant_fold()),
+                    r#else: Box::new(r#else.constant_fold()),
+                },
+            },
+            Self::FunctionCall { name, arguments } => Self::FunctionCall {
+                name,
+                arguments: arguments
+                    .into_iter()
+                    .map(AnyExpression::constant_fold)
+                    .collect(),
             },
         }
     }
@@ -5288,6 +5356,12 @@ impl<T: TypedExpression> PortedStatement<T> {
                                                 right: Box::new(expr),
                                             }))
                                         }
+                                        AnyExpression::U128(expr) => Box::new(AnyExpression::U128(
+                                            ExpressionU128::Subtract {
+                                                left: Box::new(ExpressionU128::Identifier(name)),
+                                                right: Box::new(expr),
+                                            },
+                                        )),
                                         _ => return None,
                                     },
                                 }
@@ -5501,6 +5575,12 @@ impl<T: TypedExpression> PortedStatement<T> {
                                                 right: Box::new(expr),
                                             }))
                                         }
+                                        AnyExpression::U128(expr) => Box::new(AnyExpression::U128(
+                                            ExpressionU128::BinaryAnd {
+                                                left: Box::new(ExpressionU128::Identifier(name)),
+                                                right: Box::new(expr),
+                                            },
+                                        )),
                                         _ => return None,
                                     },
                                 }
@@ -5753,6 +5833,12 @@ impl<T: TypedExpression> PortedStatement<T> {
                                                 right: Box::new(expr),
                                             }))
                                         }
+                                        AnyExpression::U128(expr) => Box::new(AnyExpression::U128(
+                                            ExpressionU128::ShiftLeft {
+                                                left: Box::new(ExpressionU128::Identifier(name)),
+                                                right: Box::new(expr),
+                                            },
+                                        )),
                                         _ => return None,
                                     },
                                 }
@@ -5808,6 +5894,12 @@ impl<T: TypedExpression> PortedStatement<T> {
                                         AnyExpression::I64(expr) => Box::new(AnyExpression::I64(
                                             ExpressionI64::ShiftRight {
                                                 left: Box::new(ExpressionI64::Identifier(name)),
+                                                right: Box::new(expr),
+                                            },
+                                        )),
+                                        AnyExpression::U128(expr) => Box::new(AnyExpression::U128(
+                                            ExpressionU128::ShiftRight {
+                                                left: Box::new(ExpressionU128::Identifier(name)),
                                                 right: Box::new(expr),
                                             },
                                         )),
@@ -7427,6 +7519,16 @@ impl AnyExpression {
                 then: Box::new(then),
                 r#else: Box::new(r#else),
             })),
+            (Self::U64(then), Self::I32(r#else)) => Some(Self::U64(ExpressionU64::Conditional {
+                condition: Box::new(condition),
+                then: Box::new(then),
+                r#else: Box::new(ExpressionU64::I32AsU64(Box::new(r#else))),
+            })),
+            (Self::U64(then), Self::U64(r#else)) => Some(Self::U64(ExpressionU64::Conditional {
+                condition: Box::new(condition),
+                then: Box::new(then),
+                r#else: Box::new(r#else),
+            })),
             (Self::I32(then), Self::I64(r#else)) => Some(Self::I64(ExpressionI64::Conditional {
                 condition: Box::new(condition),
                 then: Box::new(ExpressionI64::I64FromI32(Box::new(then))),
@@ -7437,6 +7539,13 @@ impl AnyExpression {
                 then: Box::new(then),
                 r#else: Box::new(r#else),
             })),
+            (Self::U128(then), Self::U128(r#else)) => {
+                Some(Self::U128(ExpressionU128::Conditional {
+                    condition: Box::new(condition),
+                    then: Box::new(then),
+                    r#else: Box::new(r#else),
+                }))
+            }
             (Self::TableF32(then), Self::TableF32(r#else)) if then.shape() == r#else.shape() => {
                 Some(Self::TableF32(ExpressionTableF32::Conditional {
                     condition: Box::new(condition),
@@ -7626,12 +7735,20 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionU32::I32AsU32(Box::new(rhs))),
             })),
+            (Self::I32(lhs), Self::Bool(rhs)) => Some(Self::I32(ExpressionI32::BinaryXor {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionI32::I32FromBool(Box::new(rhs))),
+            })),
             (Self::I32(lhs), Self::I32(rhs)) => Some(Self::I32(ExpressionI32::BinaryXor {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
             (Self::Bool(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::BinaryXor {
                 left: Box::new(ExpressionU64::U64FromBool(Box::new(lhs))),
+                right: Box::new(rhs),
+            })),
+            (Self::I32(lhs), Self::U64(rhs)) => Some(Self::U64(ExpressionU64::BinaryXor {
+                left: Box::new(ExpressionU64::I32AsU64(Box::new(lhs))),
                 right: Box::new(rhs),
             })),
             (Self::U64(lhs), Self::I32(rhs)) => Some(Self::U64(ExpressionU64::BinaryXor {
@@ -7647,6 +7764,10 @@ impl AnyExpression {
                 right: Box::new(ExpressionI64::I64FromI32(Box::new(rhs))),
             })),
             (Self::I64(lhs), Self::I64(rhs)) => Some(Self::I64(ExpressionI64::BinaryXor {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            })),
+            (Self::U128(lhs), Self::U128(rhs)) => Some(Self::U128(ExpressionU128::BinaryXor {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
@@ -8037,6 +8158,17 @@ impl AnyExpression {
                     index: Box::new(index),
                 })),
             },
+            Self::TableU128(table) => match table.shape().ndim() {
+                0 => None,
+                1 => Some(Self::U128(ExpressionU128::Index {
+                    table: Box::new(table),
+                    index: Box::new(index),
+                })),
+                _ => Some(Self::TableU128(ExpressionTableU128::Index {
+                    table: Box::new(table),
+                    index: Box::new(index),
+                })),
+            },
             Self::TableF16(table) => match table.shape().ndim() {
                 0 => None,
                 1 => Some(Self::F16(ExpressionF16::Index {
@@ -8164,6 +8296,10 @@ impl AnyExpression {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             })),
+            (Self::U128(lhs), Self::U128(rhs)) => Some(Self::U128(ExpressionU128::Subtract {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            })),
             _ => None,
         }
     }
@@ -8257,6 +8393,10 @@ impl AnyExpression {
             (Self::I64(lhs), Self::I64(rhs)) => Some(Self::I64(ExpressionI64::Add {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
+            })),
+            (Self::U128(lhs), Self::I32(rhs)) => Some(Self::U128(ExpressionU128::Add {
+                left: Box::new(lhs),
+                right: Box::new(ExpressionU128::I32AsU128(Box::new(rhs))),
             })),
             (Self::U128(lhs), Self::U128(rhs)) => Some(Self::U128(ExpressionU128::Add {
                 left: Box::new(lhs),
@@ -8490,6 +8630,7 @@ impl AnyExpression {
 
         match &**ty {
             Type::F64 => Some(Self::F64(ExpressionF64::Deref(String::from(name)))),
+            Type::I32 => Some(Self::I32(ExpressionI32::Deref(String::from(name)))),
             _ => None,
         }
     }
@@ -8582,6 +8723,7 @@ impl AnyExpression {
         | Function::I32 { parameters, .. }
         | Function::U64 { parameters, .. }
         | Function::I64 { parameters, .. }
+        | Function::U128 { parameters, .. }
         | Function::FloatingException { parameters, .. }) = function;
         if arguments.len() != parameters.len() {
             return None;
@@ -8695,13 +8837,6 @@ impl AnyExpression {
                                 },
                             ..
                         } => match &**ty {
-                            Type::I32 => match ExpressionI32::parse(operand, variables, functions)?
-                            {
-                                ExpressionI32::Identifier(name) => {
-                                    AnyExpression::I32(ExpressionI32::AsMut(name))
-                                }
-                                _ => return None,
-                            },
                             Type::F64 => match ExpressionF64::parse(operand, variables, functions)?
                             {
                                 ExpressionF64::Identifier(name) => {
@@ -8709,6 +8844,21 @@ impl AnyExpression {
                                 }
                                 _ => return None,
                             },
+                            Type::I32 => match ExpressionI32::parse(operand, variables, functions)?
+                            {
+                                ExpressionI32::Identifier(name) => {
+                                    AnyExpression::I32(ExpressionI32::AsMut(name))
+                                }
+                                _ => return None,
+                            },
+                            Type::U128 => {
+                                match ExpressionU128::parse(operand, variables, functions)? {
+                                    ExpressionU128::Identifier(name) => {
+                                        AnyExpression::U128(ExpressionU128::AsMut(name))
+                                    }
+                                    _ => return None,
+                                }
+                            }
                             _ => return None,
                         },
                         _ => return None,
@@ -8774,6 +8924,10 @@ impl AnyExpression {
                     arguments: typed_arguments,
                 })),
                 Function::I64 { .. } => Some(Self::I64(ExpressionI64::FunctionCall {
+                    name: name.clone(),
+                    arguments: typed_arguments,
+                })),
+                Function::U128 { .. } => Some(Self::U128(ExpressionU128::FunctionCall {
                     name: name.clone(),
                     arguments: typed_arguments,
                 })),
@@ -9601,6 +9755,7 @@ pub enum ExpressionI32 {
     Constant(i32),
     Identifier(String),
     AsMut(String),
+    Deref(String),
     U32AsI32(Box<ExpressionU32>),
     U64AsI32(Box<ExpressionU64>),
     I64AsI32(Box<ExpressionI64>),
@@ -9721,6 +9876,11 @@ pub enum ExpressionU64 {
         table: Box<ExpressionTableU64>,
         index: Box<ExpressionUsize>,
     },
+    Conditional {
+        condition: Box<ExpressionBool>,
+        then: Box<Self>,
+        r#else: Box<Self>,
+    },
     FunctionCall {
         name: String,
         arguments: Vec<AnyExpression>,
@@ -9783,6 +9943,7 @@ pub enum ExpressionI64 {
 pub enum ExpressionU128 {
     Constant(u128),
     Identifier(String),
+    AsMut(String),
     I32AsU128(Box<ExpressionI32>),
     I64AsU128(Box<ExpressionI64>),
     U128FromU64(Box<ExpressionU64>),
@@ -9791,6 +9952,10 @@ pub enum ExpressionU128 {
         right: Box<Self>,
     },
     BinaryOr {
+        left: Box<Self>,
+        right: Box<Self>,
+    },
+    BinaryXor {
         left: Box<Self>,
         right: Box<Self>,
     },
@@ -9806,6 +9971,10 @@ pub enum ExpressionU128 {
         left: Box<Self>,
         right: Box<Self>,
     },
+    Subtract {
+        left: Box<Self>,
+        right: Box<Self>,
+    },
     Multiply {
         left: Box<Self>,
         right: Box<Self>,
@@ -9813,6 +9982,15 @@ pub enum ExpressionU128 {
     Index {
         table: Box<ExpressionTableU128>,
         index: Box<ExpressionUsize>,
+    },
+    Conditional {
+        condition: Box<ExpressionBool>,
+        then: Box<Self>,
+        r#else: Box<Self>,
+    },
+    FunctionCall {
+        name: String,
+        arguments: Vec<AnyExpression>,
     },
 }
 
@@ -10605,6 +10783,17 @@ impl TypedExpression for ExpressionBool {
                     }),
                 }
             }
+            Self::Less(Less::U128 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionU128::Constant(left), ExpressionU128::Constant(right)) => {
+                        Self::Constant(left < right)
+                    }
+                    (left, right) => Self::Less(Less::U128 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
             Self::LessOrEqual(LessOrEqual::F32 { left, right }) => {
                 match (left.constant_fold(), right.constant_fold()) {
                     (ExpressionF32::Constant(left), ExpressionF32::Constant(right)) => {
@@ -10677,6 +10866,17 @@ impl TypedExpression for ExpressionBool {
                         Self::Constant(left <= right)
                     }
                     (left, right) => Self::LessOrEqual(LessOrEqual::I64 {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }),
+                }
+            }
+            Self::LessOrEqual(LessOrEqual::U128 { left, right }) => {
+                match (left.constant_fold(), right.constant_fold()) {
+                    (ExpressionU128::Constant(left), ExpressionU128::Constant(right)) => {
+                        Self::Constant(left <= right)
+                    }
+                    (left, right) => Self::LessOrEqual(LessOrEqual::U128 {
                         left: Box::new(left),
                         right: Box::new(right),
                     }),
@@ -11211,6 +11411,10 @@ pub enum Less {
         left: Box<ExpressionI64>,
         right: Box<ExpressionI64>,
     },
+    U128 {
+        left: Box<ExpressionU128>,
+        right: Box<ExpressionU128>,
+    },
 }
 
 impl Less {
@@ -11308,6 +11512,10 @@ impl Less {
                 left: Box::new(lhs),
                 right: Box::new(rhs),
             }),
+            (AnyExpression::U128(lhs), AnyExpression::U128(rhs)) => Some(Self::U128 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
+            }),
             _ => None,
         }
     }
@@ -11341,6 +11549,10 @@ pub enum LessOrEqual {
     I64 {
         left: Box<ExpressionI64>,
         right: Box<ExpressionI64>,
+    },
+    U128 {
+        left: Box<ExpressionU128>,
+        right: Box<ExpressionU128>,
     },
 }
 
@@ -11414,6 +11626,10 @@ impl LessOrEqual {
             (AnyExpression::I64(lhs), AnyExpression::I32(rhs)) => Some(Self::I64 {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionI64::I64FromI32(Box::new(rhs))),
+            }),
+            (AnyExpression::U128(lhs), AnyExpression::U128(rhs)) => Some(Self::U128 {
+                left: Box::new(lhs),
+                right: Box::new(rhs),
             }),
             _ => None,
         }
@@ -13106,6 +13322,16 @@ pub trait Mapper: Sized {
                     statements,
                 }
             }
+            Function::U128 {
+                parameters,
+                statements,
+            } => {
+                let (parameters, statements) = self.map_u128_function(name, parameters, statements);
+                Function::U128 {
+                    parameters,
+                    statements,
+                }
+            }
             Function::FloatingException {
                 parameters,
                 statements,
@@ -13198,6 +13424,15 @@ pub trait Mapper: Sized {
         parameters: VecMap<String, Type>,
         statements: Vec<PortedStatement<ExpressionI64>>,
     ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionI64>>) {
+        self.map_typed_function(name, parameters, statements)
+    }
+
+    fn map_u128_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionU128>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionU128>>) {
         self.map_typed_function(name, parameters, statements)
     }
 
@@ -13658,6 +13893,10 @@ pub trait Mapper: Sized {
                 left: Box::new(self.map_expression_i64(*left)),
                 right: Box::new(self.map_expression_i64(*right)),
             }),
+            Less::U128 { left, right } => ExpressionBool::Less(Less::U128 {
+                left: Box::new(self.map_expression_u128(*left)),
+                right: Box::new(self.map_expression_u128(*right)),
+            }),
         }
     }
 
@@ -13690,6 +13929,10 @@ pub trait Mapper: Sized {
             LessOrEqual::I64 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::I64 {
                 left: Box::new(self.map_expression_i64(*left)),
                 right: Box::new(self.map_expression_i64(*right)),
+            }),
+            LessOrEqual::U128 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U128 {
+                left: Box::new(self.map_expression_u128(*left)),
+                right: Box::new(self.map_expression_u128(*right)),
             }),
         }
     }
@@ -14827,6 +15070,7 @@ pub trait Mapper: Sized {
             ExpressionI32::Constant(value) => self.map_expression_i32_constant(value),
             ExpressionI32::Identifier(name) => self.map_expression_i32_identifier(name),
             ExpressionI32::AsMut(name) => self.map_expression_i32_as_mut(name),
+            ExpressionI32::Deref(name) => self.map_expression_i32_deref(name),
             ExpressionI32::I32FromBool(expr) => self.map_expression_i32_from_bool(*expr),
             ExpressionI32::I32FromU16(expr) => self.map_expression_i32_from_u16(*expr),
             ExpressionI32::U32AsI32(expr) => self.map_expression_u32_as_i32(*expr),
@@ -14886,6 +15130,10 @@ pub trait Mapper: Sized {
 
     fn map_expression_i32_as_mut(&mut self, name: String) -> ExpressionI32 {
         ExpressionI32::AsMut(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i32_deref(&mut self, name: String) -> ExpressionI32 {
+        ExpressionI32::Deref(self.map_any_identifier(name))
     }
 
     fn map_expression_i32_from_bool(&mut self, expr: ExpressionBool) -> ExpressionI32 {
@@ -15120,6 +15368,11 @@ pub trait Mapper: Sized {
             }
             ExpressionU64::Divide { left, right } => self.map_expression_u64_divide(*left, *right),
             ExpressionU64::Index { table, index } => self.map_expression_u64_index(*table, *index),
+            ExpressionU64::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_u64_conditional(*condition, *then, *r#else),
             ExpressionU64::FunctionCall { name, arguments } => {
                 self.map_expression_u64_function_call(name, arguments)
             }
@@ -15277,6 +15530,19 @@ pub trait Mapper: Sized {
         ExpressionU64::Index {
             table: Box::new(self.map_expression_table_u64(table)),
             index: Box::new(self.map_expression_usize(index)),
+        }
+    }
+
+    fn map_expression_u64_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionU64,
+        r#else: ExpressionU64,
+    ) -> ExpressionU64 {
+        ExpressionU64::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_u64(then)),
+            r#else: Box::new(self.map_expression_u64(r#else)),
         }
     }
 
@@ -15483,6 +15749,7 @@ pub trait Mapper: Sized {
         match expression {
             ExpressionU128::Constant(value) => self.map_expression_u128_constant(value),
             ExpressionU128::Identifier(name) => self.map_expression_u128_identifier(name),
+            ExpressionU128::AsMut(name) => self.map_expression_u128_as_mut(name),
             ExpressionU128::I32AsU128(expr) => self.map_expression_i32_as_u128(*expr),
             ExpressionU128::I64AsU128(expr) => self.map_expression_i64_as_u128(*expr),
             ExpressionU128::U128FromU64(expr) => self.map_expression_u128_from_u64(*expr),
@@ -15492,6 +15759,9 @@ pub trait Mapper: Sized {
             ExpressionU128::BinaryOr { left, right } => {
                 self.map_expression_u128_binary_or(*left, *right)
             }
+            ExpressionU128::BinaryXor { left, right } => {
+                self.map_expression_u128_binary_xor(*left, *right)
+            }
             ExpressionU128::ShiftLeft { left, right } => {
                 self.map_expression_u128_shift_left(*left, *right)
             }
@@ -15499,11 +15769,22 @@ pub trait Mapper: Sized {
                 self.map_expression_u128_shift_right(*left, *right)
             }
             ExpressionU128::Add { left, right } => self.map_expression_u128_add(*left, *right),
+            ExpressionU128::Subtract { left, right } => {
+                self.map_expression_u128_subtract(*left, *right)
+            }
             ExpressionU128::Multiply { left, right } => {
                 self.map_expression_u128_multiply(*left, *right)
             }
             ExpressionU128::Index { table, index } => {
                 self.map_expression_u128_index(*table, *index)
+            }
+            ExpressionU128::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_u128_conditional(*condition, *then, *r#else),
+            ExpressionU128::FunctionCall { name, arguments } => {
+                self.map_expression_u128_function_call(name, arguments)
             }
         }
     }
@@ -15514,6 +15795,10 @@ pub trait Mapper: Sized {
 
     fn map_expression_u128_identifier(&mut self, name: String) -> ExpressionU128 {
         ExpressionU128::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u128_as_mut(&mut self, name: String) -> ExpressionU128 {
+        ExpressionU128::AsMut(self.map_any_identifier(name))
     }
 
     fn map_expression_u128_from_u64(&mut self, expr: ExpressionU64) -> ExpressionU128 {
@@ -15545,6 +15830,17 @@ pub trait Mapper: Sized {
         right: ExpressionU128,
     ) -> ExpressionU128 {
         ExpressionU128::BinaryOr {
+            left: Box::new(self.map_expression_u128(left)),
+            right: Box::new(self.map_expression_u128(right)),
+        }
+    }
+
+    fn map_expression_u128_binary_xor(
+        &mut self,
+        left: ExpressionU128,
+        right: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::BinaryXor {
             left: Box::new(self.map_expression_u128(left)),
             right: Box::new(self.map_expression_u128(right)),
         }
@@ -15583,6 +15879,17 @@ pub trait Mapper: Sized {
         }
     }
 
+    fn map_expression_u128_subtract(
+        &mut self,
+        left: ExpressionU128,
+        right: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::Subtract {
+            left: Box::new(self.map_expression_u128(left)),
+            right: Box::new(self.map_expression_u128(right)),
+        }
+    }
+
     fn map_expression_u128_multiply(
         &mut self,
         left: ExpressionU128,
@@ -15591,6 +15898,19 @@ pub trait Mapper: Sized {
         ExpressionU128::Multiply {
             left: Box::new(self.map_expression_u128(left)),
             right: Box::new(self.map_expression_u128(right)),
+        }
+    }
+
+    fn map_expression_u128_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionU128,
+        r#else: ExpressionU128,
+    ) -> ExpressionU128 {
+        ExpressionU128::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_u128(then)),
+            r#else: Box::new(self.map_expression_u128(r#else)),
         }
     }
 
@@ -15603,6 +15923,15 @@ pub trait Mapper: Sized {
             table: Box::new(self.map_expression_table_u128(table)),
             index: Box::new(self.map_expression_usize(index)),
         }
+    }
+
+    fn map_expression_u128_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionU128 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        ExpressionU128::FunctionCall { name, arguments }
     }
 
     fn map_expression_usize(&mut self, expression: ExpressionUsize) -> ExpressionUsize {
@@ -16092,6 +16421,7 @@ impl Mapper for ReorderFunctionsBorrows {
                 | Function::I32 { parameters, .. }
                 | Function::U64 { parameters, .. }
                 | Function::I64 { parameters, .. }
+                | Function::U128 { parameters, .. }
                 | Function::FloatingException { parameters, .. } => {
                     let num_in = parameters
                         .values()
