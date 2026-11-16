@@ -266,18 +266,15 @@ fn port_f64(commit: &str) {
             "atan2pi", // see rust port
             "atanh",   // see rust port
             "cbrt",    // see rust port
-            "cos",     // see rust port
             "cospi",   // see rust port
             "lgamma",  // see rust port
             "log",     // see rust port
             "log10",   // see rust port
             "log10p1", // see rust port
-            "log1p",   // see rust port
             "log2",    // see rust port
             "log2p1",  // see rust port
             "pow",     // see rust port
             "rsqrt",   // see rust port
-            "sin",     // see rust port
             "sincos",  // see rust port
             "sinpi",   // see rust port
             "tan",     // see rust port

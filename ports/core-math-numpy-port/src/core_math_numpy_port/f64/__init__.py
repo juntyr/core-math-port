@@ -16,6 +16,7 @@ __all__ = [
     "cr_exp10",
     "cr_exp10m1",
     "cr_expm1",
+    "cr_log1p",
     "cr_sinh",
     "cr_tanh",
     "cr_tanpi",
@@ -34,6 +35,7 @@ from .exp2m1 import cr_exp2m1
 from .exp10 import cr_exp10
 from .exp10m1 import cr_exp10m1
 from .expm1 import cr_expm1
+from .log1p import cr_log1p
 from .sinh import cr_sinh
 from .tanh import cr_tanh
 from .tanpi import cr_tanpi

@@ -6,6 +6,7 @@ mod acos;
 mod asin;
 mod atan;
 mod atanpi;
+mod cos;
 mod cosh;
 mod erf;
 mod erfc;
@@ -16,6 +17,8 @@ mod exp2;
 mod exp2m1;
 mod expm1;
 mod hypot;
+mod log1p;
+mod sin;
 mod sinh;
 mod tanh;
 mod tanpi;
@@ -29,6 +32,8 @@ pub mod f64 {
     use super::atan::cr_atan;
     #[pymodule_export]
     use super::atanpi::cr_atanpi;
+    #[pymodule_export]
+    use super::cos::cr_cos;
     #[pymodule_export]
     use super::cosh::cr_cosh;
     #[pymodule_export]
@@ -49,6 +54,10 @@ pub mod f64 {
     use super::expm1::cr_expm1;
     #[pymodule_export]
     use super::hypot::cr_hypot;
+    #[pymodule_export]
+    use super::log1p::cr_log1p;
+    #[pymodule_export]
+    use super::sin::cr_sin;
     #[pymodule_export]
     use super::sinh::cr_sinh;
     #[pymodule_export]

@@ -382,19 +382,16 @@ fn port_f64(commit: &str) {
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // typedef struct {...} fpcr_bitfield;
-            "cos",     // literal overflow
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
             "lgamma",  // struct {ushort c0; short c1;} B[] = {...};
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
-            "log1p",   // TableF64::Dynamic non-temporary storage
             "log2",    // struct {ushort c0; short c1;} B[] = {...};
             "log2p1",  // include of local file
             "pow",     // include of local file
             "rsqrt",   // typedef struct {...} fpcr_bitfield;
-            "sin",     // literal overflow
-            "sincos",  // literal overflow, optional out
+            "sincos",  // optional out parameter
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
