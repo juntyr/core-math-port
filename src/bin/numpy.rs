@@ -1826,6 +1826,27 @@ impl NumpyPort {
         Ok(())
     }
 
+    fn write_dynamic_array_f64<'a>(
+        array: ArrayView<'a, ExpressionF64, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_expression_f64(scalar.into_scalar(), writer);
+        }
+
+        writer.write_str("numpy.array([")?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_dynamic_array_f64(array, writer)?;
+        }
+        writer.write_str("])")?;
+        Ok(())
+    }
+
     fn write_identifier(name: &str, writer: &mut impl fmt::Write) -> fmt::Result {
         if [
             // Python keywords, from `import keyword; print(keyword.kwlist)`
@@ -4033,6 +4054,9 @@ impl NumpyPort {
     ) -> fmt::Result {
         match expr {
             ExpressionTableF64::Constant(value) => Self::write_array_f64(value.view(), writer),
+            ExpressionTableF64::Dynamic(value) => {
+                Self::write_dynamic_array_f64(value.view(), writer)
+            }
             ExpressionTableF64::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF64::Index { table, index } => {
                 writer.write_char('(')?;

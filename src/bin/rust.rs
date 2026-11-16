@@ -382,19 +382,19 @@ fn port_f64(commit: &str) {
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // typedef struct {...} fpcr_bitfield;
-            "cos",     // return +=, literal overflow
+            "cos",     // literal overflow
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
             "lgamma",  // struct {ushort c0; short c1;} B[] = {...};
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
-            "log1p",   // non-const double array double L[3]; L[0] = ...; ...
+            "log1p",   // TableF64::Dynamic non-temporary storage
             "log2",    // struct {ushort c0; short c1;} B[] = {...};
             "log2p1",  // include of local file
             "pow",     // include of local file
             "rsqrt",   // typedef struct {...} fpcr_bitfield;
-            "sin",     // return +=, literal overflow
-            "sincos",  // return +=, literal overflow, optional out
+            "sin",     // literal overflow
+            "sincos",  // literal overflow, optional out
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
@@ -1306,6 +1306,27 @@ impl RustPort {
         Ok(())
     }
 
+    fn write_dynamic_array_f64<'a>(
+        array: ArrayView<'a, ExpressionF64, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_expression_f64(scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_dynamic_array_f64(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
     fn write_identifier(name: &str, writer: &mut impl fmt::Write) -> fmt::Result {
         if [
             // Rust strict keywords, see
@@ -1697,6 +1718,12 @@ impl RustPort {
     ) -> fmt::Result {
         match assignment {
             VariableAssignment::Normal { name, expr } => {
+                if matches!(
+                    &**expr,
+                    AnyExpression::TableF64(ExpressionTableF64::Dynamic(_))
+                ) {
+                    writer.write_str("let my_rust_port_array_scratch;\n")?; // FIXME
+                }
                 Self::write_identifier(name, writer)?;
                 writer.write_str(" = ")?;
                 Self::write_any_expression(expr, writer)?;
@@ -3600,6 +3627,11 @@ impl RustPort {
             ExpressionTableF64::Constant(value) => {
                 writer.write_char('&')?;
                 Self::write_array_f64(value.view(), writer)
+            }
+            ExpressionTableF64::Dynamic(value) => {
+                writer.write_str("{ my_rust_port_array_scratch = ")?; // FIXME
+                Self::write_dynamic_array_f64(value.view(), writer)?;
+                writer.write_str("; &my_rust_port_array_scratch }")
             }
             ExpressionTableF64::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF64::Index { table, index } => {
