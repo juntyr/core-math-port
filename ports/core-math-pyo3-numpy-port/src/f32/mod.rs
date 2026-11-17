@@ -24,6 +24,7 @@ mod exp10;
 mod exp10m1;
 mod exp2;
 mod exp2m1;
+mod expm1;
 mod hypot;
 mod log;
 mod log10;
@@ -80,6 +81,8 @@ pub mod f32 {
     use super::exp10::cr_exp10f;
     #[pymodule_export]
     use super::exp10m1::cr_exp10m1f;
+    #[pymodule_export]
+    use super::expm1::cr_expm1f;
     #[pymodule_export]
     use super::hypot::cr_hypotf;
     #[pymodule_export]

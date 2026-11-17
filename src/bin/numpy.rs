@@ -12,20 +12,26 @@ use core_math_port::*;
 use ndarray::{ArrayView, Axis, IxDyn};
 
 fn main() {
-    let commit = compute_core_math_commit();
+    let root = std::env::current_dir().unwrap();
 
-    port_f16(&commit);
-    port_f32(&commit);
-    port_f64(&commit);
+    let core_math_path = root.join("core-math");
+    let port_path = root.join("ports").join("core-math-numpy-port");
+
+    port_f16(&core_math_path, &port_path);
+    port_f32(&core_math_path, &port_path);
+    port_f64(&core_math_path, &port_path);
 
     run_ruff_fix_format();
 }
 
-fn compute_core_math_commit() -> String {
+fn compute_core_math_commit(path: &Path) -> String {
     let mut git = Command::new("git");
     git.current_dir("core-math");
-    git.arg("rev-parse");
+    git.arg("rev-list");
     git.arg("HEAD");
+    git.arg("-1");
+    git.arg("--");
+    git.arg(path);
     let commit = String::from_utf8(git.output().unwrap().stdout).unwrap();
     String::from(commit.trim())
 }
@@ -47,9 +53,9 @@ fn run_ruff_fix_format() {
     uv.status().unwrap();
 }
 
-fn port_f16(commit: &str) {
+fn port_f16(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary16").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary16")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -90,6 +96,7 @@ fn port_f16(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
@@ -107,12 +114,15 @@ fn port_f16(commit: &str) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f16");
-        NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        NumPyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         writeln!(module_body, "from .{name} import {cr_func}").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f16")
+            port_path
+                .join("src")
+                .join("core_math_numpy_port")
+                .join("f16")
                 .join(format!("{name}.py")),
             ported,
         )
@@ -178,7 +188,10 @@ fn port_f16(commit: &str) {
 
         if !["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             fs::write(
-                Path::new("ports/core-math-numpy-port/tests/f16").join(format!("test_{name}.py")),
+                port_path
+                    .join("tests")
+                    .join("f16")
+                    .join(format!("test_{name}.py")),
                 tests,
             )
             .unwrap();
@@ -192,15 +205,19 @@ fn port_f16(commit: &str) {
     module.push_str(module_body.as_str());
 
     fs::write(
-        Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f16/__init__.py"),
+        port_path
+            .join("src")
+            .join("core_math_numpy_port")
+            .join("f16")
+            .join("__init__.py"),
         module,
     )
     .unwrap();
 }
 
-fn port_f32(commit: &str) {
+fn port_f32(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary32").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary32")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -232,7 +249,6 @@ fn port_f32(commit: &str) {
         if [
             "compound", // round ties away from zero in numpy
             "cos",      // see rust port
-            "expm1",    // see rust port
             "lgamma",   // see rust port
             "log10p1",  // see rust port
             "log2p1",   // see rust port
@@ -252,6 +268,7 @@ fn port_f32(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
@@ -269,12 +286,15 @@ fn port_f32(commit: &str) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f");
-        NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        NumPyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         writeln!(module_body, "from .{name} import {cr_func}").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f32")
+            port_path
+                .join("src")
+                .join("core_math_numpy_port")
+                .join("f32")
                 .join(format!("{name}.py")),
             ported,
         )
@@ -288,15 +308,19 @@ fn port_f32(commit: &str) {
     module.push_str(module_body.as_str());
 
     fs::write(
-        Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f32/__init__.py"),
+        port_path
+            .join("src")
+            .join("core_math_numpy_port")
+            .join("f32")
+            .join("__init__.py"),
         module,
     )
     .unwrap();
 }
 
-fn port_f64(commit: &str) {
+fn port_f64(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary64").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary64")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -334,19 +358,18 @@ fn port_f64(commit: &str) {
             "atan2pi", // see rust port
             "atanh",   // see rust port
             "cbrt",    // see rust port
-            "cos",     // see rust port
+            "cos",     // uint128 in numpy
             "cospi",   // see rust port
             "hypot",   // uint128 in numpy
             "lgamma",  // see rust port
             "log",     // see rust port
             "log10",   // see rust port
             "log10p1", // see rust port
-            "log1p",   // see rust port
             "log2",    // see rust port
             "log2p1",  // see rust port
             "pow",     // see rust port
             "rsqrt",   // see rust port
-            "sin",     // see rust port
+            "sin",     // uint128 in numpy
             "sincos",  // see rust port
             "sinpi",   // see rust port
             "tan",     // see rust port
@@ -361,6 +384,7 @@ fn port_f64(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
@@ -378,12 +402,15 @@ fn port_f64(commit: &str) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}");
-        NumpyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        NumPyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         writeln!(module_body, "from .{name} import {cr_func}").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f64")
+            port_path
+                .join("src")
+                .join("core_math_numpy_port")
+                .join("f64")
                 .join(format!("{name}.py")),
             ported,
         )
@@ -397,80 +424,84 @@ fn port_f64(commit: &str) {
     module.push_str(module_body.as_str());
 
     fs::write(
-        Path::new("ports/core-math-numpy-port/src/core_math_numpy_port/f64/__init__.py"),
+        port_path
+            .join("src")
+            .join("core_math_numpy_port")
+            .join("f64")
+            .join("__init__.py"),
         module,
     )
     .unwrap();
 }
 
-trait NumpyPortWritable: 'static {
+trait NumPyPortWritable: 'static {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result;
 }
 
-impl NumpyPortWritable for ExpressionUnit {
+impl NumPyPortWritable for ExpressionUnit {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_unit(self, writer)
+        NumPyPort::write_expression_unit(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionF16 {
+impl NumPyPortWritable for ExpressionF16 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_f16(self, writer)
+        NumPyPort::write_expression_f16(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionF32 {
+impl NumPyPortWritable for ExpressionF32 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_f32(self, writer)
+        NumPyPort::write_expression_f32(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionF64 {
+impl NumPyPortWritable for ExpressionF64 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_f64(self, writer)
+        NumPyPort::write_expression_f64(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionU16 {
+impl NumPyPortWritable for ExpressionU16 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_u16(self, writer)
+        NumPyPort::write_expression_u16(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionU32 {
+impl NumPyPortWritable for ExpressionU32 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_u32(self, writer)
+        NumPyPort::write_expression_u32(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionI32 {
+impl NumPyPortWritable for ExpressionI32 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_i32(self, writer)
+        NumPyPort::write_expression_i32(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionU64 {
+impl NumPyPortWritable for ExpressionU64 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_u64(self, writer)
+        NumPyPort::write_expression_u64(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionI64 {
+impl NumPyPortWritable for ExpressionI64 {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_i64(self, writer)
+        NumPyPort::write_expression_i64(self, writer)
     }
 }
 
-impl NumpyPortWritable for ExpressionFloatingException {
+impl NumPyPortWritable for ExpressionFloatingException {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
-        NumpyPort::write_expression_floating_exception(self, writer)
+        NumPyPort::write_expression_floating_exception(self, writer)
     }
 }
 
-struct NumpyPort;
+struct NumPyPort;
 
-impl NumpyPort {
-    fn write_any<T: NumpyPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
+impl NumPyPort {
+    fn write_any<T: NumPyPortWritable>(x: &T, writer: &mut impl fmt::Write) -> fmt::Result {
         x.write(writer)
     }
 
@@ -1826,6 +1857,27 @@ impl NumpyPort {
         Ok(())
     }
 
+    fn write_dynamic_array_f64<'a>(
+        array: ArrayView<'a, ExpressionF64, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_expression_f64(scalar.into_scalar(), writer);
+        }
+
+        writer.write_str("numpy.array([")?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_dynamic_array_f64(array, writer)?;
+        }
+        writer.write_str("])")?;
+        Ok(())
+    }
+
     fn write_identifier(name: &str, writer: &mut impl fmt::Write) -> fmt::Result {
         if [
             // Python keywords, from `import keyword; print(keyword.kwlist)`
@@ -1844,7 +1896,7 @@ impl NumpyPort {
         writer.write_str(name)
     }
 
-    fn write_statement<T: TypedExpression + NumpyPortWritable>(
+    fn write_statement<T: TypedExpression + NumPyPortWritable>(
         statement: &PortedStatement<T>,
         writer: &mut impl fmt::Write,
         indent: usize,
@@ -4033,6 +4085,9 @@ impl NumpyPort {
     ) -> fmt::Result {
         match expr {
             ExpressionTableF64::Constant(value) => Self::write_array_f64(value.view(), writer),
+            ExpressionTableF64::Dynamic(value) => {
+                Self::write_dynamic_array_f64(value.view(), writer)
+            }
             ExpressionTableF64::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF64::Index { table, index } => {
                 writer.write_char('(')?;

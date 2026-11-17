@@ -11,20 +11,26 @@ use core_math_port::*;
 use ndarray::{ArrayView, Axis, IxDyn};
 
 fn main() {
-    let commit = compute_core_math_commit();
+    let root = std::env::current_dir().unwrap();
 
-    port_f16(&commit);
-    port_f32(&commit);
-    port_f64(&commit);
+    let core_math_path = root.join("core-math");
+    let port_path = root.join("ports").join("core-math-rust-port");
+
+    port_f16(&core_math_path, &port_path);
+    port_f32(&core_math_path, &port_path);
+    port_f64(&core_math_path, &port_path);
 
     run_cargo_fix_format();
 }
 
-fn compute_core_math_commit() -> String {
+fn compute_core_math_commit(path: &Path) -> String {
     let mut git = Command::new("git");
     git.current_dir("core-math");
-    git.arg("rev-parse");
+    git.arg("rev-list");
     git.arg("HEAD");
+    git.arg("-1");
+    git.arg("--");
+    git.arg(path);
     let commit = String::from_utf8(git.output().unwrap().stdout).unwrap();
     String::from(commit.trim())
 }
@@ -56,9 +62,9 @@ fn run_cargo_fix_format() {
     cargo.status().unwrap();
 }
 
-fn port_f16(commit: &str) {
+fn port_f16(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary16").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary16")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -92,6 +98,7 @@ fn port_f16(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
@@ -220,22 +227,18 @@ mod tests {{
         writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-rust-port/src/f16").join(format!("{name}.rs")),
+            port_path.join("src").join("f16").join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
     }
 
-    fs::write(
-        Path::new("ports/core-math-rust-port/src/f16/mod.rs"),
-        module,
-    )
-    .unwrap();
+    fs::write(port_path.join("src").join("f16").join("mod.rs"), module).unwrap();
 }
 
-fn port_f32(commit: &str) {
+fn port_f32(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary32").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary32")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -263,7 +266,6 @@ fn port_f32(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "cos",     // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "expm1",   // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma",  // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log2p1",  // struct {b32u32_u x; float f, df;} tb[] = {...};
@@ -286,6 +288,7 @@ fn port_f32(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
@@ -332,22 +335,18 @@ mod tests {{
         writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-rust-port/src/f32").join(format!("{name}.rs")),
+            port_path.join("src").join("f32").join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
     }
 
-    fs::write(
-        Path::new("ports/core-math-rust-port/src/f32/mod.rs"),
-        module,
-    )
-    .unwrap();
+    fs::write(port_path.join("src").join("f32").join("mod.rs"), module).unwrap();
 }
 
-fn port_f64(commit: &str) {
+fn port_f64(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary64").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary64")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -382,19 +381,16 @@ fn port_f64(commit: &str) {
             "atan2pi", // include of local file
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // typedef struct {...} fpcr_bitfield;
-            "cos",     // return +=, literal overflow
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
             "lgamma",  // struct {ushort c0; short c1;} B[] = {...};
             "log",     // include of local file
             "log10",   // include of local file
             "log10p1", // include of local file
-            "log1p",   // non-const double array double L[3]; L[0] = ...; ...
             "log2",    // struct {ushort c0; short c1;} B[] = {...};
             "log2p1",  // include of local file
             "pow",     // include of local file
             "rsqrt",   // typedef struct {...} fpcr_bitfield;
-            "sin",     // return +=, literal overflow
-            "sincos",  // return +=, literal overflow, optional out
+            "sincos",  // optional out parameter
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
             "tan",     // typedef union {...} dint64_t;
             "tgamma",  // struct {ushort c0; short c1;} B[] = {...};
@@ -408,6 +404,7 @@ fn port_f64(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
@@ -431,17 +428,13 @@ fn port_f64(commit: &str) {
         writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-rust-port/src/f64").join(format!("{name}.rs")),
+            port_path.join("src").join("f64").join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
     }
 
-    fs::write(
-        Path::new("ports/core-math-rust-port/src/f64/mod.rs"),
-        module,
-    )
-    .unwrap();
+    fs::write(port_path.join("src").join("f64").join("mod.rs"), module).unwrap();
 }
 
 trait RustPortWritable {
@@ -1306,6 +1299,27 @@ impl RustPort {
         Ok(())
     }
 
+    fn write_dynamic_array_f64<'a>(
+        array: ArrayView<'a, ExpressionF64, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_expression_f64(scalar.into_scalar(), writer);
+        }
+
+        writer.write_char('[')?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_dynamic_array_f64(array, writer)?;
+        }
+        writer.write_char(']')?;
+        Ok(())
+    }
+
     fn write_identifier(name: &str, writer: &mut impl fmt::Write) -> fmt::Result {
         if [
             // Rust strict keywords, see
@@ -1697,6 +1711,12 @@ impl RustPort {
     ) -> fmt::Result {
         match assignment {
             VariableAssignment::Normal { name, expr } => {
+                if matches!(
+                    &**expr,
+                    AnyExpression::TableF64(ExpressionTableF64::Dynamic(_))
+                ) {
+                    writer.write_str("let my_rust_port_array_scratch;\n")?; // FIXME
+                }
                 Self::write_identifier(name, writer)?;
                 writer.write_str(" = ")?;
                 Self::write_any_expression(expr, writer)?;
@@ -3600,6 +3620,11 @@ impl RustPort {
             ExpressionTableF64::Constant(value) => {
                 writer.write_char('&')?;
                 Self::write_array_f64(value.view(), writer)
+            }
+            ExpressionTableF64::Dynamic(value) => {
+                writer.write_str("{ my_rust_port_array_scratch = ")?; // FIXME
+                Self::write_dynamic_array_f64(value.view(), writer)?;
+                writer.write_str("; &my_rust_port_array_scratch }")
             }
             ExpressionTableF64::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF64::Index { table, index } => {

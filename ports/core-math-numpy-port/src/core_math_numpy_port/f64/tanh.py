@@ -1,5 +1,5 @@
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/a44b8b08c3e3feae8b51a9684b50464f9f24fb15/src/binary64/tanh/tanh.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/dbd377a9e30beba33237c40a5c4e09c1ba18a8fe/src/binary64/tanh/tanh.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT

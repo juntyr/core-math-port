@@ -1967,6 +1967,82 @@ impl ConstantExpression {
         Some(())
     }
 
+    fn parse_dynamic_scalar_f64_initializer(
+        initializer: &Node<Initializer>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<ExpressionF64> {
+        let Node {
+            node: Initializer::Expression(expr),
+            ..
+        } = initializer
+        else {
+            return None;
+        };
+
+        ExpressionF64::parse(expr, variables, functions)
+    }
+
+    fn parse_dynamic_table_f64_initializer<'a>(
+        mut array: ArrayViewMut<'a, ExpressionF64, IxDyn>,
+        initializers: &[Node<InitializerListItem>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<()> {
+        let len = array.shape().first().copied()?;
+
+        if initializers.len() > len {
+            return None;
+        }
+
+        for (
+            array,
+            Node {
+                node:
+                    InitializerListItem {
+                        designation,
+                        initializer,
+                    },
+                ..
+            },
+        ) in array.axis_iter_mut(Axis(0)).zip(initializers)
+        {
+            if !designation.is_empty() {
+                return None;
+            }
+
+            match &**initializer {
+                Node {
+                    node: Initializer::Expression(_),
+                    ..
+                } => {
+                    let Ok(scalar) = array.into_shape_with_order(()) else {
+                        return None;
+                    };
+
+                    *scalar.into_scalar() = Self::parse_dynamic_scalar_f64_initializer(
+                        initializer,
+                        variables,
+                        functions,
+                    )?;
+                }
+                Node {
+                    node: Initializer::List(initializers),
+                    ..
+                } => {
+                    Self::parse_dynamic_table_f64_initializer(
+                        array,
+                        initializers,
+                        variables,
+                        functions,
+                    )?;
+                }
+            }
+        }
+
+        Some(())
+    }
+
     fn parse_scalar_binary64_initializer(
         initializers: &[Node<InitializerListItem>],
     ) -> Option<f64> {
@@ -4767,6 +4843,22 @@ impl TypedExpression for ExpressionTableF64 {
     fn constant_fold(self) -> Self {
         match self {
             Self::Constant(_) | Self::Identifier { .. } => self,
+            Self::Dynamic(mut array) => {
+                let mut all_const = true;
+                array.mapv_inplace(|expr| {
+                    let expr = expr.constant_fold();
+                    all_const &= matches!(expr, ExpressionF64::Constant(_));
+                    expr
+                });
+                if all_const {
+                    Self::Constant(array.mapv_into_any(|expr| match expr {
+                        ExpressionF64::Constant(x) => x,
+                        _ => unreachable!(),
+                    }))
+                } else {
+                    Self::Dynamic(array)
+                }
+            }
             Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
                 (Self::Constant(array), ExpressionUsize::Constant(index)) => {
                     Self::Constant(array.index_axis_move(Axis(0), index))
@@ -5040,6 +5132,52 @@ impl<T: TypedExpression> PortedStatement<T> {
             }
             Statement::If(x) => Self::parse_if(x, variables, statements, functions),
             Statement::Return(x) => {
+                if let Some(x) = x
+                    && let Node {
+                        node: Expression::BinaryOperator(binop),
+                        ..
+                    } = &**x
+                    && let Node {
+                        node:
+                            BinaryOperatorExpression {
+                                operator:
+                                    Node {
+                                        node:
+                                            BinaryOperator::Assign
+                                            | BinaryOperator::AssignBitwiseAnd
+                                            | BinaryOperator::AssignBitwiseOr
+                                            | BinaryOperator::AssignBitwiseXor
+                                            | BinaryOperator::AssignDivide
+                                            | BinaryOperator::AssignMinus
+                                            | BinaryOperator::AssignModulo
+                                            | BinaryOperator::AssignMultiply
+                                            | BinaryOperator::AssignPlus
+                                            | BinaryOperator::AssignShiftLeft
+                                            | BinaryOperator::AssignShiftRight,
+                                        ..
+                                    },
+                                lhs,
+                                ..
+                            },
+                        ..
+                    } = &**binop
+                    && let Node {
+                        node: Expression::Identifier(_),
+                        ..
+                    } = &**lhs
+                {
+                    Self::parse_expression_statement(x, variables, statements, functions)?;
+                    return Self::parse_statement(
+                        &Node {
+                            node: Statement::Return(Some(lhs.clone())),
+                            span: node.span,
+                        },
+                        variables,
+                        statements,
+                        functions,
+                    );
+                }
+
                 statements.push(Self::Return(Box::new(
                     T::parse_optional(x.as_deref(), variables, functions)?.constant_fold(),
                 )));
@@ -6966,6 +7104,7 @@ impl VariableAssignment {
     }
 }
 
+#[derive(Clone)]
 pub enum AnyExpression {
     Bool(ExpressionBool),
     F16(ExpressionF16),
@@ -9646,6 +9785,7 @@ impl AnyExpression {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionUnit {
     Unit,
     FunctionCall {
@@ -9654,6 +9794,7 @@ pub enum ExpressionUnit {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionU16 {
     Constant(u16),
     Identifier(String),
@@ -9694,6 +9835,7 @@ pub enum ExpressionU16 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionU32 {
     Constant(u32),
     Identifier(String),
@@ -9767,6 +9909,7 @@ pub enum ExpressionU32 {
     CountOnesU32(Box<Self>),
 }
 
+#[derive(Clone)]
 pub enum ExpressionI32 {
     Constant(i32),
     Identifier(String),
@@ -9840,6 +9983,7 @@ pub enum ExpressionI32 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionU64 {
     Constant(u64),
     Identifier(String),
@@ -9903,6 +10047,7 @@ pub enum ExpressionU64 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionI64 {
     Constant(i64),
     Identifier(String),
@@ -9956,6 +10101,7 @@ pub enum ExpressionI64 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionU128 {
     Constant(u128),
     Identifier(String),
@@ -10010,6 +10156,7 @@ pub enum ExpressionU128 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionUsize {
     Constant(usize),
     UsizeFromU16(Box<ExpressionU16>),
@@ -10059,6 +10206,7 @@ impl ExpressionUsize {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionF32 {
     Constant(f32),
     Identifier(String),
@@ -10123,6 +10271,7 @@ pub enum ExpressionF32 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionF64 {
     Constant(f64),
     Identifier(String),
@@ -10188,6 +10337,7 @@ pub enum ExpressionF64 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionF16 {
     Constant(f16),
     Identifier(String),
@@ -10227,6 +10377,7 @@ pub enum ExpressionF16 {
     },
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableU16 {
     Constant(ndarray::Array<u16, IxDyn>),
     Identifier {
@@ -10252,6 +10403,7 @@ impl ExpressionTableU16 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableU32 {
     Constant(ndarray::Array<u32, IxDyn>),
     Identifier {
@@ -10277,6 +10429,7 @@ impl ExpressionTableU32 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableI32 {
     Constant(ndarray::Array<i32, IxDyn>),
     Identifier {
@@ -10302,6 +10455,7 @@ impl ExpressionTableI32 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableU64 {
     Constant(ndarray::Array<u64, IxDyn>),
     Identifier {
@@ -10329,6 +10483,7 @@ impl ExpressionTableU64 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableU128 {
     Constant(ndarray::Array<u128, IxDyn>),
     Identifier {
@@ -10354,6 +10509,7 @@ impl ExpressionTableU128 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableF16 {
     Constant(ndarray::Array<f16, IxDyn>),
     Identifier {
@@ -10385,6 +10541,7 @@ impl ExpressionTableF16 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableF32 {
     Constant(ndarray::Array<f32, IxDyn>),
     Identifier {
@@ -10416,8 +10573,10 @@ impl ExpressionTableF32 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionTableF64 {
     Constant(ndarray::Array<f64, IxDyn>),
+    Dynamic(ndarray::Array<ExpressionF64, IxDyn>),
     Identifier {
         name: String,
         shape: TableShapeVec,
@@ -10482,6 +10641,7 @@ impl ExpressionTableF64 {
     fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
+            Self::Dynamic(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
             Self::Index { table, .. } => match table.shape() {
                 TableShapeRef::Array(shape) => TableShapeRef::Array(&shape[1..]),
@@ -10495,6 +10655,7 @@ impl ExpressionTableF64 {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionBool {
     Constant(bool),
     Not(Box<Self>),
@@ -11101,6 +11262,7 @@ impl TypedExpression for ExpressionBool {
     }
 }
 
+#[derive(Clone)]
 pub enum ExpressionFloatingException {
     Identifier(String),
     FunctionCall {
@@ -11156,6 +11318,7 @@ impl TypedExpression for ExpressionFloatingException {
     }
 }
 
+#[derive(Clone)]
 pub enum Greater {
     F16 {
         left: Box<ExpressionF16>,
@@ -11275,6 +11438,7 @@ impl Greater {
     }
 }
 
+#[derive(Clone)]
 pub enum GreaterOrEqual {
     F32 {
         left: Box<ExpressionF32>,
@@ -11394,6 +11558,7 @@ impl GreaterOrEqual {
     }
 }
 
+#[derive(Clone)]
 pub enum Less {
     F16 {
         left: Box<ExpressionF16>,
@@ -11537,6 +11702,7 @@ impl Less {
     }
 }
 
+#[derive(Clone)]
 pub enum LessOrEqual {
     F32 {
         left: Box<ExpressionF32>,
@@ -11652,6 +11818,7 @@ impl LessOrEqual {
     }
 }
 
+#[derive(Clone)]
 pub enum Equals {
     F32 {
         left: Box<ExpressionF32>,
@@ -11783,6 +11950,7 @@ impl Equals {
     }
 }
 
+#[derive(Clone)]
 pub enum NotEqual {
     F16 {
         left: Box<ExpressionF16>,
@@ -12704,6 +12872,61 @@ impl VariableDeclaration {
                     },
                 }
 
+                return Some(());
+            }
+
+            if !derived.is_empty()
+                && let Some(shape) = ConstantExpression::parse_table_shape(derived.as_slice())
+            {
+                let Some(Node {
+                    node: Initializer::List(initializers),
+                    ..
+                }) = initializer
+                else {
+                    return None;
+                };
+
+                let shape = match shape {
+                    TableShapeVec::Slice(mut shape) => {
+                        shape.insert(0, initializers.len());
+                        shape
+                    }
+                    TableShapeVec::Array(shape) => shape,
+                };
+
+                let Type::F64 = ty else {
+                    return None;
+                };
+
+                let mut array =
+                    ndarray::Array::from_shape_fn(shape.clone(), |_| ExpressionF64::Constant(0.0));
+                ConstantExpression::parse_dynamic_table_f64_initializer(
+                    array.view_mut(),
+                    initializers.as_slice(),
+                    variables,
+                    functions,
+                )?;
+
+                variables.insert(
+                    varname.clone(),
+                    Type::ArrayF64 {
+                        shape: TableShapeVec::Array(shape.clone()),
+                    },
+                );
+                statements.push(PortedStatement::VariableDeclaration(
+                    VariableDeclaration::TableF64 {
+                        name: varname.clone(),
+                        shape: TableShapeVec::Array(shape),
+                    },
+                ));
+                statements.push(PortedStatement::VariableAssignment(
+                    VariableAssignment::Normal {
+                        name: varname,
+                        expr: Box::new(AnyExpression::TableF64(
+                            ExpressionTableF64::Dynamic(array).constant_fold(),
+                        )),
+                    },
+                ));
                 return Some(());
             }
 
@@ -16324,6 +16547,7 @@ pub trait Mapper: Sized {
     fn map_expression_table_f64(&mut self, expression: ExpressionTableF64) -> ExpressionTableF64 {
         match expression {
             ExpressionTableF64::Constant(value) => self.map_expression_table_f64_constant(value),
+            ExpressionTableF64::Dynamic(value) => self.map_expression_table_f64_dynamic(value),
             ExpressionTableF64::Identifier { name, shape } => {
                 self.map_expression_table_f64_identifier(name, shape)
             }
@@ -16341,6 +16565,14 @@ pub trait Mapper: Sized {
         value: ndarray::Array<f64, IxDyn>,
     ) -> ExpressionTableF64 {
         ExpressionTableF64::Constant(value)
+    }
+
+    fn map_expression_table_f64_dynamic(
+        &mut self,
+        mut value: ndarray::Array<ExpressionF64, IxDyn>,
+    ) -> ExpressionTableF64 {
+        value.mapv_inplace(ExpressionF64::constant_fold);
+        ExpressionTableF64::Dynamic(value)
     }
 
     fn map_expression_table_f64_identifier(
