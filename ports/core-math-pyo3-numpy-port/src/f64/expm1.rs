@@ -1,5 +1,5 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/1851882b0f85ed581af9185cfa020992cec9e7a1/src/binary64/expm1/expm1.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/expm1/expm1.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

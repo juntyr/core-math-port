@@ -1,5 +1,5 @@
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/1851882b0f85ed581af9185cfa020992cec9e7a1/src/binary16/exp/expf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/exp/expf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT

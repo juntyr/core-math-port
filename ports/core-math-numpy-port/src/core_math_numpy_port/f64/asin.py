@@ -1,5 +1,5 @@
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/1851882b0f85ed581af9185cfa020992cec9e7a1/src/binary64/asin/asin.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/7f0987882e2412620af1da1f9dc9b909fdc88aed/src/binary64/asin/asin.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT

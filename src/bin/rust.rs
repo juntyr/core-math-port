@@ -11,20 +11,26 @@ use core_math_port::*;
 use ndarray::{ArrayView, Axis, IxDyn};
 
 fn main() {
-    let commit = compute_core_math_commit();
+    let root = std::env::current_dir().unwrap();
 
-    port_f16(&commit);
-    port_f32(&commit);
-    port_f64(&commit);
+    let core_math_path = root.join("core-math");
+    let port_path = root.join("ports").join("core-math-rust-port");
+
+    port_f16(&core_math_path, &port_path);
+    port_f32(&core_math_path, &port_path);
+    port_f64(&core_math_path, &port_path);
 
     run_cargo_fix_format();
 }
 
-fn compute_core_math_commit() -> String {
+fn compute_core_math_commit(path: &Path) -> String {
     let mut git = Command::new("git");
     git.current_dir("core-math");
-    git.arg("rev-parse");
+    git.arg("rev-list");
     git.arg("HEAD");
+    git.arg("-1");
+    git.arg("--");
+    git.arg(path);
     let commit = String::from_utf8(git.output().unwrap().stdout).unwrap();
     String::from(commit.trim())
 }
@@ -56,9 +62,9 @@ fn run_cargo_fix_format() {
     cargo.status().unwrap();
 }
 
-fn port_f16(commit: &str) {
+fn port_f16(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary16").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary16")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -92,6 +98,7 @@ fn port_f16(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
@@ -220,22 +227,18 @@ mod tests {{
         writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-rust-port/src/f16").join(format!("{name}.rs")),
+            port_path.join("src").join("f16").join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
     }
 
-    fs::write(
-        Path::new("ports/core-math-rust-port/src/f16/mod.rs"),
-        module,
-    )
-    .unwrap();
+    fs::write(port_path.join("src").join("f16").join("mod.rs"), module).unwrap();
 }
 
-fn port_f32(commit: &str) {
+fn port_f32(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary32").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary32")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -285,6 +288,7 @@ fn port_f32(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
@@ -331,22 +335,18 @@ mod tests {{
         writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-rust-port/src/f32").join(format!("{name}.rs")),
+            port_path.join("src").join("f32").join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
     }
 
-    fs::write(
-        Path::new("ports/core-math-rust-port/src/f32/mod.rs"),
-        module,
-    )
-    .unwrap();
+    fs::write(port_path.join("src").join("f32").join("mod.rs"), module).unwrap();
 }
 
-fn port_f64(commit: &str) {
+fn port_f64(core_math_path: &Path, port_path: &Path) {
     let mut paths = Vec::new();
-    for entry in std::fs::read_dir("core-math/src/binary64").unwrap() {
+    for entry in std::fs::read_dir(core_math_path.join("src").join("binary64")).unwrap() {
         let entry = entry.unwrap();
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
@@ -404,6 +404,7 @@ fn port_f64(commit: &str) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let commit = compute_core_math_commit(&path);
         let port = Port::parse(source.as_str());
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
@@ -427,17 +428,13 @@ fn port_f64(commit: &str) {
         writeln!(module, "pub use {name}::{cr_func};").unwrap();
 
         fs::write(
-            Path::new("ports/core-math-rust-port/src/f64").join(format!("{name}.rs")),
+            port_path.join("src").join("f64").join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
     }
 
-    fs::write(
-        Path::new("ports/core-math-rust-port/src/f64/mod.rs"),
-        module,
-    )
-    .unwrap();
+    fs::write(port_path.join("src").join("f64").join("mod.rs"), module).unwrap();
 }
 
 trait RustPortWritable {

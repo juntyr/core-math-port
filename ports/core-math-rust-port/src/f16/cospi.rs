@@ -1,5 +1,5 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/1851882b0f85ed581af9185cfa020992cec9e7a1/src/binary16/cospi/cospif16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/474f0f8b62af400897d5fbb43a1d6aa50f0fd393/src/binary16/cospi/cospif16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

@@ -1,5 +1,5 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/1851882b0f85ed581af9185cfa020992cec9e7a1/src/binary64/atan/atan.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/cd0b9d9091604338e9ea4f1fcb7bcd92233d6b08/src/binary64/atan/atan.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
