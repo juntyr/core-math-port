@@ -232,7 +232,6 @@ fn port_f32(commit: &str) {
         if [
             "compound", // round ties away from zero in numpy
             "cos",      // see rust port
-            "expm1",    // see rust port
             "lgamma",   // see rust port
             "log10p1",  // see rust port
             "log2p1",   // see rust port

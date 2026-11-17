@@ -76,7 +76,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f32    | exp10m1  | ✅   | ✅    |
 | f32    | exp2     | ✅   | ✅    |
 | f32    | exp2m1   | ✅   | ✅    |
-| f32    | expm1    | ❌   | ❌    |
+| f32    | expm1    | ✅   | ✅    |
 | f32    | hypot    | ✅   | ✅    |
 | f32    | lgamma   | ❌   | ❌    |
 | f32    | log      | ✅   | ✅    |

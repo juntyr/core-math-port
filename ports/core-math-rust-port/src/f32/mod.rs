@@ -46,6 +46,8 @@ mod exp2;
 pub use exp2::cr_exp2f;
 mod exp2m1;
 pub use exp2m1::cr_exp2m1f;
+mod expm1;
+pub use expm1::cr_expm1f;
 mod hypot;
 pub use hypot::cr_hypotf;
 mod log;

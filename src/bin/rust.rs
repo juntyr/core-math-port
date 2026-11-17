@@ -263,7 +263,6 @@ fn port_f32(commit: &str) {
     'skip: for (path, name) in paths {
         if [
             "cos",     // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
-            "expm1",   // double td[] = {...}; const uint64_t *tdl = (uint64_t *)((void*)td);
             "lgamma",  // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log2p1",  // struct {b32u32_u x; float f, df;} tb[] = {...};
