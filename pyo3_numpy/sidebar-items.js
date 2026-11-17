@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["compute_core_math_commit","main","port_f16","port_f32","port_f64","run_cargo_fix_format"],"struct":["RustPort"]};
+window.SIDEBAR_ITEMS = {"fn":["compute_core_math_commit","main","port_f16","port_f32","port_f64","run_cargo_fix_format"],"struct":["PyO3NumPyPort"]};
