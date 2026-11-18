@@ -22,7 +22,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f16    | atanh    | ✅   | ✅    |
 | f16    | atanpi   | ✅   | ✅    |
 | f16    | cbrt     | ✅   | ✅    |
-| f16    | compound | ✅   | ❌    |
+| f16    | compound | ✅   | ✅    |
 | f16    | cos      | ✅   | ✅    |
 | f16    | cosh     | ✅   | ✅    |
 | f16    | cospi    | ✅   | ✅    |
@@ -65,7 +65,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f32    | atanh    | ✅   | ✅    |
 | f32    | atanpi   | ✅   | ✅    |
 | f32    | cbrt     | ✅   | ✅    |
-| f32    | compound | ✅   | ❌    |
+| f32    | compound | ✅   | ✅    |
 | f32    | cos      | ❌   | ❌    |
 | f32    | cosh     | ✅   | ✅    |
 | f32    | cospi    | ✅   | ✅    |
@@ -85,7 +85,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f32    | log1p    | ✅   | ✅    |
 | f32    | log2     | ✅   | ✅    |
 | f32    | log2p1   | ❌   | ❌    |
-| f32    | pow      | ✅   | ❌    |
+| f32    | pow      | ✅   | ✅    |
 | f32    | rsqrt    | ✅   | ✅    |
 | f32    | sin      | ❌   | ❌    |
 | f32    | sincos   | ❌   | ❌    |
@@ -140,7 +140,6 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f128   | \*       | ❌   | ❌    |
 | f16b   | \*       | ❌   | ❌    |
 
-
 ## License
 
 Licensed under the Mozilla Public License, Version 2.0 ([LICENSE](LICENSE) or https://www.mozilla.org/en-US/MPL/2.0/), unless specified below:
@@ -148,7 +147,6 @@ Licensed under the Mozilla Public License, Version 2.0 ([LICENSE](LICENSE) or ht
 The [`core-math`](core-math) directory is licensed under the MIT License (https://gitlab.inria.fr/core-math/core-math/-/blob/master/LICENSE).
 
 The ports in the [`ports`](ports) directory are licensed under the MIT License ([ports/LICENSE](ports/LICENSE) or https://gitlab.inria.fr/core-math/core-math/-/blob/master/LICENSE).
-
 
 ## Funding
 

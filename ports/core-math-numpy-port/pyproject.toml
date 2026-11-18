@@ -22,4 +22,4 @@ where = ["src"]
 
 [tool.ruff.lint]
 # fixes that cannot be applied automatically
-ignore = ["F841", "SIM102"]
+ignore = ["F841", "SIM102", "RUF034", "UP031"]

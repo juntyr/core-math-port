@@ -15,6 +15,7 @@ __all__ = [
     "cr_atanhf",
     "cr_atanpif",
     "cr_cbrtf",
+    "cr_compoundf",
     "cr_coshf",
     "cr_cospif",
     "cr_erfcf",
@@ -30,6 +31,7 @@ __all__ = [
     "cr_log2f",
     "cr_log10f",
     "cr_logf",
+    "cr_powf",
     "cr_rsqrtf",
     "cr_sinpif",
     "cr_tanhf",
@@ -48,6 +50,7 @@ from .atan2pi import cr_atan2pif
 from .atanh import cr_atanhf
 from .atanpi import cr_atanpif
 from .cbrt import cr_cbrtf
+from .compound import cr_compoundf
 from .cosh import cr_coshf
 from .cospi import cr_cospif
 from .erf import cr_erff
@@ -63,6 +66,7 @@ from .log import cr_logf
 from .log1p import cr_log1pf
 from .log2 import cr_log2f
 from .log10 import cr_log10f
+from .pow import cr_powf
 from .rsqrt import cr_rsqrtf
 from .sinpi import cr_sinpif
 from .tanh import cr_tanhf

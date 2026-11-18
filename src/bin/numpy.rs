@@ -85,11 +85,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     let mut module_all = Vec::with_capacity(paths.len());
 
     'skip: for (path, parent, name) in paths {
-        if [
-            "compound", // round ties away from zero in numpy
-        ]
-        .contains(&name.as_str())
-        {
+        if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
         } else {
@@ -251,17 +247,15 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
     'skip: for (path, parent, name) in paths {
         if [
-            "compound", // round ties away from zero in numpy
-            "cos",      // see rust port
-            "lgamma",   // see rust port
-            "log10p1",  // see rust port
-            "log2p1",   // see rust port
-            "pow",      // round ties away from zero in numpy
-            "sin",      // see rust port
-            "sincos",   // see rust port
-            "sinh",     // see rust port
-            "tan",      // see rust port
-            "tgamma",   // see rust port
+            "cos",     // see rust port
+            "lgamma",  // see rust port
+            "log10p1", // see rust port
+            "log2p1",  // see rust port
+            "sin",     // see rust port
+            "sincos",  // see rust port
+            "sinh",    // see rust port
+            "tan",     // see rust port
+            "tgamma",  // see rust port
         ]
         .contains(&name.as_str())
         {
@@ -2051,6 +2045,7 @@ impl NumPyPort {
                 writer.write_char(')')
             }
             PortedStatement::Print { format, arguments } => {
+                writer.write_fmt(format_args!("{:indent$}", ""))?;
                 writer.write_str("print(\"")?;
                 for msg in format {
                     writer.write_str(msg)?;
@@ -2576,8 +2571,10 @@ impl NumPyPort {
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_char(')')
             }
-            ExpressionF32::RoundTiesAwayFromZero(_) => {
-                unimplemented!("no round ties away from zero in numpy")
+            ExpressionF32::RoundTiesAwayFromZero(expr) => {
+                writer.write_str("utils.round_ties_away_from_zero_float32(numpy.array(")?;
+                Self::write_expression_f32(expr, writer)?;
+                writer.write_str("))")
             }
             ExpressionF32::Index { table, index } => {
                 writer.write_char('(')?;
@@ -2679,8 +2676,10 @@ impl NumPyPort {
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_char(')')
             }
-            ExpressionF64::RoundTiesAwayFromZero(_) => {
-                unimplemented!("no round ties away from zero in numpy")
+            ExpressionF64::RoundTiesAwayFromZero(expr) => {
+                writer.write_str("utils.round_ties_away_from_zero_float64(numpy.array(")?;
+                Self::write_expression_f64(expr, writer)?;
+                writer.write_str("))")
             }
             ExpressionF64::Multiply { left, right } => {
                 writer.write_char('(')?;
