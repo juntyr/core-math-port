@@ -1,4 +1,4 @@
-from typing import TypeAlias, TypeVar
+from typing import TYPE_CHECKING, TypeAlias, TypeVar
 
 import numpy
 
@@ -261,3 +261,90 @@ def round_ties_away_from_zero_float64(
     return numpy.rint(
         a if frac == 0.5 else numpy.nextafter(a, numpy.copysign(numpy.inf, frac))
     )
+
+
+uint128: TypeAlias = numpy.uint64  # noqa: PYI042
+if not TYPE_CHECKING:
+    uint128 = numpy.dtype([("h", numpy.uint64), ("l", numpy.uint64)], align=True)
+
+
+def uint128_from_high_low(
+    h: Scalar[numpy.uint64], l: Scalar[numpy.uint64]
+) -> Scalar[uint128]:
+    return numpy.array([h, l]).view(uint128)
+
+
+def uint128_low(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
+    return a["l"]  # type: ignore
+
+
+def uint128_high(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
+    return a["h"]  # type: ignore
+
+
+def uint128_as_int32(a: Scalar[uint128]) -> Scalar[numpy.int32]:
+    return uint128_low(a).astype(numpy.int32)
+
+
+def uint128_as_uint64(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
+    return uint128_low(a)
+
+
+def int32_as_uint128(a: Scalar[numpy.int32]) -> Scalar[uint128]:
+    low = a.astype(numpy.uint64)
+    high = numpy.int64(-1).view(numpy.uint64) if a < 0 else numpy.uint64(0)
+    return uint128_from_high_low(numpy.array(high), low)
+
+
+def int64_as_uint128(a: Scalar[numpy.int64]) -> Scalar[uint128]:
+    low = a.view(numpy.uint64)
+    high = numpy.int64(-1).view(numpy.uint64) if a < 0 else numpy.uint64(0)
+    return uint128_from_high_low(numpy.array(high), low)
+
+
+def uint128_from_uint64(a: Scalar[numpy.uint64]) -> Scalar[uint128]:
+    return uint128_from_high_low(numpy.array(numpy.uint64(0)), a)
+
+
+def uint128_bitwise_and(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    return (a.view(numpy.uint64) & b.view(numpy.uint64)).view(uint128)
+
+
+def uint128_bitwise_or(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    return (a.view(numpy.uint64) | b.view(numpy.uint64)).view(uint128)
+
+
+def uint128_bitwise_xor(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    return (a.view(numpy.uint64) ^ b.view(numpy.uint64)).view(uint128)
+
+
+def uint128_shift_left(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
+    raise NotImplementedError()
+
+
+def uint128_shift_right(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
+    raise NotImplementedError()
+
+
+def uint128_add(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
+    raise NotImplementedError()
+
+
+def uint128_subtract(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
+    raise NotImplementedError()
+
+
+def uint128_multiply(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
+    raise NotImplementedError()
+
+
+def uint128_less(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    raise NotImplementedError()
+
+
+def uint128_less_equal(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    raise NotImplementedError()
+
+
+def uint128_equal(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    raise NotImplementedError()
