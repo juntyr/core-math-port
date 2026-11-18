@@ -60,10 +60,11 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str("f16.c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -83,7 +84,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     let mut module_body = String::new();
     let mut module_all = Vec::with_capacity(paths.len());
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [
             "compound", // round ties away from zero in numpy
         ]
@@ -97,7 +98,9 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            std::fs::read_to_string(parent.join(include)).unwrap()
+        });
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
@@ -222,10 +225,11 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str("f.c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -245,7 +249,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
     let mut module_body = String::new();
     let mut module_all = Vec::with_capacity(paths.len());
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [
             "compound", // round ties away from zero in numpy
             "cos",      // see rust port
@@ -269,7 +273,9 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            std::fs::read_to_string(parent.join(include)).unwrap()
+        });
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
@@ -325,10 +331,11 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str(".c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -348,7 +355,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
     let mut module_body = String::new();
     let mut module_all = Vec::with_capacity(paths.len());
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [
             "acosh",   // see rust port
             "acospi",  // see rust port
@@ -385,7 +392,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            std::fs::read_to_string(parent.join(include)).unwrap()
+        });
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
@@ -3270,6 +3279,8 @@ impl NumPyPort {
         match expr {
             ExpressionU64::Constant(value) => Self::write_u64(*value, writer),
             ExpressionU64::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionU64::AsMut(name) => Self::write_identifier(name, writer),
+            ExpressionU64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionU64::F64ToBits(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(expr, writer)?;
@@ -3431,6 +3442,8 @@ impl NumPyPort {
         match expr {
             ExpressionI64::Constant(value) => Self::write_i64(*value, writer),
             ExpressionI64::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionI64::AsMut(name) => Self::write_identifier(name, writer),
+            ExpressionI64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionI64::I64FromBool(expr) => {
                 Self::write_type(&Type::I64, writer)?;
                 writer.write_char('(')?;

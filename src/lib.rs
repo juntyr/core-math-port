@@ -1,6 +1,9 @@
 #![feature(f16)]
 #![feature(f32_from_f16)]
 #![feature(mut_restriction)]
+#![feature(str_lines_remainder)]
+
+use std::path::Path;
 
 use lang_c::{
     ast::{
@@ -99,7 +102,7 @@ pub enum ConstantExpression {
 }
 
 impl Port {
-    pub fn parse(source: &str) -> Self {
+    pub fn parse(source: &str, mut parse_include: impl FnMut(&Path) -> String) -> Self {
         let mut preprocessed = String::with_capacity(source.len());
         preprocessed.push_str("#define _BitInt(x) __int##x\n");
         preprocessed.push_str("#define __int8 char\n");
@@ -107,12 +110,27 @@ impl Port {
         preprocessed.push_str("#define __int32 int\n");
         preprocessed.push_str("#define __int64 long long\n");
         preprocessed.push_str("#define __int128 long long long\n");
-        for line in source.lines() {
-            if line.starts_with("#include") {
-                continue;
+        preprocessed.push_str("#define PRIx64 \"llx\"\n");
+        preprocessed.push_str("#define PRId64 \"lld\"\n");
+        let mut stack = vec![String::from(source)];
+        'outer: while let Some(source) = stack.pop() {
+            let mut lines = source.lines();
+            'inner: while let Some(line) = lines.next() {
+                if let Some(include) = line.strip_prefix("#include") {
+                    if let Some(include) = include.trim().strip_prefix('"')
+                        && let Some((include, _)) = include.split_once('"')
+                    {
+                        if let Some(rem) = lines.remainder() {
+                            stack.push(String::from(rem));
+                        }
+                        stack.push(parse_include(Path::new(include)));
+                        continue 'outer;
+                    }
+                    continue 'inner;
+                }
+                preprocessed.push_str(line);
+                preprocessed.push('\n');
             }
-            preprocessed.push_str(line);
-            preprocessed.push('\n');
         }
 
         let config = Config {
@@ -142,6 +160,7 @@ impl Port {
         preprocessed.push_str("typedef int int32_t;\n");
         preprocessed.push_str("typedef long long int64_t;\n");
         preprocessed.push_str("typedef int fexcept_t;\n");
+        preprocessed.push_str("typedef int fenv_t;\n");
         for line in source.lines() {
             if line.starts_with("#") {
                 continue;
@@ -316,7 +335,7 @@ impl UInt8_16_32_64_128 {
             | (TypeSpecifier::Char, true, [], "int8_t")
             | (TypeSpecifier::Short, false, [], "uint16_t" | "ushort")
             | (TypeSpecifier::Int, false, [], "uint32_t")
-            | (TypeSpecifier::Int, true, [], "int32_t" | "fexcept_t")
+            | (TypeSpecifier::Int, true, [], "int32_t" | "fexcept_t" | "fenv_t")
             | (
                 TypeSpecifier::Long,
                 false,
@@ -658,7 +677,7 @@ impl Binary16_32_64 {
             "b16u16_u",
         )
         | (TypeSpecifier::Float, "uint32_t", "b32u32_u")
-        | (TypeSpecifier::Double, "uint64_t" | "u64", "b64u64_u" | "f64_u")) =
+        | (TypeSpecifier::Double, "uint64_t" | "u64", "b64u64_u" | "f64_u" | "d64u64")) =
             (fty, iname.as_str(), name.as_str())
         else {
             return None;
@@ -850,7 +869,7 @@ impl ConstantExpression {
                 TypeSpecifier::TypedefName(Node {
                     node: Identifier { name },
                     ..
-                }) if name == "b64u64_u" || name == "f64_u" => {
+                }) if ["b64u64_u", "f64_u", "d64u64"].contains(&name.as_str()) => {
                     let Node {
                         node: Initializer::List(initializers),
                         ..
@@ -973,7 +992,7 @@ impl ConstantExpression {
             TypeSpecifier::TypedefName(Node {
                 node: Identifier { name },
                 ..
-            }) if name == "b64u64_u" || name == "f64_u" => {
+            }) if ["b64u64_u", "f64_u", "d64u64"].contains(&name.as_str()) => {
                 let mut array = ndarray::Array::from_elem(shape, 0.0);
                 Self::parse_table_binary64_initializer(array.view_mut(), initializers.as_slice())?;
                 constants.insert(String::from(varname), Self::TableF64(array));
@@ -4256,7 +4275,7 @@ impl TypedExpression for ExpressionU64 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => self,
             Self::F64ToBits(expr) => match expr.constant_fold() {
                 ExpressionF64::Constant(value) => Self::Constant(value.to_bits()),
                 expr => Self::F64ToBits(Box::new(expr)),
@@ -4448,7 +4467,7 @@ impl TypedExpression for ExpressionI64 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => self,
             Self::I64FromBool(expr) => match expr.constant_fold() {
                 ExpressionBool::Constant(value) => Self::Constant(i64::from(value)),
                 expr => Self::I64FromBool(Box::new(expr)),
@@ -4604,7 +4623,7 @@ impl TypedExpression for ExpressionU128 {
 
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) => self,
+            Self::Constant(_) | Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => self,
             Self::I32AsU128(expr) => match expr.constant_fold() {
                 ExpressionI32::Constant(value) => Self::Constant(value as u128),
                 expr => Self::I32AsU128(Box::new(expr)),
@@ -8786,6 +8805,9 @@ impl AnyExpression {
         match &**ty {
             Type::F64 => Some(Self::F64(ExpressionF64::Deref(String::from(name)))),
             Type::I32 => Some(Self::I32(ExpressionI32::Deref(String::from(name)))),
+            Type::U64 => Some(Self::U64(ExpressionU64::Deref(String::from(name)))),
+            Type::I64 => Some(Self::I64(ExpressionI64::Deref(String::from(name)))),
+            Type::U128 => Some(Self::U128(ExpressionU128::Deref(String::from(name)))),
             _ => None,
         }
     }
@@ -9003,6 +9025,20 @@ impl AnyExpression {
                             {
                                 ExpressionI32::Identifier(name) => {
                                     AnyExpression::I32(ExpressionI32::AsMut(name))
+                                }
+                                _ => return None,
+                            },
+                            Type::U64 => match ExpressionU64::parse(operand, variables, functions)?
+                            {
+                                ExpressionU64::Identifier(name) => {
+                                    AnyExpression::U64(ExpressionU64::AsMut(name))
+                                }
+                                _ => return None,
+                            },
+                            Type::I64 => match ExpressionI64::parse(operand, variables, functions)?
+                            {
+                                ExpressionI64::Identifier(name) => {
+                                    AnyExpression::I64(ExpressionI64::AsMut(name))
                                 }
                                 _ => return None,
                             },
@@ -9987,6 +10023,8 @@ pub enum ExpressionI32 {
 pub enum ExpressionU64 {
     Constant(u64),
     Identifier(String),
+    AsMut(String),
+    Deref(String),
     F64ToBits(Box<ExpressionF64>),
     I32AsU64(Box<ExpressionI32>),
     I64AsU64(Box<ExpressionI64>),
@@ -10051,6 +10089,8 @@ pub enum ExpressionU64 {
 pub enum ExpressionI64 {
     Constant(i64),
     Identifier(String),
+    AsMut(String),
+    Deref(String),
     I64FromBool(Box<ExpressionBool>),
     I64FromU16(Box<ExpressionU16>),
     I64FromU32(Box<ExpressionU32>),
@@ -10106,6 +10146,7 @@ pub enum ExpressionU128 {
     Constant(u128),
     Identifier(String),
     AsMut(String),
+    Deref(String),
     I32AsU128(Box<ExpressionI32>),
     I64AsU128(Box<ExpressionI64>),
     U128FromU64(Box<ExpressionU64>),
@@ -15574,6 +15615,8 @@ pub trait Mapper: Sized {
         match expression {
             ExpressionU64::Constant(value) => self.map_expression_u64_constant(value),
             ExpressionU64::Identifier(name) => self.map_expression_u64_identifier(name),
+            ExpressionU64::AsMut(name) => self.map_expression_u64_as_mut(name),
+            ExpressionU64::Deref(name) => self.map_expression_u64_deref(name),
             ExpressionU64::U64FromBool(expr) => self.map_expression_u64_from_bool(*expr),
             ExpressionU64::U64FromU16(expr) => self.map_expression_u64_from_u16(*expr),
             ExpressionU64::U64FromU32(expr) => self.map_expression_u64_from_u32(*expr),
@@ -15624,6 +15667,14 @@ pub trait Mapper: Sized {
 
     fn map_expression_u64_identifier(&mut self, name: String) -> ExpressionU64 {
         ExpressionU64::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u64_as_mut(&mut self, name: String) -> ExpressionU64 {
+        ExpressionU64::AsMut(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u64_deref(&mut self, name: String) -> ExpressionU64 {
+        ExpressionU64::Deref(self.map_any_identifier(name))
     }
 
     fn map_expression_u64_from_bool(&mut self, expr: ExpressionBool) -> ExpressionU64 {
@@ -15798,6 +15849,8 @@ pub trait Mapper: Sized {
         match expression {
             ExpressionI64::Constant(value) => self.map_expression_i64_constant(value),
             ExpressionI64::Identifier(name) => self.map_expression_i64_identifier(name),
+            ExpressionI64::AsMut(name) => self.map_expression_i64_as_mut(name),
+            ExpressionI64::Deref(name) => self.map_expression_i64_deref(name),
             ExpressionI64::I64FromBool(expr) => self.map_expression_i64_from_bool(*expr),
             ExpressionI64::I64FromU16(expr) => self.map_expression_i64_from_u16(*expr),
             ExpressionI64::I64FromU32(expr) => self.map_expression_i64_from_u32(*expr),
@@ -15844,6 +15897,14 @@ pub trait Mapper: Sized {
 
     fn map_expression_i64_identifier(&mut self, name: String) -> ExpressionI64 {
         ExpressionI64::Identifier(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i64_as_mut(&mut self, name: String) -> ExpressionI64 {
+        ExpressionI64::AsMut(self.map_any_identifier(name))
+    }
+
+    fn map_expression_i64_deref(&mut self, name: String) -> ExpressionI64 {
+        ExpressionI64::Deref(self.map_any_identifier(name))
     }
 
     fn map_expression_i64_from_bool(&mut self, expr: ExpressionBool) -> ExpressionI64 {
@@ -15989,6 +16050,7 @@ pub trait Mapper: Sized {
             ExpressionU128::Constant(value) => self.map_expression_u128_constant(value),
             ExpressionU128::Identifier(name) => self.map_expression_u128_identifier(name),
             ExpressionU128::AsMut(name) => self.map_expression_u128_as_mut(name),
+            ExpressionU128::Deref(name) => self.map_expression_u128_deref(name),
             ExpressionU128::I32AsU128(expr) => self.map_expression_i32_as_u128(*expr),
             ExpressionU128::I64AsU128(expr) => self.map_expression_i64_as_u128(*expr),
             ExpressionU128::U128FromU64(expr) => self.map_expression_u128_from_u64(*expr),
@@ -16038,6 +16100,10 @@ pub trait Mapper: Sized {
 
     fn map_expression_u128_as_mut(&mut self, name: String) -> ExpressionU128 {
         ExpressionU128::AsMut(self.map_any_identifier(name))
+    }
+
+    fn map_expression_u128_deref(&mut self, name: String) -> ExpressionU128 {
+        ExpressionU128::Deref(self.map_any_identifier(name))
     }
 
     fn map_expression_u128_from_u64(&mut self, expr: ExpressionU64) -> ExpressionU128 {

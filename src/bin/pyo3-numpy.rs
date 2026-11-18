@@ -66,10 +66,11 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str("f16.c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -88,7 +89,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 
     let mut exports = Vec::with_capacity(paths.len());
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
@@ -98,7 +99,9 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            std::fs::read_to_string(parent.join(include)).unwrap()
+        });
         let mut ported = String::new();
         write!(
             ported,
@@ -144,10 +147,11 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str("f.c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -166,7 +170,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
     let mut exports = Vec::with_capacity(paths.len());
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [
             "cos",     // see rust port
             "lgamma",  // see rust port
@@ -188,7 +192,9 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            std::fs::read_to_string(parent.join(include)).unwrap()
+        });
         let mut ported = String::new();
         write!(
             ported,
@@ -233,10 +239,11 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str(".c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -255,7 +262,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 
     let mut exports = Vec::with_capacity(paths.len());
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [
             "acosh",   // see rust port
             "acospi",  // see rust port
@@ -289,7 +296,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            std::fs::read_to_string(parent.join(include)).unwrap()
+        });
         let mut ported = String::new();
         write!(
             ported,

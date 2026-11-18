@@ -69,10 +69,11 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str("f16.c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -89,7 +90,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     )
     .unwrap();
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
@@ -99,7 +100,9 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            fs::read_to_string(parent.join(include)).unwrap()
+        });
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
         let mut ported = String::new();
@@ -243,10 +246,11 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str("f.c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -263,7 +267,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
     )
     .unwrap();
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [
             "cos",     // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "lgamma",  // struct {b32u32_u x; float f, df;} tb[] = {...};
@@ -289,7 +293,9 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            fs::read_to_string(parent.join(include)).unwrap()
+        });
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
         let mut ported = String::new();
@@ -351,10 +357,11 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let name = entry.file_name().into_string().unwrap();
         let mut filename = name.clone();
         filename.push_str(".c");
-        let path = entry.path().join(filename);
+        let parent = entry.path();
+        let path = parent.join(filename);
 
         if path.exists() {
-            paths.push((path, name));
+            paths.push((path, parent, name));
         }
     }
     paths.sort();
@@ -371,24 +378,24 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
     )
     .unwrap();
 
-    'skip: for (path, name) in paths {
+    'skip: for (path, parent, name) in paths {
         if [
             "acosh",   // struct {ushort c0; short c1;} B[] = {...};
             "acospi",  // typedef union { double x; uint32_t i[2]; } union_t;
             "asinh",   // struct {ushort c0; short c1;} B[] = {...};
             "asinpi",  // typedef struct {...} fpcr_bitfield;
-            "atan2",   // include of local file
-            "atan2pi", // include of local file
+            "atan2",   // typedef union { struct {...}; struct {...}; } tint_t;
+            "atan2pi", // typedef union { struct {...}; struct {...}; } tint_t;
             "atanh",   // struct {ushort c0; short c1;} B[] = {...};
             "cbrt",    // typedef struct {...} fpcr_bitfield;
             "cospi",   // struct {int iq; double x, r, d;} db[] = {...};
             "lgamma",  // struct {ushort c0; short c1;} B[] = {...};
-            "log",     // include of local file
-            "log10",   // include of local file
-            "log10p1", // include of local file
+            "log",     // typedef union { u128 r; struct { uint64_t l; uint64_t h; }; } uint128_t;
+            "log10",   // typedef union { u128 r; struct { uint64_t l; uint64_t h; }; } uint128_t;
+            "log10p1", // typedef union { u128 r; struct { uint64_t l; uint64_t h; }; } uint128_t;
             "log2",    // struct {ushort c0; short c1;} B[] = {...};
-            "log2p1",  // include of local file
-            "pow",     // include of local file
+            "log2p1",  // typedef union { u128 r; struct { uint64_t l; uint64_t h; }; } uint128_t;
+            "pow",     // typedef union { u128 r; struct { uint64_t l; uint64_t h; }; } uint128_t;
             "rsqrt",   // typedef struct {...} fpcr_bitfield;
             "sincos",  // optional out parameter
             "sinpi",   // struct {int iq; double x, r, d;} db[] = {...};
@@ -405,7 +412,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 
         let source = std::fs::read_to_string(&path).unwrap();
         let commit = compute_core_math_commit(&path);
-        let port = Port::parse(source.as_str());
+        let port = Port::parse(source.as_str(), |include| {
+            fs::read_to_string(parent.join(include)).unwrap()
+        });
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
         let mut ported = String::new();
@@ -2664,6 +2673,14 @@ impl RustPort {
         match expr {
             ExpressionU64::Constant(value) => Self::write_u64(*value, writer),
             ExpressionU64::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionU64::AsMut(name) => {
+                writer.write_str("&mut ")?;
+                Self::write_identifier(name, writer)
+            }
+            ExpressionU64::Deref(name) => {
+                writer.write_char('*')?;
+                Self::write_identifier(name, writer)
+            }
             ExpressionU64::F64ToBits(expr) => {
                 writer.write_str("f64::to_bits(")?;
                 Self::write_expression_f64(expr, writer)?;
@@ -2810,6 +2827,14 @@ impl RustPort {
         match expr {
             ExpressionI64::Constant(value) => Self::write_i64(*value, writer),
             ExpressionI64::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionI64::AsMut(name) => {
+                writer.write_str("&mut ")?;
+                Self::write_identifier(name, writer)
+            }
+            ExpressionI64::Deref(name) => {
+                writer.write_char('*')?;
+                Self::write_identifier(name, writer)
+            }
             ExpressionI64::I64FromBool(expr) => {
                 writer.write_str("i64::from(")?;
                 Self::write_expression_bool(expr, writer)?;
@@ -2934,6 +2959,10 @@ impl RustPort {
             ExpressionU128::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionU128::AsMut(name) => {
                 writer.write_str("&mut ")?;
+                Self::write_identifier(name, writer)
+            }
+            ExpressionU128::Deref(name) => {
+                writer.write_char('*')?;
                 Self::write_identifier(name, writer)
             }
             ExpressionU128::I32AsU128(expr) => {
