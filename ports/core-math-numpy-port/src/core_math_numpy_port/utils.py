@@ -263,7 +263,7 @@ def round_ties_away_from_zero_float64(
     )
 
 
-uint128: TypeAlias = numpy.uint64  # noqa: PYI042
+uint128: TypeAlias = numpy.unsignedinteger  # noqa: PYI042
 if not TYPE_CHECKING:
     uint128 = numpy.dtype([("h", numpy.uint64), ("l", numpy.uint64)], align=True)
 
@@ -302,6 +302,12 @@ def int64_as_uint128(a: Scalar[numpy.int64]) -> Scalar[uint128]:
     return uint128_from_high_low(numpy.array(high), low)
 
 
+def uint128_zero() -> Scalar[uint128]:
+    return uint128_from_high_low(
+        numpy.array(numpy.uint64(0)), numpy.array(numpy.uint64(0))
+    )
+
+
 def uint128_from_uint64(a: Scalar[numpy.uint64]) -> Scalar[uint128]:
     return uint128_from_high_low(numpy.array(numpy.uint64(0)), a)
 
@@ -318,33 +324,82 @@ def uint128_bitwise_xor(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint12
     return (a.view(numpy.uint64) ^ b.view(numpy.uint64)).view(uint128)
 
 
-def uint128_shift_left(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
-    raise NotImplementedError()
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
+def uint128_shift_left(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    bhigh, blow = uint128_high(b), uint128_low(b)
+    if bhigh > 0:
+        return uint128_zero()
+    shift = blow
+
+    ahigh, alow = uint128_high(a), uint128_low(a)
+
+    if shift == 0:
+        return a
+    elif shift < 64:
+        return uint128_from_high_low(
+            (ahigh << shift) | (alow >> (64 - shift)), alow << shift
+        )
+    elif shift == 64:
+        return uint128_from_high_low(alow, numpy.array(numpy.uint64(0)))
+    elif shift < 128:
+        return uint128_from_high_low(alow << (shift - 64), numpy.array(numpy.uint64(0)))
+    else:
+        return uint128_zero()
 
 
-def uint128_shift_right(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
-    raise NotImplementedError()
+def uint128_shift_right(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    bhigh, blow = uint128_high(b), uint128_low(b)
+    if bhigh > 0:
+        return uint128_zero()
+    shift = blow
+
+    ahigh, alow = uint128_high(a), uint128_low(a)
+
+    if shift == 0:
+        return a
+    elif shift < 64:
+        return uint128_from_high_low(
+            ahigh >> shift, (ahigh << (64 - shift)) | (alow >> shift)
+        )
+    elif shift == 64:
+        return uint128_from_high_low(numpy.array(numpy.uint64(0)), ahigh)
+    elif shift < 128:
+        return uint128_from_high_low(
+            numpy.array(numpy.uint64(0)), ahigh >> (shift - 64)
+        )
+    else:
+        return uint128_zero()
 
 
-def uint128_add(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
-    raise NotImplementedError()
+def uint128_add(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    low = uint128_low(a) + uint128(b)
+    carry = numpy.uint64(low < uint128_low(a))
+    high = uint128_high(a) + uint128_high(b) + carry
+    return uint128_from_high_low(high, low)
 
 
-def uint128_subtract(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
-    raise NotImplementedError()
+def uint128_subtract(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    low = uint128_low(a) - uint128(b)
+    borrow = numpy.uint64(low > uint128_low(a))
+    high = uint128_high(a) - uint128_high(b) - borrow
+    return uint128_from_high_low(high, low)
 
 
 def uint128_multiply(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
     raise NotImplementedError()
 
 
-def uint128_less(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[numpy.bool]:
-    raise NotImplementedError()
+def uint128_less(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (uint128_high(a) < uint128_high(b)) | (
+        (uint128_high(a) == uint128_high(b)) & (uint128_low(a) < uint128_low(b))
+    )
 
 
-def uint128_less_equal(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[numpy.bool]:
-    raise NotImplementedError()
+def uint128_less_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (uint128_high(a) < uint128_high(b)) | (
+        (uint128_high(a) == uint128_high(b)) & (uint128_low(a) <= uint128_low(b))
+    )
 
 
-def uint128_equal(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[numpy.bool]:
-    raise NotImplementedError()
+def uint128_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (uint128_high(a) == uint128_high(b)) & (uint128_low(a) == uint128_low(b))
