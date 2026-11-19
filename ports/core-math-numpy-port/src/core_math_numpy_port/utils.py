@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, TypeAlias, TypeVar
+from typing import TYPE_CHECKING, Literal, TypeAlias, TypeVar
 
 import numpy
 
@@ -324,6 +324,22 @@ def uint128_bitwise_xor(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint12
     return (a.view(numpy.uint64) ^ b.view(numpy.uint64)).view(uint128)
 
 
+def uint128_less(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (uint128_high(a) < uint128_high(b)) | (
+        (uint128_high(a) == uint128_high(b)) & (uint128_low(a) < uint128_low(b))
+    )
+
+
+def uint128_less_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (uint128_high(a) < uint128_high(b)) | (
+        (uint128_high(a) == uint128_high(b)) & (uint128_low(a) <= uint128_low(b))
+    )
+
+
+def uint128_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (uint128_high(a) == uint128_high(b)) & (uint128_low(a) == uint128_low(b))
+
+
 # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
 def uint128_shift_left(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     bhigh, blow = uint128_high(b), uint128_low(b)
@@ -347,6 +363,7 @@ def uint128_shift_left(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128
         return uint128_zero()
 
 
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
 def uint128_shift_right(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     bhigh, blow = uint128_high(b), uint128_low(b)
     if bhigh > 0:
@@ -371,6 +388,7 @@ def uint128_shift_right(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint12
         return uint128_zero()
 
 
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
 def uint128_add(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     low = uint128_low(a) + uint128(b)
     carry = numpy.uint64(low < uint128_low(a))
@@ -378,6 +396,7 @@ def uint128_add(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     return uint128_from_high_low(high, low)
 
 
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
 def uint128_subtract(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     low = uint128_low(a) - uint128(b)
     borrow = numpy.uint64(low > uint128_low(a))
@@ -385,21 +404,74 @@ def uint128_subtract(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     return uint128_from_high_low(high, low)
 
 
-def uint128_multiply(_a: Scalar[uint128], _b: Scalar[uint128]) -> Scalar[uint128]:
-    raise NotImplementedError()
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
+def uint128_multiply(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
+    top: numpy.ndarray[tuple[Literal[4]], numpy.dtype[numpy.uint64]] = numpy.array(
+        [
+            uint128_high(a) >> numpy.uint64(32),
+            uint128_high(a) & numpy.uint64(0xFFFFFFFF),
+            uint128_low(a) >> numpy.uint64(32),
+            uint128_low(a) & numpy.uint64(0xFFFFFFFF),
+        ]
+    )
+    bottom: numpy.ndarray[tuple[Literal[4]], numpy.dtype[numpy.uint64]] = numpy.array(
+        [
+            uint128_high(b) >> numpy.uint64(32),
+            uint128_high(b) & numpy.uint64(0xFFFFFFFF),
+            uint128_low(b) >> numpy.uint64(32),
+            uint128_low(b) & numpy.uint64(0xFFFFFFFF),
+        ]
+    )
+    products: numpy.ndarray[
+        tuple[Literal[4], Literal[4]], numpy.dtype[numpy.uint64]
+    ] = numpy.zeros((4, 4), dtype=numpy.uint64)
 
+    for y in range(4, -1, -1):
+        for x in range(4, -1, -1):
+            products[3 - x][y] = top[x] * bottom[x]
 
-def uint128_less(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
-    return (uint128_high(a) < uint128_high(b)) | (
-        (uint128_high(a) == uint128_high(b)) & (uint128_low(a) < uint128_low(b))
+    # add first row
+    fourth_col: numpy.uint64 = products[0, 3] & numpy.uint64(0xFFFFFFFF)
+    third_col: numpy.uint64 = (products[0, 2] & numpy.uint64(0xFFFFFFFF)) + (
+        products[0, 3] >> numpy.uint64(32)
+    )
+    second_col: numpy.uint64 = products[0, 1] & numpy.uint64(0xFFFFFFFF) + (
+        products[0, 2] >> numpy.uint64(32)
+    )
+    first_col: numpy.uint64 = (products[0, 0] & numpy.uint64(0xFFFFFFFF)) + (
+        products[0, 1] >> numpy.uint64(32)
     )
 
-
-def uint128_less_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
-    return (uint128_high(a) < uint128_high(b)) | (
-        (uint128_high(a) == uint128_high(b)) & (uint128_low(a) <= uint128_low(b))
+    # add second row
+    third_col += products[1][3] & numpy.uint64(0xFFFFFFFF)
+    second_col += (products[1][2] & numpy.uint64(0xFFFFFFFF)) + (
+        products[1][3] >> numpy.uint64(32)
+    )
+    first_col += (products[1][1] & numpy.uint64(0xFFFFFFFF)) + (
+        products[1][2] >> numpy.uint64(32)
     )
 
+    # add third row
+    second_col += products[2][3] & numpy.uint64(0xFFFFFFFF)
+    first_col += (products[2][2] & numpy.uint64(0xFFFFFFFF)) + (
+        products[2][3] >> numpy.uint64(32)
+    )
 
-def uint128_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
-    return (uint128_high(a) == uint128_high(b)) & (uint128_low(a) == uint128_low(b))
+    # add fourth row
+    first_col += products[3][3] & numpy.uint64(0xFFFFFFFF)
+
+    # move carry to next digit
+    third_col += fourth_col >> numpy.uint64(32)
+    second_col += third_col >> numpy.uint64(32)
+    first_col += second_col >> numpy.uint64(32)
+
+    # remove carry from current digit
+    fourth_col &= numpy.uint64(0xFFFFFFFF)
+    third_col &= numpy.uint64(0xFFFFFFFF)
+    second_col &= numpy.uint64(0xFFFFFFFF)
+    first_col &= numpy.uint64(0xFFFFFFFF)
+
+    return uint128_from_high_low(
+        numpy.array((first_col << numpy.uint64(32)) | second_col),
+        numpy.array((third_col << numpy.uint64(32)) | fourth_col),
+    )
