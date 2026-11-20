@@ -283,7 +283,7 @@ def uint128_high(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
 
 
 def uint128_as_int32(a: Scalar[uint128]) -> Scalar[numpy.int32]:
-    return uint128_low(a).astype(numpy.int32)
+    return uint128_low(a).astype(numpy.int32, casting="unsafe")
 
 
 def uint128_as_uint64(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
@@ -291,7 +291,7 @@ def uint128_as_uint64(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
 
 
 def int32_as_uint128(a: Scalar[numpy.int32]) -> Scalar[uint128]:
-    low = a.astype(numpy.uint64)
+    low = a.astype(numpy.uint64, casting="unsafe")
     high = numpy.int64(-1).view(numpy.uint64) if a < 0 else numpy.uint64(0)
     return uint128_from_high_low(numpy.array(high), low)
 

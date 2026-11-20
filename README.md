@@ -107,7 +107,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f64    | atanh    | ❌   | ❌    |
 | f64    | atanpi   | ✅   | ✅    |
 | f64    | cbrt     | ❌   | ❌    |
-| f64    | cos      | ✅   | ❌    |
+| f64    | cos      | ✅   | ✅    |
 | f64    | cosh     | ✅   | ✅    |
 | f64    | cospi    | ❌   | ❌    |
 | f64    | erf      | ✅   | ✅    |
@@ -118,7 +118,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f64    | exp2     | ✅   | ✅    |
 | f64    | exp2m1   | ✅   | ✅    |
 | f64    | expm1    | ✅   | ✅    |
-| f64    | hypot    | ✅   | ❌    |
+| f64    | hypot    | ✅   | ✅    |
 | f64    | lgamma   | ❌   | ❌    |
 | f64    | log      | ❌   | ❌    |
 | f64    | log10    | ❌   | ❌    |
@@ -128,7 +128,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f64    | log2p1   | ❌   | ❌    |
 | f64    | pow      | ❌   | ❌    |
 | f64    | rsqrt    | ❌   | ❌    |
-| f64    | sin      | ✅   | ❌    |
+| f64    | sin      | ✅   | ✅    |
 | f64    | sincos   | ❌   | ❌    |
 | f64    | sinh     | ✅   | ✅    |
 | f64    | sinpi    | ❌   | ❌    |

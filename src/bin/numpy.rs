@@ -359,9 +359,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             "atan2pi", // see rust port
             "atanh",   // see rust port
             "cbrt",    // see rust port
-            "cos",     // uint128 in numpy
             "cospi",   // see rust port
-            "hypot",   // uint128 in numpy
             "lgamma",  // see rust port
             "log",     // see rust port
             "log10",   // see rust port
@@ -370,7 +368,6 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             "log2p1",  // see rust port
             "pow",     // see rust port
             "rsqrt",   // see rust port
-            "sin",     // uint128 in numpy
             "sincos",  // see rust port
             "sinpi",   // see rust port
             "tan",     // see rust port
@@ -1600,7 +1597,7 @@ impl NumPyPort {
     }
 
     fn write_u128(x: u128, writer: &mut impl fmt::Write) -> fmt::Result {
-        writer.write_fmt(format_args!("utils.uint128_from_high_low(numpy.array(numpy.uint64({h})), numpy.array(numpy.uint64({l})))", h = x >> u64::BITS, l = x & u128::from(u64::MAX)))
+        writer.write_fmt(format_args!("utils.uint128_from_high_low(numpy.array(numpy.uint64({h:#016X})), numpy.array(numpy.uint64({l:#016X})))", h = x >> u64::BITS, l = x & u128::from(u64::MAX)))
     }
 
     fn write_usize(x: usize, writer: &mut impl fmt::Write) -> fmt::Result {
@@ -3703,8 +3700,121 @@ impl NumPyPort {
         }
     }
 
-    fn write_expression_u128(_expr: &ExpressionU128, _writer: &mut impl fmt::Write) -> fmt::Result {
-        unimplemented!("no uint128 in numpy")
+    fn write_expression_u128(expr: &ExpressionU128, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionU128::Constant(value) => Self::write_u128(*value, writer),
+            ExpressionU128::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionU128::AsMut(name) => Self::write_identifier(name, writer),
+            ExpressionU128::Deref(name) => Self::write_identifier(name, writer),
+            ExpressionU128::I32AsU128(expr) => {
+                writer.write_str("utils.int32_as_uint128(numpy.array(")?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::I64AsU128(expr) => {
+                writer.write_str("utils.int64_as_uint128(numpy.array(")?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::U128FromU64(expr) => {
+                writer.write_str("utils.uint128_from_uint64(numpy.array(")?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::BinaryAnd { left, right } => {
+                writer.write_str("utils.uint128_bitwise_and(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::BinaryOr { left, right } => {
+                writer.write_str("utils.uint128_bitwise_or(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::BinaryXor { left, right } => {
+                writer.write_str("utils.uint128_bitwise_xor(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::ShiftLeft { left, right } => {
+                writer.write_str("utils.uint128_shift_left(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::ShiftRight { left, right } => {
+                writer.write_str("utils.uint128_shift_right(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Add { left, right } => {
+                writer.write_str("utils.uint128_add(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Subtract { left, right } => {
+                writer.write_str("utils.uint128_subtract(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Multiply { left, right } => {
+                writer.write_str("utils.uint128_multiply(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_u128(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+            ExpressionU128::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("( ")?;
+                Self::write_expression_u128(then, writer)?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
+                Self::write_expression_u128(r#else, writer)?;
+                writer.write_str(" )")
+            }
+            ExpressionU128::FunctionCall { name, arguments } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
+                }
+                writer.write_char(')')
+            }
+        }
     }
 
     fn write_expression_usize(expr: &ExpressionUsize, writer: &mut impl fmt::Write) -> fmt::Result {
@@ -4177,10 +4287,20 @@ impl NumPyPort {
     }
 
     fn write_expression_table_u128(
-        _expr: &ExpressionTableU128,
-        _writer: &mut impl fmt::Write,
+        expr: &ExpressionTableU128,
+        writer: &mut impl fmt::Write,
     ) -> fmt::Result {
-        unimplemented!("no uint128 in numpy")
+        match expr {
+            ExpressionTableU128::Constant(value) => Self::write_array_u128(value.view(), writer),
+            ExpressionTableU128::Identifier { name, .. } => Self::write_identifier(name, writer),
+            ExpressionTableU128::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_u128(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
     }
 
     fn write_expression_table_f16(
