@@ -47,7 +47,7 @@ def fastsum(
     sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    sh = numpy.array(fasttwosum(numpy.array(xh), numpy.array(yh), sl))
+    sh = numpy.array(fasttwosum(xh, yh, sl))
     e[()] = ((xl) + (yl)) + (sl)
     return numpy.array(sh)
 
@@ -94,7 +94,7 @@ def polydd(
                 ((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
             ),
             numpy.array(l),
-            numpy.array(l),
+            l,
         )
     )
     cl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -104,11 +104,7 @@ def polydd(
         (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]) + (l)
     )
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = numpy.array(
-            muldd(
-                numpy.array(xh), numpy.array(xl), numpy.array(ch), numpy.array(cl), cl
-            )
-        )
+        ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         ch = numpy.array(
             fastsum(
                 numpy.array(
@@ -117,8 +113,8 @@ def polydd(
                 numpy.array(
                     ((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
                 ),
-                numpy.array(ch),
-                numpy.array(cl),
+                ch,
+                cl,
                 cl,
             )
         )
@@ -152,7 +148,7 @@ def as_asin_refine(
         fasttwosum(numpy.array(numpy.float64(1.0)), numpy.array(-(s2)), c2l)
     )
     c2l = numpy.array((c2l) - (dx2))
-    c2h = numpy.array(fasttwosum(numpy.array(c2h), numpy.array(c2l), c2l))
+    c2h = numpy.array(fasttwosum(c2h, c2l, c2l))
     ch: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -458,7 +454,7 @@ def as_asin_refine(
         ((((Ch) * (dsl)) + ((Cl) * (dsh))) - (((Sh) * (dcl)) + ((Sl) * (dch))))
         - ((dSc) - (dCs))
     )
-    v = numpy.array(fasttwosum(numpy.array(v), numpy.array(dv), dv))
+    v = numpy.array(fasttwosum(v, dv, dv))
     sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -508,9 +504,7 @@ def as_asin_refine(
     v2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    v2 = numpy.array(
-        muldd(numpy.array(v), numpy.array(dv), numpy.array(v), numpy.array(dv), dv2)
-    )
+    v2 = numpy.array(muldd(v, dv, v, dv, dv2))
     v = numpy.array((v) * (sgn))
     dv = numpy.array((dv) * (sgn))
     fl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -526,12 +520,8 @@ def as_asin_refine(
     fh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    fh = numpy.array(
-        polydd(numpy.array(v2), numpy.array(dv2), numpy.array(numpy.int32(5)), c, fl)
-    )
-    fh = numpy.array(
-        muldd(numpy.array(v), numpy.array(dv), numpy.array(fh), numpy.array(fl), fl)
-    )
+    fh = numpy.array(polydd(v2, dv2, numpy.array(numpy.int32(5)), c, fl))
+    fh = numpy.array(muldd(v, dv, fh, fl, fl))
     pih: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -556,13 +546,11 @@ def as_asin_refine(
         numpy.float64(0.0)
     )
     ps = numpy.array((jt) * (pis))
-    pl = numpy.array(
-        fastsum(numpy.array(fh), numpy.array(fl), numpy.array(pl), numpy.array(ps), ps)
-    )
-    ph = numpy.array(fasttwosum(numpy.array(ph), numpy.array(pl), pl))
-    pl = numpy.array(fasttwosum(numpy.array(pl), numpy.array(ps), ps))
-    ph = numpy.array(fasttwosum(numpy.array(ph), numpy.array(pl), pl))
-    pl = numpy.array(fasttwosum(numpy.array(pl), numpy.array(ps), ps))
+    pl = numpy.array(fastsum(fh, fl, pl, ps, ps))
+    ph = numpy.array(fasttwosum(ph, pl, pl))
+    pl = numpy.array(fasttwosum(pl, ps, ps))
+    ph = numpy.array(fasttwosum(ph, pl, pl))
+    pl = numpy.array(fasttwosum(pl, ps, ps))
     th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -616,7 +604,7 @@ def as_asin_refine(
     )
     res = numpy.array((ph) + (pl))
     if (hard) != (numpy.int32(0)):
-        res = numpy.array(as_asin_database(numpy.array(x), numpy.array(res)))
+        res = numpy.array(as_asin_database(x, res))
 
     return numpy.array(res)
 
@@ -1425,14 +1413,8 @@ def cr_asin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         numpy.float64(0.0)
     )
     fl = numpy.array(((c)[numpy.uintp(1)]) + (d))
-    fh = numpy.array(
-        muldd(numpy.array(z), numpy.array(zl), numpy.array(fh), numpy.array(fl), fl)
-    )
-    fh = numpy.array(
-        fastsum(
-            numpy.array(f0h), numpy.array(f0l), numpy.array(fh), numpy.array(fl), fl
-        )
-    )
+    fh = numpy.array(muldd(z, zl, fh, fl, fl))
+    fh = numpy.array(fastsum(f0h, f0l, fh, fl, fl))
     lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1442,7 +1424,7 @@ def cr_asin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     )
     ub = numpy.array((fh) + ((fl) + (eps)))
     if (lb) != (ub):
-        return numpy.array(as_asin_refine(numpy.array(x), numpy.array(lb)))
+        return numpy.array(as_asin_refine(x, lb))
 
     return numpy.array(lb)
 

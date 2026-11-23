@@ -2122,8 +2122,12 @@ U2: typing.Final[
         ),
     ]
 )
-pih: typing.Final[numpy.float64] = numpy.float64(-0.00019174759848570515)
-pil: typing.Final[numpy.float64] = numpy.float64(-7.474650873702107e-21)
+pih: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]]] = numpy.array(
+    numpy.float64(-0.00019174759848570515)
+)
+pil: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]]] = numpy.array(
+    numpy.float64(-7.474650873702107e-21)
+)
 _T: typing.Final[
     numpy.ndarray[tuple[typing.Literal[20]], numpy.dtype[numpy.uint64]]
 ] = numpy.array(
@@ -2969,13 +2973,13 @@ def evalPS(
             ),
         )
     )
-    sh = numpy.array(mhUU(numpy.array(sh), numpy.array(u4)))
-    s = numpy.array(mhUU(numpy.array((PS)[numpy.uintp(1)]), numpy.array(u2)))
+    sh = numpy.array(mhUU(sh, u4))
+    s = numpy.array(mhUU(numpy.array((PS)[numpy.uintp(1)]), u2))
     s = numpy.array(
         utils.uint128_subtract(numpy.array((PS)[numpy.uintp(0)]), numpy.array(s))
     )
     s = numpy.array(utils.uint128_add(numpy.array(s), numpy.array(sh)))
-    return numpy.array(mhUU(numpy.array(s), numpy.array(u)))
+    return numpy.array(mhUU(s, u))
 
 
 def evalPC(
@@ -3001,22 +3005,17 @@ def evalPC(
     )
     sh = numpy.array(
         utils.uint128_subtract(
-            numpy.array((PC)[numpy.uintp(2)]),
-            numpy.array(mhUU(numpy.array(sh), numpy.array(u2))),
+            numpy.array((PC)[numpy.uintp(2)]), numpy.array(mhUU(sh, u2))
         )
     )
     s: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    s = numpy.array(mhUU(numpy.array((PC)[numpy.uintp(1)]), numpy.array(u2)))
+    s = numpy.array(mhUU(numpy.array((PC)[numpy.uintp(1)]), u2))
     s = numpy.array(
         utils.uint128_subtract(numpy.array((PC)[numpy.uintp(0)]), numpy.array(s))
     )
-    return numpy.array(
-        utils.uint128_add(
-            numpy.array(s), numpy.array(mhUU(numpy.array(sh), numpy.array(u4)))
-        )
-    )
+    return numpy.array(utils.uint128_add(numpy.array(s), numpy.array(mhUU(sh, u4))))
 
 
 def fastsum(
@@ -3036,7 +3035,7 @@ def fastsum(
     sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    sh = numpy.array(fasttwosum(numpy.array(xh), numpy.array(yh), sl))
+    sh = numpy.array(fasttwosum(xh, yh, sl))
     e[()] = ((xl) + (yl)) + (sl)
     return numpy.array(sh)
 
@@ -3384,7 +3383,7 @@ def cos_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
         numpy.uint64(0)
     )
-    k = numpy.array(reduce_large_acc(numpy.array(r), neg, numpy.array(x)))
+    k = numpy.array(reduce_large_acc(r, neg, x))
     r = numpy.array(
         utils.uint128_shift_left(
             numpy.array(r),
@@ -3399,11 +3398,11 @@ def cos_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     u2: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    u2 = numpy.array(mhUU(numpy.array(r), numpy.array(r)))
+    u2 = numpy.array(mhUU(r, r))
     u4: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    u4 = numpy.array(mhUU(numpy.array(u2), numpy.array(u2)))
+    u4 = numpy.array(mhUU(u2, u2))
     u2h: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
@@ -3460,16 +3459,10 @@ def cos_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
         else ((S1u)[((i1) - (numpy.int32(32))).astype(numpy.uintp, casting="unsafe")])
     )
     s1u = numpy.array(
-        mhUU(
-            numpy.array(s1),
-            numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(s1, numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     t = numpy.array(
-        mhUU(
-            numpy.array(c1),
-            numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(c1, numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     s1u = numpy.array(
         (utils.uint128_add(numpy.array(s1u), numpy.array(t)))
@@ -3477,16 +3470,10 @@ def cos_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
         else (utils.uint128_subtract(numpy.array(s1u), numpy.array(t)))
     )
     c1u = numpy.array(
-        mhUU(
-            numpy.array(c1),
-            numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(c1, numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     t = numpy.array(
-        mhUU(
-            numpy.array(s1),
-            numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(s1, numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     c1u = numpy.array(
         (utils.uint128_subtract(numpy.array(c1u), numpy.array(t)))
@@ -3496,15 +3483,13 @@ def cos_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     Sr: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    Sr = numpy.array(
-        evalPS(numpy.array(r), numpy.array(u2), numpy.array(u2h), numpy.array(u4))
-    )
+    Sr = numpy.array(evalPS(r, u2, u2h, u4))
     Cr: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    Cr = numpy.array(evalPC(numpy.array(u2), numpy.array(u2h), numpy.array(u4)))
-    c1u = numpy.array(mhUU(numpy.array(c1u), numpy.array(Cr)))
-    s1u = numpy.array(mhUU(numpy.array(s1u), numpy.array(Sr)))
+    Cr = numpy.array(evalPC(u2, u2h, u4))
+    c1u = numpy.array(mhUU(c1u, Cr))
+    s1u = numpy.array(mhUU(s1u, Sr))
     if ((numpy.uint32((i1) >= (numpy.int32(32)))) ^ (neg)) != (numpy.int32(0)):
         c1u = numpy.array(utils.uint128_add(numpy.array(c1u), numpy.array(s1u)))
     else:
@@ -3522,17 +3507,14 @@ def cos_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
         numpy.float64(0.0)
     )
     ret = numpy.array(
-        u128_tod(
-            numpy.array(c1u),
-            numpy.array((sbit) ^ (numpy.uint32((i1) >= (numpy.int32(32))))),
-        )
+        u128_tod(c1u, numpy.array((sbit) ^ (numpy.uint32((i1) >= (numpy.int32(32))))))
     )
     d: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
         numpy.uint64(0)
     )
     d = numpy.array((utils.uint128_as_uint64(numpy.array(c1u))) + (numpy.uint64(5)))
     if (d) <= (numpy.uint64(3)):
-        return numpy.array(exceptions(numpy.array(x), numpy.array(ret)))
+        return numpy.array(exceptions(x, ret))
 
     return numpy.array(ret)
 
@@ -3635,15 +3617,7 @@ def cr_cos_moderate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     Cl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    Ch = numpy.array(
-        fastsum(
-            numpy.array(c1h),
-            numpy.array(c1l),
-            numpy.array(-(c2h)),
-            numpy.array(-(c2l)),
-            Cl,
-        )
-    )
+    Ch = numpy.array(fastsum(c1h, c1l, numpy.array(-(c2h)), numpy.array(-(c2l)), Cl))
     Sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -3696,7 +3670,7 @@ def cr_cos_moderate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     if (ub) == (lb):
         return numpy.array(lb)
 
-    return numpy.array(cos_large_accurate(numpy.array(x)))
+    return numpy.array(cos_large_accurate(x))
 
 
 def reduce_large(
@@ -3840,7 +3814,7 @@ def cr_cos_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     j: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
         numpy.uint64(0)
     )
-    j = numpy.array(reduce_large(r, numpy.array(x)))
+    j = numpy.array(reduce_large(r, x))
     r2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -3911,15 +3885,7 @@ def cr_cos_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     Cl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    Ch = numpy.array(
-        fastsum(
-            numpy.array(c1h),
-            numpy.array(c1l),
-            numpy.array(-(c2h)),
-            numpy.array(-(c2l)),
-            Cl,
-        )
-    )
+    Ch = numpy.array(fastsum(c1h, c1l, numpy.array(-(c2h)), numpy.array(-(c2l)), Cl))
     Sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -3980,7 +3946,7 @@ def cr_cos_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     if (lb) == (ub):
         return numpy.array(lb)
 
-    return numpy.array(cos_large_accurate(numpy.array(x)))
+    return numpy.array(cos_large_accurate(x))
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -4014,7 +3980,7 @@ def cr_cos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
         )
 
     if (e) < (numpy.int32(1054)):
-        return numpy.array(cr_cos_moderate(numpy.array(z)))
+        return numpy.array(cr_cos_moderate(z))
 
     if (e) == (numpy.int32(2047)):
         if ((t).view(numpy.uint64)) < (numpy.uint64(9221120237041090560)):
@@ -4032,7 +3998,7 @@ def cr_cos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
         )
         return numpy.array(t)
 
-    return numpy.array(cr_cos_large(numpy.array(z)))
+    return numpy.array(cr_cos_large(z))
 
 
 cr_cos_vectorised = numpy.vectorize(

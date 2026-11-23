@@ -329,3 +329,24 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     }
     return thd;
 }
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        let xs = crate::utils::samples_f64();
+        for x1 in xs.iter().copied() {
+            for x2 in xs.iter().copied() {
+                let b1 = x1.to_bits();
+                let b2 = x2.to_bits();
+                let y1 = super::cr_hypot(x1, x2);
+                let y2 = core_math::hypot(x1, x2);
+                assert!(
+                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+                    "hypot({x1} @ {b1:#016x}, {x2} @ {b2:#016x}) = ({y1} @ {y1b:#016x}) vs ({y2} @ {y2b:#016x})",
+                    y1b = y1.to_bits(),
+                    y2b = y2.to_bits()
+                );
+            }
+        }
+    }
+}

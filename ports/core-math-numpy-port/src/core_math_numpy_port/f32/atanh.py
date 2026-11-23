@@ -230,7 +230,7 @@ def cr_atanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     ax = numpy.array((ux) << (numpy.uint32(1)))
     if ((ax) < (numpy.uint32(2049966080))) or ((ax) >= (numpy.uint32(2130706432))):
         if (ax) >= (numpy.uint32(2130706432)):
-            return numpy.array(as_special(numpy.array(x)))
+            return numpy.array(as_special(x))
 
         if (ax) < (numpy.uint32(1936799556)):
             if (ax) == (numpy.uint32(0)):

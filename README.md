@@ -4,9 +4,15 @@ Human-written automatic ports of [CORE-MATH] for Rust and NumPy.
 
 All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does not obtain vectorised performance.
 
-[CORE-MATH]: https://core-math.gitlabpages.inria.fr/
+## Related Projects
 
-## Progress
+- [`core-math`]: safe Rust bindings to the [CORE-MATH] C library, via the [`core-math-sys`] crate, which we use to test these ports
+
+[CORE-MATH]: https://core-math.gitlabpages.inria.fr/
+[`core-math`]: https://github.com/jdh8/core-math
+[`core-math-sys`]: https://github.com/jdh8/core-math-sys
+
+## Porting Progress
 
 | Format | Function | Rust | NumPy |
 | ------ | -------- | ---- | ----- |

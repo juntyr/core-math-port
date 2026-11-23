@@ -10,11 +10,21 @@ import numpy
 
 from .. import utils
 
-poszero: typing.Final[numpy.float16] = numpy.float16(0.0)
-negzero: typing.Final[numpy.float16] = numpy.float16(-0.0)
-one: typing.Final[numpy.float16] = numpy.float16(1.0)
-neginf: typing.Final[numpy.float16] = numpy.float16(-numpy.inf)
-posinf: typing.Final[numpy.float16] = numpy.float16(numpy.inf)
+poszero: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]]] = (
+    numpy.array(numpy.float16(0.0))
+)
+negzero: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]]] = (
+    numpy.array(numpy.float16(-0.0))
+)
+one: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]]] = numpy.array(
+    numpy.float16(1.0)
+)
+neginf: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]]] = (
+    numpy.array(numpy.float16(-numpy.inf))
+)
+posinf: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]]] = (
+    numpy.array(numpy.float16(numpy.inf))
+)
 
 
 def isint(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
@@ -801,9 +811,9 @@ def cr_powf16_scalar(
             ) > (numpy.int32(31744)):
                 return numpy.array((y) + (y))
 
-            if (isint(numpy.array(vy))) != (numpy.int32(0)):
+            if (isint(vy)) != (numpy.int32(0)):
                 return numpy.array(
-                    (vx) if ((isodd(numpy.array(vy))) != (numpy.int32(0))) else (-(vx))
+                    (vx) if ((isodd(vy)) != (numpy.int32(0))) else (-(vx))
                 )
 
             return numpy.array(
@@ -905,7 +915,7 @@ def cr_powf16_scalar(
             (((vy).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
             >> (numpy.int32(15))
         ) != (numpy.int32(0)):
-            if ((isodd(numpy.array(vy))) != (numpy.int32(0))) and (
+            if ((isodd(vy)) != (numpy.int32(0))) and (
                 (
                     (((vx).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
                     >> (numpy.int32(1))
@@ -917,7 +927,7 @@ def cr_powf16_scalar(
                 return numpy.array(posinf)
 
         else:
-            if ((isodd(numpy.array(vy))) != (numpy.int32(0))) and (
+            if ((isodd(vy)) != (numpy.int32(0))) and (
                 (
                     (((vx).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
                     >> (numpy.int32(1))
@@ -935,7 +945,7 @@ def cr_powf16_scalar(
             (((vx).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
             & (numpy.int32(32767))
         ) == (numpy.int32(31744)):
-            if (isodd(numpy.array(vy))) == (numpy.int32(0)):
+            if (isodd(vy)) == (numpy.int32(0)):
                 vx = numpy.array(
                     (
                         ((vx).view(numpy.uint16))
@@ -962,14 +972,14 @@ def cr_powf16_scalar(
         ) > (numpy.int32(31744)):
             return numpy.array((x) + (x))
 
-        if (isint(numpy.array(vy))) == (numpy.int32(0)):
+        if (isint(vy)) == (numpy.int32(0)):
             return numpy.array(
                 ((numpy.float32(0.0)) / (numpy.float32(0.0))).astype(
                     numpy.float16, casting="unsafe"
                 )
             )
         else:
-            if (isodd(numpy.array(vy))) != (numpy.int32(0)):
+            if (isodd(vy)) != (numpy.int32(0)):
                 sign = numpy.array(numpy.uint64(9223372036854775808))
 
         vx = numpy.array(
@@ -1108,7 +1118,7 @@ def cr_powf16_scalar(
     isex: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
         numpy.uint64(0)
     )
-    isex = numpy.array(is_exact(numpy.array(vx), numpy.array(vy)))
+    isex = numpy.array(is_exact(vx, vy))
     ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1148,7 +1158,7 @@ def cr_powf16_scalar(
             )
             test_exact2 = numpy.array(
                 fast_pow(
-                    numpy.array(test_exact2),
+                    test_exact2,
                     numpy.array(
                         (isex)
                         & ((numpy.int32(15)).astype(numpy.uint64, casting="unsafe"))

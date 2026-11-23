@@ -2148,8 +2148,12 @@ U2: typing.Final[
         ),
     ]
 )
-pih: typing.Final[numpy.float64] = numpy.float64(-0.00019174759848570515)
-pil: typing.Final[numpy.float64] = numpy.float64(-7.474650873702107e-21)
+pih: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]]] = numpy.array(
+    numpy.float64(-0.00019174759848570515)
+)
+pil: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]]] = numpy.array(
+    numpy.float64(-7.474650873702107e-21)
+)
 S1u: typing.Final[
     numpy.ndarray[tuple[typing.Literal[33]], numpy.dtype[utils.uint128]]
 ] = numpy.array(
@@ -3052,13 +3056,13 @@ def evalPS(
             ),
         )
     )
-    sh = numpy.array(mhUU(numpy.array(sh), numpy.array(u4)))
-    s = numpy.array(mhUU(numpy.array((PS)[numpy.uintp(1)]), numpy.array(u2)))
+    sh = numpy.array(mhUU(sh, u4))
+    s = numpy.array(mhUU(numpy.array((PS)[numpy.uintp(1)]), u2))
     s = numpy.array(
         utils.uint128_subtract(numpy.array((PS)[numpy.uintp(0)]), numpy.array(s))
     )
     s = numpy.array(utils.uint128_add(numpy.array(s), numpy.array(sh)))
-    return numpy.array(mhUU(numpy.array(s), numpy.array(u)))
+    return numpy.array(mhUU(s, u))
 
 
 def evalPC(
@@ -3084,22 +3088,17 @@ def evalPC(
     )
     sh = numpy.array(
         utils.uint128_subtract(
-            numpy.array((PC)[numpy.uintp(2)]),
-            numpy.array(mhUU(numpy.array(sh), numpy.array(u2))),
+            numpy.array((PC)[numpy.uintp(2)]), numpy.array(mhUU(sh, u2))
         )
     )
     s: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    s = numpy.array(mhUU(numpy.array((PC)[numpy.uintp(1)]), numpy.array(u2)))
+    s = numpy.array(mhUU(numpy.array((PC)[numpy.uintp(1)]), u2))
     s = numpy.array(
         utils.uint128_subtract(numpy.array((PC)[numpy.uintp(0)]), numpy.array(s))
     )
-    return numpy.array(
-        utils.uint128_add(
-            numpy.array(s), numpy.array(mhUU(numpy.array(sh), numpy.array(u4)))
-        )
-    )
+    return numpy.array(utils.uint128_add(numpy.array(s), numpy.array(mhUU(sh, u4))))
 
 
 def reduce_large(
@@ -3271,7 +3270,7 @@ def fastsum(
     sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    sh = numpy.array(fasttwosum(numpy.array(xh), numpy.array(yh), sl))
+    sh = numpy.array(fasttwosum(xh, yh, sl))
     e[()] = ((xl) + (yl)) + (sl)
     return numpy.array(sh)
 
@@ -3493,7 +3492,7 @@ def sin_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
         numpy.uint64(0)
     )
-    k = numpy.array(reduce_large_acc(numpy.array(r), neg, numpy.array(x)))
+    k = numpy.array(reduce_large_acc(r, neg, x))
     r = numpy.array(
         utils.uint128_shift_left(
             numpy.array(r),
@@ -3508,11 +3507,11 @@ def sin_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     u2: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    u2 = numpy.array(mhUU(numpy.array(r), numpy.array(r)))
+    u2 = numpy.array(mhUU(r, r))
     u4: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    u4 = numpy.array(mhUU(numpy.array(u2), numpy.array(u2)))
+    u4 = numpy.array(mhUU(u2, u2))
     u2h: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
@@ -3573,16 +3572,10 @@ def sin_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
         else ((S1u)[((i1) - (numpy.int32(32))).astype(numpy.uintp, casting="unsafe")])
     )
     s1u = numpy.array(
-        mhUU(
-            numpy.array(s1),
-            numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(s1, numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     t = numpy.array(
-        mhUU(
-            numpy.array(c1),
-            numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(c1, numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     s1u = numpy.array(
         (utils.uint128_add(numpy.array(s1u), numpy.array(t)))
@@ -3590,16 +3583,10 @@ def sin_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
         else (utils.uint128_subtract(numpy.array(s1u), numpy.array(t)))
     )
     c1u = numpy.array(
-        mhUU(
-            numpy.array(c1),
-            numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(c1, numpy.array((C2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     t = numpy.array(
-        mhUU(
-            numpy.array(s1),
-            numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]),
-        )
+        mhUU(s1, numpy.array((S2u)[(i2).astype(numpy.uintp, casting="unsafe")]))
     )
     c1u = numpy.array(
         (utils.uint128_subtract(numpy.array(c1u), numpy.array(t)))
@@ -3609,15 +3596,13 @@ def sin_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     Sr: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    Sr = numpy.array(
-        evalPS(numpy.array(r), numpy.array(u2), numpy.array(u2h), numpy.array(u4))
-    )
+    Sr = numpy.array(evalPS(r, u2, u2h, u4))
     Cr: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.array(
         utils.uint128_zero()
     )
-    Cr = numpy.array(evalPC(numpy.array(u2), numpy.array(u2h), numpy.array(u4)))
-    s1u = numpy.array(mhUU(numpy.array(s1u), numpy.array(Cr)))
-    c1u = numpy.array(mhUU(numpy.array(c1u), numpy.array(Sr)))
+    Cr = numpy.array(evalPC(u2, u2h, u4))
+    s1u = numpy.array(mhUU(s1u, Cr))
+    c1u = numpy.array(mhUU(c1u, Sr))
     if ((numpy.uint32((i1) < (numpy.int32(32)))) ^ (neg)) != (numpy.int32(0)):
         s1u = numpy.array(utils.uint128_add(numpy.array(s1u), numpy.array(c1u)))
     else:
@@ -3631,7 +3616,7 @@ def sin_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
                 utils.uint128_subtract(numpy.array(s1u), numpy.array(c1u))
             )
 
-    return numpy.array(u128_tod(numpy.array(s1u), numpy.array(sbit)))
+    return numpy.array(u128_tod(s1u, sbit))
 
 
 def sin_small_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
@@ -3665,20 +3650,10 @@ def sin_small_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     )
     h = numpy.array(((c)[numpy.uintp(2)]) * (x2h))
     h = numpy.array((h) + ((c)[numpy.uintp(1)]))
-    h = numpy.array(fasttwosum(numpy.array((c)[numpy.uintp(0)]), numpy.array(h), l))
-    h = numpy.array(
-        muldd(numpy.array(h), numpy.array(l), numpy.array(x2h), numpy.array(x2l), l)
-    )
-    h = numpy.array(
-        muldd(
-            numpy.array(h),
-            numpy.array(l),
-            numpy.array(x),
-            numpy.array(numpy.float64(0.0)),
-            l,
-        )
-    )
-    h = numpy.array(fasttwosum(numpy.array(x), numpy.array(h), t))
+    h = numpy.array(fasttwosum(numpy.array((c)[numpy.uintp(0)]), h, l))
+    h = numpy.array(muldd(h, l, x2h, x2l, l))
+    h = numpy.array(muldd(h, l, x, numpy.array(numpy.float64(0.0)), l))
+    h = numpy.array(fasttwosum(x, h, t))
     l = numpy.array((l) + (t))
     return numpy.array((h) + (l))
 
@@ -3788,11 +3763,7 @@ def cr_sin_moderate(
     Sl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    Sh = numpy.array(
-        fastsum(
-            numpy.array(s1h), numpy.array(s1l), numpy.array(s2h), numpy.array(s2l), Sl
-        )
-    )
+    Sh = numpy.array(fastsum(s1h, s1l, s2h, s2l, Sl))
     Ch: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -3846,9 +3817,9 @@ def cr_sin_moderate(
         return numpy.array(lb)
 
     if (numpy.abs(x)) < (numpy.float64(1.52587890625e-5)):
-        return numpy.array(sin_small_accurate(numpy.array(x)))
+        return numpy.array(sin_small_accurate(x))
 
-    return numpy.array(sin_large_accurate(numpy.array(x)))
+    return numpy.array(sin_large_accurate(x))
 
 
 def cr_sin_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
@@ -3863,7 +3834,7 @@ def cr_sin_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     j: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
         numpy.uint64(0)
     )
-    j = numpy.array(reduce_large(r, numpy.array(ax)))
+    j = numpy.array(reduce_large(r, ax))
     sbit: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
         numpy.int32(0)
     )
@@ -3940,11 +3911,7 @@ def cr_sin_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     Sl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    Sh = numpy.array(
-        fastsum(
-            numpy.array(s1h), numpy.array(s1l), numpy.array(s2h), numpy.array(s2l), Sl
-        )
-    )
+    Sh = numpy.array(fastsum(s1h, s1l, s2h, s2l, Sl))
     Ch: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -4005,7 +3972,7 @@ def cr_sin_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     if (lb) == (ub):
         return numpy.array(lb)
 
-    return numpy.array(sin_large_accurate(numpy.array(x)))
+    return numpy.array(sin_large_accurate(x))
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -4050,7 +4017,7 @@ def cr_sin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     if (e) < (numpy.int32(1054)):
         return numpy.array(
             cr_sin_moderate(
-                numpy.array(x),
+                x,
                 numpy.array(
                     (((t).view(numpy.uint64)) >> (numpy.uint64(63))).astype(
                         numpy.int32, casting="unsafe"
@@ -4070,7 +4037,7 @@ def cr_sin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
         t = numpy.array((numpy.uint64(9221120237041090560)).view(numpy.float64))
         return numpy.array(t)
 
-    return numpy.array(cr_sin_large(numpy.array(x)))
+    return numpy.array(cr_sin_large(x))
 
 
 cr_sin_vectorised = numpy.vectorize(

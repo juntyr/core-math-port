@@ -216,7 +216,7 @@ def cr_logf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32
     ux = numpy.array((t).view(numpy.uint32))
     if ((ux) < (numpy.uint32(8388608))) or ((ux) >= (numpy.uint32(2139095040))):
         if ((ux) == (numpy.uint32(0))) or ((ux) >= (numpy.uint32(2139095040))):
-            return numpy.array(as_special(numpy.array(x)))
+            return numpy.array(as_special(x))
 
         n: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
             numpy.int32(0)

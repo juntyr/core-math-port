@@ -82,6 +82,23 @@ def count_trailing_zeros_uint64(
 
 
 # https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
+def mul_add_float16(
+    a: Scalar[numpy.float16], b: Scalar[numpy.float16], c: Scalar[numpy.float16]
+) -> Scalar[numpy.float16]:
+    # exact multiplication without rounding error
+    product = numpy.float32(a) * numpy.float32(b)
+
+    # calculate the sum and its error
+    sum, err = add_with_error_float32(product, numpy.float32(c))
+
+    # round the sum to odd
+    sum = round_to_odd_float32(sum, err)
+
+    # final rounding, which gives a correctly-rounded final result
+    return numpy.array(sum).astype(numpy.float16, casting="unsafe")
+
+
+# https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
 def mul_add_float32(
     a: Scalar[numpy.float32], b: Scalar[numpy.float32], c: Scalar[numpy.float32]
 ) -> Scalar[numpy.float32]:
@@ -170,6 +187,40 @@ def mul_add_float64(
         # not subnormal, so we can calculate our final result normally and un-
         # bias the result
         return numpy.array((abc + err) / bias)
+
+
+# 2Sum
+# https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
+def add_with_error_float32(
+    a: numpy.float32, b: numpy.float32
+) -> tuple[numpy.float32, numpy.float32]:
+    sum = a + b
+    a_ = sum - b
+    b_ = sum - a_
+    err_a = a - a_
+    err_b = b - b_
+    err = err_a + err_b
+    return sum, err
+
+
+# https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
+def round_to_odd_float32(x: numpy.float32, e: numpy.float32) -> numpy.float32:
+    if e == 0:
+        # the result is exact
+        return x
+
+    xu = x.view(numpy.uint32)
+
+    if (xu & 1) != 0:
+        # the mantissa is already odd
+        return x
+
+    if e > 0:
+        # round up to odd
+        return (xu + 1).view(numpy.float32)
+
+    # round down to odd
+    return (xu - 1).view(numpy.float32)
 
 
 # 2Sum
@@ -271,7 +322,7 @@ if not TYPE_CHECKING:
 def uint128_from_high_low(
     h: Scalar[numpy.uint64], l: Scalar[numpy.uint64]
 ) -> Scalar[uint128]:
-    return numpy.array([h, l]).view(uint128)
+    return numpy.array([h, l]).view(uint128).reshape(())
 
 
 def uint128_low(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
@@ -313,15 +364,27 @@ def uint128_from_uint64(a: Scalar[numpy.uint64]) -> Scalar[uint128]:
 
 
 def uint128_bitwise_and(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-    return (a.view(numpy.uint64) & b.view(numpy.uint64)).view(uint128)
+    return (
+        (a.flatten().view(numpy.uint64) & b.flatten().view(numpy.uint64))
+        .view(uint128)
+        .reshape(())
+    )
 
 
 def uint128_bitwise_or(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-    return (a.view(numpy.uint64) | b.view(numpy.uint64)).view(uint128)
+    return (
+        (a.flatten().view(numpy.uint64) | b.flatten().view(numpy.uint64))
+        .view(uint128)
+        .reshape(())
+    )
 
 
 def uint128_bitwise_xor(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-    return (a.view(numpy.uint64) ^ b.view(numpy.uint64)).view(uint128)
+    return (
+        (a.flatten().view(numpy.uint64) ^ b.flatten().view(numpy.uint64))
+        .view(uint128)
+        .reshape(())
+    )
 
 
 def uint128_less(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
@@ -390,7 +453,7 @@ def uint128_shift_right(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint12
 
 # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
 def uint128_add(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-    low = uint128_low(a) + uint128(b)
+    low = uint128_low(a) + uint128_low(b)
     carry = numpy.uint64(low < uint128_low(a))
     high = uint128_high(a) + uint128_high(b) + carry
     return uint128_from_high_low(high, low)
@@ -398,7 +461,7 @@ def uint128_add(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
 
 # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
 def uint128_subtract(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-    low = uint128_low(a) - uint128(b)
+    low = uint128_low(a) - uint128_low(b)
     borrow = numpy.uint64(low > uint128_low(a))
     high = uint128_high(a) - uint128_high(b) - borrow
     return uint128_from_high_low(high, low)
@@ -426,8 +489,8 @@ def uint128_multiply(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
         tuple[Literal[4], Literal[4]], numpy.dtype[numpy.uint64]
     ] = numpy.zeros((4, 4), dtype=numpy.uint64)
 
-    for y in range(4, -1, -1):
-        for x in range(4, -1, -1):
+    for y in range(3, -1, -1):
+        for x in range(3, -1, -1):
             products[3 - x][y] = top[x] * bottom[x]
 
     # add first row
@@ -475,3 +538,186 @@ def uint128_multiply(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
         numpy.array((first_col << numpy.uint64(32)) | second_col),
         numpy.array((third_col << numpy.uint64(32)) | fourth_col),
     )
+
+
+def _samples_float16() -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float16]]:
+    MANTISSA_DIGITS = numpy.finfo(numpy.float16).nmant + 1
+
+    xs: list[numpy.float16] = []
+
+    _range_around_float16(numpy.float16(0.0), MANTISSA_DIGITS, xs)
+    xs.append(numpy.float16(-0.0))
+
+    for c in [
+        numpy.float16(1.0),
+        numpy.float16(numpy.e),
+        numpy.float16(numpy.pi / 2),
+        numpy.float16(numpy.pi),
+        numpy.float16(numpy.sqrt(2)),
+        numpy.float16(numpy.pi * 2),
+    ]:
+        _range_around_float16(c, MANTISSA_DIGITS, xs)
+        _range_around_float16(-c, MANTISSA_DIGITS, xs)
+
+    xs += [
+        numpy.finfo(numpy.float16).eps,
+        -numpy.finfo(numpy.float16).eps,
+        numpy.float16(numpy.inf),
+        numpy.float16(-numpy.inf),
+        numpy.finfo(numpy.float16).max,
+        numpy.finfo(numpy.float16).min,
+        numpy.finfo(numpy.float16).smallest_normal,
+        -numpy.finfo(numpy.float16).smallest_normal,
+        numpy.float16(numpy.nan),
+        numpy.float16(-numpy.nan),
+    ]
+
+    return numpy.array(xs)
+
+
+def _samples_float32() -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float32]]:
+    MANTISSA_DIGITS = numpy.finfo(numpy.float32).nmant + 1
+
+    xs: list[numpy.float32] = []
+
+    _range_around_float32(numpy.float32(0.0), MANTISSA_DIGITS, xs)
+    xs.append(numpy.float32(-0.0))
+
+    for c in [
+        numpy.float32(1.0),
+        numpy.float32(numpy.e),
+        numpy.float32(numpy.pi / 2),
+        numpy.float32(numpy.pi),
+        numpy.float32(numpy.sqrt(2)),
+        numpy.float32(numpy.pi * 2),
+    ]:
+        _range_around_float32(c, MANTISSA_DIGITS, xs)
+        _range_around_float32(-c, MANTISSA_DIGITS, xs)
+
+    xs += [
+        numpy.finfo(numpy.float32).eps,
+        -numpy.finfo(numpy.float32).eps,
+        numpy.float32(numpy.inf),
+        numpy.float32(-numpy.inf),
+        numpy.finfo(numpy.float32).max,
+        numpy.finfo(numpy.float32).min,
+        numpy.finfo(numpy.float32).smallest_normal,
+        -numpy.finfo(numpy.float32).smallest_normal,
+        numpy.float32(numpy.nan),
+        numpy.float32(-numpy.nan),
+    ]
+
+    return numpy.array(xs)
+
+
+def _samples_float64() -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]:
+    MANTISSA_DIGITS = numpy.finfo(numpy.float64).nmant + 1
+
+    xs: list[numpy.float64] = []
+
+    _range_around_float64(numpy.float64(0.0), MANTISSA_DIGITS, xs)
+    xs.append(numpy.float64(-0.0))
+
+    for c in [
+        numpy.float64(1.0),
+        numpy.float64(numpy.e),
+        numpy.float64(numpy.pi / 2),
+        numpy.float64(numpy.pi),
+        numpy.float64(numpy.sqrt(2)),
+        numpy.float64(numpy.pi * 2),
+    ]:
+        _range_around_float64(c, MANTISSA_DIGITS, xs)
+        _range_around_float64(-c, MANTISSA_DIGITS, xs)
+
+    xs += [
+        numpy.finfo(numpy.float64).eps,
+        -numpy.finfo(numpy.float64).eps,
+        numpy.float64(numpy.inf),
+        numpy.float64(-numpy.inf),
+        numpy.finfo(numpy.float64).max,
+        numpy.finfo(numpy.float64).min,
+        numpy.finfo(numpy.float64).smallest_normal,
+        -numpy.finfo(numpy.float64).smallest_normal,
+        numpy.float64(numpy.nan),
+        numpy.float64(-numpy.nan),
+    ]
+
+    return numpy.array(xs)
+
+
+def _range_around_float16(x: numpy.float16, n: int, out: list[numpy.float16]):
+    spacing_up = numpy.nextafter(x, numpy.float16(numpy.inf)) - x
+    for i in range(n):
+        out.append(
+            extract_scalar(
+                mul_add_float16(
+                    numpy.array(spacing_up),
+                    numpy.array(numpy.float16(i)),
+                    numpy.array(x),
+                )
+            )
+        )
+
+    spacing_down = numpy.nextafter(x, numpy.float16(-numpy.inf)) - x
+    for i in range(n):
+        out.append(
+            extract_scalar(
+                mul_add_float16(
+                    numpy.array(spacing_down),
+                    numpy.array(numpy.float16(i)),
+                    numpy.array(x),
+                )
+            )
+        )
+
+
+def _range_around_float32(x: numpy.float32, n: int, out: list[numpy.float32]):
+    spacing_up = numpy.nextafter(x, numpy.float32(numpy.inf)) - x
+    for i in range(n):
+        out.append(
+            extract_scalar(
+                mul_add_float32(
+                    numpy.array(spacing_up),
+                    numpy.array(numpy.float32(i)),
+                    numpy.array(x),
+                )
+            )
+        )
+
+    spacing_down = numpy.nextafter(x, numpy.float32(-numpy.inf)) - x
+    for i in range(n):
+        out.append(
+            extract_scalar(
+                mul_add_float32(
+                    numpy.array(spacing_down),
+                    numpy.array(numpy.float32(i)),
+                    numpy.array(x),
+                )
+            )
+        )
+
+
+def _range_around_float64(x: numpy.float64, n: int, out: list[numpy.float64]):
+    spacing_up = numpy.nextafter(x, numpy.float64(numpy.inf)) - x
+    for i in range(n):
+        out.append(
+            extract_scalar(
+                mul_add_float64(
+                    numpy.array(spacing_up),
+                    numpy.array(numpy.float64(i)),
+                    numpy.array(x),
+                )
+            )
+        )
+
+    spacing_down = numpy.nextafter(x, numpy.float64(-numpy.inf)) - x
+    for i in range(n):
+        out.append(
+            extract_scalar(
+                mul_add_float64(
+                    numpy.array(spacing_down),
+                    numpy.array(numpy.float64(i)),
+                    numpy.array(x),
+                )
+            )
+        )

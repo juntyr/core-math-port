@@ -105,17 +105,13 @@ def polydd(
         (cl) + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     )
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = numpy.array(
-            muldd(
-                numpy.array(xh), numpy.array(xl), numpy.array(ch), numpy.array(cl), cl
-            )
-        )
+        ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         ch = numpy.array(
             fasttwosum(
                 numpy.array(
                     ((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
                 ),
-                numpy.array(ch),
+                ch,
                 e,
             )
         )
@@ -205,15 +201,9 @@ def as_exp_accurate(
     fh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    fh = numpy.array(
-        polydd(numpy.array(dxh), numpy.array(dxl), numpy.array(numpy.int32(3)), ch, fl)
-    )
-    fh = numpy.array(
-        muldd(numpy.array(dxh), numpy.array(dxl), numpy.array(fh), numpy.array(fl), fl)
-    )
-    fh = numpy.array(
-        muldd(numpy.array(th), numpy.array(tl), numpy.array(fh), numpy.array(fl), fl)
-    )
+    fh = numpy.array(polydd(dxh, dxl, numpy.array(numpy.int32(3)), ch, fl))
+    fh = numpy.array(muldd(dxh, dxl, fh, fl, fl))
+    fh = numpy.array(muldd(th, tl, fh, fl, fl))
     zh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -310,18 +300,14 @@ def as_sinh_zero(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     y1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    y1 = numpy.array(
-        polydd(numpy.array(x2), numpy.array(x2l), numpy.array(numpy.int32(5)), ch, y2)
-    )
-    y1 = numpy.array(mulddd(numpy.array(y1), numpy.array(y2), numpy.array(x), y2))
-    y1 = numpy.array(
-        muldd(numpy.array(y1), numpy.array(y2), numpy.array(x2), numpy.array(x2l), y2)
-    )
+    y1 = numpy.array(polydd(x2, x2l, numpy.array(numpy.int32(5)), ch, y2))
+    y1 = numpy.array(mulddd(y1, y2, x, y2))
+    y1 = numpy.array(muldd(y1, y2, x2, x2l, y2))
     y0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    y0 = numpy.array(fasttwosum(numpy.array(x), numpy.array(y1), y1))
-    y1 = numpy.array(fasttwosum(numpy.array(y1), numpy.array(y2), y2))
+    y0 = numpy.array(fasttwosum(x, y1, y1))
+    y1 = numpy.array(fasttwosum(y1, y2, y2))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1585,7 +1571,7 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         if (lb) == (ub):
             return numpy.array(lb)
 
-        return numpy.array(as_sinh_zero(numpy.array(x)))
+        return numpy.array(as_sinh_zero(x))
 
     if (aix) > (numpy.uint64(4649460627574225021)):
         if (aix) >= (numpy.uint64(9218868437227405312)):
@@ -1748,16 +1734,8 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
             if (lb_0) == (ub_0):
                 return numpy.array(((lb_0) * (sp)) * (numpy.float64(2.0)))
 
-            th = numpy.array(
-                as_exp_accurate(
-                    numpy.array(ax),
-                    numpy.array(t),
-                    numpy.array(th),
-                    numpy.array(tl),
-                    tl,
-                )
-            )
-            th = numpy.array(fasttwosum(numpy.array(th), numpy.array(tl), tl))
+            th = numpy.array(as_exp_accurate(ax, t, th, tl, tl))
+            th = numpy.array(fasttwosum(th, tl, tl))
             th = numpy.array((th) * (numpy.copysign(numpy.float64(1.0), x)))
             tl = numpy.array((tl) * (numpy.copysign(numpy.float64(1.0), x)))
             ul: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -1777,7 +1755,7 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
             th = numpy.array((th) * (numpy.float64(2.0)))
             th = numpy.array((th) * (sp))
             if (ml) <= (numpy.int64(16)):
-                return numpy.array(as_sinh_database(numpy.array(x), numpy.array(th)))
+                return numpy.array(as_sinh_database(x, th))
 
             return numpy.array(th)
 
@@ -1833,11 +1811,7 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         if (lb_0_1) == (ub_0_1):
             return numpy.array(lb_0_1)
 
-        th = numpy.array(
-            as_exp_accurate(
-                numpy.array(ax), numpy.array(t), numpy.array(th), numpy.array(tl), tl
-            )
-        )
+        th = numpy.array(as_exp_accurate(ax, t, th, tl, tl))
         if (aix) > (numpy.uint64(4629531531950843494)):
             rh = numpy.array((th) - (qh))
             rl = numpy.array((((th) - (rh)) - (qh)) + (tl))
@@ -1869,13 +1843,7 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
             qh = numpy.array((qh) * (sm))
             ql = numpy.array((ql) * (sm))
             qh = numpy.array(
-                as_exp_accurate(
-                    numpy.array(-(ax)),
-                    numpy.array(-(t)),
-                    numpy.array(qh),
-                    numpy.array(ql),
-                    ql,
-                )
+                as_exp_accurate(numpy.array(-(ax)), numpy.array(-(t)), qh, ql, ql)
             )
             rh = numpy.array((th) - (qh))
             rl = numpy.array(((((th) - (rh)) - (qh)) - (ql)) + (tl))
@@ -1969,24 +1937,14 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         if (lb_0_1_2) == (ub_0_1_2):
             return numpy.array(lb_0_1_2)
 
-        th = numpy.array(
-            as_exp_accurate(
-                numpy.array(ax), numpy.array(t), numpy.array(th), numpy.array(tl), tl
-            )
-        )
+        th = numpy.array(as_exp_accurate(ax, t, th, tl, tl))
         qh_0 = numpy.array(
-            as_exp_accurate(
-                numpy.array(-(ax)),
-                numpy.array(-(t)),
-                numpy.array(qh_0),
-                numpy.array(ql_0),
-                ql_0,
-            )
+            as_exp_accurate(numpy.array(-(ax)), numpy.array(-(t)), qh_0, ql_0, ql_0)
         )
         rh = numpy.array((th) - (qh_0))
         rl = numpy.array(((((th) - (rh)) - (qh_0)) - (ql_0)) + (tl))
 
-    rh = numpy.array(fasttwosum(numpy.array(rh), numpy.array(rl), rl))
+    rh = numpy.array(fasttwosum(rh, rl, rl))
     ul_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -2003,7 +1961,7 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     rl = numpy.array((rl) * (numpy.copysign(numpy.float64(1.0), x)))
     rh = numpy.array((rh) + (rl))
     if (ml_0) <= (numpy.int64(16)):
-        return numpy.array(as_sinh_database(numpy.array(x), numpy.array(rh)))
+        return numpy.array(as_sinh_database(x, rh))
 
     return numpy.array(rh)
 

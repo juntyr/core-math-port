@@ -276,3 +276,24 @@ pub fn cr_atan2pif(y: f32, x: f32) -> f32 {
     rf = (r) as f32;
     return rf;
 }
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        let xs = crate::utils::samples_f32();
+        for x1 in xs.iter().copied() {
+            for x2 in xs.iter().copied() {
+                let b1 = x1.to_bits();
+                let b2 = x2.to_bits();
+                let y1 = super::cr_atan2pif(x1, x2);
+                let y2 = core_math::atan2pif(x1, x2);
+                assert!(
+                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+                    "atan2pif({x1} @ {b1:#08x}, {x2} @ {b2:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
+                    y1b = y1.to_bits(),
+                    y2b = y2.to_bits()
+                );
+            }
+        }
+    }
+}

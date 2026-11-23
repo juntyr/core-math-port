@@ -512,7 +512,7 @@ def muldd_acc(
         utils.mul_add_float64(numpy.array(ch), numpy.array(xh), numpy.array(-(ahhh)))
     )
     ahhl = numpy.array((ahhl) + ((alhh) + (ahlh)))
-    return numpy.array(fasttwosum(numpy.array(ahhh), numpy.array(ahhl), numpy.array(l)))
+    return numpy.array(fasttwosum(ahhh, ahhl, l))
 
 
 def polydd(
@@ -547,11 +547,7 @@ def polydd(
         + (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     )
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = numpy.array(
-            muldd_acc(
-                numpy.array(xh), numpy.array(xl), numpy.array(ch), numpy.array(cl), cl
-            )
-        )
+        ch = numpy.array(muldd_acc(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
@@ -610,8 +606,8 @@ def atanpi_asympt(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     )
     m = numpy.array(
         muldd_acc(
-            numpy.array(yh),
-            numpy.array(yl),
+            yh,
+            yl,
             numpy.array(numpy.float64(0.3183098861837907)),
             numpy.array(numpy.float64(-1.9678676675182486e-17)),
             l,
@@ -625,8 +621,8 @@ def atanpi_asympt(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
             numpy.array(-(l)),
         )
     )
-    h = numpy.array(fasttwosum(numpy.array(h), numpy.array(m), m))
-    m = numpy.array(fasttwosum(numpy.array(m), numpy.array(l), l))
+    h = numpy.array(fasttwosum(h, m, m))
+    m = numpy.array(fasttwosum(m, l, l))
     if (numpy.abs(m)) == (numpy.float64(2.7755575615628914e-17)):
         m = numpy.array(
             (numpy.copysign(numpy.float64(2.775557561562892e-17), m))
@@ -854,10 +850,10 @@ def as_atan_refine2(
     x = numpy.array(x, copy=True)
     a = numpy.array(a, copy=True)
     if (numpy.abs(x)) > (numpy.float64(1826816.0)):
-        return numpy.array(atanpi_asympt(numpy.array(x)))
+        return numpy.array(atanpi_asympt(x))
 
     if (numpy.abs(x)) < (numpy.float64(1.3242242857813835e-8)):
-        return numpy.array(atanpi_tiny(numpy.array(x)))
+        return numpy.array(atanpi_tiny(x))
 
     exceptions: numpy.ndarray[
         tuple[typing.Literal[56], typing.Literal[3]], numpy.dtype[numpy.float64]
@@ -1427,11 +1423,7 @@ def as_atan_refine2(
     h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    h2 = numpy.array(
-        muldd_acc(
-            numpy.array(h_0), numpy.array(hl), numpy.array(h_0), numpy.array(hl), h2l
-        )
-    )
+    h2 = numpy.array(muldd_acc(h_0, hl, h_0, hl, h2l))
     h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1442,11 +1434,7 @@ def as_atan_refine2(
     h3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    h3 = numpy.array(
-        muldd_acc(
-            numpy.array(h_0), numpy.array(hl), numpy.array(h2), numpy.array(h2l), h3l
-        )
-    )
+    h3 = numpy.array(muldd_acc(h_0, hl, h2, h2l, h3l))
     fl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1460,14 +1448,8 @@ def as_atan_refine2(
     f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    f = numpy.array(
-        polydd(numpy.array(h2), numpy.array(h2l), numpy.array(numpy.int32(3)), ch, fl)
-    )
-    f = numpy.array(
-        muldd_acc(
-            numpy.array(h3), numpy.array(h3l), numpy.array(f), numpy.array(fl), fl
-        )
-    )
+    f = numpy.array(polydd(h2, h2l, numpy.array(numpy.int32(3)), ch, fl))
+    f = numpy.array(muldd_acc(h3, h3l, f, fl, fl))
     ah: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1501,23 +1483,9 @@ def as_atan_refine2(
         ah = numpy.array((numpy.float64(0.012271846303085088)) * (id))
         al = numpy.array((numpy.float64(4.21117410793604e-17)) * (id))
         at = numpy.array((numpy.float64(-9.794523599166037e-32)) * (id))
-        al = numpy.array(
-            adddd(
-                numpy.array(al),
-                numpy.array(at),
-                numpy.array(df),
-                numpy.array(numpy.float64(0.0)),
-                at,
-            )
-        )
-        al = numpy.array(
-            adddd(
-                numpy.array(al), numpy.array(at), numpy.array(h_0), numpy.array(hl), at
-            )
-        )
-        al = numpy.array(
-            adddd(numpy.array(al), numpy.array(at), numpy.array(f), numpy.array(fl), at)
-        )
+        al = numpy.array(adddd(al, at, df, numpy.array(numpy.float64(0.0)), at))
+        al = numpy.array(adddd(al, at, h_0, hl, at))
+        al = numpy.array(adddd(al, at, f, fl, at))
 
     v2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1525,15 +1493,15 @@ def as_atan_refine2(
     v0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    v0 = numpy.array(fasttwosum(numpy.array(ah), numpy.array(al), v2))
+    v0 = numpy.array(fasttwosum(ah, al, v2))
     v1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    v1 = numpy.array(fasttwosum(numpy.array(v2), numpy.array(at), v2))
+    v1 = numpy.array(fasttwosum(v2, at, v2))
     v0 = numpy.array(
         muldd_acc(
-            numpy.array(v0),
-            numpy.array(v1),
+            v0,
+            v1,
             numpy.array(numpy.float64(0.3183098861837907)),
             numpy.array(numpy.float64(-1.9678676675182486e-17)),
             v1,
@@ -1662,7 +1630,7 @@ def cr_atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
     )
     if (at) < (numpy.uint64(4574286974200198698)):
         if (at) < (numpy.uint64(4363988038922010624)):
-            return numpy.array(atanpi_small(numpy.array(x)))
+            return numpy.array(atanpi_small(x))
 
         ch2: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
         ch2 = numpy.array(
@@ -1703,8 +1671,8 @@ def cr_atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
         )
         h = numpy.array(
             muldd_acc(
-                numpy.array(x),
-                numpy.array(f),
+                x,
+                f,
                 numpy.array(numpy.float64(0.3183098861837907)),
                 numpy.array(numpy.float64(-1.9678676675182486e-17)),
                 l,
@@ -1740,7 +1708,7 @@ def cr_atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
             return numpy.array(ub)
 
         ub = numpy.array(((f) + ((f) * (numpy.float64(9.992007221626409e-16)))) + (x))
-        return numpy.array(as_atan_refine2(numpy.array(x), numpy.array(ub)))
+        return numpy.array(as_atan_refine2(x, ub))
 
     h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1872,11 +1840,11 @@ def cr_atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
         numpy.float64(0.0)
     )
     ub0 = numpy.array(((al) + (e0)) + (ah))
-    ah = numpy.array(fasttwosum(numpy.array(ah), numpy.array(al), al))
+    ah = numpy.array(fasttwosum(ah, al, al))
     ah = numpy.array(
         muldd_acc(
-            numpy.array(ah),
-            numpy.array(al),
+            ah,
+            al,
             numpy.array(numpy.float64(0.3183098861837907)),
             numpy.array(numpy.float64(-1.9678676675182486e-17)),
             al,
@@ -1897,7 +1865,7 @@ def cr_atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
     if (ub_0) == (lb_0):
         return numpy.array(ub_0)
 
-    return numpy.array(as_atan_refine2(numpy.array(x), numpy.array(ub0)))
+    return numpy.array(as_atan_refine2(x, ub0))
 
 
 cr_atanpi_vectorised = numpy.vectorize(

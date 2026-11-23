@@ -20,7 +20,7 @@ core-math-rust-port = { version = "0.1.0", path = "ports/core-math-rust-port", d
 core-math-pyo3-numpy-port = { version = "0.1.0", path = "ports/core-math-pyo3-numpy-port", default-features = false }
 
 # crates.io third-party dependencies
-core-math = { version = "1.3.0", default-features = false }
+core-math = { version = "1.4.0", default-features = false }
 half = { version = "2.0", default-features = false }
 lang-c = { version = "0.15.1", default-features = false }
 libm = { version = "0.2.16", default-features = false }

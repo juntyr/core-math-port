@@ -314,8 +314,32 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let cr_func = format!("cr_{name}f");
         RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
-        // TODO: test via fuzzing
-        if !["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            // TODO: test also via fuzzing
+            writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn sample() {{
+        let xs = crate::utils::samples_f32();
+        for x1 in xs.iter().copied() {{
+            for x2 in xs.iter().copied() {{
+                let b1 = x1.to_bits();
+                let b2 = x2.to_bits();
+                let y1 = super::{cr_func}(x1, x2);
+                let y2 = core_math::{name}f(x1, x2);
+                assert!(
+                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+                    \"{name}f({{x1}} @ {{b1:#08x}}, {{x2}} @ {{b2:#08x}}) = ({{y1}} @ {{y1b:#08x}}) vs ({{y2}} @ {{y2b:#08x}})\",
+                    y1b = y1.to_bits(),
+                    y2b = y2.to_bits()
+                );
+            }}
+        }}
+    }}
+}}
+").unwrap();
+        } else {
             writeln!(ported, "\
 #[cfg(test)]
 mod tests {{
@@ -432,6 +456,55 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         .unwrap();
         let cr_func = format!("cr_{name}");
         RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+
+        if ["hypot"].contains(&name.as_str()) {
+            // TODO: test also via fuzzing
+            writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn sample() {{
+        let xs = crate::utils::samples_f64();
+        for x1 in xs.iter().copied() {{
+            for x2 in xs.iter().copied() {{
+                let b1 = x1.to_bits();
+                let b2 = x2.to_bits();
+                let y1 = super::{cr_func}(x1, x2);
+                let y2 = core_math::{name}(x1, x2);
+                assert!(
+                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+                    \"{name}({{x1}} @ {{b1:#016x}}, {{x2}} @ {{b2:#016x}}) = ({{y1}} @ {{y1b:#016x}}) vs ({{y2}} @ {{y2b:#016x}})\",
+                    y1b = y1.to_bits(),
+                    y2b = y2.to_bits()
+                );
+            }}
+        }}
+    }}
+}}
+").unwrap();
+        } else {
+            // TODO: test also via fuzzing
+            writeln!(ported, "\
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn sample() {{
+        let xs = crate::utils::samples_f64();
+        for x in xs {{
+            let b = x.to_bits();
+            let y1 = super::{cr_func}(x);
+            let y2 = core_math::{name}(x);
+            assert!(
+                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+                \"{name}({{x}} @ {{b:#016x}}) = ({{y1}} @ {{y1b:#016x}}) vs ({{y2}} @ {{y2b:#016x}})\",
+                y1b = y1.to_bits(),
+                y2b = y2.to_bits()
+            );
+        }}
+    }}
+}}
+").unwrap();
+        }
 
         writeln!(module, "mod {name};").unwrap();
         writeln!(module, "pub use {name}::{cr_func};").unwrap();

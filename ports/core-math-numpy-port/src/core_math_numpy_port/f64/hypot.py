@@ -476,7 +476,7 @@ def cr_hypot_scalar(
 
         ex = numpy.array((xd).view(numpy.uint64))
         if ((ex) >> (numpy.uint64(52))) == (numpy.uint64(0)):
-            return numpy.array(as_hypot_denorm(numpy.array(ex), numpy.array(ey), flag))
+            return numpy.array(as_hypot_denorm(ex, ey, flag))
 
         nz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
             numpy.int32(0)
@@ -587,7 +587,7 @@ def cr_hypot_scalar(
         numpy.float64(0.0)
     )
     tl = numpy.array((rsqrt) * (dz))
-    th = numpy.array(fasttwosum(numpy.array(th), numpy.array(tl), tl))
+    th = numpy.array(fasttwosum(th, tl, tl))
     thd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -621,7 +621,7 @@ def cr_hypot_scalar(
         (((mid) == (numpy.uint64(0))) or ((midm) == (numpy.uint64(0))))
         or ((aidr) < (numpy.uint64(4156822456062967808)))
     ) or ((aidr) > (numpy.uint64(4368491638549380992))):
-        thd = numpy.array(as_hypot_hard(numpy.array(x), numpy.array(y), flag))
+        thd = numpy.array(as_hypot_hard(x, y, flag))
 
     thd = numpy.array(
         (((thd).view(numpy.uint64)) - ((off).view(numpy.uint64))).view(numpy.float64)

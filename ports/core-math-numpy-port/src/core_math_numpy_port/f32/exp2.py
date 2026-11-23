@@ -204,7 +204,7 @@ def cr_exp2f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
             (((t).view(numpy.uint32)) >= (numpy.uint32(3271557120)))
             and (((t).view(numpy.uint32)) < (numpy.uint32(3272933376)))
         ):
-            return numpy.array(as_special(numpy.array(x)))
+            return numpy.array(as_special(x))
 
     offd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)

@@ -100,7 +100,7 @@ def cr_asinf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     )
     ax = numpy.array(((t).view(numpy.uint32)) << (numpy.uint32(1)))
     if (ax) > (numpy.uint32(2130706432)):
-        return numpy.array(as_special(numpy.array(x)))
+        return numpy.array(as_special(x))
 
     if (ax) < (numpy.uint32(2126680064)):
         if (ax) < (numpy.uint32(1929379840)):
@@ -255,7 +255,7 @@ def cr_asinf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
         c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        c0 = numpy.array(poly12(numpy.array(z2_0), c))
+        c0 = numpy.array(poly12(z2_0, c))
         r = numpy.array((z_0) + (((z_0) * (z2_0)) * (c0)))
     else:
         if (ax) == (numpy.uint32(2119526538)):
@@ -299,7 +299,7 @@ def cr_asinf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
                 numpy.float64(2.1931983490736225e-5),
             ]
         )
-        r = numpy.array((pi2) - ((s) * (poly12(numpy.array(z_0_1), c_0))))
+        r = numpy.array((pi2) - ((s) * (poly12(z_0_1, c_0))))
         r = numpy.array(numpy.copysign(r, xs))
 
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))

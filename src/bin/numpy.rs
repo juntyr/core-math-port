@@ -131,13 +131,41 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
         writeln!(tests, "from core_math_numpy_port.f16 import {cr_func}").unwrap();
-        writeln!(tests, "def test_{cr_func}():").unwrap();
-        writeln!(
-            tests,
-            "    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
-        )
-        .unwrap();
-        if ["lgamma", "sincos"].contains(&name.as_str()) {
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _samples_float16"
+            )
+            .unwrap();
+            writeln!(tests, "    x1 = _samples_float16()").unwrap();
+            writeln!(tests, "    x2 = _samples_float16()").unwrap();
+            writeln!(
+                tests,
+                "    x1, x2 = numpy.repeat(x1, x2.size), numpy.tile(x2, x1.size)"
+            )
+            .unwrap();
+            writeln!(tests, "    y1 = {cr_func}(x1, x2)").unwrap();
+            writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x1, x2)").unwrap();
+            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
+            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(
+                tests,
+                "    i = (y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ ({{x1[numpy.argmax(~i)]}}, {{x2[numpy.argmax(~i)]}})'"
+            )
+            .unwrap();
+        } else if ["lgamma", "sincos"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
+            writeln!(
+                tests,
+                "    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
+            )
+            .unwrap();
             writeln!(tests, "    y11, y12 = {cr_func}(x)").unwrap();
             writeln!(tests, "    y21, y22 = pyo3.f16.{cr_func}(x)").unwrap();
             writeln!(tests, "    assert y11.shape == y21.shape").unwrap();
@@ -169,6 +197,12 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             )
             .unwrap();
         } else {
+            writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
+            writeln!(
+                tests,
+                "    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
+            )
+            .unwrap();
             writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
             writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x)").unwrap();
             writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
@@ -185,16 +219,14 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             .unwrap();
         }
 
-        if !["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
-            fs::write(
-                port_path
-                    .join("tests")
-                    .join("f16")
-                    .join(format!("test_{name}.py")),
-                tests,
-            )
-            .unwrap();
-        }
+        fs::write(
+            port_path
+                .join("tests")
+                .join("f16")
+                .join(format!("test_{name}_float16.py")),
+            tests,
+        )
+        .unwrap();
 
         module_all.push(cr_func);
     }
@@ -297,6 +329,71 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
                 .join("f32")
                 .join(format!("{name}.py")),
             ported,
+        )
+        .unwrap();
+
+        let mut tests = String::new();
+        writeln!(tests, "import numpy").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
+        writeln!(tests, "from core_math_numpy_port.f32 import {cr_func}").unwrap();
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _samples_float32"
+            )
+            .unwrap();
+            writeln!(tests, "    x1 = _samples_float32()").unwrap();
+            writeln!(tests, "    x2 = _samples_float32()").unwrap();
+            writeln!(
+                tests,
+                "    x1, x2 = numpy.repeat(x1, x2.size), numpy.tile(x2, x1.size)"
+            )
+            .unwrap();
+            writeln!(tests, "    y1 = {cr_func}(x1, x2)").unwrap();
+            writeln!(tests, "    y2 = pyo3.f32.{cr_func}(x1, x2)").unwrap();
+            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
+            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(
+                tests,
+                "    i = (y1.view(numpy.uint32) == y2.view(numpy.uint32)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ ({{x1[numpy.argmax(~i)]}}, {{x2[numpy.argmax(~i)]}})'"
+            )
+            .unwrap();
+        } else {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _samples_float32"
+            )
+            .unwrap();
+            writeln!(tests, "    x = _samples_float32()").unwrap();
+            writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
+            writeln!(tests, "    y2 = pyo3.f32.{cr_func}(x)").unwrap();
+            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
+            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(
+                tests,
+                "    i = (y1.view(numpy.uint32) == y2.view(numpy.uint32)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ {{x[numpy.argmax(~i)]}}'"
+            )
+            .unwrap();
+        }
+
+        fs::write(
+            port_path
+                .join("tests")
+                .join("f32")
+                .join(format!("test_{name}_float32.py")),
+            tests,
         )
         .unwrap();
 
@@ -416,6 +513,71 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
 
+        let mut tests = String::new();
+        writeln!(tests, "import numpy").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
+        writeln!(tests, "from core_math_numpy_port.f64 import {cr_func}").unwrap();
+        if ["hypot"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _samples_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    x1 = _samples_float64()").unwrap();
+            writeln!(tests, "    x2 = _samples_float64()").unwrap();
+            writeln!(
+                tests,
+                "    x1, x2 = numpy.repeat(x1, x2.size), numpy.tile(x2, x1.size)"
+            )
+            .unwrap();
+            writeln!(tests, "    y1 = {cr_func}(x1, x2)").unwrap();
+            writeln!(tests, "    y2 = pyo3.f64.{cr_func}(x1, x2)").unwrap();
+            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
+            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(
+                tests,
+                "    i = (y1.view(numpy.uint64) == y2.view(numpy.uint64)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ ({{x1[numpy.argmax(~i)]}}, {{x2[numpy.argmax(~i)]}})'"
+            )
+            .unwrap();
+        } else {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _samples_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    x = _samples_float64()").unwrap();
+            writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
+            writeln!(tests, "    y2 = pyo3.f64.{cr_func}(x)").unwrap();
+            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
+            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(
+                tests,
+                "    i = (y1.view(numpy.uint64) == y2.view(numpy.uint64)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ {{x[numpy.argmax(~i)]}}'"
+            )
+            .unwrap();
+        }
+
+        fs::write(
+            port_path
+                .join("tests")
+                .join("f64")
+                .join(format!("test_{name}_float64.py")),
+            tests,
+        )
+        .unwrap();
+
         module_all.push(cr_func);
     }
 
@@ -524,73 +686,73 @@ impl NumPyPort {
             match constant {
                 ConstantExpression::F16(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::F16, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_f16(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::F32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::F32, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_f32(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::F64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::F64, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_f64(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::U16(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::U16, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_u16(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::U32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::U32, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_u32(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::I32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::I32, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_i32(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::U64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::U64, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_u64(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::I64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::I64, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_i64(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::U128(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::U128, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = ")?;
                     Self::write_u128(*x, writer)?;
                     writer.write_char('\n')?;
                 }
@@ -4418,15 +4580,26 @@ impl NumPyPort {
 
     fn needs_argument_wrap(expr: &AnyExpression) -> bool {
         match expr {
+            AnyExpression::F16(ExpressionF16::Identifier(_))
+            | AnyExpression::F32(ExpressionF32::Identifier(_))
+            | AnyExpression::F64(ExpressionF64::Identifier(_) | ExpressionF64::AsMut(_))
+            | AnyExpression::U16(ExpressionU16::Identifier(_))
+            | AnyExpression::U32(ExpressionU32::Identifier(_))
+            | AnyExpression::I32(ExpressionI32::Identifier(_) | ExpressionI32::AsMut(_))
+            | AnyExpression::U64(ExpressionU64::Identifier(_) | ExpressionU64::AsMut(_))
+            | AnyExpression::I64(ExpressionI64::Identifier(_) | ExpressionI64::AsMut(_))
+            | AnyExpression::U128(ExpressionU128::Identifier(_) | ExpressionU128::AsMut(_)) => {
+                false
+            }
             AnyExpression::F16(_)
             | AnyExpression::F32(_)
+            | AnyExpression::F64(_)
             | AnyExpression::U16(_)
             | AnyExpression::U32(_)
+            | AnyExpression::I32(_)
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
             | AnyExpression::U128(_) => true,
-            AnyExpression::F64(arg) => !matches!(arg, ExpressionF64::AsMut(_)),
-            AnyExpression::I32(arg) => !matches!(arg, ExpressionI32::AsMut(_)),
             AnyExpression::Bool(_)
             | AnyExpression::TableF16(_)
             | AnyExpression::TableF32(_)
