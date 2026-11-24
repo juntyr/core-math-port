@@ -29,6 +29,11 @@ numpy = { version = "0.30.0", default-features = false }
 pyo3 = { version = "0.30.0", default-features = false }
 vecmap-rs = { version = "0.2.5", default-features = false }
 
+# crates.io patches
+[patch.crates-io]
+# keep core-math-sys source in sync
+core-math-sys = { git = "https://github.com/juntyr/core-math-sys.git", rev = "78e1da7e099df8b80d491eb4b9448a83eeff4061" }
+
 [package]
 name = "core-math-port"
 version = "0.1.0"

@@ -1,5 +1,5 @@
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary16/compound/compoundf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/17f1c5829a0ac7b3e185581e702bc6184b63410f/src/binary16/compound/compoundf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -1658,7 +1658,7 @@ def accurate_path(
     )
 
 
-def as_compoundf_special(
+def as_compoundf_special_f16(
     x: utils.Scalar[numpy.float16], y: utils.Scalar[numpy.float16]
 ) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
@@ -1822,7 +1822,7 @@ def cr_compoundf16_scalar(
     )
     ny = numpy.array(y)
     if ((nx).view(numpy.uint32)) >= ((mone).view(numpy.uint32)):
-        return numpy.array(as_compoundf_special(xf16, yf16))
+        return numpy.array(as_compoundf_special_f16(xf16, yf16))
 
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
@@ -1836,7 +1836,7 @@ def cr_compoundf16_scalar(
         (((ax) == (numpy.uint32(0))) or ((ax) >= (numpy.uint32(4278190080))))
         or ((ay) == (numpy.uint32(0)))
     ) or ((ay) >= (numpy.uint32(4278190080))):
-        return numpy.array(as_compoundf_special(xf16, yf16))
+        return numpy.array(as_compoundf_special_f16(xf16, yf16))
 
     xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)

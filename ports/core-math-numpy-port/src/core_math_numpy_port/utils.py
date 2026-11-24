@@ -147,7 +147,7 @@ def mul_add_float64(
         # otherwise just return the infinity or Nan directly
         return numpy.array(abc)
 
-    # odd-round the intermediate error resultt
+    # odd-round the intermediate error result
     err = odd_rounded_add_float64(ab_err, abc_err)
 
     # multiply the smallest-representable normalised value by our avoid-

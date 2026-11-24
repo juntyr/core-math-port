@@ -1,5 +1,5 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary16/compound/compoundf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/17f1c5829a0ac7b3e185581e702bc6184b63410f/src/binary16/compound/compoundf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -879,7 +879,7 @@ fn accurate_path(x: f32, y: f32, exact: i32, flag: ()) -> f64 {
     let _: () = s_mul(f64::from(y), h, l, &mut h, &mut l);
     return f64::from(exp2_2(h, l, x, y, exact, flag));
 }
-fn as_compoundf_special(x: f16, y: f16) -> f16 {
+fn as_compoundf_special_f16(x: f16, y: f16) -> f16 {
     let mut nx: f16 = 0.0_f16;
     nx = x;
     let mut ny: f16 = 0.0_f16;
@@ -981,7 +981,7 @@ pub fn cr_compoundf16(xf16: f16, yf16: f16) -> f16 {
     let mut ny: f32 = 0.0_f32;
     ny = y;
     if ::core::hint::unlikely((f32::to_bits(nx)) >= (f32::to_bits(mone))) {
-        return as_compoundf_special(xf16, yf16);
+        return as_compoundf_special_f16(xf16, yf16);
     }
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(nx)) << (1_u32);
@@ -991,7 +991,7 @@ pub fn cr_compoundf16(xf16: f16, yf16: f16) -> f16 {
         ((((ax) == (0_u32)) || ((ax) >= (4278190080_u32))) || ((ay) == (0_u32)))
             || ((ay) >= (4278190080_u32)),
     ) {
-        return as_compoundf_special(xf16, yf16);
+        return as_compoundf_special_f16(xf16, yf16);
     }
     let mut xd: f64 = 0.0_f64;
     xd = f64::from(x);
