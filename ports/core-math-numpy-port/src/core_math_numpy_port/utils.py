@@ -200,6 +200,8 @@ def add_with_error_float32(
     err_a = a - a_
     err_b = b - b_
     err = err_a + err_b
+    if sum == 0 and err == 0:  # Juniper Tyree: -0.0 + -0.0 = -0.0 (+ -0.0)
+        err = numpy.copysign(err, sum)
     return sum, err
 
 
@@ -234,6 +236,8 @@ def add_with_error_float64(
     err_a = a - a_
     err_b = b - b_
     err = err_a + err_b
+    if sum == 0 and err == 0:  # Juniper Tyree: -0.0 + -0.0 = -0.0 (+ -0.0)
+        err = numpy.copysign(err, sum)
     return sum, err
 
 
@@ -282,6 +286,9 @@ def mul_with_error_float64(
 
     # parentheses demonstrate the precise order these operations must occur in
     err = (((ah * bh - product) + ah * bl) + al * bh) + al * bl
+
+    if product == 0 and err == 0:  # Juniper Tyree: x * -0.0 = -0.0 (+ -0.0)
+        err = numpy.copysign(err, product)
 
     return product, err
 
