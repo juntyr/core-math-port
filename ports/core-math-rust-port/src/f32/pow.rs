@@ -695,19 +695,23 @@ mod tests {
     #[test]
     fn sample() {
         let xs = crate::utils::samples_f32();
-        for x1 in xs.iter().copied() {
-            for x2 in xs.iter().copied() {
-                let b1 = x1.to_bits();
-                let b2 = x2.to_bits();
-                let y1 = super::cr_powf(x1, x2);
-                let y2 = core_math::powf(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    "powf({x1} @ {b1:#08x}, {x2} @ {b2:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }
-        }
+        crate::utils::check_binary_f32(
+            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
+            super::cr_powf,
+            core_math::powf,
+            "pow",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_binary_f32(
+            crate::utils::parse_worst_cases_binary_f32(include_str!(
+                "../../../../core-math/src/binary32/pow/powf.wc"
+            )),
+            super::cr_powf,
+            core_math::powf,
+            "pow",
+        )
     }
 }

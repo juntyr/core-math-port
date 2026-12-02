@@ -8286,24 +8286,16 @@ pub fn cr_sincosf16(x: f16, s: &mut f16, c: &mut f16) {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u16::MAX {
-            let x = f16::from_bits(b);
-            let mut y11 = 0.0;
-            let mut y12 = 0.0;
-            let _: () = super::cr_sincosf16(x, &mut y11, &mut y12);
-            let (y21, y22) = core_math::sincosf16(x);
-            assert!(
-                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
-                "sincosf16({x} @ {b:#04x}).0 = ({y11} @ {y11b:#04x}) vs ({y21} @ {y21b:#04x})",
-                y11b = y11.to_bits(),
-                y21b = y21.to_bits()
-            );
-            assert!(
-                (y12.to_bits() == y22.to_bits()) || (y12.is_nan() && y22.is_nan()),
-                "sincosf16({x} @ {b:#04x}).1 = ({y12} @ {y12b:#04x}) vs ({y22} @ {y22b:#04x})",
-                y12b = y12.to_bits(),
-                y22b = y22.to_bits()
-            );
-        }
+        crate::utils::check_unary_binary_f16(
+            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            |x| {
+                let mut y1 = 0.0;
+                let mut y2 = 0.0;
+                let _: () = super::cr_sincosf16(x, &mut y1, &mut y2);
+                (y1, y2)
+            },
+            core_math::sincosf16,
+            "sincos",
+        )
     }
 }

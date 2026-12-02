@@ -3981,17 +3981,23 @@ pub fn cr_erf(x: f64) -> f64 {
 mod tests {
     #[test]
     fn sample() {
-        let xs = crate::utils::samples_f64();
-        for x in xs {
-            let b = x.to_bits();
-            let y1 = super::cr_erf(x);
-            let y2 = core_math::erf(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "erf({x} @ {b:#016x}) = ({y1} @ {y1b:#016x}) vs ({y2} @ {y2b:#016x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_erf,
+            core_math::erf,
+            "erf",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(
+                "../../../../core-math/src/binary64/erf/erf.wc"
+            )),
+            super::cr_erf,
+            core_math::erf,
+            "erf",
+        )
     }
 }

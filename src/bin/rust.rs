@@ -122,58 +122,55 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
 
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
     fn exhaustive() {{
-        for b1 in 0..=u16::MAX {{
-            for b2 in 0..=u16::MAX {{
-                let x1 = f16::from_bits(b1);
-                let x2 = f16::from_bits(b2);
-                let y1 = super::{cr_func}(x1, x2);
-                let y2 = core_math::{name}f16(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    \"{name}f16({{x1}} @ {{b1:#04x}}, {{x2}} @ {{b2:#04x}}) = ({{y1}} @ {{y1b:#04x}}) vs ({{y2}} @ {{y2b:#04x}})\",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }}
-        }}
+        crate::utils::check_binary_f16(
+            itertools::Itertools::cartesian_product(
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+            ),
+            super::{cr_func},
+            core_math::{name}f16,
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         } else if ["sincos"].contains(&name.as_str()) {
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
     fn exhaustive() {{
-        for b in 0..=u16::MAX {{
-            let x = f16::from_bits(b);
-            let mut y11 = 0.0;
-            let mut y12 = 0.0;
-            let _: () = super::{cr_func}(x, &mut y11, &mut y12);
-            let (y21, y22) = core_math::{name}f16(x);
-            assert!(
-                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
-                \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y11}} @ {{y11b:#04x}}) vs ({{y21}} @ {{y21b:#04x}})\",
-                y11b = y11.to_bits(),
-                y21b = y21.to_bits()
-            );
-            assert!(
-                (y12.to_bits() == y22.to_bits()) || (y12.is_nan() && y22.is_nan()),
-                \"{name}f16({{x}} @ {{b:#04x}}).1 = ({{y12}} @ {{y12b:#04x}}) vs ({{y22}} @ {{y22b:#04x}})\",
-                y12b = y12.to_bits(),
-                y22b = y22.to_bits()
-            );
-        }}
+        crate::utils::check_unary_binary_f16(
+            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            |x| {{
+                let mut y1 = 0.0;
+                let mut y2 = 0.0;
+                let _: () = super::{cr_func}(x, &mut y1, &mut y2);
+                (y1, y2)
+            }},
+            core_math::{name}f16,
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         } else if ["lgamma"].contains(&name.as_str()) {
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
@@ -182,48 +179,45 @@ mod tests {{
             static mut signgam: core::ffi::c_int;
         }}
 
-        for b in 0..=u16::MAX {{
-            let x = f16::from_bits(b);
-            let mut y12 = 42;
-            let y11 = super::{cr_func}(x, &mut y12);
-            unsafe {{ signgam = 42; }}
-            let y21 = core_math::{name}f16(x);
-            let y22 = unsafe {{ signgam }};
-            assert!(
-                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
-                \"{name}f16({{x}} @ {{b:#04x}}).0 = ({{y11}} @ {{y11b:#04x}}) vs ({{y21}} @ {{y21b:#04x}})\",
-                y11b = y11.to_bits(),
-                y21b = y21.to_bits()
-            );
-            assert_eq!(
-                y12,
-                y22,
-                \"{name}f16({{x}} @ {{b:#04x}}).1 = ({{y12}}) vs ({{y22}})\"
-            );
-        }}
+        crate::utils::check_unary_binary_f16_i32(
+            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            |x| {{
+                let mut y2 = 42;
+                let y1 = super::{cr_func}(x, &mut y2);
+                (y1, y2)
+            }},
+            |x| {{
+                unsafe {{ signgam = 42; }}
+                let y1 = core_math::{name}f16(x);
+                let y2 = unsafe {{ signgam }};
+                (y1, y2)
+            }},
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         } else {
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
     fn exhaustive() {{
-        for b in 0..=u16::MAX {{
-            let x = f16::from_bits(b);
-            let y1 = super::{cr_func}(x);
-            let y2 = core_math::{name}f16(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                \"{name}f16({{x}} @ {{b:#04x}}) = ({{y1}} @ {{y1b:#04x}}) vs ({{y2}} @ {{y2b:#04x}})\",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }}
+        crate::utils::check_unary_f16(
+            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            super::{cr_func},
+            core_math::{name}f16,
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         }
 
         writeln!(module, "mod {name};").unwrap();
@@ -316,49 +310,58 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             // TODO: test also via fuzzing
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
     fn sample() {{
         let xs = crate::utils::samples_f32();
-        for x1 in xs.iter().copied() {{
-            for x2 in xs.iter().copied() {{
-                let b1 = x1.to_bits();
-                let b2 = x2.to_bits();
-                let y1 = super::{cr_func}(x1, x2);
-                let y2 = core_math::{name}f(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    \"{name}f({{x1}} @ {{b1:#08x}}, {{x2}} @ {{b2:#08x}}) = ({{y1}} @ {{y1b:#08x}}) vs ({{y2}} @ {{y2b:#08x}})\",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }}
-        }}
+        crate::utils::check_binary_f32(
+            itertools::Itertools::cartesian_product(
+                xs.iter().copied(), xs.iter().copied()
+            ),
+            super::{cr_func},
+            core_math::{name}f,
+            {name:?},
+        )
+    }}
+
+    #[test]
+    fn worst_cases() {{
+        crate::utils::check_binary_f32(
+            crate::utils::parse_worst_cases_binary_f32(
+                include_str!(\"../../../../core-math/src/binary32/{name}/{name}f.wc\")
+            ),
+            super::{cr_func},
+            core_math::{name}f,
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         } else {
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
     fn exhaustive() {{
-        for b in 0..=u32::MAX {{
-            let x = f32::from_bits(b);
-            let y1 = super::{cr_func}(x);
-            let y2 = core_math::{name}f(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                \"{name}f({{x}} @ {{b:#08x}}) = ({{y1}} @ {{y1b:#08x}}) vs ({{y2}} @ {{y2b:#08x}})\",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }}
+        crate::utils::check_unary_f32(
+            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            super::{cr_func},
+            core_math::{name}f,
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         }
 
         writeln!(module, "mod {name};").unwrap();
@@ -459,51 +462,71 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 
         if ["hypot"].contains(&name.as_str()) {
             // TODO: test also via fuzzing
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
     fn sample() {{
         let xs = crate::utils::samples_f64();
-        for x1 in xs.iter().copied() {{
-            for x2 in xs.iter().copied() {{
-                let b1 = x1.to_bits();
-                let b2 = x2.to_bits();
-                let y1 = super::{cr_func}(x1, x2);
-                let y2 = core_math::{name}(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    \"{name}({{x1}} @ {{b1:#016x}}, {{x2}} @ {{b2:#016x}}) = ({{y1}} @ {{y1b:#016x}}) vs ({{y2}} @ {{y2b:#016x}})\",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }}
-        }}
+        crate::utils::check_binary_f64(
+            itertools::Itertools::cartesian_product(
+                xs.iter().copied(), xs.iter().copied()
+            ),
+            super::{cr_func},
+            core_math::{name},
+            {name:?},
+        )
+    }}
+    
+    #[test]
+    fn worst_cases() {{
+        crate::utils::check_binary_f64(
+            crate::utils::parse_worst_cases_binary_f64(
+                include_str!(\"../../../../core-math/src/binary64/{name}/{name}.wc\")
+            ),
+            super::{cr_func},
+            core_math::{name},
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         } else {
             // TODO: test also via fuzzing
-            writeln!(ported, "\
+            writeln!(
+                ported,
+                "\
 #[cfg(test)]
 mod tests {{
     #[test]
     fn sample() {{
-        let xs = crate::utils::samples_f64();
-        for x in xs {{
-            let b = x.to_bits();
-            let y1 = super::{cr_func}(x);
-            let y2 = core_math::{name}(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                \"{name}({{x}} @ {{b:#016x}}) = ({{y1}} @ {{y1b:#016x}}) vs ({{y2}} @ {{y2b:#016x}})\",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }}
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::{cr_func},
+            core_math::{name},
+            {name:?},
+        )
+    }}
+    
+    #[test]
+    fn worst_cases() {{
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(
+                include_str!(\"../../../../core-math/src/binary64/{name}/{name}.wc\")
+            ),
+            super::{cr_func},
+            core_math::{name},
+            {name:?},
+        )
     }}
 }}
-").unwrap();
+"
+            )
+            .unwrap();
         }
 
         writeln!(module, "mod {name};").unwrap();

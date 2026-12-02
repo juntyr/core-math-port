@@ -14,3 +14,5 @@ f16 = []
 
 [dev-dependencies]
 core-math = { workspace = true, features = ["f16"] }
+itertools = { workspace = true }
+libm = { workspace = true, features = ["unstable-public-internals", "unstable-float"] }

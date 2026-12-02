@@ -4119,16 +4119,11 @@ pub fn cr_exp10f16(x: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u16::MAX {
-            let x = f16::from_bits(b);
-            let y1 = super::cr_exp10f16(x);
-            let y2 = core_math::exp10f16(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "exp10f16({x} @ {b:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f16(
+            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            super::cr_exp10f16,
+            core_math::exp10f16,
+            "exp10",
+        )
     }
 }

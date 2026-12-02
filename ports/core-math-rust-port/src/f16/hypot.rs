@@ -33,19 +33,14 @@ pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b1 in 0..=u16::MAX {
-            for b2 in 0..=u16::MAX {
-                let x1 = f16::from_bits(b1);
-                let x2 = f16::from_bits(b2);
-                let y1 = super::cr_hypotf16(x1, x2);
-                let y2 = core_math::hypotf16(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    "hypotf16({x1} @ {b1:#04x}, {x2} @ {b2:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }
-        }
+        crate::utils::check_binary_f16(
+            itertools::Itertools::cartesian_product(
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+            ),
+            super::cr_hypotf16,
+            core_math::hypotf16,
+            "hypot",
+        )
     }
 }

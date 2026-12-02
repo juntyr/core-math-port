@@ -132,3 +132,293 @@ fn range_around_f64(x: f64, n: u32, out: &mut Vec<f64>) {
         out.push(f64::mul_add(spacing_down, f64::from(i), x));
     }
 }
+
+#[cfg(feature = "f16")]
+#[cfg(test)]
+pub fn check_unary_f16(
+    xs: impl IntoIterator<Item = f16>,
+    ours: impl Fn(f16) -> f16,
+    reference: impl Fn(f16) -> f16,
+    name: &str,
+) {
+    for x in xs {
+        let b = x.to_bits();
+        let y1 = ours(x);
+        let y2 = reference(x);
+        assert!(
+            (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+            "{name}f16({x} @ {b:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
+            y1b = y1.to_bits(),
+            y2b = y2.to_bits()
+        );
+    }
+}
+
+#[cfg(feature = "f16")]
+#[cfg(test)]
+pub fn check_unary_binary_f16(
+    xs: impl IntoIterator<Item = f16>,
+    ours: impl Fn(f16) -> (f16, f16),
+    reference: impl Fn(f16) -> (f16, f16),
+    name: &str,
+) {
+    for x in xs {
+        let b = x.to_bits();
+        let (y11, y12) = ours(x);
+        let (y21, y22) = reference(x);
+        assert!(
+            (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
+            "{name}f16({x} @ {b:#04x}).0 = ({y11} @ {y11b:#04x}) vs ({y21} @ {y21b:#04x})",
+            y11b = y11.to_bits(),
+            y21b = y21.to_bits()
+        );
+        assert!(
+            (y12.to_bits() == y22.to_bits()) || (y12.is_nan() && y22.is_nan()),
+            "{name}f16({x} @ {b:#04x}).1 = ({y12} @ {y12b:#04x}) vs ({y22} @ {y22b:#04x})",
+            y12b = y12.to_bits(),
+            y22b = y22.to_bits()
+        );
+    }
+}
+
+#[cfg(feature = "f16")]
+#[cfg(test)]
+pub fn check_unary_binary_f16_i32(
+    xs: impl IntoIterator<Item = f16>,
+    ours: impl Fn(f16) -> (f16, i32),
+    reference: impl Fn(f16) -> (f16, i32),
+    name: &str,
+) {
+    for x in xs {
+        let b = x.to_bits();
+        let (y11, y12) = ours(x);
+        let (y21, y22) = reference(x);
+        assert!(
+            (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
+            "{name}f16({x} @ {b:#04x}).0 = ({y11} @ {y11b:#04x}) vs ({y21} @ {y21b:#04x})",
+            y11b = y11.to_bits(),
+            y21b = y21.to_bits()
+        );
+        assert_eq!(y12, y22, "{name}f16({x} @ {b:#04x}).1 = ({y12}) vs ({y22})");
+    }
+}
+
+#[cfg(feature = "f16")]
+#[cfg(test)]
+pub fn check_binary_f16(
+    xs: impl IntoIterator<Item = (f16, f16)>,
+    ours: impl Fn(f16, f16) -> f16,
+    reference: impl Fn(f16, f16) -> f16,
+    name: &str,
+) {
+    for (x1, x2) in xs {
+        let b1 = x1.to_bits();
+        let b2 = x2.to_bits();
+        let y1 = ours(x1, x2);
+        let y2 = reference(x1, x2);
+        assert!(
+            (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+            "{name}f16({x1} @ {b1:#04x}, {x2} @ {b2:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
+            y1b = y1.to_bits(),
+            y2b = y2.to_bits()
+        );
+    }
+}
+
+#[cfg(test)]
+pub fn check_unary_f32(
+    xs: impl IntoIterator<Item = f32>,
+    ours: impl Fn(f32) -> f32,
+    reference: impl Fn(f32) -> f32,
+    name: &str,
+) {
+    for x in xs {
+        let b = x.to_bits();
+        let y1 = ours(x);
+        let y2 = reference(x);
+        assert!(
+            (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+            "{name}f({x} @ {b:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
+            y1b = y1.to_bits(),
+            y2b = y2.to_bits()
+        );
+    }
+}
+
+#[cfg(test)]
+pub fn check_binary_f32(
+    xs: impl IntoIterator<Item = (f32, f32)>,
+    ours: impl Fn(f32, f32) -> f32,
+    reference: impl Fn(f32, f32) -> f32,
+    name: &str,
+) {
+    for (x1, x2) in xs {
+        let b1 = x1.to_bits();
+        let b2 = x2.to_bits();
+        let y1 = ours(x1, x2);
+        let y2 = reference(x1, x2);
+        assert!(
+            (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+            "{name}f({x1} @ {b1:#08x}, {x2} @ {b2:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
+            y1b = y1.to_bits(),
+            y2b = y2.to_bits()
+        );
+    }
+}
+
+#[cfg(test)]
+pub fn check_unary_f64(
+    xs: impl IntoIterator<Item = f64>,
+    ours: impl Fn(f64) -> f64,
+    reference: impl Fn(f64) -> f64,
+    name: &str,
+) {
+    for x in xs {
+        let b = x.to_bits();
+        let y1 = ours(x);
+        let y2 = reference(x);
+        assert!(
+            (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+            "{name}({x} @ {b:#016x}) = ({y1} @ {y1b:#016x}) vs ({y2} @ {y2b:#016x})",
+            y1b = y1.to_bits(),
+            y2b = y2.to_bits()
+        );
+    }
+}
+
+#[cfg(test)]
+pub fn check_binary_f64(
+    xs: impl IntoIterator<Item = (f64, f64)>,
+    ours: impl Fn(f64, f64) -> f64,
+    reference: impl Fn(f64, f64) -> f64,
+    name: &str,
+) {
+    for (x1, x2) in xs {
+        let b1 = x1.to_bits();
+        let b2 = x2.to_bits();
+        let y1 = ours(x1, x2);
+        let y2 = reference(x1, x2);
+        assert!(
+            (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
+            "{name}({x1} @ {b1:#016x}, {x2} @ {b2:#016x}) = ({y1} @ {y1b:#016x}) vs ({y2} @ {y2b:#016x})",
+            y1b = y1.to_bits(),
+            y2b = y2.to_bits()
+        );
+    }
+}
+
+#[cfg(test)]
+fn parse_f32(src: &str) -> f32 {
+    let src = match src.split_once('#') {
+        Some((src, _)) => src,
+        None => src,
+    }
+    .trim();
+
+    match src {
+        "snan" | "+snan" => f32::from_bits(0x7f800001),
+        "-snan" => f32::from_bits(0xff800001),
+        "0x0" | "+0x0" => 0.0,
+        "-0x0" => -0.0,
+        src if src.starts_with("0x") | src.starts_with("-0x") | src.starts_with("+0x") => {
+            let src = src.strip_suffix('f').unwrap_or(src);
+            match libm::support::hex_float::parse_any(src, 32, 23, libm::support::Round::Nearest) {
+                Ok((bits, libm::support::Status::OK)) => f32::from_bits(bits as u32),
+                Ok((bits, status)) if status.inexact() => {
+                    let value = f32::from_bits(bits as u32);
+                    eprintln!(
+                        "warning: {src} is too precise for f32, rounded to {value:x}",
+                        value = libm::support::Hexf(value)
+                    );
+                    value
+                }
+                parsed => unreachable!("{src:?} -> {parsed:?}"),
+            }
+        }
+        src => src.parse().unwrap(),
+    }
+}
+
+#[cfg(test)]
+pub fn parse_worst_cases_binary_f32(src: &str) -> impl IntoIterator<Item = (f32, f32)> {
+    let mut xs = Vec::new();
+
+    for line in src.lines() {
+        if line.starts_with('#') {
+            continue;
+        }
+
+        let Some((x1, x2)) = line.split_once(',') else {
+            panic!("{line:?}");
+        };
+
+        xs.push((parse_f32(x1), parse_f32(x2)));
+    }
+
+    xs
+}
+
+#[cfg(test)]
+fn parse_f64(src: &str) -> f64 {
+    let src = match src.split_once('#') {
+        Some((src, _)) => src,
+        None => src,
+    }
+    .trim();
+
+    match src {
+        "snan" | "+snan" => f64::from_bits(0x7ff4000000000000),
+        "-snan" => f64::from_bits(0xfff4000000000000),
+        "0x0" | "+0x0" => 0.0,
+        "-0x0" => -0.0,
+        src if src.starts_with("0x") | src.starts_with("-0x") | src.starts_with("+0x") => {
+            match libm::support::hex_float::parse_any(src, 64, 52, libm::support::Round::Nearest) {
+                Ok((bits, libm::support::Status::OK)) => f64::from_bits(bits as u64),
+                Ok((bits, status)) if status.inexact() => {
+                    let value = f64::from_bits(bits as u64);
+                    eprintln!(
+                        "warning: {src} is too precise for f64, rounded to {value:x}",
+                        value = libm::support::Hexf(value)
+                    );
+                    value
+                }
+                parsed => unreachable!("{src:?} -> {parsed:?}"),
+            }
+        }
+        src => src.parse().unwrap(),
+    }
+}
+
+#[cfg(test)]
+pub fn parse_worst_cases_unary_f64(src: &str) -> impl IntoIterator<Item = f64> {
+    let mut xs = Vec::new();
+
+    for line in src.lines() {
+        if line.starts_with('#') {
+            continue;
+        }
+
+        xs.push(parse_f64(line));
+    }
+
+    xs
+}
+
+#[cfg(test)]
+pub fn parse_worst_cases_binary_f64(src: &str) -> impl IntoIterator<Item = (f64, f64)> {
+    let mut xs = Vec::new();
+
+    for line in src.lines() {
+        if line.starts_with('#') {
+            continue;
+        }
+
+        let Some((x1, x2)) = line.split_once(',') else {
+            panic!("{line:?}");
+        };
+
+        xs.push((parse_f64(x1), parse_f64(x2)));
+    }
+
+    xs
+}

@@ -1649,17 +1649,23 @@ pub fn cr_exp2m1(mut x: f64) -> f64 {
 mod tests {
     #[test]
     fn sample() {
-        let xs = crate::utils::samples_f64();
-        for x in xs {
-            let b = x.to_bits();
-            let y1 = super::cr_exp2m1(x);
-            let y2 = core_math::exp2m1(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "exp2m1({x} @ {b:#016x}) = ({y1} @ {y1b:#016x}) vs ({y2} @ {y2b:#016x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_exp2m1,
+            core_math::exp2m1,
+            "exp2m1",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(
+                "../../../../core-math/src/binary64/exp2m1/exp2m1.wc"
+            )),
+            super::cr_exp2m1,
+            core_math::exp2m1,
+            "exp2m1",
+        )
     }
 }
