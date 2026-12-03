@@ -7428,6 +7428,7 @@ impl AnyExpression {
 
                 Some(Self::F64(ExpressionF64::Constant(val)))
             }
+            // https://en.cppreference.com/cpp/language/integer_literal
             Node {
                 node:
                     Constant::Integer(Integer {
@@ -7435,56 +7436,45 @@ impl AnyExpression {
                         number,
                         suffix:
                             IntegerSuffix {
-                                size: IntegerSize::Int,
+                                size: IntegerSize::Int | IntegerSize::Long,
                                 unsigned: false,
                                 imaginary: false,
                             },
                     }),
                 ..
             } => {
-                if let Some(val) = match base {
-                    IntegerBase::Decimal => number.parse().ok(),
-                    IntegerBase::Octal => u32::from_str_radix(number, 8).ok(),
-                    IntegerBase::Hexadecimal => u32::from_str_radix(number, 16).ok(),
-                    IntegerBase::Binary => u32::from_str_radix(number, 2).ok(),
-                } {
-                    return Some(Self::I32(ExpressionI32::Constant(val.cast_signed())));
+                let radix = match base {
+                    IntegerBase::Binary => 2,
+                    IntegerBase::Octal => 8,
+                    IntegerBase::Decimal => 10,
+                    IntegerBase::Hexadecimal => 16,
+                };
+
+                if let Ok(x) = i32::from_str_radix(number, radix) {
+                    return Some(Self::I32(ExpressionI32::Constant(x)));
                 }
 
-                // allow upcasting when parsing an unprefixed literal
-                if let Some(val) = match base {
-                    IntegerBase::Decimal => number.parse().ok(),
-                    IntegerBase::Octal => u64::from_str_radix(number, 8).ok(),
-                    IntegerBase::Hexadecimal => u64::from_str_radix(number, 16).ok(),
-                    IntegerBase::Binary => u64::from_str_radix(number, 2).ok(),
-                } {
-                    return Some(Self::I64(ExpressionI64::Constant(val.cast_signed())));
+                if matches!(
+                    base,
+                    IntegerBase::Binary | IntegerBase::Octal | IntegerBase::Hexadecimal
+                ) && let Ok(x) = u32::from_str_radix(number, radix)
+                {
+                    return Some(Self::U32(ExpressionU32::Constant(x)));
+                }
+
+                if let Ok(x) = i64::from_str_radix(number, radix) {
+                    return Some(Self::I64(ExpressionI64::Constant(x)));
+                }
+
+                if matches!(
+                    base,
+                    IntegerBase::Binary | IntegerBase::Octal | IntegerBase::Hexadecimal
+                ) && let Ok(x) = u64::from_str_radix(number, radix)
+                {
+                    return Some(Self::U64(ExpressionU64::Constant(x)));
                 }
 
                 None
-            }
-            Node {
-                node:
-                    Constant::Integer(Integer {
-                        base,
-                        number,
-                        suffix:
-                            IntegerSuffix {
-                                size: IntegerSize::Long,
-                                unsigned: false,
-                                imaginary: false,
-                            },
-                    }),
-                ..
-            } => {
-                let val = match base {
-                    IntegerBase::Decimal => number.parse().ok()?,
-                    IntegerBase::Octal => u32::from_str_radix(number, 8).ok()?,
-                    IntegerBase::Hexadecimal => u32::from_str_radix(number, 16).ok()?,
-                    IntegerBase::Binary => u32::from_str_radix(number, 2).ok()?,
-                };
-
-                Some(Self::I32(ExpressionI32::Constant(val.cast_signed())))
             }
             Node {
                 node:
@@ -7500,14 +7490,22 @@ impl AnyExpression {
                     }),
                 ..
             } => {
-                let val = match base {
-                    IntegerBase::Decimal => number.parse().ok()?,
-                    IntegerBase::Octal => u32::from_str_radix(number, 8).ok()?,
-                    IntegerBase::Hexadecimal => u32::from_str_radix(number, 16).ok()?,
-                    IntegerBase::Binary => u32::from_str_radix(number, 2).ok()?,
+                let radix = match base {
+                    IntegerBase::Binary => 2,
+                    IntegerBase::Octal => 8,
+                    IntegerBase::Decimal => 10,
+                    IntegerBase::Hexadecimal => 16,
                 };
 
-                Some(Self::U32(ExpressionU32::Constant(val)))
+                if let Ok(x) = u32::from_str_radix(number, radix) {
+                    return Some(Self::U32(ExpressionU32::Constant(x)));
+                }
+
+                if let Ok(x) = u64::from_str_radix(number, radix) {
+                    return Some(Self::U64(ExpressionU64::Constant(x)));
+                }
+
+                None
             }
             Node {
                 node:
@@ -7523,14 +7521,26 @@ impl AnyExpression {
                     }),
                 ..
             } => {
-                let val = match base {
-                    IntegerBase::Decimal => number.parse().ok()?,
-                    IntegerBase::Octal => u64::from_str_radix(number, 8).ok()?,
-                    IntegerBase::Hexadecimal => u64::from_str_radix(number, 16).ok()?,
-                    IntegerBase::Binary => u64::from_str_radix(number, 2).ok()?,
+                let radix = match base {
+                    IntegerBase::Binary => 2,
+                    IntegerBase::Octal => 8,
+                    IntegerBase::Decimal => 10,
+                    IntegerBase::Hexadecimal => 16,
                 };
 
-                Some(Self::I64(ExpressionI64::Constant(val.cast_signed())))
+                if let Ok(x) = i64::from_str_radix(number, radix) {
+                    return Some(Self::I64(ExpressionI64::Constant(x)));
+                }
+
+                if matches!(
+                    base,
+                    IntegerBase::Binary | IntegerBase::Octal | IntegerBase::Hexadecimal
+                ) && let Ok(x) = u64::from_str_radix(number, radix)
+                {
+                    return Some(Self::U64(ExpressionU64::Constant(x)));
+                }
+
+                None
             }
             Node {
                 node:
@@ -7546,14 +7556,18 @@ impl AnyExpression {
                     }),
                 ..
             } => {
-                let val = match base {
-                    IntegerBase::Decimal => number.parse().ok()?,
-                    IntegerBase::Octal => u64::from_str_radix(number, 8).ok()?,
-                    IntegerBase::Hexadecimal => u64::from_str_radix(number, 16).ok()?,
-                    IntegerBase::Binary => u64::from_str_radix(number, 2).ok()?,
+                let radix = match base {
+                    IntegerBase::Binary => 2,
+                    IntegerBase::Octal => 8,
+                    IntegerBase::Decimal => 10,
+                    IntegerBase::Hexadecimal => 16,
                 };
 
-                Some(Self::U64(ExpressionU64::Constant(val)))
+                if let Ok(x) = u64::from_str_radix(number, radix) {
+                    return Some(Self::U64(ExpressionU64::Constant(x)));
+                }
+
+                None
             }
             _ => None,
         }

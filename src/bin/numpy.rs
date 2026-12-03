@@ -135,86 +135,70 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
                 tests,
-                "    from core_math_numpy_port.utils import _samples_float16"
+                "    from core_math_numpy_port.utils import _check_binary_float16, _samples_float16"
             )
             .unwrap();
-            writeln!(tests, "    x1 = _samples_float16()").unwrap();
-            writeln!(tests, "    x2 = _samples_float16()").unwrap();
+            writeln!(tests, "    xs1 = _samples_float16()").unwrap();
+            writeln!(tests, "    xs2 = _samples_float16()").unwrap();
             writeln!(
                 tests,
-                "    x1, x2 = numpy.repeat(x1, x2.size), numpy.tile(x2, x1.size)"
-            )
-            .unwrap();
-            writeln!(tests, "    y1 = {cr_func}(x1, x2)").unwrap();
-            writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x1, x2)").unwrap();
-            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
-            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
-            writeln!(
-                tests,
-                "    i = (y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+                "    xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ ({{x1[numpy.argmax(~i)]}}, {{x2[numpy.argmax(~i)]}})'"
+                "    _check_binary_float16(xs1, xs2, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
-        } else if ["lgamma", "sincos"].contains(&name.as_str()) {
+        } else if ["sincos"].contains(&name.as_str()) {
             writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
             writeln!(
                 tests,
-                "    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
-            )
-            .unwrap();
-            writeln!(tests, "    y11, y12 = {cr_func}(x)").unwrap();
-            writeln!(tests, "    y21, y22 = pyo3.f16.{cr_func}(x)").unwrap();
-            writeln!(tests, "    assert y11.shape == y21.shape").unwrap();
-            writeln!(tests, "    assert y11.dtype == y21.dtype").unwrap();
-            writeln!(
-                tests,
-                "    i1 = (y11.view(numpy.uint16) == y21.view(numpy.uint16)) | (numpy.isnan(y11) & numpy.isnan(y21))"
+                "    from core_math_numpy_port.utils import _check_unary_binary_float16"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i1), f'{{numpy.mean(~i1):.2%}} @ {{x[numpy.argmax(~i1)]}}'"
+                "    xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
             )
             .unwrap();
-            writeln!(tests, "    assert y12.dtype == y22.dtype").unwrap();
-            writeln!(tests, "    assert y12.shape == y22.shape").unwrap();
-            if ["lgamma"].contains(&name.as_str()) {
-                writeln!(tests, "    i2 = y12 == y22").unwrap();
-            } else if ["sincos"].contains(&name.as_str()) {
-                writeln!(
-                        tests,
-                        "    i2 = (y12.view(numpy.uint16) == y22.view(numpy.uint16)) | (numpy.isnan(y12) & numpy.isnan(y22))"
-                    )
-                    .unwrap();
-            }
             writeln!(
                 tests,
-                "    assert numpy.all(i2), f'{{numpy.mean(~i2):.2%}} @ {{x[numpy.argmax(~i2)]}}'"
+                "    _check_unary_binary_float16(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+        } else if ["lgamma"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_unary_binary_float16_int32"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_binary_float16_int32(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else {
             writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
             writeln!(
                 tests,
-                "    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
-            )
-            .unwrap();
-            writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
-            writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x)").unwrap();
-            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
-            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
-            writeln!(
-                tests,
-                "    i = (y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+                "    from core_math_numpy_port.utils import _check_unary_float16"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ {{x[numpy.argmax(~i)]}}'"
+                "    xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_float16(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         }
@@ -340,50 +324,32 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
                 tests,
-                "    from core_math_numpy_port.utils import _samples_float32"
+                "    from core_math_numpy_port.utils import _check_binary_float32, _samples_float32"
             )
             .unwrap();
-            writeln!(tests, "    x1 = _samples_float32()").unwrap();
-            writeln!(tests, "    x2 = _samples_float32()").unwrap();
+            writeln!(tests, "    xs1 = _samples_float32()").unwrap();
+            writeln!(tests, "    xs2 = _samples_float32()").unwrap();
             writeln!(
                 tests,
-                "    x1, x2 = numpy.repeat(x1, x2.size), numpy.tile(x2, x1.size)"
-            )
-            .unwrap();
-            writeln!(tests, "    y1 = {cr_func}(x1, x2)").unwrap();
-            writeln!(tests, "    y2 = pyo3.f32.{cr_func}(x1, x2)").unwrap();
-            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
-            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
-            writeln!(
-                tests,
-                "    i = (y1.view(numpy.uint32) == y2.view(numpy.uint32)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+                "    xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ ({{x1[numpy.argmax(~i)]}}, {{x2[numpy.argmax(~i)]}})'"
+                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
                 tests,
-                "    from core_math_numpy_port.utils import _samples_float32"
+                "    from core_math_numpy_port.utils import _check_unary_float32, _samples_float32"
             )
             .unwrap();
-            writeln!(tests, "    x = _samples_float32()").unwrap();
-            writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
-            writeln!(tests, "    y2 = pyo3.f32.{cr_func}(x)").unwrap();
-            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
-            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(tests, "    xs = _samples_float32()").unwrap();
             writeln!(
                 tests,
-                "    i = (y1.view(numpy.uint32) == y2.view(numpy.uint32)) | (numpy.isnan(y1) & numpy.isnan(y2))"
-            )
-            .unwrap();
-            writeln!(
-                tests,
-                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ {{x[numpy.argmax(~i)]}}'"
+                "    _check_unary_float32(xs, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         }
@@ -521,50 +487,32 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
                 tests,
-                "    from core_math_numpy_port.utils import _samples_float64"
+                "    from core_math_numpy_port.utils import _check_binary_float64, _samples_float64"
             )
             .unwrap();
-            writeln!(tests, "    x1 = _samples_float64()").unwrap();
-            writeln!(tests, "    x2 = _samples_float64()").unwrap();
+            writeln!(tests, "    xs1 = _samples_float64()").unwrap();
+            writeln!(tests, "    xs2 = _samples_float64()").unwrap();
             writeln!(
                 tests,
-                "    x1, x2 = numpy.repeat(x1, x2.size), numpy.tile(x2, x1.size)"
-            )
-            .unwrap();
-            writeln!(tests, "    y1 = {cr_func}(x1, x2)").unwrap();
-            writeln!(tests, "    y2 = pyo3.f64.{cr_func}(x1, x2)").unwrap();
-            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
-            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
-            writeln!(
-                tests,
-                "    i = (y1.view(numpy.uint64) == y2.view(numpy.uint64)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+                "    xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ ({{x1[numpy.argmax(~i)]}}, {{x2[numpy.argmax(~i)]}})'"
+                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
                 tests,
-                "    from core_math_numpy_port.utils import _samples_float64"
+                "    from core_math_numpy_port.utils import _check_unary_float64, _samples_float64"
             )
             .unwrap();
-            writeln!(tests, "    x = _samples_float64()").unwrap();
-            writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
-            writeln!(tests, "    y2 = pyo3.f64.{cr_func}(x)").unwrap();
-            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
-            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(tests, "    xs = _samples_float64()").unwrap();
             writeln!(
                 tests,
-                "    i = (y1.view(numpy.uint64) == y2.view(numpy.uint64)) | (numpy.isnan(y1) & numpy.isnan(y2))"
-            )
-            .unwrap();
-            writeln!(
-                tests,
-                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ {{x[numpy.argmax(~i)]}}'"
+                "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         }

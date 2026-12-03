@@ -135,7 +135,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
         m2 = u64::wrapping_add(m2, u64::wrapping_mul(lm, lm));
     } else {
         let mut lm2: u128 = 0_u128;
-        lm2 = (u128::from(lm)) * (u128::from(lm));
+        lm2 = u128::wrapping_mul(u128::from(lm), u128::from(lm));
         ls *= 2_i32;
         m2 = u64::wrapping_add(m2, ((lm2) >> ((-(ls)) as u128)) as u64);
         m2 |= u64::from(!(((lm2) << (((128_i32) + (ls)) as u128)) == (0_u128)));

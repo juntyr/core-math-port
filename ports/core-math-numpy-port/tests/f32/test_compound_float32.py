@@ -5,18 +5,9 @@ from core_math_numpy_port.f32 import cr_compoundf
 
 
 def test_cr_compoundf_sample():
-    from core_math_numpy_port.utils import _samples_float32
+    from core_math_numpy_port.utils import _check_binary_float32, _samples_float32
 
-    x1 = _samples_float32()
-    x2 = _samples_float32()
-    x1, x2 = numpy.repeat(x1, x2.size), numpy.tile(x2, x1.size)
-    y1 = cr_compoundf(x1, x2)
-    y2 = pyo3.f32.cr_compoundf(x1, x2)
-    assert y1.shape == y2.shape
-    assert y1.dtype == y2.dtype
-    i = (y1.view(numpy.uint32) == y2.view(numpy.uint32)) | (
-        numpy.isnan(y1) & numpy.isnan(y2)
-    )
-    assert numpy.all(i), (
-        f"{numpy.mean(~i):.2%} @ ({x1[numpy.argmax(~i)]}, {x2[numpy.argmax(~i)]})"
-    )
+    xs1 = _samples_float32()
+    xs2 = _samples_float32()
+    xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)
+    _check_binary_float32(xs1, xs2, cr_compoundf, pyo3.f32.cr_compoundf, "cr_compoundf")

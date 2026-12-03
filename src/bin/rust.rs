@@ -3126,9 +3126,9 @@ impl RustPort {
                 writer.write_char(')')
             }
             ExpressionU128::Multiply { left, right } => {
-                writer.write_char('(')?;
+                writer.write_str("u128::wrapping_mul(")?; // FIXME
                 Self::write_expression_u128(left, writer)?;
-                writer.write_str(") * (")?;
+                writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
