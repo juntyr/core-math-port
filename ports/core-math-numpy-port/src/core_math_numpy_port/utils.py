@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Literal, TypeAlias, TypeVar
+from typing import TYPE_CHECKING, TypeAlias, TypeVar
 
 import numpy
 
@@ -1040,3 +1040,69 @@ def _check_binary_float64(
         f"{ys1.view(numpy.uint64)[fi]:#016x}) vs ({ys2[fi]} @ "
         f"{ys2.view(numpy.uint64)[fi]:#016x})"
     )
+
+
+def _parse_float32(src: str) -> numpy.float32:
+    match src:
+        case "snan" | "+snan":
+            return numpy.uint32(0x7F800001).view(numpy.float32)
+        case "-snan":
+            return numpy.uint32(0xFF800001).view(numpy.float32)
+        case "inf" | "+inf":
+            return numpy.float32(numpy.inf)
+        case "-inf":
+            return numpy.float32(-numpy.inf)
+        case src:
+            return numpy.float32(float.fromhex(src.removesuffix("f")))
+
+
+def _parse_worst_cases_binary_float32(
+    src: list[str],
+) -> tuple[
+    numpy.ndarray[tuple[int], numpy.dtype[numpy.float32]],
+    numpy.ndarray[tuple[int], numpy.dtype[numpy.float32]],
+]:
+    xs1, xs2 = numpy.loadtxt(
+        src, dtype=numpy.float32, delimiter=",", converters=_parse_float32, unpack=True
+    )
+    assert xs1.ndim == 1
+    assert xs2.ndim == 1
+    assert xs1.size == xs2.size
+    return xs1, xs2
+
+
+def _parse_float64(src: str) -> numpy.float64:
+    match src:
+        case "snan" | "+snan":
+            return numpy.uint64(0x7FF4000000000000).view(numpy.float64)
+        case "-snan":
+            return numpy.uint64(0xFFF4000000000000).view(numpy.float64)
+        case "inf" | "+inf":
+            return numpy.float64(numpy.inf)
+        case "-inf":
+            return numpy.float64(-numpy.inf)
+        case src:
+            return numpy.float64(float.fromhex(src))
+
+
+def _parse_worst_cases_unary_float64(
+    src: list[str],
+) -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]:
+    cases = numpy.loadtxt(src, dtype=numpy.float64, converters=_parse_float64)
+    assert cases.ndim == 1
+    return cases
+
+
+def _parse_worst_cases_binary_float64(
+    src: list[str],
+) -> tuple[
+    numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]],
+    numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]],
+]:
+    xs1, xs2 = numpy.loadtxt(
+        src, dtype=numpy.float64, delimiter=",", converters=_parse_float32, unpack=True
+    )
+    assert xs1.ndim == 1
+    assert xs2.ndim == 1
+    assert xs1.size == xs2.size
+    return xs1, xs2

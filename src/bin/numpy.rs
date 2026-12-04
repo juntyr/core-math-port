@@ -339,6 +339,19 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
                 "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
             )
             .unwrap();
+            writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
+            writeln!(tests, "    from pathlib import Path").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_binary_float32, _parse_worst_cases_binary_float32"
+            )
+            .unwrap();
+            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float32(Path(\"core-math\", \"src\", \"binary32\", {name:?}, \"{name}f.wc\").read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
         } else {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
@@ -502,6 +515,19 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
                 "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
             )
             .unwrap();
+            writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
+            writeln!(tests, "    from pathlib import Path").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_binary_float64, _parse_worst_cases_binary_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float64(Path(Path(\"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
         } else {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
@@ -510,6 +536,19 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             )
             .unwrap();
             writeln!(tests, "    xs = _samples_float64()").unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
+            writeln!(tests, "    from pathlib import Path").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_unary_float64, _parse_worst_cases_unary_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    xs = _parse_worst_cases_unary_float64(Path(Path(\"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
             writeln!(
                 tests,
                 "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"

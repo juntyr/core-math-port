@@ -11,3 +11,19 @@ def test_cr_atan2pif_sample():
     xs2 = _samples_float32()
     xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)
     _check_binary_float32(xs1, xs2, cr_atan2pif, pyo3.f32.cr_atan2pif, "cr_atan2pif")
+
+
+def test_cr_atan2pif_worst_cases():
+    from pathlib import Path
+
+    from core_math_numpy_port.utils import (
+        _check_binary_float32,
+        _parse_worst_cases_binary_float32,
+    )
+
+    xs1, xs2 = _parse_worst_cases_binary_float32(
+        Path("core-math", "src", "binary32", "atan2pi", "atan2pif.wc")
+        .read_text()
+        .splitlines()
+    )
+    _check_binary_float32(xs1, xs2, cr_atan2pif, pyo3.f32.cr_atan2pif, "cr_atan2pif")

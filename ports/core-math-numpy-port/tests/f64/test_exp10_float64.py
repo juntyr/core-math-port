@@ -8,3 +8,19 @@ def test_cr_exp10_sample():
 
     xs = _samples_float64()
     _check_unary_float64(xs, cr_exp10, pyo3.f64.cr_exp10, "cr_exp10")
+
+
+def test_cr_exp10_worst_cases():
+    from pathlib import Path
+
+    from core_math_numpy_port.utils import (
+        _check_unary_float64,
+        _parse_worst_cases_unary_float64,
+    )
+
+    xs = _parse_worst_cases_unary_float64(
+        Path(Path("core-math", "src", "binary64", "exp10", "exp10.wc"))
+        .read_text()
+        .splitlines()
+    )
+    _check_unary_float64(xs, cr_exp10, pyo3.f64.cr_exp10, "cr_exp10")

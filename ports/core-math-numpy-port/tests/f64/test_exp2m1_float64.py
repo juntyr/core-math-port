@@ -8,3 +8,19 @@ def test_cr_exp2m1_sample():
 
     xs = _samples_float64()
     _check_unary_float64(xs, cr_exp2m1, pyo3.f64.cr_exp2m1, "cr_exp2m1")
+
+
+def test_cr_exp2m1_worst_cases():
+    from pathlib import Path
+
+    from core_math_numpy_port.utils import (
+        _check_unary_float64,
+        _parse_worst_cases_unary_float64,
+    )
+
+    xs = _parse_worst_cases_unary_float64(
+        Path(Path("core-math", "src", "binary64", "exp2m1", "exp2m1.wc"))
+        .read_text()
+        .splitlines()
+    )
+    _check_unary_float64(xs, cr_exp2m1, pyo3.f64.cr_exp2m1, "cr_exp2m1")
