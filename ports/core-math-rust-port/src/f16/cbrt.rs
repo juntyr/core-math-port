@@ -109,16 +109,11 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
                         i32::cast_unsigned((i32::from(f16::to_bits(t))) & (32768_i32)),
                         (i32::cast_unsigned(
                             (((expo) - (127_i32))
-                                - ((te)[(((f32::to_bits(xf)) >> (i32::cast_unsigned(19_i32)))
-                                    % (i32::cast_unsigned(16_i32)))
-                                    as usize]))
+                                - ((te)[(((f32::to_bits(xf)) >> (19_u32)) % (16_u32)) as usize]))
                                 / (3_i32),
-                        )) << (i32::cast_unsigned(10_i32)),
+                        )) << (10_u32),
                     ),
-                    u32::from(
-                        (tf)[(((f32::to_bits(xf)) >> (i32::cast_unsigned(19_i32)))
-                            % (i32::cast_unsigned(16_i32))) as usize],
-                    ),
+                    u32::from((tf)[(((f32::to_bits(xf)) >> (19_u32)) % (16_u32)) as usize]),
                 )) as u16,
             );
             return t;
@@ -132,10 +127,7 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
     let T0: &[f64; 3] = &[1.0_f64, 1.2599210739135742_f64, 1.5874011516571045_f64];
     let mut k: u32 = 0_u32;
     k = i32::cast_unsigned(((e) / (3_i32)) - (43_i32));
-    sgn = f32::from_bits(u32::wrapping_add(
-        f32::to_bits(sgn),
-        (k) << (i32::cast_unsigned(23_i32)),
-    ));
+    sgn = f32::from_bits(u32::wrapping_add(f32::to_bits(sgn), (k) << (23_u32)));
     let mut i: i32 = 0_i32;
     i = (e) % (3_i32);
     let mut j: i32 = 0_i32;

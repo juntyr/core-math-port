@@ -12,7 +12,7 @@ fn as_special(x: f32) -> f32 {
     let mut ax: u32 = 0_u32;
     ax = (ux) << (1_u32);
     if (ax) == (0_u32) {
-        t = f32::from_bits((511_u32) << (i32::cast_unsigned(23_i32)));
+        t = f32::NEG_INFINITY;
         return t;
     }
     if (ux) == (2139095040_u32) {
@@ -21,7 +21,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    t = f32::from_bits((8184_u32) << (i32::cast_unsigned(19_i32)));
+    t = ::core::hint::black_box(f32::from_bits(4290772992))/*NaN*/;
     return t;
 }
 pub fn cr_log10f(x: f32) -> f32 {

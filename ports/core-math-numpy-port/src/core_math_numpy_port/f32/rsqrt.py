@@ -34,10 +34,9 @@ def cr_rsqrtf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
 
         if (((ix).view(numpy.uint32)) >> (numpy.uint32(31))) != (numpy.uint32(0)):
             ix = numpy.array(
-                (
-                    ((ix).view(numpy.uint32))
-                    & ((~(numpy.uint32(0))) >> ((numpy.int32(1)).view(numpy.uint32)))
-                ).view(numpy.float32)
+                (((ix).view(numpy.uint32)) & (numpy.uint32(2147483647))).view(
+                    numpy.float32
+                )
             )
             if ((ix).view(numpy.uint32)) > (numpy.uint32(2139095040)):
                 return numpy.array((x) + (x))

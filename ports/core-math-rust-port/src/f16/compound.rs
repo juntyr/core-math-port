@@ -178,7 +178,7 @@ fn set_flag(flag: ()) {}
 fn is_signalingf(x: f16) -> i32 {
     let mut u: f16 = 0.0_f16;
     u = x;
-    u = f16::from_bits((f16::to_bits(u)) ^ ((512_i32) as u16));
+    u = f16::from_bits((f16::to_bits(u)) ^ (512_u16));
     return i32::from(((i32::from(f16::to_bits(u))) & (32767_i32)) > (32256_i32));
 }
 fn isint(y: f32) -> i32 {
@@ -281,22 +281,22 @@ fn p2(zh: f64, zl: f64, h: &mut f64, l: &mut f64) {
         }
     }
     let _: () = s_mul(*h, zh, zl, h, l);
-    let _: () = fast_two_sum((P2)[(10_i32) as usize], *h, h, &mut t);
+    let _: () = fast_two_sum((P2)[10_usize], *h, h, &mut t);
     *l += t;
     let _: () = d_mul(*h, *l, zh, zl, h, l);
-    let _: () = fast_two_sum((P2)[(8_i32) as usize], *h, h, &mut t);
+    let _: () = fast_two_sum((P2)[8_usize], *h, h, &mut t);
     *l += (t) + ((P2)[9_usize]);
     let _: () = d_mul(*h, *l, zh, zl, h, l);
-    let _: () = fast_two_sum((P2)[(6_i32) as usize], *h, h, &mut t);
+    let _: () = fast_two_sum((P2)[6_usize], *h, h, &mut t);
     *l += (t) + ((P2)[7_usize]);
     let _: () = d_mul(*h, *l, zh, zl, h, l);
-    let _: () = fast_two_sum((P2)[(4_i32) as usize], *h, h, &mut t);
+    let _: () = fast_two_sum((P2)[4_usize], *h, h, &mut t);
     *l += (t) + ((P2)[5_usize]);
     let _: () = d_mul(*h, *l, zh, zl, h, l);
-    let _: () = fast_two_sum((P2)[(2_i32) as usize], *h, h, &mut t);
+    let _: () = fast_two_sum((P2)[2_usize], *h, h, &mut t);
     *l += (t) + ((P2)[3_usize]);
     let _: () = d_mul(*h, *l, zh, zl, h, l);
-    let _: () = fast_two_sum((P2)[(0_i32) as usize], *h, h, &mut t);
+    let _: () = fast_two_sum((P2)[0_usize], *h, h, &mut t);
     *l += (t) + ((P2)[1_usize]);
     let _: () = d_mul(*h, *l, zh, zl, h, l);
 }
@@ -341,19 +341,19 @@ fn q2(h: f64, l: f64, qh: &mut f64, ql: &mut f64) {
     c5 = f64::mul_add((Q2)[9_usize], h, (Q2)[8_usize]);
     c5 = f64::mul_add(c7, h2, c5);
     *qh = (c5) * (h);
-    let _: () = fast_two_sum((Q2)[(7_i32) as usize], *qh, qh, ql);
+    let _: () = fast_two_sum((Q2)[7_usize], *qh, qh, ql);
     let mut t: f64 = 0.0_f64;
     let _: () = d_mul(*qh, *ql, h, l, qh, ql);
-    let _: () = fast_two_sum((Q2)[(5_i32) as usize], *qh, qh, &mut t);
+    let _: () = fast_two_sum((Q2)[5_usize], *qh, qh, &mut t);
     *ql += (t) + ((Q2)[6_usize]);
     let _: () = d_mul(*qh, *ql, h, l, qh, ql);
-    let _: () = fast_two_sum((Q2)[(3_i32) as usize], *qh, qh, &mut t);
+    let _: () = fast_two_sum((Q2)[3_usize], *qh, qh, &mut t);
     *ql += (t) + ((Q2)[4_usize]);
     let _: () = d_mul(*qh, *ql, h, l, qh, ql);
-    let _: () = fast_two_sum((Q2)[(1_i32) as usize], *qh, qh, &mut t);
+    let _: () = fast_two_sum((Q2)[1_usize], *qh, qh, &mut t);
     *ql += (t) + ((Q2)[2_usize]);
     let _: () = d_mul(*qh, *ql, h, l, qh, ql);
-    let _: () = fast_two_sum((Q2)[(0_i32) as usize], *qh, qh, &mut t);
+    let _: () = fast_two_sum((Q2)[0_usize], *qh, qh, &mut t);
     *ql += t;
 }
 fn _log2p1(x: f64) -> f64 {
@@ -398,7 +398,7 @@ fn exp2_1(t: f64, exact: i32) -> f16 {
     let mut i: i32 = 0_i32;
     i = (u64::wrapping_sub((f64::to_bits(v)) >> (46_u64), 65552_u64)) as i32;
     r -= (EXP2_T)[(i) as usize];
-    v = ((&(EXP2_U)[(i) as usize])[(0_i32) as usize]) * (q1(r));
+    v = ((&(EXP2_U)[(i) as usize])[0_usize]) * (q1(r));
     let mut err: f64 = 0.0_f64;
     err = 5.062616992290714e-13_f64;
     v = f64::from_bits(u64::wrapping_add(
@@ -613,8 +613,8 @@ fn exp2_2(mut h: f64, mut l: f64, x: f32, y: f32, exact: i32, flag: ()) -> f16 {
     let mut ql: f64 = 0.0_f64;
     let _: () = q2(h, l, &mut qh, &mut ql);
     let _: () = d_mul(
-        (&(EXP2_U)[(i) as usize])[(0_i32) as usize],
-        (&(EXP2_U)[(i) as usize])[(1_i32) as usize],
+        (&(EXP2_U)[(i) as usize])[0_usize],
+        (&(EXP2_U)[(i) as usize])[1_usize],
         qh,
         ql,
         &mut qh,
@@ -655,7 +655,7 @@ fn exp2_2(mut h: f64, mut l: f64, x: f32, y: f32, exact: i32, flag: ()) -> f16 {
     if ((((f64::to_bits(w)) << (36_u64)) == (0_u64)) && ((v) == (qh))) && ((ql) != (0.0_f64)) {
         v = f64::from_bits(u64::wrapping_add(
             f64::to_bits(v),
-            (if (ql) > (0.0_f64) { 1_i32 } else { -(1_i32) }) as u64,
+            (if (ql) > (0.0_f64) { 1_i32 } else { -1_i32 }) as u64,
         ));
     }
     v = f64::from_bits(u64::wrapping_add(
@@ -861,12 +861,7 @@ fn log2p1_accurate(x: f64, h: &mut f64, l: &mut f64) {
     let mut ph: f64 = 0.0_f64;
     let mut pl: f64 = 0.0_f64;
     let _: () = p2(zh, zl, &mut ph, &mut pl);
-    let _: () = fast_two_sum(
-        (e) as f64,
-        (&(LOG2INV)[(i) as usize])[(0_i32) as usize],
-        h,
-        l,
-    );
+    let _: () = fast_two_sum((e) as f64, (&(LOG2INV)[(i) as usize])[0_usize], h, l);
     *l += (&(LOG2INV)[(i) as usize])[1_usize];
     let mut t: f64 = 0.0_f64;
     let _: () = fast_two_sum(*h, ph, h, &mut t);

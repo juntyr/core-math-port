@@ -191,7 +191,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
     let mut e: i64 = 0_i64;
     e = i64::from(((be) - (1_i32)) + (re));
     xi = f64::from_bits(i64::cast_unsigned(
-        ((e) << (i64::from(52_i32))) + (u64::cast_signed(rm)),
+        ((e) << (52_i64)) + (u64::cast_signed(rm)),
     ));
     return xi;
 }

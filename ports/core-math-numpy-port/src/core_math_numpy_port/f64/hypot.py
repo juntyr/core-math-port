@@ -364,10 +364,7 @@ def as_hypot_hard(
     )
     xi = numpy.array(
         (
-            (
-                ((e) << ((numpy.int32(52)).astype(numpy.int64, casting="safe")))
-                + ((rm).view(numpy.int64))
-            ).view(numpy.uint64)
+            (((e) << (numpy.int64(52))) + ((rm).view(numpy.int64))).view(numpy.uint64)
         ).view(numpy.float64)
     )
     return numpy.array(xi)

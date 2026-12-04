@@ -475,77 +475,54 @@ def uint128_subtract(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     return uint128_from_high_low(high, low)
 
 
-# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
+# https://github.com/silk-lang/silk/issues/2470#issue-6068944730
+def uint64_multiply_wide(
+    a: Scalar[numpy.uint64], b: Scalar[numpy.uint64]
+) -> Scalar[uint128]:
+    a_low = a & numpy.uint64(0xFFFFFFFF)
+    a_high = a >> numpy.uint64(32)
+    b_low = b & numpy.uint64(0xFFFFFFFF)
+    b_high = b >> numpy.uint64(32)
+
+    low_low = a_low * b_low
+    low_high = a_low * b_high
+    high_low = a_high * b_low
+    high_high = a_high * b_high
+
+    middle = (
+        (low_low >> numpy.uint64(32))
+        + (low_high & numpy.uint64(0xFFFFFFFF))
+        + (high_low & numpy.uint64(0xFFFFFFFF))
+    )
+
+    high = (
+        high_high
+        + (low_high >> numpy.uint64(32))
+        + (high_low >> numpy.uint64(32))
+        + (middle >> numpy.uint64(32))
+    )
+    low = (middle << numpy.uint64(32)) | (low_low & numpy.uint64(0xFFFFFFFF))
+
+    return uint128_from_high_low(numpy.array(high), numpy.array(low))
+
+
+# https://github.com/silk-lang/silk/issues/2470#issue-6068944730
 def uint128_multiply(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-    top: numpy.ndarray[tuple[Literal[4]], numpy.dtype[numpy.uint64]] = numpy.array(
-        [
-            uint128_high(a) >> numpy.uint64(32),
-            uint128_high(a) & numpy.uint64(0xFFFFFFFF),
-            uint128_low(a) >> numpy.uint64(32),
-            uint128_low(a) & numpy.uint64(0xFFFFFFFF),
-        ]
-    )
-    bottom: numpy.ndarray[tuple[Literal[4]], numpy.dtype[numpy.uint64]] = numpy.array(
-        [
-            uint128_high(b) >> numpy.uint64(32),
-            uint128_high(b) & numpy.uint64(0xFFFFFFFF),
-            uint128_low(b) >> numpy.uint64(32),
-            uint128_low(b) & numpy.uint64(0xFFFFFFFF),
-        ]
-    )
-    products: numpy.ndarray[
-        tuple[Literal[4], Literal[4]], numpy.dtype[numpy.uint64]
-    ] = numpy.zeros((4, 4), dtype=numpy.uint64)
+    a_low = uint128_low(a)
+    a_high = uint128_high(a)
+    b_low = uint128_low(b)
+    b_high = uint128_high(b)
 
-    for y in range(3, -1, -1):
-        for x in range(3, -1, -1):
-            products[3 - x][y] = top[x] * bottom[x]
+    low_low_full = uint64_multiply_wide(a_low, b_low)
+    low_high_low = a_low * b_high
+    high_low_low = a_high * b_low
 
-    # add first row
-    fourth_col: numpy.uint64 = products[0, 3] & numpy.uint64(0xFFFFFFFF)
-    third_col: numpy.uint64 = (products[0, 2] & numpy.uint64(0xFFFFFFFF)) + (
-        products[0, 3] >> numpy.uint64(32)
-    )
-    second_col: numpy.uint64 = products[0, 1] & numpy.uint64(0xFFFFFFFF) + (
-        products[0, 2] >> numpy.uint64(32)
-    )
-    first_col: numpy.uint64 = (products[0, 0] & numpy.uint64(0xFFFFFFFF)) + (
-        products[0, 1] >> numpy.uint64(32)
-    )
+    middle_low = uint128_high(low_low_full) + low_high_low + high_low_low
 
-    # add second row
-    third_col += products[1][3] & numpy.uint64(0xFFFFFFFF)
-    second_col += (products[1][2] & numpy.uint64(0xFFFFFFFF)) + (
-        products[1][3] >> numpy.uint64(32)
-    )
-    first_col += (products[1][1] & numpy.uint64(0xFFFFFFFF)) + (
-        products[1][2] >> numpy.uint64(32)
-    )
+    low_high = middle_low
+    low_low = uint128_low(low_low_full)
 
-    # add third row
-    second_col += products[2][3] & numpy.uint64(0xFFFFFFFF)
-    first_col += (products[2][2] & numpy.uint64(0xFFFFFFFF)) + (
-        products[2][3] >> numpy.uint64(32)
-    )
-
-    # add fourth row
-    first_col += products[3][3] & numpy.uint64(0xFFFFFFFF)
-
-    # move carry to next digit
-    third_col += fourth_col >> numpy.uint64(32)
-    second_col += third_col >> numpy.uint64(32)
-    first_col += second_col >> numpy.uint64(32)
-
-    # remove carry from current digit
-    fourth_col &= numpy.uint64(0xFFFFFFFF)
-    third_col &= numpy.uint64(0xFFFFFFFF)
-    second_col &= numpy.uint64(0xFFFFFFFF)
-    first_col &= numpy.uint64(0xFFFFFFFF)
-
-    return uint128_from_high_low(
-        numpy.array((first_col << numpy.uint64(32)) | second_col),
-        numpy.array((third_col << numpy.uint64(32)) | fourth_col),
-    )
+    return uint128_from_high_low(numpy.array(low_high), low_low)
 
 
 def _samples_float16() -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float16]]:

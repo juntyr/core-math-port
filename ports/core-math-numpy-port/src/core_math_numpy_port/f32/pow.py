@@ -18,9 +18,7 @@ def is_signalingf(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.int32]:
     )
     u = numpy.array(x)
     u = numpy.array(
-        (((u).view(numpy.uint32)) ^ ((numpy.int32(4194304)).view(numpy.uint32))).view(
-            numpy.float32
-        )
+        (((u).view(numpy.uint32)) ^ (numpy.uint32(4194304))).view(numpy.float32)
     )
     return numpy.array(
         numpy.uint32(
@@ -376,13 +374,9 @@ def as_powf_accurate2(
         )
     )
     t = numpy.array(
-        (
-            ((t).view(numpy.uint64))
-            & (
-                (~((numpy.int32(0)).astype(numpy.uint64, casting="unsafe")))
-                >> ((numpy.int32(12)).astype(numpy.uint64, casting="unsafe"))
-            )
-        ).view(numpy.float64)
+        (((t).view(numpy.uint64)) & (numpy.uint64(4503599627370495))).view(
+            numpy.float64
+        )
     )
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     k = numpy.array(
@@ -390,15 +384,9 @@ def as_powf_accurate2(
     )
     e = numpy.array((e) + (k))
     t = numpy.array(
-        (
-            ((t).view(numpy.uint64))
-            | (
-                (
-                    ((numpy.int32(1023)).astype(numpy.int64, casting="safe"))
-                    << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                ).view(numpy.uint64)
-            )
-        ).view(numpy.float64)
+        (((t).view(numpy.uint64)) | (numpy.uint64(4607182418800017408))).view(
+            numpy.float64
+        )
     )
     x = numpy.array(t)
     xm: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(

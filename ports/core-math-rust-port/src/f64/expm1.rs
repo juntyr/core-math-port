@@ -323,7 +323,7 @@ fn as_ldexp(x: f64, i: i64) -> f64 {
     ix = x;
     ix = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ix),
-        (i64::cast_unsigned(i)) << ((52_i32) as u64),
+        (i64::cast_unsigned(i)) << (52_u64),
     ));
     return ix;
 }

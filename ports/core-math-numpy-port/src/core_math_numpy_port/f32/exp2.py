@@ -241,12 +241,11 @@ def cr_exp2f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
             ((sv).view(numpy.uint64))
             + (
                 (
-                    (
-                        ((u).view(numpy.uint32))
-                        >> ((numpy.int32(6)).view(numpy.uint32))
-                    ).astype(numpy.uint64, casting="safe")
+                    (((u).view(numpy.uint32)) >> (numpy.uint32(6))).astype(
+                        numpy.uint64, casting="safe"
+                    )
                 )
-                << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
+                << (numpy.uint64(52))
             )
         ).view(numpy.float64)
     )

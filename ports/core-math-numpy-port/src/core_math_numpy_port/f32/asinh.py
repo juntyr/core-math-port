@@ -293,10 +293,7 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     )
     t = numpy.array(x)
     t = numpy.array(
-        (
-            ((t).view(numpy.uint32))
-            & ((~(numpy.uint32(0))) >> ((numpy.int32(1)).view(numpy.uint32)))
-        ).view(numpy.float32)
+        (((t).view(numpy.uint32)) & (numpy.uint32(2147483647))).view(numpy.float32)
     )
     xs: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -511,10 +508,7 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                     )
                     + ((Lh) - (r_0))
                 )
-                r_0 = numpy.array(
-                    (r_0)
-                    + (((numpy.int32(64)).astype(numpy.float64, casting="safe")) * (h))
-                )
+                r_0 = numpy.array((r_0) + ((numpy.float64(64.0)) * (h)))
 
         return numpy.array(
             (numpy.copysign(r_0, xs)).astype(numpy.float32, casting="unsafe")

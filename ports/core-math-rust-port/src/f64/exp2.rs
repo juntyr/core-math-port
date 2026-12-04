@@ -191,14 +191,14 @@ fn as_ldexp(x: f64, i: i64) -> f64 {
     ix = x;
     ix = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ix),
-        (i64::cast_unsigned(i)) << ((52_i32) as u64),
+        (i64::cast_unsigned(i)) << (52_u64),
     ));
     return ix;
 }
 fn as_todenormal(x: f64, exact: i32) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
-    ix = f64::from_bits((f64::to_bits(ix)) & ((!((0_i32) as u64)) >> ((12_i32) as u64)));
+    ix = f64::from_bits((f64::to_bits(ix)) & (4503599627370495_u64));
     return ix;
 }
 fn as_exp2_database(x: f64, f: f64) -> f64 {
@@ -374,9 +374,7 @@ fn as_exp2_accurate(x: f64) -> f64 {
         }
         fh = as_ldexp(fh, ie);
     } else {
-        ix = f64::from_bits(
-            (u64::wrapping_sub((1_i32) as u64, i64::cast_unsigned(ie))) << ((52_i32) as u64),
-        );
+        ix = f64::from_bits((u64::wrapping_sub(1_u64, i64::cast_unsigned(ie))) << (52_u64));
         fh = muldd(fh, fl, th, tl, &mut fl);
         fh = fastsum(th, tl, fh, fl, &mut fl);
         let mut e: f64 = 0.0_f64;
@@ -479,9 +477,7 @@ pub fn cr_exp2(x: f64) -> f64 {
         }
         fh = as_ldexp(fh, ie);
     } else {
-        ix = f64::from_bits(
-            (u64::wrapping_sub((1_i32) as u64, i64::cast_unsigned(ie))) << ((52_i32) as u64),
-        );
+        ix = f64::from_bits((u64::wrapping_sub(1_u64, i64::cast_unsigned(ie))) << (52_u64));
         let mut e: f64 = 0.0_f64;
         fh = fasttwosum(ix, fh, &mut e);
         fl += e;

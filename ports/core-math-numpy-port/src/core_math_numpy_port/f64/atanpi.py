@@ -1539,14 +1539,8 @@ def atanpi_small(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         if ((e) & (numpy.uint64(2047))) > (numpy.uint64(2)):
             v = numpy.array(
                 (
-                    (
-                        (
-                            (e)
-                            - ((numpy.int32(2)).astype(numpy.uint64, casting="unsafe"))
-                        )
-                        << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                    )
-                    | ((numpy.int64(3239442990582409)).view(numpy.uint64))
+                    (((e) - (numpy.uint64(2))) << (numpy.uint64(52)))
+                    | (numpy.uint64(3239442990582409))
                 ).view(numpy.float64)
             )
             return numpy.array(

@@ -857,11 +857,7 @@ def as_ldexp(
     ix = numpy.array(x)
     ix = numpy.array(
         (
-            ((ix).view(numpy.uint64))
-            + (
-                ((i).view(numpy.uint64))
-                << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-            )
+            ((ix).view(numpy.uint64)) + (((i).view(numpy.uint64)) << (numpy.uint64(52)))
         ).view(numpy.float64)
     )
     return numpy.array(ix)

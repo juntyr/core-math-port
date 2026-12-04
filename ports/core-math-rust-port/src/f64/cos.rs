@@ -1850,10 +1850,7 @@ fn u128_tod(r: u128, s: i32) -> f64 {
     let Sgn: &[f64; 2] = &[1.1102230246251565e-16_f64, -1.1102230246251565e-16_f64];
     let mut v: f64 = 0.0_f64;
     v = (Sgn)[(s) as usize];
-    v = f64::from_bits(u64::wrapping_sub(
-        f64::to_bits(v),
-        (sh) << ((52_i32) as u64),
-    ));
+    v = f64::from_bits(u64::wrapping_sub(f64::to_bits(v), (sh) << (52_u64)));
     let Low: &[f64; 2] = &[0.375_f64, 0.75_f64];
     let mut a: f64 = 0.0_f64;
     a = ((h) as f64) * (v);
@@ -2045,7 +2042,7 @@ fn reduce_large(x: f64, r: &mut f64) -> u64 {
     let mut magic: u128 = 0_u128;
     magic = 5192296858534828209494848260014080_u128;
     u = u128::wrapping_add(u, magic);
-    t = ((((u) << ((15_i32) as u128)) >> ((75_i32) as u128)) as u64) as f64;
+    t = ((((u) << (15_u128)) >> (75_u128)) as u64) as f64;
     *r = ((t) * (3.3881317890172014e-21_f64)) - (1.52587890625e-5_f64);
     return ((u) >> (113_u128)) as u64;
 }
@@ -2124,7 +2121,7 @@ pub fn cr_cos(x: f64) -> f64 {
         (f64::to_bits(t));
         (9221120237041090560_u64);
         t = x;
-        t = f64::from_bits((f64::to_bits(t)) | (((1_i32) as u64) << ((51_i32) as u64)));
+        t = f64::from_bits((f64::to_bits(t)) | (2251799813685248_u64));
         return t;
     }
     return cr_cos_large(z);

@@ -560,10 +560,9 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     xd = numpy.array(
         (
-            (
-                ((xd).view(numpy.uint64))
-                & ((numpy.int64(70368744177663)).view(numpy.uint64))
-            ).astype(numpy.float64, casting="unsafe")
+            (((xd).view(numpy.uint64)) & (numpy.uint64(70368744177663))).astype(
+                numpy.float64, casting="unsafe"
+            )
         )
         * ((tl)[(i).astype(numpy.uintp, casting="unsafe")])
     )
@@ -579,7 +578,7 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                                     utils.mul_add_float64(
                                         numpy.array(numpy.float64(0.2)),
                                         numpy.array(xd),
-                                        numpy.array(-(numpy.float64(0.25))),
+                                        numpy.array(numpy.float64(-0.25)),
                                     )
                                 ),
                                 numpy.array(xd),
@@ -587,7 +586,7 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                             )
                         ),
                         numpy.array(xd),
-                        numpy.array(-(numpy.float64(0.5))),
+                        numpy.array(numpy.float64(-0.5)),
                     )
                 ),
                 numpy.array(xd),
@@ -755,15 +754,8 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         (
             ((ret).view(numpy.uint64))
             + (
-                (
-                    (
-                        (jint) >> ((numpy.int32(6)).astype(numpy.int64, casting="safe"))
-                    ).view(numpy.uint64)
-                )
-                * (
-                    (numpy.uint64(1))
-                    << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                )
+                (((jint) >> (numpy.int64(6))).view(numpy.uint64))
+                * (numpy.uint64(4503599627370496))
             )
         ).view(numpy.float64)
     )
@@ -947,10 +939,9 @@ def cr_powf16_scalar(
         ) == (numpy.int32(31744)):
             if (isodd(vy)) == (numpy.int32(0)):
                 vx = numpy.array(
-                    (
-                        ((vx).view(numpy.uint16))
-                        & ((numpy.int32(32767)).astype(numpy.uint16, casting="unsafe"))
-                    ).view(numpy.float16)
+                    (((vx).view(numpy.uint16)) & (numpy.uint16(32767))).view(
+                        numpy.float16
+                    )
                 )
 
             if (
@@ -958,10 +949,9 @@ def cr_powf16_scalar(
                 >> (numpy.int32(15))
             ) != (numpy.int32(0)):
                 vx = numpy.array(
-                    (
-                        ((vx).view(numpy.uint16))
-                        & ((numpy.int32(32768)).astype(numpy.uint16, casting="unsafe"))
-                    ).view(numpy.float16)
+                    (((vx).view(numpy.uint16)) & (numpy.uint16(32768))).view(
+                        numpy.float16
+                    )
                 )
 
             return numpy.array(vx)
@@ -983,10 +973,7 @@ def cr_powf16_scalar(
                 sign = numpy.array(numpy.uint64(9223372036854775808))
 
         vx = numpy.array(
-            (
-                ((vx).view(numpy.uint16))
-                & ((numpy.int32(32767)).astype(numpy.uint16, casting="unsafe"))
-            ).view(numpy.float16)
+            (((vx).view(numpy.uint16)) & (numpy.uint16(32767))).view(numpy.float16)
         )
 
     if (
@@ -1157,34 +1144,13 @@ def cr_powf16_scalar(
                 ).view(numpy.float64)
             )
             test_exact2 = numpy.array(
-                fast_pow(
-                    test_exact2,
-                    numpy.array(
-                        (isex)
-                        & ((numpy.int32(15)).astype(numpy.uint64, casting="unsafe"))
-                    ),
-                )
+                fast_pow(test_exact2, numpy.array((isex) & (numpy.uint64(15))))
             )
             if ((test_exact1).view(numpy.uint64)) == ((test_exact2).view(numpy.uint64)):
                 ret = numpy.array(
                     (
-                        (
-                            ((ret).view(numpy.uint64))
-                            + (
-                                (numpy.uint64(1))
-                                << (
-                                    (numpy.int32(40)).astype(
-                                        numpy.uint64, casting="unsafe"
-                                    )
-                                )
-                            )
-                        )
-                        & (
-                            (numpy.uint64(16777214))
-                            << (
-                                (numpy.int32(40)).astype(numpy.uint64, casting="unsafe")
-                            )
-                        )
+                        (((ret).view(numpy.uint64)) + (numpy.uint64(1099511627776)))
+                        & (numpy.uint64(18446741874686296064))
                     ).view(numpy.float64)
                 )
                 set_flag(flag)

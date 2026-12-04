@@ -26,11 +26,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     )
     ax = numpy.array((ux) << (numpy.uint32(1)))
     if (ax) == (numpy.uint32(0)):
-        t = numpy.array(
-            ((numpy.uint32(511)) << ((numpy.int32(23)).view(numpy.uint32))).view(
-                numpy.float32
-            )
-        )
+        t = numpy.array(numpy.float32(-numpy.inf))
         return numpy.array(t)
 
     if (ux) == (numpy.uint32(2139095040)):
@@ -39,11 +35,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     if (ax) > (numpy.uint32(4278190080)):
         return numpy.array((x) + (x))
 
-    t = numpy.array(
-        ((numpy.uint32(8184)) << ((numpy.int32(19)).view(numpy.uint32))).view(
-            numpy.float32
-        )
-    )
+    t = numpy.array(numpy.uint32(4290772992).view(numpy.float32))
     return numpy.array(t)
 
 

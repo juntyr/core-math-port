@@ -93,10 +93,7 @@ fn as_ln(x: f64) -> f64 {
     ];
     let mut i: i32 = 0_i32;
     i = (((f64::to_bits(t)) >> (48_u64)) & (15_u64)) as i32;
-    t = f64::from_bits(
-        ((f64::to_bits(t)) & ((!((0_i32) as u64)) >> ((12_i32) as u64)))
-            | (i64::cast_unsigned((i64::from(1023_i32)) << (i64::from(52_i32)))),
-    );
+    t = f64::from_bits(((f64::to_bits(t)) & (4503599627370495_u64)) | (4607182418800017408_u64));
     let mut z: f64 = 0.0_f64;
     z = (((ix)[(i) as usize]) * (t)) - (1.0_f64);
     let mut z2: f64 = 0.0_f64;

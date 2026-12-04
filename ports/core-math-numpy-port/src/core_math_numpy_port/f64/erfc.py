@@ -4099,12 +4099,7 @@ def cr_erf_fast(
             utils.mul_add_float64(numpy.array(c9), numpy.array(z4), numpy.array(c5))
         )
         a_mul(th, tl, z2h, c5)
-        fast_two_sum(
-            h,
-            l,
-            numpy.array((c0)[(numpy.int32(2)).astype(numpy.uintp, casting="unsafe")]),
-            th,
-        )
+        fast_two_sum(h, l, numpy.array((c0)[numpy.uintp(2)]), th)
         l[()] = (l) + ((tl) + ((c0)[numpy.uintp(3)]))
         h_copy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
@@ -4119,12 +4114,7 @@ def cr_erf_fast(
                 )
             )
         )
-        fast_two_sum(
-            h,
-            l,
-            numpy.array((c0)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-            th,
-        )
+        fast_two_sum(h, l, numpy.array((c0)[numpy.uintp(0)]), th)
         l[()] = (l) + (
             utils.mul_add_float64(
                 numpy.array(z2l), numpy.array(h_copy), numpy.array(tl)
@@ -4194,10 +4184,8 @@ def cr_erf_fast(
     fast_two_sum(
         c3h,
         c3l,
-        numpy.array((c)[(numpy.int32(5)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(
-            (z) * ((c)[(numpy.int32(6)).astype(numpy.uintp, casting="unsafe")])
-        ),
+        numpy.array((c)[numpy.uintp(5)]),
+        numpy.array((z) * ((c)[numpy.uintp(6)])),
     )
     c7 = numpy.array(
         utils.mul_add_float64(numpy.array(c9_0), numpy.array(z2), numpy.array(c7))
@@ -4213,23 +4201,13 @@ def cr_erf_fast(
         numpy.float64(0.0)
     )
     a_mul(th, tl, z, c3h)
-    fast_two_sum(
-        c2h,
-        c2l,
-        numpy.array((c)[(numpy.int32(4)).astype(numpy.uintp, casting="unsafe")]),
-        th,
-    )
+    fast_two_sum(c2h, c2l, numpy.array((c)[numpy.uintp(4)]), th)
     c2l = numpy.array(
         (c2l)
         + (utils.mul_add_float64(numpy.array(z), numpy.array(c3l), numpy.array(tl)))
     )
     a_mul(th, tl, z, c2h)
-    fast_two_sum(
-        h,
-        l,
-        numpy.array((c)[(numpy.int32(2)).astype(numpy.uintp, casting="unsafe")]),
-        th,
-    )
+    fast_two_sum(h, l, numpy.array((c)[numpy.uintp(2)]), th)
     l[()] = (l) + (
         (tl)
         + (
@@ -4242,12 +4220,7 @@ def cr_erf_fast(
     tl = numpy.array(
         utils.mul_add_float64(numpy.array(z), numpy.array(l), numpy.array(tl))
     )
-    fast_two_sum(
-        h,
-        l,
-        numpy.array((c)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-        th,
-    )
+    fast_two_sum(h, l, numpy.array((c)[numpy.uintp(0)]), th)
     l[()] = (l) + ((tl) + ((c)[numpy.uintp(1)]))
     return numpy.array(numpy.float64(1.8065624578158124e-21))
 
@@ -4564,19 +4537,10 @@ def q_1(
             numpy.array(q), numpy.array(z), numpy.array((Q_1)[numpy.uintp(2)])
         )
     )
-    fast_two_sum(
-        hi,
-        lo,
-        numpy.array((Q_1)[(numpy.int32(1)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array((q) * (z)),
-    )
+    fast_two_sum(hi, lo, numpy.array((Q_1)[numpy.uintp(1)]), numpy.array((q) * (z)))
     d_mul(hi, lo, zh, zl, numpy.array(hi), numpy.array(lo))
     fast_sum(
-        hi,
-        lo,
-        numpy.array((Q_1)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(hi),
-        numpy.array(lo),
+        hi, lo, numpy.array((Q_1)[numpy.uintp(0)]), numpy.array(hi), numpy.array(lo)
     )
 
 
@@ -4658,11 +4622,7 @@ def exp_1(
         numpy.float64(0.0)
     )
     _d = numpy.array(
-        (
-            ((M) << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))).view(
-                numpy.uint64
-            )
-        ).view(numpy.float64)
+        (((M) << (numpy.int64(52))).view(numpy.uint64)).view(numpy.float64)
     )
     hi[()] = (hi) * (_d)
     lo[()] = (lo) * (_d)
@@ -4739,18 +4699,7 @@ def exp_accurate(
     tl = numpy.array(
         utils.mul_add_float64(numpy.array(h), numpy.array(yl), numpy.array(tl))
     )
-    fast_two_sum(
-        h,
-        l,
-        numpy.array(
-            (E2)[
-                ((numpy.int32(15)) + (numpy.int32(8))).astype(
-                    numpy.uintp, casting="unsafe"
-                )
-            ]
-        ),
-        th,
-    )
+    fast_two_sum(h, l, numpy.array((E2)[numpy.uintp(23)]), th)
     l[()] = (l) + (tl)
     if True:  # scope
         i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
@@ -4919,12 +4868,7 @@ def erfc_asympt_fast(
         )
     )
     s_mul(h, l, zh, uh, ul)
-    fast_two_sum(
-        zh,
-        zl,
-        numpy.array((p)[(numpy.int32(9)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(zh, zl, numpy.array((p)[numpy.uintp(9)]), numpy.array(h))
     zl = numpy.array((zl) + (l))
     if True:  # scope
         j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
@@ -4951,12 +4895,7 @@ def erfc_asympt_fast(
             j = numpy.array((j) - (numpy.int32(2)))
 
     d_mul(h, l, zh, zl, uh, ul)
-    fast_two_sum(
-        zh,
-        zl,
-        numpy.array((p)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(zh, zl, numpy.array((p)[numpy.uintp(0)]), numpy.array(h))
     zl = numpy.array((zl) + ((l) + ((p)[numpy.uintp(1)])))
     d_mul(uh, ul, zh, zl, yh, yl)
     d_mul(h, l, uh, ul, eh, el)

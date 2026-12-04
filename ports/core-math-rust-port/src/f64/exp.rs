@@ -308,14 +308,14 @@ fn as_ldexp(x: f64, i: i64) -> f64 {
     ix = x;
     ix = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ix),
-        (i64::cast_unsigned(i)) << ((52_i32) as u64),
+        (i64::cast_unsigned(i)) << (52_u64),
     ));
     return ix;
 }
 fn as_todenormal(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
-    ix = f64::from_bits((f64::to_bits(ix)) & ((!((0_i32) as u64)) >> ((12_i32) as u64)));
+    ix = f64::from_bits((f64::to_bits(ix)) & (4503599627370495_u64));
     return ix;
 }
 fn as_exp_database(x: f64, f: f64) -> f64 {
@@ -394,9 +394,7 @@ fn as_exp_accurate(x: f64) -> f64 {
     fh = muldd(fh, fl, th, tl, &mut fl);
     fh = fastsum(th, tl, fh, fl, &mut fl);
     if ::core::hint::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
-        ix = f64::from_bits(i64::cast_unsigned(
-            ((i64::from(1_i32)) - (ie)) << (i64::from(52_i32)),
-        ));
+        ix = f64::from_bits(i64::cast_unsigned(((1_i64) - (ie)) << (52_i64)));
         let mut e: f64 = 0.0_f64;
         fh = fasttwosum(ix, fh, &mut e);
         fl += e;
@@ -492,9 +490,7 @@ pub fn cr_exp(x: f64) -> f64 {
     let mut eps: f64 = 0.0_f64;
     eps = 2.498747194400186e-19_f64;
     if ::core::hint::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
-        ix = f64::from_bits(i64::cast_unsigned(
-            ((i64::from(1_i32)) - (ie)) << (i64::from(52_i32)),
-        ));
+        ix = f64::from_bits(i64::cast_unsigned(((1_i64) - (ie)) << (52_i64)));
         let mut e: f64 = 0.0_f64;
         fh = fasttwosum(ix, fh, &mut e);
         fl += e;

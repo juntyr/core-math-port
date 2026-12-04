@@ -1358,11 +1358,7 @@ def as_log1p_refine(
         ) and (((ix).view(numpy.uint64)) < (numpy.uint64(13826050856027422720))):
             t = numpy.array(twosum(numpy.array(numpy.float64(1.0)), x, dt))
             if (((dt).view(numpy.uint64)) << (numpy.uint64(1))) == (numpy.uint64(0)):
-                dt = numpy.array(
-                    ((numpy.int32(0)).astype(numpy.uint64, casting="unsafe")).view(
-                        numpy.float64
-                    )
-                )
+                dt = numpy.array(numpy.float64(0.0))
 
         else:
             if (((ix).view(numpy.uint64)).view(numpy.int64)) >= (
@@ -1370,23 +1366,14 @@ def as_log1p_refine(
             ):
                 t = numpy.array(x)
             else:
-                t = numpy.array(
-                    ((numpy.int32(1)).astype(numpy.float64, casting="safe")) + (x)
-                )
+                t = numpy.array((numpy.float64(1.0)) + (x))
 
-            dt = numpy.array(
-                ((numpy.int32(0)).astype(numpy.uint64, casting="unsafe")).view(
-                    numpy.float64
-                )
-            )
+            dt = numpy.array(numpy.float64(0.0))
 
         t = numpy.array(
             (
                 ((t).view(numpy.uint64))
-                - (
-                    ((je).astype(numpy.uint64, casting="unsafe"))
-                    << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                )
+                - (((je).astype(numpy.uint64, casting="unsafe")) << (numpy.uint64(52)))
             ).view(numpy.float64)
         )
         t12: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -1449,7 +1436,7 @@ def as_log1p_refine(
                     ((dt).view(numpy.uint64))
                     - (
                         ((je).astype(numpy.uint64, casting="unsafe"))
-                        << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
+                        << (numpy.uint64(52))
                     )
                 ).view(numpy.float64)
             )
@@ -1741,13 +1728,11 @@ def cr_log1p_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
         else:
             if ((ix).view(numpy.uint64)) < (numpy.uint64(5084563979301289984)):
                 t = numpy.array(x)
-                dt = numpy.array((numpy.int32(1)).astype(numpy.float64, casting="safe"))
+                dt = numpy.array(numpy.float64(1.0))
             else:
                 if ((ix).view(numpy.uint64)) < (numpy.uint64(9218868437227405312)):
                     t = numpy.array(x)
-                    dt = numpy.array(
-                        (numpy.int32(0)).astype(numpy.float64, casting="safe")
-                    )
+                    dt = numpy.array(numpy.float64(0.0))
                 else:
                     if (ax) > (numpy.uint64(18437736874454810624)):
                         return numpy.array((x) + (x))
@@ -1798,15 +1783,9 @@ def cr_log1p_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
             )
         else:
             rs = numpy.array(
-                (
-                    ((rs).view(numpy.uint64))
-                    - (
-                        (
-                            ((numpy.int32(1021)).astype(numpy.int64, casting="safe"))
-                            << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                        ).view(numpy.uint64)
-                    )
-                ).view(numpy.float64)
+                (((rs).view(numpy.uint64)) - (numpy.uint64(4598175219545276416))).view(
+                    numpy.float64
+                )
             )
             sc: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
             sc = numpy.array(
@@ -1816,10 +1795,9 @@ def cr_log1p_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
                 (t)
                 * (
                     (sc)[
-                        (
-                            (je)
-                            - ((numpy.int32(1022)).astype(numpy.int64, casting="safe"))
-                        ).astype(numpy.uintp, casting="unsafe")
+                        ((je) - (numpy.int64(1022))).astype(
+                            numpy.uintp, casting="unsafe"
+                        )
                     ]
                 )
             )
@@ -1827,10 +1805,9 @@ def cr_log1p_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
                 (dt)
                 * (
                     (sc)[
-                        (
-                            (je)
-                            - ((numpy.int32(1022)).astype(numpy.int64, casting="safe"))
-                        ).astype(numpy.uintp, casting="unsafe")
+                        ((je) - (numpy.int64(1022))).astype(
+                            numpy.uintp, casting="unsafe"
+                        )
                     ]
                 )
             )

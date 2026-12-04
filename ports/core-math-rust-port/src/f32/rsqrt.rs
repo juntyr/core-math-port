@@ -16,7 +16,7 @@ pub fn cr_rsqrtf(x: f32) -> f32 {
             return (1.0_f32) / (x);
         }
         if ((f32::to_bits(ix)) >> (31_u32)) != (0_u32) {
-            ix = f32::from_bits((f32::to_bits(ix)) & ((!(0_u32)) >> (i32::cast_unsigned(1_i32))));
+            ix = f32::from_bits((f32::to_bits(ix)) & (2147483647_u32));
             if (f32::to_bits(ix)) > (2139095040_u32) {
                 return (x) + (x);
             }

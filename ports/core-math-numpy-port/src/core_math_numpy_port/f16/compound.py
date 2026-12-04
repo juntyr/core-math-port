@@ -375,10 +375,7 @@ def is_signalingf(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
     )
     u = numpy.array(x)
     u = numpy.array(
-        (
-            ((u).view(numpy.uint16))
-            ^ ((numpy.int32(512)).astype(numpy.uint16, casting="unsafe"))
-        ).view(numpy.float16)
+        (((u).view(numpy.uint16)) ^ (numpy.uint16(512))).view(numpy.float16)
     )
     return numpy.array(
         numpy.uint32(
@@ -608,52 +605,22 @@ def p2(
             i = numpy.array((i) - (numpy.int32(1)))
 
     s_mul(h, l, numpy.array(h), zh, zl)
-    fast_two_sum(
-        h,
-        t,
-        numpy.array((P2)[(numpy.int32(10)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(10)]), numpy.array(h))
     l[()] = (l) + (t)
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(
-        h,
-        t,
-        numpy.array((P2)[(numpy.int32(8)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(8)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(9)]))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(
-        h,
-        t,
-        numpy.array((P2)[(numpy.int32(6)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(6)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(7)]))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(
-        h,
-        t,
-        numpy.array((P2)[(numpy.int32(4)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(4)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(5)]))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(
-        h,
-        t,
-        numpy.array((P2)[(numpy.int32(2)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(2)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(3)]))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(
-        h,
-        t,
-        numpy.array((P2)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(0)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(1)]))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
 
@@ -760,46 +727,21 @@ def q2(
         utils.mul_add_float64(numpy.array(c7), numpy.array(h2), numpy.array(c5))
     )
     qh[()] = (c5) * (h)
-    fast_two_sum(
-        qh,
-        ql,
-        numpy.array((Q2)[(numpy.int32(7)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    fast_two_sum(qh, ql, numpy.array((Q2)[numpy.uintp(7)]), numpy.array(qh))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(
-        qh,
-        t,
-        numpy.array((Q2)[(numpy.int32(5)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(5)]), numpy.array(qh))
     ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(6)]))
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(
-        qh,
-        t,
-        numpy.array((Q2)[(numpy.int32(3)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(3)]), numpy.array(qh))
     ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(4)]))
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(
-        qh,
-        t,
-        numpy.array((Q2)[(numpy.int32(1)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(1)]), numpy.array(qh))
     ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(2)]))
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(
-        qh,
-        t,
-        numpy.array((Q2)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(0)]), numpy.array(qh))
     ql[()] = (ql) + (t)
 
 
@@ -894,11 +836,7 @@ def exp2_1(
     )
     r = numpy.array((r) - ((exp2_T)[(i).astype(numpy.uintp, casting="unsafe")]))
     v = numpy.array(
-        (
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(0)).astype(numpy.uintp, casting="unsafe")
-            ]
-        )
+        (((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
         * (q1(r))
     )
     err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -1267,14 +1205,10 @@ def exp2_2(
         qh,
         ql,
         numpy.array(
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(0)).astype(numpy.uintp, casting="unsafe")
-            ]
+            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
         ),
         numpy.array(
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(1)).astype(numpy.uintp, casting="unsafe")
-            ]
+            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
         ),
         qh,
         ql,
@@ -1361,7 +1295,7 @@ def exp2_2(
                     (
                         (numpy.int32(1))
                         if ((ql) > (numpy.float64(0.0)))
-                        else (-(numpy.int32(1)))
+                        else (numpy.int32(-1))
                     ).astype(numpy.uint64, casting="unsafe")
                 )
             ).view(numpy.float64)
@@ -1621,9 +1555,7 @@ def log2p1_accurate(
         l,
         numpy.array((e).astype(numpy.float64, casting="unsafe")),
         numpy.array(
-            ((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(0)).astype(numpy.uintp, casting="unsafe")
-            ]
+            ((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
         ),
     )
     l[()] = (l) + (

@@ -196,13 +196,7 @@ def cr_cbrtf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     if ((m0) ^ (m1)) < (numpy.int64(2147483648)):
         cvt1 = numpy.array(
             (
-                (
-                    ((cvt1).view(numpy.uint64))
-                    + (
-                        ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                        << ((numpy.int32(31)).astype(numpy.uint64, casting="unsafe"))
-                    )
-                )
+                (((cvt1).view(numpy.uint64)) + (numpy.uint64(2147483648)))
                 & (numpy.uint64(18446744069414584320))
             ).view(numpy.float64)
         )

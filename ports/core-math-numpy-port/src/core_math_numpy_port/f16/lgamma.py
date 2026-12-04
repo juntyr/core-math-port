@@ -166,19 +166,8 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     t = numpy.array(
         (
-            (
-                ((t).view(numpy.uint64))
-                & (
-                    (~((numpy.int32(0)).astype(numpy.uint64, casting="unsafe")))
-                    >> ((numpy.int32(12)).astype(numpy.uint64, casting="unsafe"))
-                )
-            )
-            | (
-                (
-                    ((numpy.int32(1023)).astype(numpy.int64, casting="safe"))
-                    << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                ).view(numpy.uint64)
-            )
+            (((t).view(numpy.uint64)) & (numpy.uint64(4503599627370495)))
+            | (numpy.uint64(4607182418800017408))
         ).view(numpy.float64)
     )
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(

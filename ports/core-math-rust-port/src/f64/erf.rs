@@ -2830,13 +2830,13 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
         c5 = f64::mul_add((c0)[5_usize], z2h, (c0)[4_usize]);
         c5 = f64::mul_add(c9, z4, c5);
         let _: () = a_mul(z2h, c5, &mut th, &mut tl);
-        let _: () = fast_two_sum((c0)[(2_i32) as usize], th, h, l);
+        let _: () = fast_two_sum((c0)[2_usize], th, h, l);
         *l += (tl) + ((c0)[3_usize]);
         let mut h_copy: f64 = 0.0_f64;
         h_copy = *h;
         let _: () = a_mul(z2h, *h, &mut th, &mut tl);
         tl += f64::mul_add(z2h, *l, (c0)[1_usize]);
-        let _: () = fast_two_sum((c0)[(0_i32) as usize], th, h, l);
+        let _: () = fast_two_sum((c0)[0_usize], th, h, l);
         *l += f64::mul_add(z2l, h_copy, tl);
         let _: () = a_mul(*h, z, h, &mut tl);
         *l = f64::mul_add(*l, z, tl);
@@ -2860,12 +2860,7 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
     c5 = f64::mul_add((c)[8_usize], z, (c)[7_usize]);
     let mut c3h: f64 = 0.0_f64;
     let mut c3l: f64 = 0.0_f64;
-    let _: () = fast_two_sum(
-        (c)[(5_i32) as usize],
-        (z) * ((c)[(6_i32) as usize]),
-        &mut c3h,
-        &mut c3l,
-    );
+    let _: () = fast_two_sum((c)[5_usize], (z) * ((c)[6_usize]), &mut c3h, &mut c3l);
     c7 = f64::mul_add(c9, z2, c7);
     let _: () = fast_two_sum(c3h, (c5) * (z2), &mut c3h, &mut tl);
     c3l += tl;
@@ -2874,14 +2869,14 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
     let mut c2h: f64 = 0.0_f64;
     let mut c2l: f64 = 0.0_f64;
     let _: () = a_mul(z, c3h, &mut th, &mut tl);
-    let _: () = fast_two_sum((c)[(4_i32) as usize], th, &mut c2h, &mut c2l);
+    let _: () = fast_two_sum((c)[4_usize], th, &mut c2h, &mut c2l);
     c2l += f64::mul_add(z, c3l, tl);
     let _: () = a_mul(z, c2h, &mut th, &mut tl);
-    let _: () = fast_two_sum((c)[(2_i32) as usize], th, h, l);
+    let _: () = fast_two_sum((c)[2_usize], th, h, l);
     *l += (tl) + (f64::mul_add(z, c2l, (c)[3_usize]));
     let _: () = a_mul(z, *h, &mut th, &mut tl);
     tl = f64::mul_add(z, *l, tl);
-    let _: () = fast_two_sum((c)[(0_i32) as usize], th, h, l);
+    let _: () = fast_two_sum((c)[0_usize], th, h, l);
     *l += (tl) + ((c)[1_usize]);
     return 1.8065624578158124e-21_f64;
 }

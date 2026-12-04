@@ -720,11 +720,7 @@ def as_ldexp(
     ix = numpy.array(x)
     ix = numpy.array(
         (
-            ((ix).view(numpy.uint64))
-            + (
-                ((i).view(numpy.uint64))
-                << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-            )
+            ((ix).view(numpy.uint64)) + (((i).view(numpy.uint64)) << (numpy.uint64(52)))
         ).view(numpy.float64)
     )
     return numpy.array(ix)
@@ -737,13 +733,9 @@ def as_todenormal(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     )
     ix = numpy.array(x)
     ix = numpy.array(
-        (
-            ((ix).view(numpy.uint64))
-            & (
-                (~((numpy.int32(0)).astype(numpy.uint64, casting="unsafe")))
-                >> ((numpy.int32(12)).astype(numpy.uint64, casting="unsafe"))
-            )
-        ).view(numpy.float64)
+        (((ix).view(numpy.uint64)) & (numpy.uint64(4503599627370495))).view(
+            numpy.float64
+        )
     )
     return numpy.array(ix)
 
@@ -912,12 +904,9 @@ def as_exp_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     fh = numpy.array(fastsum(th, tl, fh, fl, fl))
     if ((ix).view(numpy.uint64)) > (numpy.uint64(13872814373467765970)):
         ix = numpy.array(
-            (
-                (
-                    (((numpy.int32(1)).astype(numpy.int64, casting="safe")) - (ie))
-                    << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                ).view(numpy.uint64)
-            ).view(numpy.float64)
+            ((((numpy.int64(1)) - (ie)) << (numpy.int64(52))).view(numpy.uint64)).view(
+                numpy.float64
+            )
         )
         e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
@@ -1084,12 +1073,9 @@ def cr_exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     eps = numpy.array(numpy.float64(2.498747194400186e-19))
     if ((ix).view(numpy.uint64)) > (numpy.uint64(13872814373467765970)):
         ix = numpy.array(
-            (
-                (
-                    (((numpy.int32(1)).astype(numpy.int64, casting="safe")) - (ie))
-                    << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                ).view(numpy.uint64)
-            ).view(numpy.float64)
+            ((((numpy.int64(1)) - (ie)) << (numpy.int64(52))).view(numpy.uint64)).view(
+                numpy.float64
+            )
         )
         e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)

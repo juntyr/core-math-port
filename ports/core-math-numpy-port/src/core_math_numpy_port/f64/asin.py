@@ -564,27 +564,14 @@ def as_asin_refine(
     )
     tn = numpy.array(
         (
-            (
-                ((th).view(numpy.uint64))
-                & (
-                    (numpy.uint64(2047))
-                    << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                )
-            )
-            - (
-                (numpy.uint64(53))
-                << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-            )
+            (((th).view(numpy.uint64)) & (numpy.uint64(9218868437227405312)))
+            - (numpy.uint64(238690780250636288))
         ).view(numpy.float64)
     )
     tl = numpy.array(
-        (
-            ((tl).view(numpy.uint64))
-            & (
-                (~(numpy.uint64(0)))
-                >> ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-            )
-        ).view(numpy.float64)
+        (((tl).view(numpy.uint64)) & (numpy.uint64(9223372036854775807))).view(
+            numpy.float64
+        )
     )
     gap: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
         numpy.uint64(0)

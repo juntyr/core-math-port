@@ -3330,10 +3330,7 @@ def u128_tod(
     )
     v = numpy.array((Sgn)[(s).astype(numpy.uintp, casting="unsafe")])
     v = numpy.array(
-        (
-            ((v).view(numpy.uint64))
-            - ((sh) << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe")))
-        ).view(numpy.float64)
+        (((v).view(numpy.uint64)) - ((sh) << (numpy.uint64(52)))).view(numpy.float64)
     )
     Low: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
     Low = numpy.array([numpy.float64(0.375), numpy.float64(0.75)])
@@ -3774,12 +3771,18 @@ def reduce_large(
                             utils.uint128_shift_left(
                                 numpy.array(u),
                                 numpy.array(
-                                    utils.int32_as_uint128(numpy.array(numpy.int32(15)))
+                                    utils.uint128_from_high_low(
+                                        numpy.array(numpy.uint64(0x00000000000000)),
+                                        numpy.array(numpy.uint64(0x0000000000000F)),
+                                    )
                                 ),
                             )
                         ),
                         numpy.array(
-                            utils.int32_as_uint128(numpy.array(numpy.int32(75)))
+                            utils.uint128_from_high_low(
+                                numpy.array(numpy.uint64(0x00000000000000)),
+                                numpy.array(numpy.uint64(0x0000000000004B)),
+                            )
                         ),
                     )
                 )
@@ -3988,13 +3991,9 @@ def cr_cos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
 
         t = numpy.array(x)
         t = numpy.array(
-            (
-                ((t).view(numpy.uint64))
-                | (
-                    ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                    << ((numpy.int32(51)).astype(numpy.uint64, casting="unsafe"))
-                )
-            ).view(numpy.float64)
+            (((t).view(numpy.uint64)) | (numpy.uint64(2251799813685248))).view(
+                numpy.float64
+            )
         )
         return numpy.array(t)
 

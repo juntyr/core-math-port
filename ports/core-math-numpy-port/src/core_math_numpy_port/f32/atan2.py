@@ -141,17 +141,11 @@ def cr_atan2f_tiny(
     if (((t).view(numpy.uint64)) & (numpy.uint64(268435455))) == (numpy.uint64(0)):
         if ((z) * (e)) > (numpy.float64(0.0)):
             t = numpy.array(
-                (
-                    ((t).view(numpy.uint64))
-                    + ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                ).view(numpy.float64)
+                (((t).view(numpy.uint64)) + (numpy.uint64(1))).view(numpy.float64)
             )
         else:
             t = numpy.array(
-                (
-                    ((t).view(numpy.uint64))
-                    - ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                ).view(numpy.float64)
+                (((t).view(numpy.uint64)) - (numpy.uint64(1))).view(numpy.float64)
             )
 
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
@@ -764,22 +758,14 @@ def cr_atan2f_scalar(
             (th) - ((th) * (numpy.float64(8.673617379884035e-19)))
         ):
             tth = numpy.array(
-                (
-                    ((tth).view(numpy.uint64))
-                    & (
-                        ((numpy.int32(2047)).astype(numpy.uint64, casting="unsafe"))
-                        << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                    )
-                ).view(numpy.float64)
+                (((tth).view(numpy.uint64)) & (numpy.uint64(9218868437227405312))).view(
+                    numpy.float64
+                )
             )
             tth = numpy.array(
-                (
-                    ((tth).view(numpy.uint64))
-                    - (
-                        ((numpy.int32(24)).astype(numpy.uint64, casting="unsafe"))
-                        << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                    )
-                ).view(numpy.float64)
+                (((tth).view(numpy.uint64)) - (numpy.uint64(108086391056891904))).view(
+                    numpy.float64
+                )
             )
             if (numpy.abs(tm)) > (tth):
                 tm = numpy.array((tm) * (numpy.float64(1.25)))

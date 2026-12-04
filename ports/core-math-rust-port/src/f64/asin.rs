@@ -182,10 +182,10 @@ fn as_asin_refine(x: f64, phi: f64) -> f64 {
     tl = pl;
     let mut tn: f64 = 0.0_f64;
     tn = f64::from_bits(u64::wrapping_sub(
-        (f64::to_bits(th)) & ((2047_u64) << ((52_i32) as u64)),
-        (53_u64) << ((52_i32) as u64),
+        (f64::to_bits(th)) & (9218868437227405312_u64),
+        238690780250636288_u64,
     ));
-    tl = f64::from_bits((f64::to_bits(tl)) & ((!(0_u64)) >> ((1_i32) as u64)));
+    tl = f64::from_bits((f64::to_bits(tl)) & (9223372036854775807_u64));
     let mut gap: u64 = 0_u64;
     gap = u64::wrapping_sub(f64::to_bits(tn), f64::to_bits(tl));
     let mut hard: i32 = 0_i32;

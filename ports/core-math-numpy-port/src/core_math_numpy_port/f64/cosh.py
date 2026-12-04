@@ -1466,13 +1466,9 @@ def cr_cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
         if (aix) > (numpy.uint64(4630367062351886330)):
             sp = numpy.array(
                 (
-                    (
-                        (
-                            ((numpy.int32(1021)).astype(numpy.int64, casting="safe"))
-                            + (ie)
-                        )
-                        << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                    ).view(numpy.uint64)
+                    (((numpy.int64(1021)) + (ie)) << (numpy.int64(52))).view(
+                        numpy.uint64
+                    )
                 ).view(numpy.float64)
             )
             rh = numpy.array(th)

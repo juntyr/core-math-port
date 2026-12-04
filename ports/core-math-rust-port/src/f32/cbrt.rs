@@ -92,8 +92,7 @@ pub fn cr_cbrtf(x: f32) -> f32 {
     m1 = (m0) >> (63_i64);
     if ::core::hint::unlikely(((m0) ^ (m1)) < (2147483648_i64)) {
         cvt1 = f64::from_bits(
-            (u64::wrapping_add(f64::to_bits(cvt1), ((1_i32) as u64) << ((31_i32) as u64)))
-                & (18446744069414584320_u64),
+            (u64::wrapping_add(f64::to_bits(cvt1), 2147483648_u64)) & (18446744069414584320_u64),
         );
         ub = (cvt1) as f32;
     }
