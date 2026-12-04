@@ -315,6 +315,13 @@ fn parse_f32(src: &str) -> f32 {
     }
     .trim();
 
+    // FIXME: some extra info is not commented out
+    let src = match src.split_once(' ') {
+        Some((src, _)) => src,
+        None => src,
+    }
+    .trim();
+
     match src {
         "snan" | "+snan" => f32::from_bits(0x7f800001),
         "-snan" => f32::from_bits(0xff800001),
@@ -361,6 +368,13 @@ pub fn parse_worst_cases_binary_f32(src: &str) -> impl IntoIterator<Item = (f32,
 #[cfg(test)]
 fn parse_f64(src: &str) -> f64 {
     let src = match src.split_once('#') {
+        Some((src, _)) => src,
+        None => src,
+    }
+    .trim();
+
+    // FIXME: some extra info is not commented out
+    let src = match src.split_once(' ') {
         Some((src, _)) => src,
         None => src,
     }
