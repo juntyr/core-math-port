@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import TYPE_CHECKING, TypeAlias, TypeVar
+from typing import TYPE_CHECKING, Final, TypeAlias, TypeVar
 
 import numpy
 
@@ -116,26 +116,37 @@ def mul_add_float32(
     return numpy.array(sum).astype(numpy.float32, casting="unsafe")
 
 
+_EXP2_M1022: Final[numpy.float64] = numpy.exp2(numpy.float64(-1022))
+_EXP2_M969: Final[numpy.float64] = numpy.exp2(numpy.float64(-969))
+_EXP2_M500: Final[numpy.float64] = numpy.exp2(numpy.float64(-500))
+_EXP2_M55: Final[numpy.float64] = numpy.exp2(numpy.float64(-55))
+_EXP2_M28: Final[numpy.float64] = numpy.exp2(numpy.float64(-28))
+_EXP2_28: Final[numpy.float64] = numpy.exp2(numpy.float64(28))
+_EXP2_110: Final[numpy.float64] = numpy.exp2(numpy.float64(110))
+_EXP2_800: Final[numpy.float64] = numpy.exp2(numpy.float64(800))
+_EXP2_996: Final[numpy.float64] = numpy.exp2(numpy.float64(996))
+
+
 # https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
 def mul_add_float64(
     a: Scalar[numpy.float64], b: Scalar[numpy.float64], c: Scalar[numpy.float64]
 ) -> Scalar[numpy.float64]:
-    avoid_subnormal_bias: numpy.float64 = numpy.exp2(numpy.float64(110))
+    avoid_subnormal_bias: numpy.float64 = _EXP2_110
     bias: numpy.float64 = numpy.float64(1.0)
 
     # calculate the final result as if done normally
     test_result = numpy.abs(a * b + c)
     # bias if the result goes too low or too high
-    if (test_result < numpy.exp2(numpy.float64(-500))) and (
-        numpy.maximum(numpy.maximum(a, b), c) < numpy.exp2(numpy.float64(800))
+    if (test_result < _EXP2_M500) and (
+        numpy.maximum(numpy.maximum(a, b), c) < _EXP2_800
     ):
         bias = avoid_subnormal_bias
     elif numpy.isinf(test_result):
-        bias = numpy.exp2(numpy.float64(-55))
+        bias = _EXP2_M55
 
     # calculate using the bias
-    ab, ab_err = mul_with_error_float64(extract_scalar(a * bias), extract_scalar(b))
-    abc, abc_err = add_with_error_float64(ab, extract_scalar(c * bias))
+    ab, ab_err = mul_with_error_float64(extract_scalar(a) * bias, extract_scalar(b))
+    abc, abc_err = add_with_error_float64(ab, extract_scalar(c) * bias)
 
     # check for infinity or NaN and return early
     if not numpy.isfinite(abc):
@@ -153,7 +164,7 @@ def mul_add_float64(
 
     # multiply the smallest-representable normalised value by our avoid-
     # subnormal bias; any (biased) value below this will go subnormal
-    subnorm_threshold = numpy.exp2(numpy.float64(-1022)) * avoid_subnormal_bias
+    subnorm_threshold = _EXP2_M1022 * avoid_subnormal_bias
 
     if (bias == avoid_subnormal_bias) and (numpy.abs(abc) < subnorm_threshold):
         final_sum, final_sum_err = add_with_error_float64(abc, err)
@@ -207,8 +218,9 @@ def add_with_error_float32(
 
 
 # https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
+# https://guillaume.melquiond.fr/doc/08-tc.pdf
 def round_to_odd_float32(x: numpy.float32, e: numpy.float32) -> numpy.float32:
-    if e == 0:
+    if not numpy.isfinite(x) or (e == 0):
         # the result is exact
         return x
 
@@ -218,12 +230,11 @@ def round_to_odd_float32(x: numpy.float32, e: numpy.float32) -> numpy.float32:
         # the mantissa is already odd
         return x
 
-    if e > 0:
-        # round up to odd
+    # choose the rounding direction depending on the signs of x and e
+    if (e > 0) ^ (x < 0):
         return (xu + 1).view(numpy.float32)
-
-    # round down to odd
-    return (xu - 1).view(numpy.float32)
+    else:
+        return (xu - 1).view(numpy.float32)
 
 
 # 2Sum
@@ -243,8 +254,9 @@ def add_with_error_float64(
 
 
 # https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
+# https://guillaume.melquiond.fr/doc/08-tc.pdf
 def round_to_odd_float64(x: numpy.float64, e: numpy.float64) -> numpy.float64:
-    if e == 0:
+    if not numpy.isfinite(x) or (e == 0):
         # the result is exact
         return x
 
@@ -254,36 +266,52 @@ def round_to_odd_float64(x: numpy.float64, e: numpy.float64) -> numpy.float64:
         # the mantissa is already odd
         return x
 
-    if e > 0:
-        # round up to odd
+    # choose the rounding direction depending on the signs of x and e
+    if (e > 0) ^ (x < 0):
         return (xu + 1).view(numpy.float64)
+    else:
+        return (xu - 1).view(numpy.float64)
 
-    # round down to odd
-    return (xu - 1).view(numpy.float64)
 
-
-# https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
+# Veltkamp's splitting
+# https://members.loria.fr/PZimmermann/talks/module3.pdf
+# https://members.loria.fr/PZimmermann/papers/split.pdf
 def split_float64(x: numpy.float64) -> tuple[numpy.float64, numpy.float64]:
-    mask = ~numpy.uint64(0x07FF_FFFF)
-
-    # zero the bottom 27 bits of the mantissa
-    h = (x.view(numpy.uint64) & mask).view(numpy.float64)
-
-    # get the lower bits of the mantissa (correctly normalised and with correct
-    # signs) by subtracting the extracted upper bits from the original value
-    l = x - h
-
-    return h, l
+    splitter = numpy.float64(134217729)  # 2**27 + 1
+    gamma = splitter * x
+    delta = x - gamma
+    x_hi = gamma + delta
+    x_lo = x - x_hi
+    return x_hi, x_lo
 
 
+# 2Mul / 2Prod: Dekker's product
 # https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
 def mul_with_error_float64(
     a: numpy.float64, b: numpy.float64
 ) -> tuple[numpy.float64, numpy.float64]:
     product = a * b
 
-    ah, al = split_float64(a)
-    bh, bl = split_float64(b)
+    if not numpy.isfinite(product) or (product == 0.0):
+        # Juniper Tyree: -0.0 * 0.0 = -0.0 (+ -0.0)
+        return product, numpy.copysign(numpy.float64(0.0), product)
+
+    sa = a
+    sb = b
+
+    # scale factors to avoid overflow in split_float64
+    # scaling suggested by Google Search AI mode based on
+    # https://members.loria.fr/PZimmermann/papers/split.pdf
+    if numpy.abs(product) >= _EXP2_M969:
+        if numpy.abs(a) >= _EXP2_996:
+            sa *= _EXP2_M28
+            sb *= _EXP2_28
+        elif numpy.abs(b) >= _EXP2_996:
+            sa *= _EXP2_28
+            sb *= _EXP2_M28
+
+    ah, al = split_float64(sa)
+    bh, bl = split_float64(sb)
 
     # parentheses demonstrate the precise order these operations must occur in
     err = (((ah * bh - product) + ah * bl) + al * bh) + al * bl
@@ -1056,6 +1084,7 @@ def _parse_float32(src: str) -> numpy.float32:
             return numpy.float32(float.fromhex(src.removesuffix("f")))
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def _parse_worst_cases_binary_float32(
     src: list[str],
 ) -> tuple[
@@ -1085,6 +1114,7 @@ def _parse_float64(src: str) -> numpy.float64:
             return numpy.float64(float.fromhex(src))
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def _parse_worst_cases_unary_float64(
     src: list[str],
 ) -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]:
@@ -1096,6 +1126,7 @@ def _parse_worst_cases_unary_float64(
     return cases
 
 
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def _parse_worst_cases_binary_float64(
     src: list[str],
 ) -> tuple[
