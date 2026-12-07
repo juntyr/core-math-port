@@ -953,9 +953,10 @@ mod tests {
     #[test]
     fn worst_cases() {
         crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(
-                "../../../../core-math/src/binary64/atanpi/atanpi.wc"
-            )),
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/atanpi/atanpi.wc"
+            ))),
             super::cr_atanpi,
             core_math::atanpi,
             "atanpi",

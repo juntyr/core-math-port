@@ -704,9 +704,10 @@ mod tests {
     #[test]
     fn worst_cases() {
         crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(include_str!(
-                "../../../../core-math/src/binary32/pow/powf.wc"
-            )),
+            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary32/pow/powf.wc"
+            ))),
             super::cr_powf,
             core_math::powf,
             "pow",

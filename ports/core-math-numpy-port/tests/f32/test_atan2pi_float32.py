@@ -22,7 +22,7 @@ def test_cr_atan2pif_worst_cases():
     )
 
     xs1, xs2 = _parse_worst_cases_binary_float32(
-        Path("core-math", "src", "binary32", "atan2pi", "atan2pif.wc")
+        Path("core-math-src", "core-math", "src", "binary32", "atan2pi", "atan2pif.wc")
         .read_text()
         .splitlines()
     )

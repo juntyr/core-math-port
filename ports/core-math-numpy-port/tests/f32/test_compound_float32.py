@@ -22,7 +22,9 @@ def test_cr_compoundf_worst_cases():
     )
 
     xs1, xs2 = _parse_worst_cases_binary_float32(
-        Path("core-math", "src", "binary32", "compound", "compoundf.wc")
+        Path(
+            "core-math-src", "core-math", "src", "binary32", "compound", "compoundf.wc"
+        )
         .read_text()
         .splitlines()
     )

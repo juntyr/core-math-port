@@ -13,19 +13,19 @@ use ndarray::{ArrayView, Axis, IxDyn};
 fn main() {
     let root = std::env::current_dir().unwrap();
 
-    let core_math_path = root.join("core-math");
+    let core_math_path = Path::new(env!("CORE_MATH_SRC"));
     let port_path = root.join("ports").join("core-math-rust-port");
 
-    port_f16(&core_math_path, &port_path);
-    port_f32(&core_math_path, &port_path);
-    port_f64(&core_math_path, &port_path);
+    port_f16(core_math_path, &port_path);
+    port_f32(core_math_path, &port_path);
+    port_f64(core_math_path, &port_path);
 
     run_cargo_fix_format();
 }
 
-fn compute_core_math_commit(path: &Path) -> String {
+fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
     let mut git = Command::new("git");
-    git.current_dir("core-math");
+    git.current_dir(core_math_path);
     git.arg("rev-list");
     git.arg("HEAD");
     git.arg("-1");
@@ -99,7 +99,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -286,7 +286,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -331,9 +331,9 @@ mod tests {{
     #[test]
     fn worst_cases() {{
         crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(
-                include_str!(\"../../../../core-math/src/binary32/{name}/{name}f.wc\")
-            ),
+            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
+                env!(\"CORE_MATH_SRC\"), \"/src/binary32/{name}/{name}f.wc\"
+            ))),
             super::{cr_func},
             core_math::{name}f,
             {name:?},
@@ -438,7 +438,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -479,13 +479,13 @@ mod tests {{
             {name:?},
         )
     }}
-    
+
     #[test]
     fn worst_cases() {{
         crate::utils::check_binary_f64(
-            crate::utils::parse_worst_cases_binary_f64(
-                include_str!(\"../../../../core-math/src/binary64/{name}/{name}.wc\")
-            ),
+            crate::utils::parse_worst_cases_binary_f64(include_str!(concat!(
+                env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
+            ))),
             super::{cr_func},
             core_math::{name},
             {name:?},
@@ -511,13 +511,13 @@ mod tests {{
             {name:?},
         )
     }}
-    
+
     #[test]
     fn worst_cases() {{
         crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(
-                include_str!(\"../../../../core-math/src/binary64/{name}/{name}.wc\")
-            ),
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
+            ))),
             super::{cr_func},
             core_math::{name},
             {name:?},

@@ -331,9 +331,10 @@ mod tests {
     #[test]
     fn worst_cases() {
         crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(include_str!(
-                "../../../../core-math/src/binary32/atan2/atan2f.wc"
-            )),
+            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary32/atan2/atan2f.wc"
+            ))),
             super::cr_atan2f,
             core_math::atan2f,
             "atan2",

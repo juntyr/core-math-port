@@ -19,7 +19,7 @@ def test_cr_sin_worst_cases():
     )
 
     xs = _parse_worst_cases_unary_float64(
-        Path(Path("core-math", "src", "binary64", "sin", "sin.wc"))
+        Path(Path("core-math-src", "core-math", "src", "binary64", "sin", "sin.wc"))
         .read_text()
         .splitlines()
     )

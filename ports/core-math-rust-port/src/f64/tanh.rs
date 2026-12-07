@@ -620,9 +620,10 @@ mod tests {
     #[test]
     fn worst_cases() {
         crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(
-                "../../../../core-math/src/binary64/tanh/tanh.wc"
-            )),
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/tanh/tanh.wc"
+            ))),
             super::cr_tanh,
             core_math::tanh,
             "tanh",

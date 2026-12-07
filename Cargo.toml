@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    ".", "ports/core-math-pyo3-numpy-port", "ports/core-math-rust-port",
+    ".", "core-math-src", "ports/core-math-pyo3-numpy-port", "ports/core-math-rust-port",
 ]
 
 [workspace.package]
@@ -14,6 +14,7 @@ rust-version = "1.87"
 [workspace.dependencies]
 # workspace-internal core crates
 core-math-port = { version = "0.1.0", path = ".", default-features = false }
+core-math-src = { version = "0.1.0", path = "core-math-src", default-features = false }
 
 # workspace-internal ported crates
 core-math-rust-port = { version = "0.1.0", path = "ports/core-math-rust-port", default-features = false }
@@ -45,6 +46,7 @@ license = { workspace = true }
 rust-version = { workspace = true }
 
 [dependencies]
+core-math-src = { workspace = true }
 lang-c = { workspace = true }
 libm = { workspace = true, features = ["unstable-public-internals", "unstable-float"] }
 ndarray = { workspace = true }

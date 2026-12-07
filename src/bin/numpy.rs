@@ -14,19 +14,19 @@ use ndarray::{ArrayView, Axis, IxDyn};
 fn main() {
     let root = std::env::current_dir().unwrap();
 
-    let core_math_path = root.join("core-math");
+    let core_math_path = Path::new(env!("CORE_MATH_SRC"));
     let port_path = root.join("ports").join("core-math-numpy-port");
 
-    port_f16(&core_math_path, &port_path);
-    port_f32(&core_math_path, &port_path);
-    port_f64(&core_math_path, &port_path);
+    port_f16(core_math_path, &port_path);
+    port_f32(core_math_path, &port_path);
+    port_f64(core_math_path, &port_path);
 
     run_ruff_fix_format();
 }
 
-fn compute_core_math_commit(path: &Path) -> String {
+fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
     let mut git = Command::new("git");
-    git.current_dir("core-math");
+    git.current_dir(core_math_path);
     git.arg("rev-list");
     git.arg("HEAD");
     git.arg("-1");
@@ -93,7 +93,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -282,7 +282,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -346,7 +346,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
                 "    from core_math_numpy_port.utils import _check_binary_float32, _parse_worst_cases_binary_float32"
             )
             .unwrap();
-            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float32(Path(\"core-math\", \"src\", \"binary32\", {name:?}, \"{name}f.wc\").read_text().splitlines())").unwrap();
+            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float32(Path(\"core-math-src\", \"core-math\", \"src\", \"binary32\", {name:?}, \"{name}f.wc\").read_text().splitlines())").unwrap();
             writeln!(
                 tests,
                 "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
@@ -458,7 +458,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -522,7 +522,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
                 "    from core_math_numpy_port.utils import _check_binary_float64, _parse_worst_cases_binary_float64"
             )
             .unwrap();
-            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float64(Path(Path(\"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
+            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float64(Path(Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
             writeln!(
                 tests,
                 "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
@@ -548,7 +548,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
                 "    from core_math_numpy_port.utils import _check_unary_float64, _parse_worst_cases_unary_float64"
             )
             .unwrap();
-            writeln!(tests, "    xs = _parse_worst_cases_unary_float64(Path(Path(\"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
+            writeln!(tests, "    xs = _parse_worst_cases_unary_float64(Path(Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
             writeln!(
                 tests,
                 "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"

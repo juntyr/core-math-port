@@ -19,7 +19,7 @@ def test_cr_exp_worst_cases():
     )
 
     xs = _parse_worst_cases_unary_float64(
-        Path(Path("core-math", "src", "binary64", "exp", "exp.wc"))
+        Path(Path("core-math-src", "core-math", "src", "binary64", "exp", "exp.wc"))
         .read_text()
         .splitlines()
     )

@@ -524,9 +524,10 @@ mod tests {
     #[test]
     fn worst_cases() {
         crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(
-                "../../../../core-math/src/binary64/exp10/exp10.wc"
-            )),
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/exp10/exp10.wc"
+            ))),
             super::cr_exp10,
             core_math::exp10,
             "exp10",

@@ -22,7 +22,7 @@ def test_cr_hypot_worst_cases():
     )
 
     xs1, xs2 = _parse_worst_cases_binary_float64(
-        Path(Path("core-math", "src", "binary64", "hypot", "hypot.wc"))
+        Path(Path("core-math-src", "core-math", "src", "binary64", "hypot", "hypot.wc"))
         .read_text()
         .splitlines()
     )

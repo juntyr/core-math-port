@@ -11,6 +11,7 @@ rust-version = { workspace = true }
 f16 = []
 
 [dependencies]
+core-math-src = { workspace = true }
 
 [dev-dependencies]
 core-math = { workspace = true, features = ["f16"] }

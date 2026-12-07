@@ -971,9 +971,10 @@ mod tests {
     #[test]
     fn worst_cases() {
         crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(
-                "../../../../core-math/src/binary64/log1p/log1p.wc"
-            )),
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/log1p/log1p.wc"
+            ))),
             super::cr_log1p,
             core_math::log1p,
             "log1p",

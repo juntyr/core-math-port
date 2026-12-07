@@ -10,19 +10,19 @@ use core_math_port::*;
 fn main() {
     let root = std::env::current_dir().unwrap();
 
-    let core_math_path = root.join("core-math");
+    let core_math_path = Path::new(env!("CORE_MATH_SRC"));
     let port_path = root.join("ports").join("core-math-pyo3-numpy-port");
 
-    port_f16(&core_math_path, &port_path);
-    port_f32(&core_math_path, &port_path);
-    port_f64(&core_math_path, &port_path);
+    port_f16(core_math_path, &port_path);
+    port_f32(core_math_path, &port_path);
+    port_f64(core_math_path, &port_path);
 
     run_cargo_fix_format();
 }
 
-fn compute_core_math_commit(path: &Path) -> String {
+fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
     let mut git = Command::new("git");
-    git.current_dir("core-math");
+    git.current_dir(core_math_path);
     git.arg("rev-list");
     git.arg("HEAD");
     git.arg("-1");
@@ -98,7 +98,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -191,7 +191,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -295,7 +295,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });

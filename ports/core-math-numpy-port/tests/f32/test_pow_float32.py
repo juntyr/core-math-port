@@ -22,6 +22,8 @@ def test_cr_powf_worst_cases():
     )
 
     xs1, xs2 = _parse_worst_cases_binary_float32(
-        Path("core-math", "src", "binary32", "pow", "powf.wc").read_text().splitlines()
+        Path("core-math-src", "core-math", "src", "binary32", "pow", "powf.wc")
+        .read_text()
+        .splitlines()
     )
     _check_binary_float32(xs1, xs2, cr_powf, pyo3.f32.cr_powf, "cr_powf")
