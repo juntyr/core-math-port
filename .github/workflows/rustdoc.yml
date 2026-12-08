@@ -32,11 +32,13 @@ jobs:
           RUSTDOCFLAGS="\
             --enable-index-page \
             --generate-link-to-definition \
-            --extern-html-root-url core-math=https://docs.rs/core-math/1.1.1/ \
+            --extern-html-root-url core-math=https://docs.rs/core-math/1.4.0/ \
             -Zunstable-options\
           " cargo doc \
+            --all \
             --all-features \
-            --no-deps
+            --no-deps \
+            --lib
 
       - name: Deploy the Documentation
         uses: peaceiris/actions-gh-pages@v4

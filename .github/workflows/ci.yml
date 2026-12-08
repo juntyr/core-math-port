@@ -425,3 +425,18 @@ jobs:
         uses: astral-sh/ruff-action@v3
         with:
           args: format --diff --check ports
+
+  citation:
+    name: Citation Metadata
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the Repository
+        uses: actions/checkout@v7
+
+      - name: Validate CITATION.cff
+        uses: dieghernan/cff-validator@v5
+
+      - name: Validate .zenodo.json
+        uses: vsoch/zenodo-validator@00643f085e550b329ab56bc79da510ba18b2d547

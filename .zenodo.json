@@ -1,0 +1,47 @@
+{
+  "title": "core-math-port",
+  "description": "Human-written automatic ports of CORE-MATH for Rust and NumPy",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Tyree, Juniper",
+      "affiliation": "University of Helsinki",
+      "orcid": "0000-0002-7923-9609"
+    }
+  ],
+  "keywords": [
+    "core-math",
+    "correctly-rounded",
+    "floating-point",
+    "rust",
+    "numpy",
+    "port"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/juntyr/core-math-port/tree/0.1.0",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.1109/ARITH54963.2022.00014",
+      "relation": "isDerivedFrom",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    }
+  ],
+  "version": "0.1.0",
+  "upload_type": "software",
+  "license": "mpl-2.0",
+  "grants": [
+    {
+      "id": "10.13039/501100000780::101093054"
+    },
+    {
+      "id": "10.13039/501100000780::675191"
+    }
+  ],
+  "communities": [{ "identifier": "eu" }, { "identifier": "esiwace" }],
+  "notes": "If you use this software, please cite it using the metadata from the CITATIONS.cff file."
+}
