@@ -8290,7 +8290,7 @@ mod tests {
     #[test]
     fn exhaustive() {
         crate::utils::check_unary_binary_f16(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             |x| {
                 let mut y1 = 0.0;
                 let mut y2 = 0.0;

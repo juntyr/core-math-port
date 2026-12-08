@@ -4124,7 +4124,7 @@ mod tests {
     #[test]
     fn exhaustive() {
         crate::utils::check_unary_f16(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             super::cr_expf16,
             core_math::expf16,
             "exp",

@@ -290,8 +290,8 @@ mod tests {
     fn exhaustive() {
         crate::utils::check_binary_f16(
             itertools::Itertools::cartesian_product(
-                (0..=u16::MAX).into_iter().map(f16::from_bits),
-                (0..=u16::MAX).into_iter().map(f16::from_bits),
+                (0..=u16::MAX).map(f16::from_bits),
+                (0..=u16::MAX).map(f16::from_bits),
             ),
             super::cr_atan2pif16,
             core_math::atan2pif16,

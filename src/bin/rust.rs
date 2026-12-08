@@ -39,22 +39,34 @@ fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
 
 fn run_cargo_fix_format() {
     for _ in 0..2 {
-        let mut cargo = Command::new("cargo");
-        cargo.arg("fix");
-        cargo.arg("--allow-dirty");
-        cargo.arg("-p");
-        cargo.arg("core-math-rust-port");
-        cargo.arg("--all-features");
-        cargo.status().unwrap();
+        for (version, features) in [
+            ("+nightly", Some("--all-features")),
+            ("+stable", None),
+            ("+1.87", None),
+        ] {
+            let mut cargo = Command::new("cargo");
+            cargo.arg(version);
+            cargo.arg("fix");
+            cargo.arg("--allow-dirty");
+            cargo.arg("-p");
+            cargo.arg("core-math-rust-port");
+            if let Some(features) = features {
+                cargo.arg(features);
+            }
+            cargo.status().unwrap();
 
-        let mut cargo = Command::new("cargo");
-        cargo.arg("clippy");
-        cargo.arg("--fix");
-        cargo.arg("--allow-dirty");
-        cargo.arg("-p");
-        cargo.arg("core-math-rust-port");
-        cargo.arg("--all-features");
-        cargo.status().unwrap();
+            let mut cargo = Command::new("cargo");
+            cargo.arg(version);
+            cargo.arg("clippy");
+            cargo.arg("--fix");
+            cargo.arg("--allow-dirty");
+            cargo.arg("-p");
+            cargo.arg("core-math-rust-port");
+            if let Some(features) = features {
+                cargo.arg(features);
+            }
+            cargo.status().unwrap();
+        }
     }
 
     let mut cargo = Command::new("cargo");
@@ -144,8 +156,8 @@ mod tests {{
     fn exhaustive() {{
         crate::utils::check_binary_f16(
             itertools::Itertools::cartesian_product(
-                (0..=u16::MAX).into_iter().map(f16::from_bits),
-                (0..=u16::MAX).into_iter().map(f16::from_bits),
+                (0..=u16::MAX).map(f16::from_bits),
+                (0..=u16::MAX).map(f16::from_bits),
             ),
             super::{cr_func},
             core_math::{name}f16,
@@ -165,7 +177,7 @@ mod tests {{
     #[test]
     fn exhaustive() {{
         crate::utils::check_unary_binary_f16(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             |x| {{
                 let mut y1 = 0.0;
                 let mut y2 = 0.0;
@@ -193,7 +205,7 @@ mod tests {{
         }}
 
         crate::utils::check_unary_binary_f16_i32(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             |x| {{
                 let mut y2 = 42;
                 let y1 = super::{cr_func}(x, &mut y2);
@@ -221,7 +233,7 @@ mod tests {{
     #[test]
     fn exhaustive() {{
         crate::utils::check_unary_f16(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             super::{cr_func},
             core_math::{name}f16,
             {name:?},
@@ -376,7 +388,7 @@ mod tests {{
     #[test]
     fn exhaustive() {{
         crate::utils::check_unary_f32(
-            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            (0..=u32::MAX).map(f32::from_bits),
             super::{cr_func},
             core_math::{name}f,
             {name:?},

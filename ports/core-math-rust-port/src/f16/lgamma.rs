@@ -372,7 +372,7 @@ mod tests {
         }
 
         crate::utils::check_unary_binary_f16_i32(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             |x| {
                 let mut y2 = 42;
                 let y1 = super::cr_lgammaf16(x, &mut y2);

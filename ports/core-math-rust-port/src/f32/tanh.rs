@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn exhaustive() {
         crate::utils::check_unary_f32(
-            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            (0..=u32::MAX).map(f32::from_bits),
             super::cr_tanhf,
             core_math::tanhf,
             "tanh",

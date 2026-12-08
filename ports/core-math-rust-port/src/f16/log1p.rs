@@ -296,7 +296,7 @@ mod tests {
     #[test]
     fn exhaustive() {
         crate::utils::check_unary_f16(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             super::cr_log1pf16,
             core_math::log1pf16,
             "log1p",

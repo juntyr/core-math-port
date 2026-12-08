@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn exhaustive() {
         crate::utils::check_unary_f16(
-            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
             super::cr_tgammaf16,
             core_math::tgammaf16,
             "tgamma",

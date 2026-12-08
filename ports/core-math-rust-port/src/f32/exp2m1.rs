@@ -221,7 +221,7 @@ mod tests {
     #[test]
     fn exhaustive() {
         crate::utils::check_unary_f32(
-            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            (0..=u32::MAX).map(f32::from_bits),
             super::cr_exp2m1f,
             core_math::exp2m1f,
             "exp2m1",

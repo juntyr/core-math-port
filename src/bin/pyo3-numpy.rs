@@ -37,22 +37,34 @@ fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
 
 fn run_cargo_fix_format() {
     for _ in 0..2 {
-        let mut cargo = Command::new("cargo");
-        cargo.arg("fix");
-        cargo.arg("--allow-dirty");
-        cargo.arg("-p");
-        cargo.arg("core-math-pyo3-numpy-port");
-        cargo.arg("--all-features");
-        cargo.status().unwrap();
+        for (version, features) in [
+            ("+nightly", Some("--all-features")),
+            ("+stable", None),
+            ("+1.87", None),
+        ] {
+            let mut cargo = Command::new("cargo");
+            cargo.arg(version);
+            cargo.arg("fix");
+            cargo.arg("--allow-dirty");
+            cargo.arg("-p");
+            cargo.arg("core-math-pyo3-numpy-port");
+            if let Some(features) = features {
+                cargo.arg(features);
+            }
+            cargo.status().unwrap();
 
-        let mut cargo = Command::new("cargo");
-        cargo.arg("clippy");
-        cargo.arg("--fix");
-        cargo.arg("--allow-dirty");
-        cargo.arg("-p");
-        cargo.arg("core-math-pyo3-numpy-port");
-        cargo.arg("--all-features");
-        cargo.status().unwrap();
+            let mut cargo = Command::new("cargo");
+            cargo.arg(version);
+            cargo.arg("clippy");
+            cargo.arg("--fix");
+            cargo.arg("--allow-dirty");
+            cargo.arg("-p");
+            cargo.arg("core-math-pyo3-numpy-port");
+            if let Some(features) = features {
+                cargo.arg(features);
+            }
+            cargo.status().unwrap();
+        }
     }
 
     let mut cargo = Command::new("cargo");
