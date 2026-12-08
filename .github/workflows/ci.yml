@@ -58,9 +58,9 @@ jobs:
         os: [ubuntu-latest]
         rust:
           - version: "1.87"
-            exclude: --exclude core-math-port --exclude-features f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,float16,likely
           - version: stable
-            exclude: --exclude core-math-port --exclude-features f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,float16,likely
           - version: nightly
             exclude: ""
         lock: [Cargo.lock, Cargo.lock.min]
@@ -180,6 +180,9 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
+
+      - name: Replace symlinks with file copies
+        run: find ports/core-math-numpy-port -type l -exec sh -c 'for i in "$@"; do cp --preserve --remove-destination "$(readlink -f "$i")" "$i"; done' sh {} +
 
       - name: Build core-math-numpy-port
         run: uv build ports/core-math-numpy-port -o dist
@@ -356,9 +359,9 @@ jobs:
         os: [ubuntu-latest]
         rust:
           - version: "1.87"
-            exclude: --exclude core-math-port --exclude-features f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,float16,likely
           - version: stable
-            exclude: --exclude core-math-port --exclude-features f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,float16,likely
           - version: nightly
             exclude: ""
         lock: [Cargo.lock, Cargo.lock.min]
@@ -407,7 +410,7 @@ jobs:
         run: |
           cargo hack clippy --all \
             --feature-powerset \
-            --exclude-features ${{ matrix.rust.exclude-features }} \
+            ${{ matrix.rust.exclude }} \
             --keep-going \
             -- -D warnings -A unknown-lints -A clippy::multiple-crate-versions
 
