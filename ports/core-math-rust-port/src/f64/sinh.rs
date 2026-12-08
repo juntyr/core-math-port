@@ -653,9 +653,7 @@ pub fn cr_sinh(x: f64) -> f64 {
     let mut rl: f64 = 0.0_f64;
     if ::core::hint::unlikely((aix) > (4617315517961601024_u64)) {
         if ::core::hint::unlikely((aix) > (4630367062351886330_u64)) {
-            sp = f64::from_bits(i64::cast_unsigned(
-                ((i64::from(1021_i32)) + (ie)) << (i64::from(52_i32)),
-            ));
+            sp = f64::from_bits(i64::cast_unsigned(((1021_i64) + (ie)) << (52_i64)));
             rh = th;
             rl = (tl) + ((th) * (pp));
             rh *= f64::copysign(1.0_f64, x);
@@ -790,4 +788,29 @@ pub fn cr_sinh(x: f64) -> f64 {
         return as_sinh_database(x, rh);
     }
     return rh;
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_sinh,
+            core_math::sinh,
+            "sinh",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/sinh/sinh.wc"
+            ))),
+            super::cr_sinh,
+            core_math::sinh,
+            "sinh",
+        )
+    }
 }

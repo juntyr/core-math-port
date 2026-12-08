@@ -283,18 +283,17 @@ fn log_in_pow(x: f64) -> f64 {
     expo = (u64::wrapping_sub((f64::to_bits(xd)) >> (52_u64), 1023_u64)) as i32;
     let mut i: i32 = 0_i32;
     i = (((f64::to_bits(xd)) & (4433230883192832_u64)) >> (46_u64)) as i32;
-    xd = (((f64::to_bits(xd)) & (i64::cast_unsigned(70368744177663_i64))) as f64)
-        * ((tl)[(i) as usize]);
+    xd = (((f64::to_bits(xd)) & (70368744177663_u64)) as f64) * ((tl)[(i) as usize]);
     xd = (xd)
         * (f64::mul_add(
             f64::mul_add(
                 f64::mul_add(
-                    f64::mul_add(0.2_f64, xd, -(0.25_f64)),
+                    f64::mul_add(0.2_f64, xd, -0.25_f64),
                     xd,
                     0.3333333333333333_f64,
                 ),
                 xd,
-                -(0.5_f64),
+                -0.5_f64,
             ),
             xd,
             1.0_f64,
@@ -414,10 +413,7 @@ fn exp_in_pow(x: f64) -> f64 {
     ret = (xp) * ((tb)[(i) as usize]);
     ret = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ret),
-        u64::wrapping_mul(
-            i64::cast_unsigned((jint) >> (i64::from(6_i32))),
-            (1_u64) << ((52_i32) as u64),
-        ),
+        u64::wrapping_mul(i64::cast_unsigned((jint) >> (6_i64)), 4503599627370496_u64),
     ));
     return ret;
 }
@@ -491,10 +487,10 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
     if (i32::from(f16::to_bits(vx))) >= (31744_i32) {
         if ((i32::from(f16::to_bits(vx))) & (32767_i32)) == (31744_i32) {
             if (isodd(vy)) == (0_i32) {
-                vx = f16::from_bits((f16::to_bits(vx)) & ((32767_i32) as u16));
+                vx = f16::from_bits((f16::to_bits(vx)) & (32767_u16));
             }
             if ((i32::from(f16::to_bits(vy))) >> (15_i32)) != (0_i32) {
-                vx = f16::from_bits((f16::to_bits(vx)) & ((32768_i32) as u16));
+                vx = f16::from_bits((f16::to_bits(vx)) & (32768_u16));
             }
             return vx;
         }
@@ -508,7 +504,7 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
                 sign = 9223372036854775808_u64;
             }
         }
-        vx = f16::from_bits((f16::to_bits(vx)) & ((32767_i32) as u16));
+        vx = f16::from_bits((f16::to_bits(vx)) & (32767_u16));
     }
     if ((i32::from(f16::to_bits(vx))) == (7316_i32))
         && ((i32::from(f16::to_bits(vy))) == (12732_i32))
@@ -595,11 +591,11 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
                 (u64::wrapping_add(f64::to_bits(ret), 1099511627776_u64))
                     & (18446741874686296064_u64),
             );
-            test_exact2 = fast_pow(test_exact2, (isex) & ((15_i32) as u64));
+            test_exact2 = fast_pow(test_exact2, (isex) & (15_u64));
             if (f64::to_bits(test_exact1)) == (f64::to_bits(test_exact2)) {
                 ret = f64::from_bits(
-                    (u64::wrapping_add(f64::to_bits(ret), (1_u64) << ((40_i32) as u64)))
-                        & ((16777214_u64) << ((40_i32) as u64)),
+                    (u64::wrapping_add(f64::to_bits(ret), 1099511627776_u64))
+                        & (18446741874686296064_u64),
                 );
                 let _: () = set_flag(flag);
             }
@@ -614,19 +610,14 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b1 in 0..=u16::MAX {
-            for b2 in 0..=u16::MAX {
-                let x1 = f16::from_bits(b1);
-                let x2 = f16::from_bits(b2);
-                let y1 = super::cr_powf16(x1, x2);
-                let y2 = core_math::powf16(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    "powf16({x1} @ {b1:#04x}, {x2} @ {b2:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }
-        }
+        crate::utils::check_binary_f16(
+            itertools::Itertools::cartesian_product(
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+            ),
+            super::cr_powf16,
+            core_math::powf16,
+            "pow",
+        )
     }
 }

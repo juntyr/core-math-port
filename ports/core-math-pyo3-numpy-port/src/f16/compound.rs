@@ -1,5 +1,5 @@
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary16/compound/compoundf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/17f1c5829a0ac7b3e185581e702bc6184b63410f/src/binary16/compound/compoundf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

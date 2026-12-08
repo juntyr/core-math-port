@@ -166,19 +166,8 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     t = numpy.array(
         (
-            (
-                ((t).view(numpy.uint64))
-                & (
-                    (~((numpy.int32(0)).astype(numpy.uint64, casting="unsafe")))
-                    >> ((numpy.int32(12)).astype(numpy.uint64, casting="unsafe"))
-                )
-            )
-            | (
-                (
-                    ((numpy.int32(1023)).astype(numpy.int64, casting="safe"))
-                    << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                ).view(numpy.uint64)
-            )
+            (((t).view(numpy.uint64)) & (numpy.uint64(4503599627370495)))
+            | (numpy.uint64(4607182418800017408))
         ).view(numpy.float64)
     )
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -350,10 +339,7 @@ def cr_lgammaf16_scalar_impl(
                 numpy.float64(-1.0134457501866234),
             ]
         )
-        f = numpy.array(
-            ((((c0) * (s)) * (as_r8(numpy.array(s), rn))) / (as_r8(numpy.array(s), rd)))
-            - (as_ln(numpy.array(z)))
-        )
+        f = numpy.array(((((c0) * (s)) * (as_r8(s, rn))) / (as_r8(s, rd))) - (as_ln(z)))
     else:
         if (ax) > (numpy.float32(3.3730965)):
             if (x) >= (numpy.float32(8180.0)):
@@ -370,7 +356,7 @@ def cr_lgammaf16_scalar_impl(
             lz: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            lz = numpy.array(as_ln(numpy.array(z)))
+            lz = numpy.array(as_ln(z))
             f = numpy.array(
                 (((z) - (numpy.float64(0.5))) * ((lz) - (numpy.float64(1.0))))
                 + (numpy.float64(0.4189385332046727))
@@ -553,9 +539,9 @@ def cr_lgammaf16_scalar_impl(
                         (((z) - (numpy.float64(1.0))) * ((z) - (numpy.float64(2.0))))
                         * (c0_0)
                     )
-                    * (as_r7(numpy.array(z), rn_0))
+                    * (as_r7(z, rn_0))
                 )
-                / (as_r8(numpy.array(z), rd_0))
+                / (as_r8(z, rd_0))
             )
             if (x) < (numpy.float32(0.0)):
                 if (((t).view(numpy.uint32)) < (numpy.uint32(1076894611))) and (

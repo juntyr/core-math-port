@@ -18,9 +18,7 @@ def is_signalingf(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.int32]:
     )
     u = numpy.array(x)
     u = numpy.array(
-        (((u).view(numpy.uint32)) ^ ((numpy.int32(4194304)).view(numpy.uint32))).view(
-            numpy.float32
-        )
+        (((u).view(numpy.uint32)) ^ (numpy.uint32(4194304))).view(numpy.float32)
     )
     return numpy.array(
         numpy.uint32(
@@ -115,11 +113,7 @@ def polydd(
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = numpy.array(
-            muldd(
-                numpy.array(xh), numpy.array(xl), numpy.array(ch), numpy.array(cl), cl
-            )
-        )
+        ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
@@ -380,13 +374,9 @@ def as_powf_accurate2(
         )
     )
     t = numpy.array(
-        (
-            ((t).view(numpy.uint64))
-            & (
-                (~((numpy.int32(0)).astype(numpy.uint64, casting="unsafe")))
-                >> ((numpy.int32(12)).astype(numpy.uint64, casting="unsafe"))
-            )
-        ).view(numpy.float64)
+        (((t).view(numpy.uint64)) & (numpy.uint64(4503599627370495))).view(
+            numpy.float64
+        )
     )
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     k = numpy.array(
@@ -394,15 +384,9 @@ def as_powf_accurate2(
     )
     e = numpy.array((e) + (k))
     t = numpy.array(
-        (
-            ((t).view(numpy.uint64))
-            | (
-                (
-                    ((numpy.int32(1023)).astype(numpy.int64, casting="safe"))
-                    << ((numpy.int32(52)).astype(numpy.int64, casting="safe"))
-                ).view(numpy.uint64)
-            )
-        ).view(numpy.float64)
+        (((t).view(numpy.uint64)) | (numpy.uint64(4607182418800017408))).view(
+            numpy.float64
+        )
     )
     x = numpy.array(t)
     xm: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -430,18 +414,10 @@ def as_powf_accurate2(
     z2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    z2h = numpy.array(
-        muldd(numpy.array(zh), numpy.array(zl), numpy.array(zh), numpy.array(zl), z2l)
-    )
-    z2h = numpy.array(
-        polydd(
-            numpy.array(z2h), numpy.array(z2l), numpy.array(numpy.int32(13)), ch, z2l
-        )
-    )
-    zh = numpy.array(
-        muldd(numpy.array(zh), numpy.array(zl), numpy.array(z2h), numpy.array(z2l), zl)
-    )
-    zh = numpy.array(mulddd(numpy.array(zh), numpy.array(zl), numpy.array(y), zl))
+    z2h = numpy.array(muldd(zh, zl, zh, zl, z2l))
+    z2h = numpy.array(polydd(z2h, z2l, numpy.array(numpy.int32(13)), ch, z2l))
+    zh = numpy.array(muldd(zh, zl, z2h, z2l, zl))
+    zh = numpy.array(mulddd(zh, zl, y, zl))
     ey: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -459,9 +435,7 @@ def as_powf_accurate2(
     )
     ee = numpy.array(numpy.rint(eh))
     eh = numpy.array((eh) - (ee))
-    eh = numpy.array(
-        polydd(numpy.array(eh), numpy.array(el), numpy.array(numpy.int32(18)), ce, el)
-    )
+    eh = numpy.array(polydd(eh, el, numpy.array(numpy.int32(18)), ce, el))
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -510,7 +484,7 @@ def as_powf_accurate2(
                 eh = numpy.array(lh)
 
     eh = numpy.array((eh) * (r))
-    if ((xsgn) != (numpy.int32(0))) and ((isodd(numpy.array(y0))) != (numpy.int32(0))):
+    if ((xsgn) != (numpy.int32(0))) and ((isodd(y0)) != (numpy.int32(0))):
         eh = numpy.array(-(eh))
 
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
@@ -647,7 +621,7 @@ def is_exact(
             numpy.uint32(3),
         ]
     )
-    if ((y) >= (numpy.float32(0.0))) and ((isint(numpy.array(y))) != (numpy.int32(0))):
+    if ((y) >= (numpy.float32(0.0))) and ((isint(y)) != (numpy.int32(0))):
         m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
             numpy.uint32(0)
         )
@@ -1045,9 +1019,9 @@ def cr_powf_scalar(
             ):
                 return numpy.array((y0) + (y0))
 
-            if (isint(numpy.array(y0))) != (numpy.int32(0)):
+            if (isint(y0)) != (numpy.int32(0)):
                 return numpy.array(
-                    (x0) if ((isodd(numpy.array(y0))) != (numpy.int32(0))) else (-(x0))
+                    (x0) if ((isodd(y0)) != (numpy.int32(0))) else (-(x0))
                 )
 
             return numpy.array(
@@ -1055,23 +1029,19 @@ def cr_powf_scalar(
             )
 
         return numpy.array(
-            ((x0) + (y0))
-            if ((is_signalingf(numpy.array(y0))) != (numpy.int32(0)))
-            else (x0)
+            ((x0) + (y0)) if ((is_signalingf(y0)) != (numpy.int32(0))) else (x0)
         )
 
     if (((ty).view(numpy.uint64)) << (numpy.uint64(1))) == (numpy.uint64(0)):
         return numpy.array(
             ((x0) + (y0))
-            if ((is_signalingf(numpy.array(x0))) != (numpy.int32(0)))
+            if ((is_signalingf(x0)) != (numpy.int32(0)))
             else (numpy.float32(1.0))
         )
 
     if ((ty).view(numpy.uint64)) == (numpy.uint64(4607182418800017408)):
         return numpy.array(
-            ((x0) + (y0))
-            if ((is_signalingf(numpy.array(x0))) != (numpy.int32(0)))
-            else (x0)
+            ((x0) + (y0)) if ((is_signalingf(x0)) != (numpy.int32(0))) else (x0)
         )
 
     if (((ty).view(numpy.uint64)) << (numpy.uint64(1))) >= (
@@ -1104,7 +1074,7 @@ def cr_powf_scalar(
         if (((tx).view(numpy.uint64)) << (numpy.uint64(1))) == (
             numpy.uint64(18437736874454810624)
         ):
-            if (isodd(numpy.array(y0))) == (numpy.int32(0)):
+            if (isodd(y0)) == (numpy.int32(0)):
                 x0 = numpy.array(numpy.abs(x0))
 
             if (((ty).view(numpy.uint64)) >> (numpy.uint64(63))) != (numpy.uint64(0)):
@@ -1119,16 +1089,14 @@ def cr_powf_scalar(
 
         if ((tx).view(numpy.uint64)) > (numpy.uint64(9218868437227405312)):
             xsgn = numpy.array(numpy.int32(1))
-            if ((isint(numpy.array(y0))) == (numpy.int32(0))) and (
-                (x) != (numpy.float64(0.0))
-            ):
+            if ((isint(y0)) == (numpy.int32(0))) and ((x) != (numpy.float64(0.0))):
                 return numpy.array(
                     (((x) - (x)) / ((x) - (x))).astype(numpy.float32, casting="unsafe")
                 )
 
     if (((tx).view(numpy.uint64)) << (numpy.uint64(1))) == (numpy.uint64(0)):
         if (((ty).view(numpy.uint64)) >> (numpy.uint64(63))) != (numpy.uint64(0)):
-            if (isodd(numpy.array(y0))) != (numpy.int32(0)):
+            if (isodd(y0)) != (numpy.int32(0)):
                 return numpy.array(
                     (numpy.float32(1.0)) / (numpy.copysign(numpy.float32(0.0), x0))
                 )
@@ -1136,7 +1104,7 @@ def cr_powf_scalar(
                 return numpy.array((numpy.float32(1.0)) / (numpy.float32(0.0)))
 
         else:
-            if (isodd(numpy.array(y0))) != (numpy.int32(0)):
+            if (isodd(y0)) != (numpy.int32(0)):
                 return numpy.array(
                     (numpy.copysign(numpy.float32(1.0), x0)) * (numpy.float32(0.0))
                 )
@@ -1237,7 +1205,7 @@ def cr_powf_scalar(
     )
     z = numpy.array(((l) * (y)) + (zt))
     if (z) > (numpy.float64(2048.0)):
-        if (isodd(numpy.array(y0))) != (numpy.int32(0)):
+        if (isodd(y0)) != (numpy.int32(0)):
             return numpy.array(
                 (numpy.copysign(numpy.float32(1.7014118e38), x0))
                 * (numpy.float32(1.7014118e38))
@@ -1246,7 +1214,7 @@ def cr_powf_scalar(
             return numpy.array(numpy.float32(numpy.inf))
 
     if (z) < (numpy.float64(-2400.0)):
-        if (isodd(numpy.array(y0))) != (numpy.int32(0)):
+        if (isodd(y0)) != (numpy.int32(0)):
             return numpy.array(
                 (numpy.copysign(numpy.float32(1.1754944e-38), x0))
                 * (numpy.float32(1.1754944e-38))
@@ -1345,15 +1313,10 @@ def cr_powf_scalar(
         (numpy.uint64(2)) * (off)
     ):
         return numpy.array(
-            as_powf_accurate2(
-                numpy.array(x0),
-                numpy.array(y0),
-                numpy.array(is_exact(numpy.array(x0), numpy.array(y0))),
-                flag,
-            )
+            as_powf_accurate2(x0, y0, numpy.array(is_exact(x0, y0)), flag)
         )
 
-    if ((xsgn) != (numpy.int32(0))) and ((isodd(numpy.array(y0))) != (numpy.int32(0))):
+    if ((xsgn) != (numpy.int32(0))) and ((isodd(y0)) != (numpy.int32(0))):
         rr = numpy.array(-(rr))
 
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(

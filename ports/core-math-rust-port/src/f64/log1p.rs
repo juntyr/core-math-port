@@ -713,7 +713,7 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
         {
             t = twosum(1.0_f64, x, &mut dt);
             if ::core::hint::unlikely(((f64::to_bits(dt)) << (1_u64)) == (0_u64)) {
-                dt = f64::from_bits((0_i32) as u64);
+                dt = 0.0_f64;
             }
         } else {
             if ::core::hint::unlikely(
@@ -721,13 +721,13 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
             ) {
                 t = x;
             } else {
-                t = (f64::from(1_i32)) + (x);
+                t = (1.0_f64) + (x);
             }
-            dt = f64::from_bits((0_i32) as u64);
+            dt = 0.0_f64;
         }
         t = f64::from_bits(u64::wrapping_sub(
             f64::to_bits(t),
-            ((je) as u64) << ((52_i32) as u64),
+            ((je) as u64) << (52_u64),
         ));
         let mut t12: f64 = 0.0_f64;
         t12 = ((&(RT)[0_usize])[(j1) as usize]) * ((&(RT)[1_usize])[(j2) as usize]);
@@ -752,7 +752,7 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
         if (f64::to_bits(dt)) != (0_u64) {
             dt = f64::from_bits(u64::wrapping_sub(
                 f64::to_bits(dt),
-                ((je) as u64) << ((52_i32) as u64),
+                ((je) as u64) << (52_u64),
             ));
             let mut ddh: f64 = 0.0_f64;
             ddh = (th) * (dt);
@@ -884,11 +884,11 @@ pub fn cr_log1p(x: f64) -> f64 {
         } else {
             if ::core::hint::likely((f64::to_bits(ix)) < (5084563979301289984_u64)) {
                 t = x;
-                dt = f64::from(1_i32);
+                dt = 1.0_f64;
             } else {
                 if ::core::hint::likely((f64::to_bits(ix)) < (9218868437227405312_u64)) {
                     t = x;
-                    dt = f64::from(0_i32);
+                    dt = 0.0_f64;
                 } else {
                     if (ax) > (18437736874454810624_u64) {
                         return (x) + (x);
@@ -919,13 +919,10 @@ pub fn cr_log1p(x: f64) -> f64 {
                 i64::cast_unsigned(eoff),
             ));
         } else {
-            rs = f64::from_bits(u64::wrapping_sub(
-                f64::to_bits(rs),
-                i64::cast_unsigned((i64::from(1021_i32)) << (i64::from(52_i32))),
-            ));
+            rs = f64::from_bits(u64::wrapping_sub(f64::to_bits(rs), 4598175219545276416_u64));
             let sc: &[f64; 3] = &[0.5_f64, 0.25_f64, 0.125_f64];
-            t *= (sc)[((je) - (i64::from(1022_i32))) as usize];
-            dt *= (sc)[((je) - (i64::from(1022_i32))) as usize];
+            t *= (sc)[((je) - (1022_i64)) as usize];
+            dt *= (sc)[((je) - (1022_i64)) as usize];
         }
         let mut dh: f64 = 0.0_f64;
         dh = (rs) * (t);
@@ -958,4 +955,29 @@ pub fn cr_log1p(x: f64) -> f64 {
         return as_log1p_refine(x, lb);
     }
     return lb;
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_log1p,
+            core_math::log1p,
+            "log1p",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/log1p/log1p.wc"
+            ))),
+            super::cr_log1p,
+            core_math::log1p,
+            "log1p",
+        )
+    }
 }

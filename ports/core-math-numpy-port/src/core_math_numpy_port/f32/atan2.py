@@ -67,11 +67,7 @@ def polydd(
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = numpy.array(
-            muldd(
-                numpy.array(xh), numpy.array(xl), numpy.array(ch), numpy.array(cl), cl
-            )
-        )
+        ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
@@ -145,17 +141,11 @@ def cr_atan2f_tiny(
     if (((t).view(numpy.uint64)) & (numpy.uint64(268435455))) == (numpy.uint64(0)):
         if ((z) * (e)) > (numpy.float64(0.0)):
             t = numpy.array(
-                (
-                    ((t).view(numpy.uint64))
-                    + ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                ).view(numpy.float64)
+                (((t).view(numpy.uint64)) + (numpy.uint64(1))).view(numpy.float64)
             )
         else:
             t = numpy.array(
-                (
-                    ((t).view(numpy.uint64))
-                    - ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                ).view(numpy.float64)
+                (((t).view(numpy.uint64)) - (numpy.uint64(1))).view(numpy.float64)
             )
 
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
@@ -491,7 +481,7 @@ def cr_atan2f_scalar(
         if ((ay) < (ax)) and (
             (((ax) - (ay)) >> (numpy.uint32(23))) >= (numpy.uint32(25))
         ):
-            return numpy.array(cr_atan2f_tiny(numpy.array(y), numpy.array(x)))
+            return numpy.array(cr_atan2f_tiny(y, x))
 
         zh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
@@ -526,11 +516,7 @@ def cr_atan2f_scalar(
         z2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        z2h = numpy.array(
-            muldd(
-                numpy.array(zh), numpy.array(zl), numpy.array(zh), numpy.array(zl), z2l
-            )
-        )
+        z2h = numpy.array(muldd(zh, zl, zh, zl, z2l))
         c: numpy.ndarray[
             tuple[typing.Literal[32], typing.Literal[2]], numpy.dtype[numpy.float64]
         ]
@@ -730,18 +716,10 @@ def cr_atan2f_scalar(
         ph: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
-        ph = numpy.array(
-            polydd(
-                numpy.array(z2h), numpy.array(z2l), numpy.array(numpy.int32(32)), c, pl
-            )
-        )
+        ph = numpy.array(polydd(z2h, z2l, numpy.array(numpy.int32(32)), c, pl))
         zh = numpy.array((zh) * ((sgn)[(gt).astype(numpy.uintp, casting="safe")]))
         zl = numpy.array((zl) * ((sgn)[(gt).astype(numpy.uintp, casting="safe")]))
-        ph = numpy.array(
-            muldd(
-                numpy.array(zh), numpy.array(zl), numpy.array(ph), numpy.array(pl), pl
-            )
-        )
+        ph = numpy.array(muldd(zh, zl, ph, pl, pl))
         sh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
@@ -780,22 +758,14 @@ def cr_atan2f_scalar(
             (th) - ((th) * (numpy.float64(8.673617379884035e-19)))
         ):
             tth = numpy.array(
-                (
-                    ((tth).view(numpy.uint64))
-                    & (
-                        ((numpy.int32(2047)).astype(numpy.uint64, casting="unsafe"))
-                        << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                    )
-                ).view(numpy.float64)
+                (((tth).view(numpy.uint64)) & (numpy.uint64(9218868437227405312))).view(
+                    numpy.float64
+                )
             )
             tth = numpy.array(
-                (
-                    ((tth).view(numpy.uint64))
-                    - (
-                        ((numpy.int32(24)).astype(numpy.uint64, casting="unsafe"))
-                        << ((numpy.int32(52)).astype(numpy.uint64, casting="unsafe"))
-                    )
-                ).view(numpy.float64)
+                (((tth).view(numpy.uint64)) - (numpy.uint64(108086391056891904))).view(
+                    numpy.float64
+                )
             )
             if (numpy.abs(tm)) > (tth):
                 tm = numpy.array((tm) * (numpy.float64(1.25)))

@@ -221,17 +221,9 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
                                                     (
                                                         (
                                                             ((xf).view(numpy.uint32))
-                                                            >> (
-                                                                (numpy.int32(19)).view(
-                                                                    numpy.uint32
-                                                                )
-                                                            )
+                                                            >> (numpy.uint32(19))
                                                         )
-                                                        % (
-                                                            (numpy.int32(16)).view(
-                                                                numpy.uint32
-                                                            )
-                                                        )
+                                                        % (numpy.uint32(16))
                                                     ).astype(
                                                         numpy.uintp, casting="safe"
                                                     )
@@ -241,7 +233,7 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
                                         // (numpy.int32(3))
                                     ).view(numpy.uint32)
                                 )
-                                << ((numpy.int32(10)).view(numpy.uint32))
+                                << (numpy.uint32(10))
                             )
                         )
                         + (
@@ -250,9 +242,9 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
                                     (
                                         (
                                             ((xf).view(numpy.uint32))
-                                            >> ((numpy.int32(19)).view(numpy.uint32))
+                                            >> (numpy.uint32(19))
                                         )
-                                        % ((numpy.int32(16)).view(numpy.uint32))
+                                        % (numpy.uint32(16))
                                     ).astype(numpy.uintp, casting="safe")
                                 ]
                             ).astype(numpy.uint32, casting="safe")
@@ -291,9 +283,7 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     )
     k = numpy.array((((e) // (numpy.int32(3))) - (numpy.int32(43))).view(numpy.uint32))
     sgn = numpy.array(
-        (
-            ((sgn).view(numpy.uint32)) + ((k) << ((numpy.int32(23)).view(numpy.uint32)))
-        ).view(numpy.float32)
+        (((sgn).view(numpy.uint32)) + ((k) << (numpy.uint32(23)))).view(numpy.float32)
     )
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     i = numpy.array((e) % (numpy.int32(3)))

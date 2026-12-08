@@ -135,7 +135,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
         m2 = u64::wrapping_add(m2, u64::wrapping_mul(lm, lm));
     } else {
         let mut lm2: u128 = 0_u128;
-        lm2 = (u128::from(lm)) * (u128::from(lm));
+        lm2 = u128::wrapping_mul(u128::from(lm), u128::from(lm));
         ls *= 2_i32;
         m2 = u64::wrapping_add(m2, ((lm2) >> ((-(ls)) as u128)) as u64);
         m2 |= u64::from(!(((lm2) << (((128_i32) + (ls)) as u128)) == (0_u128)));
@@ -191,7 +191,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
     let mut e: i64 = 0_i64;
     e = i64::from(((be) - (1_i32)) + (re));
     xi = f64::from_bits(i64::cast_unsigned(
-        ((e) << (i64::from(52_i32))) + (u64::cast_signed(rm)),
+        ((e) << (52_i64)) + (u64::cast_signed(rm)),
     ));
     return xi;
 }
@@ -328,4 +328,30 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
         return as_hypot_overflow();
     }
     return thd;
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        let xs = crate::utils::samples_f64();
+        crate::utils::check_binary_f64(
+            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
+            super::cr_hypot,
+            core_math::hypot,
+            "hypot",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_binary_f64(
+            crate::utils::parse_worst_cases_binary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/hypot/hypot.wc"
+            ))),
+            super::cr_hypot,
+            core_math::hypot,
+            "hypot",
+        )
+    }
 }

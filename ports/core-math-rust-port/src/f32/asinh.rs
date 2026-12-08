@@ -269,7 +269,7 @@ pub fn cr_asinhf(x: f32) -> f32 {
     ];
     let mut t: f32 = 0.0_f32;
     t = x;
-    t = f32::from_bits((f32::to_bits(t)) & ((!(0_u32)) >> (i32::cast_unsigned(1_i32))));
+    t = f32::from_bits((f32::to_bits(t)) & (2147483647_u32));
     let mut xs: f64 = 0.0_f64;
     xs = f64::from(x);
     if ::core::hint::unlikely((f32::to_bits(t)) <= (1048663655_u32)) {
@@ -369,7 +369,7 @@ pub fn cr_asinhf(x: f32) -> f32 {
             if ::core::hint::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
                 let mut h: f64 = 0.0_f64;
                 h = (((z) * (c0)) + ((Ll) + ((lix)[(j) as usize]))) + ((Lh) - (r));
-                r += (f64::from(64_i32)) * (h);
+                r += (64.0_f64) * (h);
             }
         }
         return (f64::copysign(r, xs)) as f32;
@@ -379,16 +379,11 @@ pub fn cr_asinhf(x: f32) -> f32 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u32::MAX {
-            let x = f32::from_bits(b);
-            let y1 = super::cr_asinhf(x);
-            let y2 = core_math::asinhf(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "asinhf({x} @ {b:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f32(
+            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            super::cr_asinhf,
+            core_math::asinhf,
+            "asinh",
+        )
     }
 }

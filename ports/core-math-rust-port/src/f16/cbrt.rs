@@ -109,16 +109,11 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
                         i32::cast_unsigned((i32::from(f16::to_bits(t))) & (32768_i32)),
                         (i32::cast_unsigned(
                             (((expo) - (127_i32))
-                                - ((te)[(((f32::to_bits(xf)) >> (i32::cast_unsigned(19_i32)))
-                                    % (i32::cast_unsigned(16_i32)))
-                                    as usize]))
+                                - ((te)[(((f32::to_bits(xf)) >> (19_u32)) % (16_u32)) as usize]))
                                 / (3_i32),
-                        )) << (i32::cast_unsigned(10_i32)),
+                        )) << (10_u32),
                     ),
-                    u32::from(
-                        (tf)[(((f32::to_bits(xf)) >> (i32::cast_unsigned(19_i32)))
-                            % (i32::cast_unsigned(16_i32))) as usize],
-                    ),
+                    u32::from((tf)[(((f32::to_bits(xf)) >> (19_u32)) % (16_u32)) as usize]),
                 )) as u16,
             );
             return t;
@@ -132,10 +127,7 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
     let T0: &[f64; 3] = &[1.0_f64, 1.2599210739135742_f64, 1.5874011516571045_f64];
     let mut k: u32 = 0_u32;
     k = i32::cast_unsigned(((e) / (3_i32)) - (43_i32));
-    sgn = f32::from_bits(u32::wrapping_add(
-        f32::to_bits(sgn),
-        (k) << (i32::cast_unsigned(23_i32)),
-    ));
+    sgn = f32::from_bits(u32::wrapping_add(f32::to_bits(sgn), (k) << (23_u32)));
     let mut i: i32 = 0_i32;
     i = (e) % (3_i32);
     let mut j: i32 = 0_i32;
@@ -155,16 +147,11 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u16::MAX {
-            let x = f16::from_bits(b);
-            let y1 = super::cr_cbrtf16(x);
-            let y2 = core_math::cbrtf16(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "cbrtf16({x} @ {b:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f16(
+            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            super::cr_cbrtf16,
+            core_math::cbrtf16,
+            "cbrt",
+        )
     }
 }

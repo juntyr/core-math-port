@@ -116,7 +116,7 @@ def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     )
     ax = numpy.array(((t).view(numpy.uint32)) << (numpy.uint32(1)))
     if (ax) >= (numpy.uint32(2130706432)):
-        return numpy.array(as_special(numpy.array(x)))
+        return numpy.array(as_special(x))
 
     if (ax) < (numpy.uint32(2126684636)):
         b: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
@@ -276,7 +276,7 @@ def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
             numpy.float64(0.0)
         )
         x2 = numpy.array((xs) * (xs))
-        r = numpy.array(((pi2) - (xs)) - (((xs) * (x2)) * (poly12(numpy.array(x2), c))))
+        r = numpy.array(((pi2) - (xs)) - (((xs) * (x2)) * (poly12(x2, c))))
     else:
         c_0: numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
         c_0 = numpy.array(
@@ -315,7 +315,7 @@ def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
                     )
                 ]
             )
-            + ((s) * (poly12(numpy.array(z_0), c_0)))
+            + ((s) * (poly12(z_0, c_0)))
         )
 
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))

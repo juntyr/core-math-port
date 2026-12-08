@@ -1,0 +1,10 @@
+import core_math_pyo3_numpy_port as pyo3
+
+from core_math_numpy_port.f32 import cr_expf
+
+
+def test_cr_expf_sample():
+    from core_math_numpy_port.utils import _check_unary_float32, _samples_float32
+
+    xs = _samples_float32()
+    _check_unary_float32(xs, cr_expf, pyo3.f32.cr_expf, "cr_expf")

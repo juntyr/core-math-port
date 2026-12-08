@@ -16,7 +16,7 @@ pub fn cr_rsqrtf(x: f32) -> f32 {
             return (1.0_f32) / (x);
         }
         if ((f32::to_bits(ix)) >> (31_u32)) != (0_u32) {
-            ix = f32::from_bits((f32::to_bits(ix)) & ((!(0_u32)) >> (i32::cast_unsigned(1_i32))));
+            ix = f32::from_bits((f32::to_bits(ix)) & (2147483647_u32));
             if (f32::to_bits(ix)) > (2139095040_u32) {
                 return (x) + (x);
             }
@@ -45,16 +45,11 @@ pub fn cr_rsqrtf(x: f32) -> f32 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u32::MAX {
-            let x = f32::from_bits(b);
-            let y1 = super::cr_rsqrtf(x);
-            let y2 = core_math::rsqrtf(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "rsqrtf({x} @ {b:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f32(
+            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            super::cr_rsqrtf,
+            core_math::rsqrtf,
+            "rsqrt",
+        )
     }
 }

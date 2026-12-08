@@ -3411,13 +3411,13 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
         c5 = f64::mul_add((c0)[5_usize], z2h, (c0)[4_usize]);
         c5 = f64::mul_add(c9, z4, c5);
         let _: () = a_mul(z2h, c5, &mut th, &mut tl);
-        let _: () = fast_two_sum((c0)[(2_i32) as usize], th, h, l);
+        let _: () = fast_two_sum((c0)[2_usize], th, h, l);
         *l += (tl) + ((c0)[3_usize]);
         let mut h_copy: f64 = 0.0_f64;
         h_copy = *h;
         let _: () = a_mul(z2h, *h, &mut th, &mut tl);
         tl += f64::mul_add(z2h, *l, (c0)[1_usize]);
-        let _: () = fast_two_sum((c0)[(0_i32) as usize], th, h, l);
+        let _: () = fast_two_sum((c0)[0_usize], th, h, l);
         *l += f64::mul_add(z2l, h_copy, tl);
         let _: () = a_mul(*h, z, h, &mut tl);
         *l = f64::mul_add(*l, z, tl);
@@ -3441,12 +3441,7 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
     c5 = f64::mul_add((c)[8_usize], z, (c)[7_usize]);
     let mut c3h: f64 = 0.0_f64;
     let mut c3l: f64 = 0.0_f64;
-    let _: () = fast_two_sum(
-        (c)[(5_i32) as usize],
-        (z) * ((c)[(6_i32) as usize]),
-        &mut c3h,
-        &mut c3l,
-    );
+    let _: () = fast_two_sum((c)[5_usize], (z) * ((c)[6_usize]), &mut c3h, &mut c3l);
     c7 = f64::mul_add(c9, z2, c7);
     let _: () = fast_two_sum(c3h, (c5) * (z2), &mut c3h, &mut tl);
     c3l += tl;
@@ -3455,14 +3450,14 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
     let mut c2h: f64 = 0.0_f64;
     let mut c2l: f64 = 0.0_f64;
     let _: () = a_mul(z, c3h, &mut th, &mut tl);
-    let _: () = fast_two_sum((c)[(4_i32) as usize], th, &mut c2h, &mut c2l);
+    let _: () = fast_two_sum((c)[4_usize], th, &mut c2h, &mut c2l);
     c2l += f64::mul_add(z, c3l, tl);
     let _: () = a_mul(z, c2h, &mut th, &mut tl);
-    let _: () = fast_two_sum((c)[(2_i32) as usize], th, h, l);
+    let _: () = fast_two_sum((c)[2_usize], th, h, l);
     *l += (tl) + (f64::mul_add(z, c2l, (c)[3_usize]));
     let _: () = a_mul(z, *h, &mut th, &mut tl);
     tl = f64::mul_add(z, *l, tl);
-    let _: () = fast_two_sum((c)[(0_i32) as usize], th, h, l);
+    let _: () = fast_two_sum((c)[0_usize], th, h, l);
     *l += (tl) + ((c)[1_usize]);
     return 1.8065624578158124e-21_f64;
 }
@@ -3600,9 +3595,9 @@ fn q_1(zh: f64, zl: f64, hi: &mut f64, lo: &mut f64) {
     let mut q: f64 = 0.0_f64;
     q = f64::mul_add((Q_1)[4_usize], zh, (Q_1)[3_usize]);
     q = f64::mul_add(q, z, (Q_1)[2_usize]);
-    let _: () = fast_two_sum((Q_1)[(1_i32) as usize], (q) * (z), hi, lo);
+    let _: () = fast_two_sum((Q_1)[1_usize], (q) * (z), hi, lo);
     let _: () = d_mul(zh, zl, *hi, *lo, hi, lo);
-    let _: () = fast_sum((Q_1)[(0_i32) as usize], *hi, *lo, hi, lo);
+    let _: () = fast_sum((Q_1)[0_usize], *hi, *lo, hi, lo);
 }
 fn exp_1(xh: f64, xl: f64, hi: &mut f64, lo: &mut f64) {
     let mut k: f64 = 0.0_f64;
@@ -3642,7 +3637,7 @@ fn exp_1(xh: f64, xl: f64, hi: &mut f64, lo: &mut f64) {
     let _: () = q_1(yh, yl, &mut qh, &mut ql);
     let _: () = d_mul(*hi, *lo, qh, ql, hi, lo);
     let mut _d: f64 = 0.0_f64;
-    _d = f64::from_bits(i64::cast_unsigned((M) << (i64::from(52_i32))));
+    _d = f64::from_bits(i64::cast_unsigned((M) << (52_i64)));
     *hi *= _d;
     *lo *= _d;
 }
@@ -3673,7 +3668,7 @@ fn exp_accurate(xh: f64, xl: f64, h: &mut f64, l: &mut f64, e: &mut i32) {
     }
     let _: () = a_mul(*h, yh, &mut th, &mut tl);
     tl = f64::mul_add(*h, yl, tl);
-    let _: () = fast_two_sum((E2)[((15_i32) + (8_i32)) as usize], th, h, l);
+    let _: () = fast_two_sum((E2)[23_usize], th, h, l);
     *l += tl;
     {
         let mut i: i32 = 0_i32;
@@ -3747,7 +3742,7 @@ fn erfc_asympt_fast(x: f64, h: &mut f64, l: &mut f64) -> f64 {
     zh = f64::mul_add(zh, uh, (p)[11_usize]);
     zh = f64::mul_add(zh, uh, (p)[10_usize]);
     let _: () = s_mul(zh, uh, ul, h, l);
-    let _: () = fast_two_sum((p)[(9_i32) as usize], *h, &mut zh, &mut zl);
+    let _: () = fast_two_sum((p)[9_usize], *h, &mut zh, &mut zl);
     zl += *l;
     {
         let mut j: i32 = 0_i32;
@@ -3767,7 +3762,7 @@ fn erfc_asympt_fast(x: f64, h: &mut f64, l: &mut f64) -> f64 {
         }
     }
     let _: () = d_mul(zh, zl, uh, ul, h, l);
-    let _: () = fast_two_sum((p)[(0_i32) as usize], *h, &mut zh, &mut zl);
+    let _: () = fast_two_sum((p)[0_usize], *h, &mut zh, &mut zl);
     zl += (*l) + ((p)[1_usize]);
     let _: () = d_mul(zh, zl, yh, yl, &mut uh, &mut ul);
     let _: () = d_mul(uh, ul, eh, el, h, l);
@@ -4337,4 +4332,29 @@ pub fn cr_erfc(x: f64) -> f64 {
         return left;
     }
     return cr_erfc_accurate(x);
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_erfc,
+            core_math::erfc,
+            "erfc",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/erfc/erfc.wc"
+            ))),
+            super::cr_erfc,
+            core_math::erfc,
+            "erfc",
+        )
+    }
 }

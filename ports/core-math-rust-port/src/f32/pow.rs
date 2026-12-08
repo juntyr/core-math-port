@@ -7,7 +7,7 @@
 fn is_signalingf(x: f32) -> i32 {
     let mut u: f32 = 0.0_f32;
     u = x;
-    u = f32::from_bits((f32::to_bits(u)) ^ (i32::cast_unsigned(4194304_i32)));
+    u = f32::from_bits((f32::to_bits(u)) ^ (4194304_u32));
     return i32::from(((f32::to_bits(u)) & (2147483647_u32)) > (2143289344_u32));
 }
 fn muldd(xh: f64, xl: f64, mut ch: f64, cl: f64, l: &mut f64) -> f64 {
@@ -106,13 +106,11 @@ fn as_powf_accurate2(x0: f32, y0: f32, is_exact_0: i32, flag: ()) -> f32 {
     e = (u64::wrapping_sub(((f64::to_bits(t)) >> (52_u64)) & (2047_u64), 1023_u64)) as i32;
     let mut xsgn: i32 = 0_i32;
     xsgn = ((f64::to_bits(t)) >> (63_u64)) as i32;
-    t = f64::from_bits((f64::to_bits(t)) & ((!((0_i32) as u64)) >> ((12_i32) as u64)));
+    t = f64::from_bits((f64::to_bits(t)) & (4503599627370495_u64));
     let mut k: i32 = 0_i32;
     k = i32::from((f64::to_bits(t)) > (1865452045155277_u64));
     e += k;
-    t = f64::from_bits(
-        (f64::to_bits(t)) | (i64::cast_unsigned((i64::from(1023_i32)) << (i64::from(52_i32)))),
-    );
+    t = f64::from_bits((f64::to_bits(t)) | (4607182418800017408_u64));
     x = t;
     let mut xm: f64 = 0.0_f64;
     xm = (x) - ((o)[(k) as usize]);
@@ -689,4 +687,30 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
     let mut res: f32 = 0.0_f32;
     res = (rr) as f32;
     return res;
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        let xs = crate::utils::samples_f32();
+        crate::utils::check_binary_f32(
+            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
+            super::cr_powf,
+            core_math::powf,
+            "pow",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_binary_f32(
+            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary32/pow/powf.wc"
+            ))),
+            super::cr_powf,
+            core_math::powf,
+            "pow",
+        )
+    }
 }

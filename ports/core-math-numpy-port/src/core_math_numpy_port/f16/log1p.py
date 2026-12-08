@@ -315,7 +315,7 @@ def cr_log1pf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
         res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0.0)
         )
-        res = numpy.array(log1p_small(numpy.array(v)))
+        res = numpy.array(log1p_small(v))
         if (u) == (numpy.uint32(3149897728)):
             return numpy.array(numpy.float16(-0.005863))
 
@@ -361,7 +361,7 @@ def cr_log1pf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     return numpy.array(
         (
             (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-            + (log1p_small(numpy.array(z)))
+            + (log1p_small(z))
         ).astype(numpy.float16, casting="unsafe")
     )
 

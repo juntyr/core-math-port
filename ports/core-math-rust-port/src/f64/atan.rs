@@ -511,3 +511,28 @@ pub fn cr_atan(x: f64) -> f64 {
     }
     return as_atan_refine2(x, ub);
 }
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_atan,
+            core_math::atan,
+            "atan",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/atan/atan.wc"
+            ))),
+            super::cr_atan,
+            core_math::atan,
+            "atan",
+        )
+    }
+}

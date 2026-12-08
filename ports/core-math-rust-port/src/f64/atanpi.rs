@@ -786,8 +786,7 @@ fn atanpi_small(x: f64) -> f64 {
         e = (f64::to_bits(v)) >> (52_u64);
         if ((e) & (2047_u64)) > (2_u64) {
             v = f64::from_bits(
-                ((u64::wrapping_sub(e, (2_i32) as u64)) << ((52_i32) as u64))
-                    | (i64::cast_unsigned(3239442990582409_i64)),
+                ((u64::wrapping_sub(e, 2_u64)) << (52_u64)) | (3239442990582409_u64),
             );
             return if (x) > (0.0_f64) {
                 f64::mul_add(2.409919865102884e-181_f64, 2.409919865102884e-181_f64, v)
@@ -938,4 +937,29 @@ pub fn cr_atanpi(x: f64) -> f64 {
         return ub;
     }
     return as_atan_refine2(x, ub0);
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_atanpi,
+            core_math::atanpi,
+            "atanpi",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/atanpi/atanpi.wc"
+            ))),
+            super::cr_atanpi,
+            core_math::atanpi,
+            "atanpi",
+        )
+    }
 }

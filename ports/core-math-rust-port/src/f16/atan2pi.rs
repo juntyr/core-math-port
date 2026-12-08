@@ -284,19 +284,14 @@ pub fn cr_atan2pif16(yf16: f16, xf16: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b1 in 0..=u16::MAX {
-            for b2 in 0..=u16::MAX {
-                let x1 = f16::from_bits(b1);
-                let x2 = f16::from_bits(b2);
-                let y1 = super::cr_atan2pif16(x1, x2);
-                let y2 = core_math::atan2pif16(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    "atan2pif16({x1} @ {b1:#04x}, {x2} @ {b2:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }
-        }
+        crate::utils::check_binary_f16(
+            itertools::Itertools::cartesian_product(
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+            ),
+            super::cr_atan2pif16,
+            core_math::atan2pif16,
+            "atan2pi",
+        )
     }
 }

@@ -92,8 +92,7 @@ pub fn cr_cbrtf(x: f32) -> f32 {
     m1 = (m0) >> (63_i64);
     if ::core::hint::unlikely(((m0) ^ (m1)) < (2147483648_i64)) {
         cvt1 = f64::from_bits(
-            (u64::wrapping_add(f64::to_bits(cvt1), ((1_i32) as u64) << ((31_i32) as u64)))
-                & (18446744069414584320_u64),
+            (u64::wrapping_add(f64::to_bits(cvt1), 2147483648_u64)) & (18446744069414584320_u64),
         );
         ub = (cvt1) as f32;
     }
@@ -103,16 +102,11 @@ pub fn cr_cbrtf(x: f32) -> f32 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u32::MAX {
-            let x = f32::from_bits(b);
-            let y1 = super::cr_cbrtf(x);
-            let y2 = core_math::cbrtf(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "cbrtf({x} @ {b:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f32(
+            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            super::cr_cbrtf,
+            core_math::cbrtf,
+            "cbrt",
+        )
     }
 }

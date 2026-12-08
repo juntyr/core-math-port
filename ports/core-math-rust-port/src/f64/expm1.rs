@@ -323,7 +323,7 @@ fn as_ldexp(x: f64, i: i64) -> f64 {
     ix = x;
     ix = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ix),
-        (i64::cast_unsigned(i)) << ((52_i32) as u64),
+        (i64::cast_unsigned(i)) << (52_u64),
     ));
     return ix;
 }
@@ -691,5 +691,30 @@ pub fn cr_expm1(x: f64) -> f64 {
             return as_expm1_accurate(x);
         }
         return as_ldexp(lb, ie);
+    }
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        crate::utils::check_unary_f64(
+            crate::utils::samples_f64(),
+            super::cr_expm1,
+            core_math::expm1,
+            "expm1",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_unary_f64(
+            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary64/expm1/expm1.wc"
+            ))),
+            super::cr_expm1,
+            core_math::expm1,
+            "expm1",
+        )
     }
 }

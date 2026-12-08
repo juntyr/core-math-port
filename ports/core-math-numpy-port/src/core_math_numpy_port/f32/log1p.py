@@ -151,14 +151,14 @@ def cr_log1pf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     )
     ux = numpy.array((t).view(numpy.uint32))
     if (ux) >= (numpy.uint32(3212836864)):
-        return numpy.array(as_special(numpy.array(x)))
+        return numpy.array(as_special(x))
 
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
     )
     ax = numpy.array((ux) & (numpy.uint32(2147483647)))
     if (ax) >= (numpy.uint32(2139095040)):
-        return numpy.array(as_special(numpy.array(x)))
+        return numpy.array(as_special(x))
 
     if (ax) < (numpy.uint32(1015545856)):
         if (ax) < (numpy.uint32(855638016)):

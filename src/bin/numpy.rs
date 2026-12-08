@@ -14,19 +14,19 @@ use ndarray::{ArrayView, Axis, IxDyn};
 fn main() {
     let root = std::env::current_dir().unwrap();
 
-    let core_math_path = root.join("core-math");
+    let core_math_path = Path::new(env!("CORE_MATH_SRC"));
     let port_path = root.join("ports").join("core-math-numpy-port");
 
-    port_f16(&core_math_path, &port_path);
-    port_f32(&core_math_path, &port_path);
-    port_f64(&core_math_path, &port_path);
+    port_f16(core_math_path, &port_path);
+    port_f32(core_math_path, &port_path);
+    port_f64(core_math_path, &port_path);
 
     run_ruff_fix_format();
 }
 
-fn compute_core_math_commit(path: &Path) -> String {
+fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
     let mut git = Command::new("git");
-    git.current_dir("core-math");
+    git.current_dir(core_math_path);
     git.arg("rev-list");
     git.arg("HEAD");
     git.arg("-1");
@@ -93,7 +93,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -131,70 +131,86 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
         writeln!(tests, "from core_math_numpy_port.f16 import {cr_func}").unwrap();
-        writeln!(tests, "def test_{cr_func}():").unwrap();
-        writeln!(
-            tests,
-            "    x = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
-        )
-        .unwrap();
-        if ["lgamma", "sincos"].contains(&name.as_str()) {
-            writeln!(tests, "    y11, y12 = {cr_func}(x)").unwrap();
-            writeln!(tests, "    y21, y22 = pyo3.f16.{cr_func}(x)").unwrap();
-            writeln!(tests, "    assert y11.shape == y21.shape").unwrap();
-            writeln!(tests, "    assert y11.dtype == y21.dtype").unwrap();
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
                 tests,
-                "    i1 = (y11.view(numpy.uint16) == y21.view(numpy.uint16)) | (numpy.isnan(y11) & numpy.isnan(y21))"
+                "    from core_math_numpy_port.utils import _check_binary_float16, _samples_float16"
+            )
+            .unwrap();
+            writeln!(tests, "    xs1 = _samples_float16()").unwrap();
+            writeln!(tests, "    xs2 = _samples_float16()").unwrap();
+            writeln!(
+                tests,
+                "    xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i1), f'{{numpy.mean(~i1):.2%}} @ {{x[numpy.argmax(~i1)]}}'"
+                "    _check_binary_float16(xs1, xs2, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
-            writeln!(tests, "    assert y12.dtype == y22.dtype").unwrap();
-            writeln!(tests, "    assert y12.shape == y22.shape").unwrap();
-            if ["lgamma"].contains(&name.as_str()) {
-                writeln!(tests, "    i2 = y12 == y22").unwrap();
-            } else if ["sincos"].contains(&name.as_str()) {
-                writeln!(
-                        tests,
-                        "    i2 = (y12.view(numpy.uint16) == y22.view(numpy.uint16)) | (numpy.isnan(y12) & numpy.isnan(y22))"
-                    )
-                    .unwrap();
-            }
+        } else if ["sincos"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i2), f'{{numpy.mean(~i2):.2%}} @ {{x[numpy.argmax(~i2)]}}'"
+                "    from core_math_numpy_port.utils import _check_unary_binary_float16"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_binary_float16(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+        } else if ["lgamma"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_unary_binary_float16_int32"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_binary_float16_int32(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else {
-            writeln!(tests, "    y1 = {cr_func}(x)").unwrap();
-            writeln!(tests, "    y2 = pyo3.f16.{cr_func}(x)").unwrap();
-            writeln!(tests, "    assert y1.shape == y2.shape").unwrap();
-            writeln!(tests, "    assert y1.dtype == y2.dtype").unwrap();
+            writeln!(tests, "def test_{cr_func}_exhaustive():").unwrap();
             writeln!(
                 tests,
-                "    i = (y1.view(numpy.uint16) == y2.view(numpy.uint16)) | (numpy.isnan(y1) & numpy.isnan(y2))"
+                "    from core_math_numpy_port.utils import _check_unary_float16"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    assert numpy.all(i), f'{{numpy.mean(~i):.2%}} @ {{x[numpy.argmax(~i)]}}'"
+                "    xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_float16(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         }
 
-        if !["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
-            fs::write(
-                port_path
-                    .join("tests")
-                    .join("f16")
-                    .join(format!("test_{name}.py")),
-                tests,
-            )
-            .unwrap();
-        }
+        fs::write(
+            port_path
+                .join("tests")
+                .join("f16")
+                .join(format!("test_{name}_float16.py")),
+            tests,
+        )
+        .unwrap();
 
         module_all.push(cr_func);
     }
@@ -266,7 +282,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -297,6 +313,66 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
                 .join("f32")
                 .join(format!("{name}.py")),
             ported,
+        )
+        .unwrap();
+
+        let mut tests = String::new();
+        writeln!(tests, "import numpy").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
+        writeln!(tests, "from core_math_numpy_port.f32 import {cr_func}").unwrap();
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_binary_float32, _samples_float32"
+            )
+            .unwrap();
+            writeln!(tests, "    xs1 = _samples_float32()").unwrap();
+            writeln!(tests, "    xs2 = _samples_float32()").unwrap();
+            writeln!(
+                tests,
+                "    xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
+            writeln!(tests, "    from pathlib import Path").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_binary_float32, _parse_worst_cases_binary_float32"
+            )
+            .unwrap();
+            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float32(Path(\"core-math-src\", \"core-math\", \"src\", \"binary32\", {name:?}, \"{name}f.wc\").read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+        } else {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_unary_float32, _samples_float32"
+            )
+            .unwrap();
+            writeln!(tests, "    xs = _samples_float32()").unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_float32(xs, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+        }
+
+        fs::write(
+            port_path
+                .join("tests")
+                .join("f32")
+                .join(format!("test_{name}_float32.py")),
+            tests,
         )
         .unwrap();
 
@@ -359,9 +435,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             "atan2pi", // see rust port
             "atanh",   // see rust port
             "cbrt",    // see rust port
-            "cos",     // uint128 in numpy
             "cospi",   // see rust port
-            "hypot",   // uint128 in numpy
             "lgamma",  // see rust port
             "log",     // see rust port
             "log10",   // see rust port
@@ -370,7 +444,6 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             "log2p1",  // see rust port
             "pow",     // see rust port
             "rsqrt",   // see rust port
-            "sin",     // uint128 in numpy
             "sincos",  // see rust port
             "sinpi",   // see rust port
             "tan",     // see rust port
@@ -385,7 +458,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
-        let commit = compute_core_math_commit(&path);
+        let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
@@ -416,6 +489,79 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
                 .join("f64")
                 .join(format!("{name}.py")),
             ported,
+        )
+        .unwrap();
+
+        let mut tests = String::new();
+        writeln!(tests, "import numpy").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
+        writeln!(tests, "from core_math_numpy_port.f64 import {cr_func}").unwrap();
+        if ["hypot"].contains(&name.as_str()) {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_binary_float64, _samples_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    xs1 = _samples_float64()").unwrap();
+            writeln!(tests, "    xs2 = _samples_float64()").unwrap();
+            writeln!(
+                tests,
+                "    xs1, xs2 = numpy.repeat(xs1, xs2.size), numpy.tile(xs2, xs1.size)"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
+            writeln!(tests, "    from pathlib import Path").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_binary_float64, _parse_worst_cases_binary_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float64(Path(Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+        } else {
+            writeln!(tests, "def test_{cr_func}_sample():").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_unary_float64, _samples_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    xs = _samples_float64()").unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
+            writeln!(tests, "    from pathlib import Path").unwrap();
+            writeln!(
+                tests,
+                "    from core_math_numpy_port.utils import _check_unary_float64, _parse_worst_cases_unary_float64"
+            )
+            .unwrap();
+            writeln!(tests, "    xs = _parse_worst_cases_unary_float64(Path(Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+            )
+            .unwrap();
+        }
+
+        fs::write(
+            port_path
+                .join("tests")
+                .join("f64")
+                .join(format!("test_{name}_float64.py")),
+            tests,
         )
         .unwrap();
 
@@ -495,6 +641,12 @@ impl NumPyPortWritable for ExpressionI64 {
     }
 }
 
+impl NumPyPortWritable for ExpressionU128 {
+    fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
+        NumPyPort::write_expression_u128(self, writer)
+    }
+}
+
 impl NumPyPortWritable for ExpressionFloatingException {
     fn write(&self, writer: &mut impl fmt::Write) -> fmt::Result {
         NumPyPort::write_expression_floating_exception(self, writer)
@@ -521,69 +673,76 @@ impl NumPyPort {
             match constant {
                 ConstantExpression::F16(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::F16, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_f16(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::F32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::F32, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_f32(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::F64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::F64, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_f64(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::U16(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::U16, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_u16(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::U32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::U32, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_u32(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::I32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::I32, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_i32(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::U64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::U64, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_u64(*x, writer)?;
-                    writer.write_char('\n')?;
+                    writer.write_str(")\n")?;
                 }
                 ConstantExpression::I64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer.write_str(": typing.Final[")?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
                     Self::write_type(&Type::I64, writer)?;
-                    writer.write_str("] = ")?;
+                    writer.write_str("]]] = numpy.array(")?;
                     Self::write_i64(*x, writer)?;
+                    writer.write_str(")\n")?;
+                }
+                ConstantExpression::U128(x) => {
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": typing.Final[numpy.ndarray[tuple[()], numpy.dtype[")?;
+                    Self::write_type(&Type::U128, writer)?;
+                    writer.write_str("]]] = ")?;
+                    Self::write_u128(*x, writer)?;
                     writer.write_char('\n')?;
                 }
-                ConstantExpression::U128(_) => unimplemented!("no uint128 in numpy"),
                 ConstantExpression::TableU16(array) => {
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": typing.Final[")?;
@@ -636,7 +795,19 @@ impl NumPyPort {
                     Self::write_array_u64(array.view(), writer)?;
                     writer.write_char('\n')?;
                 }
-                ConstantExpression::TableU128(_) => unimplemented!("no uint128 in numpy"),
+                ConstantExpression::TableU128(array) => {
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str(": typing.Final[")?;
+                    Self::write_type(
+                        &Type::ArrayU128 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        writer,
+                    )?;
+                    writer.write_str("] = ")?;
+                    Self::write_array_u128(array.view(), writer)?;
+                    writer.write_char('\n')?;
+                }
                 ConstantExpression::TableF16(array) => {
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": typing.Final[")?;
@@ -700,8 +871,7 @@ impl NumPyPort {
                     Function::I32 { .. } => out_parameters.push(("out", &Type::I32)),
                     Function::U64 { .. } => out_parameters.push(("out", &Type::U64)),
                     Function::I64 { .. } => out_parameters.push(("out", &Type::I64)),
-
-                    Function::U128 { .. } => unimplemented!("no uint128 in numpy"),
+                    Function::U128 { .. } => out_parameters.push(("out", &Type::U128)),
                     Function::FloatingException { .. } => {
                         unimplemented!("unsupported exported function return type")
                     }
@@ -1410,7 +1580,41 @@ impl NumPyPort {
                         writer.write_char('\n')?;
                     }
                 }
-                Function::U128 { .. } => unimplemented!("no uint128 in numpy"),
+                Function::U128 {
+                    parameters,
+                    statements,
+                    ..
+                } => {
+                    writer.write_str(") -> ")?;
+                    writer.write_str("utils.Scalar[")?;
+                    Self::write_type(&Type::U128, writer)?;
+                    writer.write_str("]:\n")?;
+                    for (name, ty) in parameters {
+                        if !matches!(
+                            ty,
+                            Type::F16
+                                | Type::F32
+                                | Type::F64
+                                | Type::U16
+                                | Type::U32
+                                | Type::I32
+                                | Type::U64
+                                | Type::I64
+                                | Type::U128
+                        ) {
+                            continue;
+                        }
+                        writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(" = numpy.array(")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(", copy=True)\n")?;
+                    }
+                    for statement in statements {
+                        Self::write_statement(statement, writer, 4)?;
+                        writer.write_char('\n')?;
+                    }
+                }
                 Function::FloatingException {
                     parameters,
                     statements,
@@ -1541,6 +1745,10 @@ impl NumPyPort {
         writer.write_fmt(format_args!("numpy.int64({x})"))
     }
 
+    fn write_u128(x: u128, writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_fmt(format_args!("utils.uint128_from_high_low(numpy.array(numpy.uint64({h:#016X})), numpy.array(numpy.uint64({l:#016X})))", h = x >> u64::BITS, l = x & u128::from(u64::MAX)))
+    }
+
     fn write_usize(x: usize, writer: &mut impl fmt::Write) -> fmt::Result {
         writer.write_fmt(format_args!("numpy.uintp({x})"))
     }
@@ -1559,7 +1767,7 @@ impl NumPyPort {
             Type::I32 => writer.write_str("numpy.int32"),
             Type::U64 => writer.write_str("numpy.uint64"),
             Type::I64 => writer.write_str("numpy.int64"),
-            Type::U128 => unimplemented!("no uint128 in numpy"),
+            Type::U128 => writer.write_str("utils.uint128"),
             Type::ArrayU16 { shape } => {
                 writer.write_str("numpy.ndarray[tuple[")?;
                 if let TableShapeVec::Slice(shape) = shape {
@@ -1644,7 +1852,27 @@ impl NumPyPort {
                 Self::write_type(&Type::U64, writer)?;
                 writer.write_str("]]")
             }
-            Type::ArrayU128 { .. } => unimplemented!("no uint128 in numpy"),
+            Type::ArrayU128 { shape } => {
+                writer.write_str("numpy.ndarray[tuple[")?;
+                if let TableShapeVec::Slice(shape) = shape {
+                    writer.write_str("int")?;
+                    if !shape.is_empty() {
+                        writer.write_str(", ")?;
+                    }
+                }
+                {
+                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
+                    for (i, s) in shape.iter().enumerate() {
+                        if i > 0 {
+                            writer.write_str(", ")?;
+                        }
+                        writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
+                    }
+                }
+                writer.write_str("], numpy.dtype[")?;
+                Self::write_type(&Type::U128, writer)?;
+                writer.write_str("]]")
+            }
             Type::ArrayF16 { shape } => {
                 writer.write_str("numpy.ndarray[tuple[")?;
                 if let TableShapeVec::Slice(shape) = shape {
@@ -1792,6 +2020,27 @@ impl NumPyPort {
                 writer.write_str(", ")?;
             }
             Self::write_array_u64(array, writer)?;
+        }
+        writer.write_str("])")?;
+        Ok(())
+    }
+
+    fn write_array_u128<'a>(
+        array: ArrayView<'a, u128, IxDyn>,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        if array.shape().is_empty()
+            && let Ok(scalar) = array.clone().into_shape_with_order(())
+        {
+            return Self::write_u128(*scalar.into_scalar(), writer);
+        }
+
+        writer.write_str("numpy.array([")?;
+        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
+            if i > 0 {
+                writer.write_str(", ")?;
+            }
+            Self::write_array_u128(array, writer)?;
         }
         writer.write_str("])")?;
         Ok(())
@@ -2143,7 +2392,12 @@ impl NumPyPort {
                 Self::write_i64(0, writer)?;
                 writer.write_char(')')
             }
-            VariableDeclaration::U128 { .. } => unimplemented!("no uint128 in numpy"),
+            VariableDeclaration::U128 { name } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
+                Self::write_type(&Type::U128, writer)?;
+                writer.write_str("]] = numpy.array(utils.uint128_zero())")
+            }
             VariableDeclaration::TableU16 { name, shape } => {
                 Self::write_identifier(name, writer)?;
                 writer.write_str(": ")?;
@@ -2184,7 +2438,16 @@ impl NumPyPort {
                     writer,
                 )
             }
-            VariableDeclaration::TableU128 { .. } => unimplemented!("no uint128 in numpy"),
+            VariableDeclaration::TableU128 { name, shape } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": ")?;
+                Self::write_type(
+                    &Type::ArrayU128 {
+                        shape: shape.clone(),
+                    },
+                    writer,
+                )
+            }
             VariableDeclaration::TableF16 { name, shape } => {
                 Self::write_identifier(name, writer)?;
                 writer.write_str(": ")?;
@@ -2285,7 +2548,7 @@ impl NumPyPort {
             AnyExpression::I32(expr) => Self::write_expression_i32(expr, writer),
             AnyExpression::U64(expr) => Self::write_expression_u64(expr, writer),
             AnyExpression::I64(expr) => Self::write_expression_i64(expr, writer),
-            AnyExpression::U128(_) => unimplemented!("no uint128 in numpy"),
+            AnyExpression::U128(expr) => Self::write_expression_u128(expr, writer),
             AnyExpression::TableF16(expr) => Self::write_expression_table_f16(expr, writer),
             AnyExpression::TableF32(expr) => Self::write_expression_table_f32(expr, writer),
             AnyExpression::TableF64(expr) => Self::write_expression_table_f64(expr, writer),
@@ -2293,7 +2556,7 @@ impl NumPyPort {
             AnyExpression::TableU32(expr) => Self::write_expression_table_u32(expr, writer),
             AnyExpression::TableI32(expr) => Self::write_expression_table_i32(expr, writer),
             AnyExpression::TableU64(expr) => Self::write_expression_table_u64(expr, writer),
-            AnyExpression::TableU128(_) => unimplemented!("no uint128 in numpy"),
+            AnyExpression::TableU128(expr) => Self::write_expression_table_u128(expr, writer),
             AnyExpression::FloatingException(expr) => {
                 Self::write_expression_floating_exception(expr, writer)
             }
@@ -3105,7 +3368,11 @@ impl NumPyPort {
                 Self::write_type(&Type::I32, writer)?;
                 writer.write_str(", casting='unsafe')")
             }
-            ExpressionI32::U128AsI32(_) => unimplemented!("no uint128 in numpy"),
+            ExpressionI32::U128AsI32(expr) => {
+                writer.write_str("utils.uint128_as_int32(numpy.array(")?;
+                Self::write_expression_u128(expr, writer)?;
+                writer.write_str("))")
+            }
             ExpressionI32::I32FromBool(expr) => {
                 Self::write_type(&Type::U32, writer)?;
                 writer.write_char('(')?;
@@ -3328,7 +3595,11 @@ impl NumPyPort {
                 Self::write_type(&Type::U64, writer)?;
                 writer.write_str(", casting='safe')")
             }
-            ExpressionU64::U128AsU64(_) => unimplemented!("no uint128 in numpy"),
+            ExpressionU64::U128AsU64(expr) => {
+                writer.write_str("utils.uint128_as_uint64(numpy.array(")?;
+                Self::write_expression_u128(expr, writer)?;
+                writer.write_str("))")
+            }
             ExpressionU64::ShiftLeft { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
@@ -3578,6 +3849,123 @@ impl NumPyPort {
         }
     }
 
+    fn write_expression_u128(expr: &ExpressionU128, writer: &mut impl fmt::Write) -> fmt::Result {
+        match expr {
+            ExpressionU128::Constant(value) => Self::write_u128(*value, writer),
+            ExpressionU128::Identifier(name) => Self::write_identifier(name, writer),
+            ExpressionU128::AsMut(name) => Self::write_identifier(name, writer),
+            ExpressionU128::Deref(name) => Self::write_identifier(name, writer),
+            ExpressionU128::I32AsU128(expr) => {
+                writer.write_str("utils.int32_as_uint128(numpy.array(")?;
+                Self::write_expression_i32(expr, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::I64AsU128(expr) => {
+                writer.write_str("utils.int64_as_uint128(numpy.array(")?;
+                Self::write_expression_i64(expr, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::U128FromU64(expr) => {
+                writer.write_str("utils.uint128_from_uint64(numpy.array(")?;
+                Self::write_expression_u64(expr, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::BinaryAnd { left, right } => {
+                writer.write_str("utils.uint128_bitwise_and(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::BinaryOr { left, right } => {
+                writer.write_str("utils.uint128_bitwise_or(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::BinaryXor { left, right } => {
+                writer.write_str("utils.uint128_bitwise_xor(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::ShiftLeft { left, right } => {
+                writer.write_str("utils.uint128_shift_left(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::ShiftRight { left, right } => {
+                writer.write_str("utils.uint128_shift_right(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Add { left, right } => {
+                writer.write_str("utils.uint128_add(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Subtract { left, right } => {
+                writer.write_str("utils.uint128_subtract(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Multiply { left, right } => {
+                writer.write_str("utils.uint128_multiply(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
+            ExpressionU128::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_u128(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+            ExpressionU128::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("( ")?;
+                Self::write_expression_u128(then, writer)?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
+                Self::write_expression_u128(r#else, writer)?;
+                writer.write_str(" )")
+            }
+            ExpressionU128::FunctionCall { name, arguments } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_char('(')?;
+                for (i, arg) in arguments.iter().enumerate() {
+                    if i > 0 {
+                        writer.write_str(", ")?;
+                    }
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_str("numpy.array(")?;
+                    }
+                    Self::write_any_expression(arg, writer)?;
+                    if Self::needs_argument_wrap(arg) {
+                        writer.write_char(')')?;
+                    }
+                }
+                writer.write_char(')')
+            }
+        }
+    }
+
     fn write_expression_usize(expr: &ExpressionUsize, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionUsize::Constant(value) => Self::write_usize(*value, writer),
@@ -3778,7 +4166,13 @@ impl NumPyPort {
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::U128 { .. }) => unimplemented!("no uint128 in numpy"),
+            ExpressionBool::Less(Less::U128 { left, right }) => {
+                writer.write_str("utils.uint128_less(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
             ExpressionBool::LessOrEqual(LessOrEqual::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
@@ -3828,8 +4222,12 @@ impl NumPyPort {
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::U128 { .. }) => {
-                unimplemented!("no uint128 in numpy")
+            ExpressionBool::LessOrEqual(LessOrEqual::U128 { left, right }) => {
+                writer.write_str("utils.uint128_less_equal(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
             }
             ExpressionBool::Equals(Equals::F32 { left, right }) => {
                 writer.write_char('(')?;
@@ -3880,7 +4278,13 @@ impl NumPyPort {
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::U128 { .. }) => unimplemented!("no uint128 in numpy"),
+            ExpressionBool::Equals(Equals::U128 { left, right }) => {
+                writer.write_str("utils.uint128_equal(numpy.array(")?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str("), numpy.array(")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_str("))")
+            }
             ExpressionBool::NotEqual(NotEqual::F16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
@@ -4031,6 +4435,23 @@ impl NumPyPort {
         }
     }
 
+    fn write_expression_table_u128(
+        expr: &ExpressionTableU128,
+        writer: &mut impl fmt::Write,
+    ) -> fmt::Result {
+        match expr {
+            ExpressionTableU128::Constant(value) => Self::write_array_u128(value.view(), writer),
+            ExpressionTableU128::Identifier { name, .. } => Self::write_identifier(name, writer),
+            ExpressionTableU128::Index { table, index } => {
+                writer.write_char('(')?;
+                Self::write_expression_table_u128(table, writer)?;
+                writer.write_str(")[")?;
+                Self::write_expression_usize(index, writer)?;
+                writer.write_char(']')
+            }
+        }
+    }
+
     fn write_expression_table_f16(
         expr: &ExpressionTableF16,
         writer: &mut impl fmt::Write,
@@ -4146,15 +4567,26 @@ impl NumPyPort {
 
     fn needs_argument_wrap(expr: &AnyExpression) -> bool {
         match expr {
+            AnyExpression::F16(ExpressionF16::Identifier(_))
+            | AnyExpression::F32(ExpressionF32::Identifier(_))
+            | AnyExpression::F64(ExpressionF64::Identifier(_) | ExpressionF64::AsMut(_))
+            | AnyExpression::U16(ExpressionU16::Identifier(_))
+            | AnyExpression::U32(ExpressionU32::Identifier(_))
+            | AnyExpression::I32(ExpressionI32::Identifier(_) | ExpressionI32::AsMut(_))
+            | AnyExpression::U64(ExpressionU64::Identifier(_) | ExpressionU64::AsMut(_))
+            | AnyExpression::I64(ExpressionI64::Identifier(_) | ExpressionI64::AsMut(_))
+            | AnyExpression::U128(ExpressionU128::Identifier(_) | ExpressionU128::AsMut(_)) => {
+                false
+            }
             AnyExpression::F16(_)
             | AnyExpression::F32(_)
+            | AnyExpression::F64(_)
             | AnyExpression::U16(_)
             | AnyExpression::U32(_)
+            | AnyExpression::I32(_)
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
             | AnyExpression::U128(_) => true,
-            AnyExpression::F64(arg) => !matches!(arg, ExpressionF64::AsMut(_)),
-            AnyExpression::I32(arg) => !matches!(arg, ExpressionI32::AsMut(_)),
             AnyExpression::Bool(_)
             | AnyExpression::TableF16(_)
             | AnyExpression::TableF32(_)

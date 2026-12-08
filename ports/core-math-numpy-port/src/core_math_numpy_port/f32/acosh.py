@@ -311,7 +311,7 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     )
     t = numpy.array(x)
     if ((t).view(numpy.uint32)) <= (numpy.uint32(1065353216)):
-        return numpy.array(as_special(numpy.array(x)))
+        return numpy.array(as_special(x))
     else:
         if ((t).view(numpy.uint32)) <= (numpy.uint32(1067047715)):
             zf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
@@ -539,7 +539,7 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
 
                 return numpy.array((r_0).astype(numpy.float32, casting="unsafe"))
             else:
-                return numpy.array(as_special(numpy.array(x)))
+                return numpy.array(as_special(x))
 
 
 cr_acoshf_vectorised = numpy.vectorize(

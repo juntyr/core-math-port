@@ -93,10 +93,7 @@ fn as_ln(x: f64) -> f64 {
     ];
     let mut i: i32 = 0_i32;
     i = (((f64::to_bits(t)) >> (48_u64)) & (15_u64)) as i32;
-    t = f64::from_bits(
-        ((f64::to_bits(t)) & ((!((0_i32) as u64)) >> ((12_i32) as u64)))
-            | (i64::cast_unsigned((i64::from(1023_i32)) << (i64::from(52_i32)))),
-    );
+    t = f64::from_bits(((f64::to_bits(t)) & (4503599627370495_u64)) | (4607182418800017408_u64));
     let mut z: f64 = 0.0_f64;
     z = (((ix)[(i) as usize]) * (t)) - (1.0_f64);
     let mut z2: f64 = 0.0_f64;
@@ -371,22 +368,22 @@ mod tests {
             static mut signgam: core::ffi::c_int;
         }
 
-        for b in 0..=u16::MAX {
-            let x = f16::from_bits(b);
-            let mut y12 = 42;
-            let y11 = super::cr_lgammaf16(x, &mut y12);
-            unsafe {
-                signgam = 42;
-            }
-            let y21 = core_math::lgammaf16(x);
-            let y22 = unsafe { signgam };
-            assert!(
-                (y11.to_bits() == y21.to_bits()) || (y11.is_nan() && y21.is_nan()),
-                "lgammaf16({x} @ {b:#04x}).0 = ({y11} @ {y11b:#04x}) vs ({y21} @ {y21b:#04x})",
-                y11b = y11.to_bits(),
-                y21b = y21.to_bits()
-            );
-            assert_eq!(y12, y22, "lgammaf16({x} @ {b:#04x}).1 = ({y12}) vs ({y22})");
-        }
+        crate::utils::check_unary_binary_f16_i32(
+            (0..=u16::MAX).into_iter().map(f16::from_bits),
+            |x| {
+                let mut y2 = 42;
+                let y1 = super::cr_lgammaf16(x, &mut y2);
+                (y1, y2)
+            },
+            |x| {
+                unsafe {
+                    signgam = 42;
+                }
+                let y1 = core_math::lgammaf16(x);
+                let y2 = unsafe { signgam };
+                (y1, y2)
+            },
+            "lgamma",
+        )
     }
 }

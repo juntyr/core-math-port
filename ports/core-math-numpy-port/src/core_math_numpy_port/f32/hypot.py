@@ -179,18 +179,12 @@ def cr_hypotf_scalar(
     if (((t).view(numpy.uint64)) & (numpy.uint64(268435455))) == (numpy.uint64(0)):
         if (rl) > (numpy.float64(0.0)):
             t = numpy.array(
-                (
-                    ((t).view(numpy.uint64))
-                    + ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                ).view(numpy.float64)
+                (((t).view(numpy.uint64)) + (numpy.uint64(1))).view(numpy.float64)
             )
 
         if (rl) < (numpy.float64(0.0)):
             t = numpy.array(
-                (
-                    ((t).view(numpy.uint64))
-                    - ((numpy.int32(1)).astype(numpy.uint64, casting="unsafe"))
-                ).view(numpy.float64)
+                (((t).view(numpy.uint64)) - (numpy.uint64(1))).view(numpy.float64)
             )
 
     return numpy.array((t).astype(numpy.float32, casting="unsafe"))

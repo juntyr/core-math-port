@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout the Repository
         uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - name: Install the Rust toolchain
         uses: actions-rs/toolchain@v1

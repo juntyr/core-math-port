@@ -61,9 +61,9 @@ fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
     t = z;
     if ((f64::to_bits(t)) & (268435455_u64)) == (0_u64) {
         if ((z) * (e)) > (0.0_f64) {
-            t = f64::from_bits(u64::wrapping_add(f64::to_bits(t), (1_i32) as u64));
+            t = f64::from_bits(u64::wrapping_add(f64::to_bits(t), 1_u64));
         } else {
-            t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), (1_i32) as u64));
+            t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), 1_u64));
         }
     }
     let mut res: f16 = 0.0_f16;
@@ -305,11 +305,8 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
         if ((th) + ((th) * (8.673617379884035e-19_f64)))
             == ((th) - ((th) * (8.673617379884035e-19_f64)))
         {
-            tth = f64::from_bits((f64::to_bits(tth)) & (((2047_i32) as u64) << ((52_i32) as u64)));
-            tth = f64::from_bits(u64::wrapping_sub(
-                f64::to_bits(tth),
-                ((24_i32) as u64) << ((52_i32) as u64),
-            ));
+            tth = f64::from_bits((f64::to_bits(tth)) & (9218868437227405312_u64));
+            tth = f64::from_bits(u64::wrapping_sub(f64::to_bits(tth), 108086391056891904_u64));
             if (f64::abs(tm)) > (tth) {
                 tm *= 1.25_f64;
             } else {
@@ -326,19 +323,14 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b1 in 0..=u16::MAX {
-            for b2 in 0..=u16::MAX {
-                let x1 = f16::from_bits(b1);
-                let x2 = f16::from_bits(b2);
-                let y1 = super::cr_atan2f16(x1, x2);
-                let y2 = core_math::atan2f16(x1, x2);
-                assert!(
-                    (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                    "atan2f16({x1} @ {b1:#04x}, {x2} @ {b2:#04x}) = ({y1} @ {y1b:#04x}) vs ({y2} @ {y2b:#04x})",
-                    y1b = y1.to_bits(),
-                    y2b = y2.to_bits()
-                );
-            }
-        }
+        crate::utils::check_binary_f16(
+            itertools::Itertools::cartesian_product(
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+                (0..=u16::MAX).into_iter().map(f16::from_bits),
+            ),
+            super::cr_atan2f16,
+            core_math::atan2f16,
+            "atan2",
+        )
     }
 }

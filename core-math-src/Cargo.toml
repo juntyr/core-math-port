@@ -1,0 +1,12 @@
+[package]
+name = "core-math-src"
+version = "0.1.0"
+edition = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+license = "MIT"
+rust-version = { workspace = true }
+
+links = "core-math-src"
+
+[dependencies]

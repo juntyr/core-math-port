@@ -4,9 +4,15 @@ Human-written automatic ports of [CORE-MATH] for Rust and NumPy.
 
 All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does not obtain vectorised performance.
 
-[CORE-MATH]: https://core-math.gitlabpages.inria.fr/
+## Related Projects
 
-## Progress
+- [`core-math`]: safe Rust bindings to the [CORE-MATH] C library, via the [`core-math-sys`] crate, which we use to test these ports
+
+[CORE-MATH]: https://core-math.gitlabpages.inria.fr/
+[`core-math`]: https://github.com/jdh8/core-math
+[`core-math-sys`]: https://github.com/jdh8/core-math-sys
+
+## Porting Progress
 
 | Format | Function | Rust | NumPy |
 | ------ | -------- | ---- | ----- |
@@ -107,7 +113,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f64    | atanh    | ❌   | ❌    |
 | f64    | atanpi   | ✅   | ✅    |
 | f64    | cbrt     | ❌   | ❌    |
-| f64    | cos      | ✅   | ❌    |
+| f64    | cos      | ✅   | ✅    |
 | f64    | cosh     | ✅   | ✅    |
 | f64    | cospi    | ❌   | ❌    |
 | f64    | erf      | ✅   | ✅    |
@@ -118,7 +124,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f64    | exp2     | ✅   | ✅    |
 | f64    | exp2m1   | ✅   | ✅    |
 | f64    | expm1    | ✅   | ✅    |
-| f64    | hypot    | ✅   | ❌    |
+| f64    | hypot    | ✅   | ✅    |
 | f64    | lgamma   | ❌   | ❌    |
 | f64    | log      | ❌   | ❌    |
 | f64    | log10    | ❌   | ❌    |
@@ -128,7 +134,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 | f64    | log2p1   | ❌   | ❌    |
 | f64    | pow      | ❌   | ❌    |
 | f64    | rsqrt    | ❌   | ❌    |
-| f64    | sin      | ✅   | ❌    |
+| f64    | sin      | ✅   | ✅    |
 | f64    | sincos   | ❌   | ❌    |
 | f64    | sinh     | ✅   | ✅    |
 | f64    | sinpi    | ❌   | ❌    |

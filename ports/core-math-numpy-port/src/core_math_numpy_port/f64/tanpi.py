@@ -79,7 +79,7 @@ def muldd_acc(
         utils.mul_add_float64(numpy.array(ch), numpy.array(xh), numpy.array(-(ahhh)))
     )
     ahhl = numpy.array((ahhl) + ((alhh) + (ahlh)))
-    return numpy.array(fasttwosum(numpy.array(ahhh), numpy.array(ahhl), numpy.array(l)))
+    return numpy.array(fasttwosum(ahhh, ahhl, l))
 
 
 def mulddd(
@@ -126,7 +126,7 @@ def fastsumddd(
     th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    th = numpy.array(fasttwosum(numpy.array(xh), numpy.array(ch), tl))
+    th = numpy.array(fasttwosum(xh, ch, tl))
     l[()] = (xl) + (tl)
     return numpy.array(th)
 
@@ -160,11 +160,7 @@ def polydd(
         + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     )
     while (i := i - 1) >= (numpy.int32(0)):
-        ch = numpy.array(
-            muldd_acc(
-                numpy.array(xh), numpy.array(xl), numpy.array(ch), numpy.array(cl), cl
-            )
-        )
+        ch = numpy.array(muldd_acc(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
         )
@@ -1164,10 +1160,8 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
             ((z3) * (numpy.float64(8.636168555094445e-78)))
             + (numpy.copysign(numpy.float64(4.930380657631324e-32), z))
         )
-        th = numpy.array(mulddd(numpy.array(ph), numpy.array(pl), numpy.array(z), tl))
-        th = numpy.array(
-            fastsumddd(numpy.array(th), numpy.array(tl), numpy.array(f), tl)
-        )
+        th = numpy.array(mulddd(ph, pl, z, tl))
+        th = numpy.array(fastsumddd(th, tl, f, tl))
         if (iq_0) == (numpy.uint64(32)):
             ith: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
@@ -1224,26 +1218,16 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
             mh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            mh = numpy.array(
-                muldd_acc(
-                    numpy.array(th),
-                    numpy.array(tl),
-                    numpy.array(nh_0),
-                    numpy.array(nl_0),
-                    ml,
-                )
-            )
+            mh = numpy.array(muldd_acc(th, tl, nh_0, nl_0, ml))
             dm: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
             dn: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            mh = numpy.array(
-                fasttwosub(numpy.array(numpy.float64(1.0)), numpy.array(mh), dm)
-            )
+            mh = numpy.array(fasttwosub(numpy.array(numpy.float64(1.0)), mh, dm))
             ml = numpy.array((dm) - (ml))
-            nh_0 = numpy.array(fasttwosum(numpy.array(nh_0), numpy.array(th), dn))
+            nh_0 = numpy.array(fasttwosum(nh_0, th, dn))
             nl_0 = numpy.array((nl_0) + ((dn) + (tl)))
             imh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
@@ -1349,12 +1333,8 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
                 + ((z2) * (((cl)[numpy.uintp(1)]) + ((z2) * ((cl)[numpy.uintp(2)]))))
             )
         )
-        th = numpy.array(
-            polydd(
-                numpy.array(z2), numpy.array(dz2), numpy.array(numpy.int32(5)), ch, tl
-            )
-        )
-        th = numpy.array(mulddd(numpy.array(th), numpy.array(tl), numpy.array(z), tl))
+        th = numpy.array(polydd(z2, dz2, numpy.array(numpy.int32(5)), ch, tl))
+        th = numpy.array(mulddd(th, tl, z, tl))
         if (iq_0) == (numpy.uint64(32)):
             ith_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
@@ -1411,38 +1391,20 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
             mh_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            mh_0 = numpy.array(
-                muldd_acc(
-                    numpy.array(th),
-                    numpy.array(tl),
-                    numpy.array(nh_0_1),
-                    numpy.array(nl_0_1),
-                    ml_0,
-                )
-            )
+            mh_0 = numpy.array(muldd_acc(th, tl, nh_0_1, nl_0_1, ml_0))
             dm_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
             dn_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            mh_0 = numpy.array(
-                fasttwosub(numpy.array(numpy.float64(1.0)), numpy.array(mh_0), dm_0)
-            )
+            mh_0 = numpy.array(fasttwosub(numpy.array(numpy.float64(1.0)), mh_0, dm_0))
             ml_0 = numpy.array((dm_0) - (ml_0))
-            nh_0_1 = numpy.array(fasttwosum(numpy.array(nh_0_1), numpy.array(th), dn_0))
+            nh_0_1 = numpy.array(fasttwosum(nh_0_1, th, dn_0))
             nl_0_1 = numpy.array((nl_0_1) + ((dn_0) + (tl)))
-            th = numpy.array(
-                divdd(
-                    numpy.array(nh_0_1),
-                    numpy.array(nl_0_1),
-                    numpy.array(mh_0),
-                    numpy.array(ml_0),
-                    tl,
-                )
-            )
+            th = numpy.array(divdd(nh_0_1, nl_0_1, mh_0, ml_0, tl))
 
-        th = numpy.array(fasttwosum(numpy.array(th), numpy.array(tl), tl))
+        th = numpy.array(fasttwosum(th, tl, tl))
         res = numpy.array(th)
     else:
         if (ax) == (numpy.uint64(0)):
@@ -1496,9 +1458,7 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
                     numpy.float64(0.0)
                 )
                 z_0 = numpy.array((x) * (sc))
-                th = numpy.array(
-                    mulddd(numpy.array(pi0), numpy.array(pi1), numpy.array(z_0), tl)
-                )
+                th = numpy.array(mulddd(pi0, pi1, z_0, tl))
                 res = numpy.array((th) * (isc))
                 if (numpy.abs(res)) < (numpy.float64(2.2250738585072014e-308)):
                     dummy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
@@ -1524,9 +1484,7 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
                     return numpy.array(((v0b) * (isc)) - (o))
 
             else:
-                th = numpy.array(
-                    mulddd(numpy.array(pi0), numpy.array(pi1), numpy.array(x), tl)
-                )
+                th = numpy.array(mulddd(pi0, pi1, x, tl))
                 res = numpy.array(th)
 
         else:
@@ -1565,12 +1523,8 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
             px0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
-            px0 = numpy.array(
-                mulddd(numpy.array(pi0), numpy.array(pi1), numpy.array(x), px1)
-            )
-            th = numpy.array(
-                fastsumddd(numpy.array(px0), numpy.array(px1), numpy.array(f_0), tl)
-            )
+            px0 = numpy.array(mulddd(pi0, pi1, x, px1))
+            th = numpy.array(fastsumddd(px0, px1, f_0, tl))
             eps_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
                 numpy.float64(0.0)
             )
@@ -1646,27 +1600,11 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
             tl = numpy.array(
                 (x2) * (((cl_0)[numpy.uintp(0)]) + ((x2) * ((cl_0)[numpy.uintp(1)])))
             )
-            th = numpy.array(
-                polydd(
-                    numpy.array(x2),
-                    numpy.array(dx2),
-                    numpy.array(numpy.int32(3)),
-                    ch_0,
-                    tl,
-                )
-            )
-            th = numpy.array(
-                muldd_acc(
-                    numpy.array(x3),
-                    numpy.array(dx3),
-                    numpy.array(th),
-                    numpy.array(tl),
-                    tl,
-                )
-            )
-            th = numpy.array(fasttwosum(numpy.array(px0), numpy.array(th), dv))
+            th = numpy.array(polydd(x2, dx2, numpy.array(numpy.int32(3)), ch_0, tl))
+            th = numpy.array(muldd_acc(x3, dx3, th, tl, tl))
+            th = numpy.array(fasttwosum(px0, th, dv))
             tl = numpy.array(((tl) + (px1)) + (dv))
-            th = numpy.array(fasttwosum(numpy.array(th), numpy.array(tl), tl))
+            th = numpy.array(fasttwosum(th, tl, tl))
             res = numpy.array(th)
 
     ul: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
@@ -1692,7 +1630,7 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
         & (numpy.uint64(2047))
     )
     if ((er) <= (numpy.uint64(12))) or ((de) > (numpy.uint64(102))):
-        return numpy.array(as_tanpi_database(numpy.array(x), numpy.array(res)))
+        return numpy.array(as_tanpi_database(x, res))
 
     return numpy.array(res)
 

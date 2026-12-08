@@ -61,9 +61,9 @@ fn cr_atan2f_tiny(y: f32, x: f32) -> f32 {
     t = z;
     if ((f64::to_bits(t)) & (268435455_u64)) == (0_u64) {
         if ((z) * (e)) > (0.0_f64) {
-            t = f64::from_bits(u64::wrapping_add(f64::to_bits(t), (1_i32) as u64));
+            t = f64::from_bits(u64::wrapping_add(f64::to_bits(t), 1_u64));
         } else {
-            t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), (1_i32) as u64));
+            t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), 1_u64));
         }
     }
     let mut res: f32 = 0.0_f32;
@@ -301,11 +301,8 @@ pub fn cr_atan2f(y: f32, x: f32) -> f32 {
         if ((th) + ((th) * (8.673617379884035e-19_f64)))
             == ((th) - ((th) * (8.673617379884035e-19_f64)))
         {
-            tth = f64::from_bits((f64::to_bits(tth)) & (((2047_i32) as u64) << ((52_i32) as u64)));
-            tth = f64::from_bits(u64::wrapping_sub(
-                f64::to_bits(tth),
-                ((24_i32) as u64) << ((52_i32) as u64),
-            ));
+            tth = f64::from_bits((f64::to_bits(tth)) & (9218868437227405312_u64));
+            tth = f64::from_bits(u64::wrapping_sub(f64::to_bits(tth), 108086391056891904_u64));
             if (f64::abs(tm)) > (tth) {
                 tm *= 1.25_f64;
             } else {
@@ -317,4 +314,30 @@ pub fn cr_atan2f(y: f32, x: f32) -> f32 {
     let mut rf: f32 = 0.0_f32;
     rf = (r) as f32;
     return rf;
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn sample() {
+        let xs = crate::utils::samples_f32();
+        crate::utils::check_binary_f32(
+            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
+            super::cr_atan2f,
+            core_math::atan2f,
+            "atan2",
+        )
+    }
+
+    #[test]
+    fn worst_cases() {
+        crate::utils::check_binary_f32(
+            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
+                env!("CORE_MATH_SRC"),
+                "/src/binary32/atan2/atan2f.wc"
+            ))),
+            super::cr_atan2f,
+            core_math::atan2f,
+            "atan2",
+        )
+    }
 }

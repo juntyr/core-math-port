@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    ".", "ports/core-math-pyo3-numpy-port", "ports/core-math-rust-port",
+    ".", "core-math-src", "ports/core-math-pyo3-numpy-port", "ports/core-math-rust-port",
 ]
 
 [workspace.package]
@@ -14,20 +14,27 @@ rust-version = "1.87"
 [workspace.dependencies]
 # workspace-internal core crates
 core-math-port = { version = "0.1.0", path = ".", default-features = false }
+core-math-src = { version = "0.1.0", path = "core-math-src", default-features = false }
 
 # workspace-internal ported crates
 core-math-rust-port = { version = "0.1.0", path = "ports/core-math-rust-port", default-features = false }
 core-math-pyo3-numpy-port = { version = "0.1.0", path = "ports/core-math-pyo3-numpy-port", default-features = false }
 
 # crates.io third-party dependencies
-core-math = { version = "1.3.0", default-features = false }
+core-math = { version = "1.4.0", default-features = false }
 half = { version = "2.0", default-features = false }
+itertools = { version = "0.15.0", default-features = false }
 lang-c = { version = "0.15.1", default-features = false }
 libm = { version = "0.2.16", default-features = false }
 ndarray = { version = "0.17.2", default-features = false }
 numpy = { version = "0.30.0", default-features = false }
 pyo3 = { version = "0.30.0", default-features = false }
 vecmap-rs = { version = "0.2.5", default-features = false }
+
+# crates.io patches
+[patch.crates-io]
+# keep core-math-sys source in sync
+core-math-sys = { git = "https://github.com/juntyr/core-math-sys.git", rev = "78e1da7e099df8b80d491eb4b9448a83eeff4061" }
 
 [package]
 name = "core-math-port"
@@ -39,6 +46,7 @@ license = { workspace = true }
 rust-version = { workspace = true }
 
 [dependencies]
+core-math-src = { workspace = true }
 lang-c = { workspace = true }
 libm = { workspace = true, features = ["unstable-public-internals", "unstable-float"] }
 ndarray = { workspace = true }

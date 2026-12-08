@@ -152,7 +152,7 @@ pub fn cr_exp2f(x: f32) -> f32 {
     sv = (tb)[((f32::to_bits(u)) & (63_u32)) as usize];
     sv = f64::from_bits(u64::wrapping_add(
         f64::to_bits(sv),
-        (u64::from((f32::to_bits(u)) >> (i32::cast_unsigned(6_i32)))) << ((52_i32) as u64),
+        (u64::from((f32::to_bits(u)) >> (6_u32))) << (52_u64),
     ));
     let b: &[f64; 4] = &[
         1.0_f64,
@@ -204,16 +204,11 @@ pub fn cr_exp2f(x: f32) -> f32 {
 mod tests {
     #[test]
     fn exhaustive() {
-        for b in 0..=u32::MAX {
-            let x = f32::from_bits(b);
-            let y1 = super::cr_exp2f(x);
-            let y2 = core_math::exp2f(x);
-            assert!(
-                (y1.to_bits() == y2.to_bits()) || (y1.is_nan() && y2.is_nan()),
-                "exp2f({x} @ {b:#08x}) = ({y1} @ {y1b:#08x}) vs ({y2} @ {y2b:#08x})",
-                y1b = y1.to_bits(),
-                y2b = y2.to_bits()
-            );
-        }
+        crate::utils::check_unary_f32(
+            (0..=u32::MAX).into_iter().map(f32::from_bits),
+            super::cr_exp2f,
+            core_math::exp2f,
+            "exp2",
+        )
     }
 }

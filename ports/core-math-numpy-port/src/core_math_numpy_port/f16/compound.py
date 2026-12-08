@@ -1,5 +1,5 @@
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary16/compound/compoundf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/17f1c5829a0ac7b3e185581e702bc6184b63410f/src/binary16/compound/compoundf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -375,10 +375,7 @@ def is_signalingf(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
     )
     u = numpy.array(x)
     u = numpy.array(
-        (
-            ((u).view(numpy.uint16))
-            ^ ((numpy.int32(512)).astype(numpy.uint16, casting="unsafe"))
-        ).view(numpy.float16)
+        (((u).view(numpy.uint16)) ^ (numpy.uint16(512))).view(numpy.float16)
     )
     return numpy.array(
         numpy.uint32(
@@ -461,7 +458,7 @@ def s_mul(
     a = numpy.array(a, copy=True)
     bh = numpy.array(bh, copy=True)
     bl = numpy.array(bl, copy=True)
-    a_mul(numpy.array(hi), numpy.array(lo), numpy.array(a), numpy.array(bh))
+    a_mul(hi, lo, a, bh)
     lo[()] = utils.mul_add_float64(numpy.array(a), numpy.array(bl), numpy.array(lo))
 
 
@@ -483,7 +480,7 @@ def d_mul(
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    a_mul(numpy.array(hi), s, numpy.array(ah), numpy.array(bh))
+    a_mul(hi, s, ah, bh)
     t = numpy.array(
         utils.mul_add_float64(numpy.array(al), numpy.array(bh), numpy.array(s))
     )
@@ -607,99 +604,25 @@ def p2(
             )
             i = numpy.array((i) - (numpy.int32(1)))
 
-    s_mul(
-        numpy.array(h), numpy.array(l), numpy.array(h), numpy.array(zh), numpy.array(zl)
-    )
-    fast_two_sum(
-        numpy.array(h),
-        t,
-        numpy.array((P2)[(numpy.int32(10)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    s_mul(h, l, numpy.array(h), zh, zl)
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(10)]), numpy.array(h))
     l[()] = (l) + (t)
-    d_mul(
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(zh),
-        numpy.array(zl),
-    )
-    fast_two_sum(
-        numpy.array(h),
-        t,
-        numpy.array((P2)[(numpy.int32(8)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(8)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(9)]))
-    d_mul(
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(zh),
-        numpy.array(zl),
-    )
-    fast_two_sum(
-        numpy.array(h),
-        t,
-        numpy.array((P2)[(numpy.int32(6)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(6)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(7)]))
-    d_mul(
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(zh),
-        numpy.array(zl),
-    )
-    fast_two_sum(
-        numpy.array(h),
-        t,
-        numpy.array((P2)[(numpy.int32(4)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(4)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(5)]))
-    d_mul(
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(zh),
-        numpy.array(zl),
-    )
-    fast_two_sum(
-        numpy.array(h),
-        t,
-        numpy.array((P2)[(numpy.int32(2)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(2)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(3)]))
-    d_mul(
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(zh),
-        numpy.array(zl),
-    )
-    fast_two_sum(
-        numpy.array(h),
-        t,
-        numpy.array((P2)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(h),
-    )
+    d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
+    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(0)]), numpy.array(h))
     l[()] = (l) + ((t) + ((P2)[numpy.uintp(1)]))
-    d_mul(
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(h),
-        numpy.array(l),
-        numpy.array(zh),
-        numpy.array(zl),
-    )
+    d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
 
 
 def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
@@ -804,74 +727,21 @@ def q2(
         utils.mul_add_float64(numpy.array(c7), numpy.array(h2), numpy.array(c5))
     )
     qh[()] = (c5) * (h)
-    fast_two_sum(
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array((Q2)[(numpy.int32(7)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    fast_two_sum(qh, ql, numpy.array((Q2)[numpy.uintp(7)]), numpy.array(qh))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    d_mul(
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(h),
-        numpy.array(l),
-    )
-    fast_two_sum(
-        numpy.array(qh),
-        t,
-        numpy.array((Q2)[(numpy.int32(5)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(5)]), numpy.array(qh))
     ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(6)]))
-    d_mul(
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(h),
-        numpy.array(l),
-    )
-    fast_two_sum(
-        numpy.array(qh),
-        t,
-        numpy.array((Q2)[(numpy.int32(3)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(3)]), numpy.array(qh))
     ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(4)]))
-    d_mul(
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(h),
-        numpy.array(l),
-    )
-    fast_two_sum(
-        numpy.array(qh),
-        t,
-        numpy.array((Q2)[(numpy.int32(1)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(1)]), numpy.array(qh))
     ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(2)]))
-    d_mul(
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(qh),
-        numpy.array(ql),
-        numpy.array(h),
-        numpy.array(l),
-    )
-    fast_two_sum(
-        numpy.array(qh),
-        t,
-        numpy.array((Q2)[(numpy.int32(0)).astype(numpy.uintp, casting="unsafe")]),
-        numpy.array(qh),
-    )
+    d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
+    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(0)]), numpy.array(qh))
     ql[()] = (ql) + (t)
 
 
@@ -928,7 +798,7 @@ def _log2p1(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     p: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    p = numpy.array(p1(numpy.array(z)))
+    p = numpy.array(p1(z))
     return numpy.array(
         ((e).astype(numpy.float64, casting="unsafe"))
         + (
@@ -966,12 +836,8 @@ def exp2_1(
     )
     r = numpy.array((r) - ((exp2_T)[(i).astype(numpy.uintp, casting="unsafe")]))
     v = numpy.array(
-        (
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(0)).astype(numpy.uintp, casting="unsafe")
-            ]
-        )
-        * (q1(numpy.array(r)))
+        (((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+        * (q1(r))
     )
     err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1064,7 +930,7 @@ def is_exact_or_midpoint(
             numpy.uint32(3),
         ]
     )
-    if ((y) >= (numpy.float32(0.0))) and ((isint(numpy.array(y))) != (numpy.int32(0))):
+    if ((y) >= (numpy.float32(0.0))) and ((isint(y)) != (numpy.int32(0))):
         m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
             numpy.uint32(0)
         )
@@ -1315,7 +1181,7 @@ def exp2_2(
         numpy.float64(0.0)
     )
     r = numpy.array((h) - (k))
-    fast_two_sum(h, l, numpy.array(r), numpy.array(l))
+    fast_two_sum(h, l, r, l)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1327,31 +1193,27 @@ def exp2_2(
         ).astype(numpy.int32, casting="unsafe")
     )
     h = numpy.array((h) - ((exp2_T)[(i).astype(numpy.uintp, casting="unsafe")]))
-    fast_two_sum(h, l, numpy.array(h), numpy.array(l))
+    fast_two_sum(h, l, h, l)
     qh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     ql: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    q2(qh, ql, numpy.array(h), numpy.array(l))
+    q2(qh, ql, h, l)
     d_mul(
         qh,
         ql,
         numpy.array(
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(0)).astype(numpy.uintp, casting="unsafe")
-            ]
+            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
         ),
         numpy.array(
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(1)).astype(numpy.uintp, casting="unsafe")
-            ]
+            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
         ),
-        numpy.array(qh),
-        numpy.array(ql),
+        qh,
+        ql,
     )
-    fast_two_sum(qh, ql, numpy.array(qh), numpy.array(ql))
+    fast_two_sum(qh, ql, qh, ql)
     w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
@@ -1433,7 +1295,7 @@ def exp2_2(
                     (
                         (numpy.int32(1))
                         if ((ql) > (numpy.float64(0.0)))
-                        else (-(numpy.int32(1)))
+                        else (numpy.int32(-1))
                     ).astype(numpy.uint64, casting="unsafe")
                 )
             ).view(numpy.float64)
@@ -1465,23 +1327,13 @@ def log2p1_accurate(
     x = numpy.array(x, copy=True)
     if (numpy.float64(1.0)) >= (x):
         if (numpy.abs(x)) >= (numpy.float64(1.1102230246251565e-16)):
-            fast_two_sum(
-                numpy.array(h),
-                numpy.array(l),
-                numpy.array(numpy.float64(1.0)),
-                numpy.array(x),
-            )
+            fast_two_sum(h, l, numpy.array(numpy.float64(1.0)), x)
         else:
             h[()] = numpy.float64(1.0)
             l[()] = x
 
     else:
-        fast_two_sum(
-            numpy.array(h),
-            numpy.array(l),
-            numpy.array(x),
-            numpy.array(numpy.float64(1.0)),
-        )
+        fast_two_sum(h, l, x, numpy.array(numpy.float64(1.0)))
 
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1690,22 +1542,20 @@ def log2p1_accurate(
         numpy.float64(0.0)
     )
     zl = numpy.array((r) * (l))
-    fast_two_sum(zh, zl, numpy.array(zh), numpy.array(zl))
+    fast_two_sum(zh, zl, zh, zl)
     ph: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
     pl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    p2(ph, pl, numpy.array(zh), numpy.array(zl))
+    p2(ph, pl, zh, zl)
     fast_two_sum(
-        numpy.array(h),
-        numpy.array(l),
+        h,
+        l,
         numpy.array((e).astype(numpy.float64, casting="unsafe")),
         numpy.array(
-            ((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[
-                (numpy.int32(0)).astype(numpy.uintp, casting="unsafe")
-            ]
+            ((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
         ),
     )
     l[()] = (l) + (
@@ -1714,7 +1564,7 @@ def log2p1_accurate(
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
     )
-    fast_two_sum(numpy.array(h), t, numpy.array(h), numpy.array(ph))
+    fast_two_sum(h, t, numpy.array(h), ph)
     l[()] = (l) + ((t) + (pl))
 
 
@@ -1734,28 +1584,13 @@ def accurate_path(
         numpy.float64(0.0)
     )
     log2p1_accurate(h, l, numpy.array((x).astype(numpy.float64, casting="safe")))
-    s_mul(
-        h,
-        l,
-        numpy.array((y).astype(numpy.float64, casting="safe")),
-        numpy.array(h),
-        numpy.array(l),
-    )
+    s_mul(h, l, numpy.array((y).astype(numpy.float64, casting="safe")), h, l)
     return numpy.array(
-        (
-            exp2_2(
-                numpy.array(h),
-                numpy.array(l),
-                numpy.array(x),
-                numpy.array(y),
-                numpy.array(exact),
-                flag,
-            )
-        ).astype(numpy.float64, casting="safe")
+        (exp2_2(h, l, x, y, exact, flag)).astype(numpy.float64, casting="safe")
     )
 
 
-def as_compoundf_special(
+def as_compoundf_special_f16(
     x: utils.Scalar[numpy.float16], y: utils.Scalar[numpy.float16]
 ) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
@@ -1792,12 +1627,12 @@ def as_compoundf_special(
         if ((ax).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
             return numpy.array(
                 ((x) + (y))
-                if ((is_signalingf(numpy.array(y))) != (numpy.int32(0)))
+                if ((is_signalingf(y)) != (numpy.int32(0)))
                 else (numpy.float16(1.0))
             )
 
         if ((ay).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
-            if (is_signalingf(numpy.array(x))) != (numpy.int32(0)):
+            if (is_signalingf(x)) != (numpy.int32(0)):
                 return numpy.array((x) + (y))
 
             if (x) < (numpy.float16(-1.0)):
@@ -1919,7 +1754,7 @@ def cr_compoundf16_scalar(
     )
     ny = numpy.array(y)
     if ((nx).view(numpy.uint32)) >= ((mone).view(numpy.uint32)):
-        return numpy.array(as_compoundf_special(numpy.array(xf16), numpy.array(yf16)))
+        return numpy.array(as_compoundf_special_f16(xf16, yf16))
 
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
         numpy.uint32(0)
@@ -1933,7 +1768,7 @@ def cr_compoundf16_scalar(
         (((ax) == (numpy.uint32(0))) or ((ax) >= (numpy.uint32(4278190080))))
         or ((ay) == (numpy.uint32(0)))
     ) or ((ay) >= (numpy.uint32(4278190080))):
-        return numpy.array(as_compoundf_special(numpy.array(xf16), numpy.array(yf16)))
+        return numpy.array(as_compoundf_special_f16(xf16, yf16))
 
     xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1963,7 +1798,7 @@ def cr_compoundf16_scalar(
         t = numpy.array((xd) - (((xd) * (xd)) * (numpy.float64(0.5))))
         l = numpy.array((numpy.float64(1.4426950408889634)) * (t))
     else:
-        l = numpy.array(_log2p1(numpy.array(tx)))
+        l = numpy.array(_log2p1(tx))
 
     t_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1999,11 +1834,11 @@ def cr_compoundf16_scalar(
     exact: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
         numpy.int32(0)
     )
-    exact = numpy.array(is_exact_or_midpoint(numpy.array(x), numpy.array(y), midpoint))
+    exact = numpy.array(is_exact_or_midpoint(x, y, midpoint))
     res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
     )
-    res = numpy.array(exp2_1(numpy.array(t_0), numpy.array(exact)))
+    res = numpy.array(exp2_1(t_0, exact))
     if (res) != (numpy.float16(-1.0)):
         if ((exact) != (numpy.int32(0))) and ((midpoint) == (numpy.int32(0))):
             set_flag(flag)
@@ -2011,9 +1846,7 @@ def cr_compoundf16_scalar(
         return numpy.array(res)
 
     return numpy.array(
-        (
-            accurate_path(numpy.array(x), numpy.array(y), numpy.array(exact), flag)
-        ).astype(numpy.float16, casting="unsafe")
+        (accurate_path(x, y, exact, flag)).astype(numpy.float16, casting="unsafe")
     )
 
 

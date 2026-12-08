@@ -315,7 +315,7 @@ def cr_log2p1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
         res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
             numpy.float32(0.0)
         )
-        res = numpy.array(log2p1_small(numpy.array(v)))
+        res = numpy.array(log2p1_small(v))
         if (u) == (numpy.uint32(3114188800)):
             return numpy.array(numpy.float16(-0.000437))
 
@@ -380,7 +380,7 @@ def cr_log2p1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
     return numpy.array(
         (
             (((R)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-            + (log2p1_small(numpy.array(z)))
+            + (log2p1_small(z))
         ).astype(numpy.float16, casting="unsafe")
     )
 

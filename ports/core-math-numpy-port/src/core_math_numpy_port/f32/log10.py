@@ -26,11 +26,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     )
     ax = numpy.array((ux) << (numpy.uint32(1)))
     if (ax) == (numpy.uint32(0)):
-        t = numpy.array(
-            ((numpy.uint32(511)) << ((numpy.int32(23)).view(numpy.uint32))).view(
-                numpy.float32
-            )
-        )
+        t = numpy.array(numpy.float32(-numpy.inf))
         return numpy.array(t)
 
     if (ux) == (numpy.uint32(2139095040)):
@@ -39,11 +35,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     if (ax) > (numpy.uint32(4278190080)):
         return numpy.array((x) + (x))
 
-    t = numpy.array(
-        ((numpy.uint32(8184)) << ((numpy.int32(19)).view(numpy.uint32))).view(
-            numpy.float32
-        )
-    )
+    t = numpy.array(numpy.uint32(4290772992).view(numpy.float32))
     return numpy.array(t)
 
 
@@ -258,7 +250,7 @@ def cr_log10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     )
     ux = numpy.array((t).view(numpy.uint32))
     if (ux) >= (numpy.uint32(2139095040)):
-        return numpy.array(as_special(numpy.array(x)))
+        return numpy.array(as_special(x))
 
     if (ux) == (
         (
@@ -282,7 +274,7 @@ def cr_log10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
 
     if (ux) < (numpy.uint32(8388608)):
         if (ux) == (numpy.uint32(0)):
-            return numpy.array(as_special(numpy.array(x)))
+            return numpy.array(as_special(x))
 
         n: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
             numpy.int32(0)
