@@ -1,7 +1,7 @@
 # Correctly-rounded tangent function for binary64 half-revolution arguments
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/5f65574e2b3631fb31e9b88dd27782a936c68095/src/binary64/tanpi/tanpi.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/ffe7931e1b016bbf74cb15d982e22e84b8c7acea/src/binary64/tanpi/tanpi.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT

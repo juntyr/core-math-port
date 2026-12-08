@@ -1,7 +1,7 @@
 // Correctly rounded exponential function for binary64 values.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/84fef47b7c7759ef389d370cb1f20d645062f7b4/src/binary64/exp/exp.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/ffe7931e1b016bbf74cb15d982e22e84b8c7acea/src/binary64/exp/exp.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

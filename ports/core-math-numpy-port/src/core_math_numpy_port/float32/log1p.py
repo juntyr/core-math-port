@@ -1,7 +1,7 @@
 # Correctly-rounded biased argument natural logarithm function for binary32 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/log1p/log1pf.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/aa7673af82c86099079846d8b76e3fe9d2f8a58c/src/binary32/log1p/log1pf.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT

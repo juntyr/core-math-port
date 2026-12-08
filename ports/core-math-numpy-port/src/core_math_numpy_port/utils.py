@@ -1118,10 +1118,7 @@ def _parse_float64(src: str) -> numpy.float64:
 def _parse_worst_cases_unary_float64(
     src: list[str],
 ) -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]:
-    # FIXME: remove usecols, some extra info is not commented out
-    cases = numpy.loadtxt(
-        src, dtype=numpy.float64, converters=_parse_float64, usecols=0
-    )
+    cases = numpy.loadtxt(src, dtype=numpy.float64, converters=_parse_float64)
     assert cases.ndim == 1
     return cases
 

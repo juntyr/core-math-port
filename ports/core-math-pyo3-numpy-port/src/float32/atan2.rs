@@ -1,7 +1,7 @@
 // Correctly-rounded arctangent function of two binary32 values.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/atan2/atan2f.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/f83ac5e3483a8fcb82a051f0efdf7f1f408dd617/src/binary32/atan2/atan2f.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

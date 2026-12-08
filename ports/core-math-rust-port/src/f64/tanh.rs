@@ -1,7 +1,7 @@
 // Correctly rounded hyperbolic tangent function for binary64 values.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/dbd377a9e30beba33237c40a5c4e09c1ba18a8fe/src/binary64/tanh/tanh.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/ffe7931e1b016bbf74cb15d982e22e84b8c7acea/src/binary64/tanh/tanh.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

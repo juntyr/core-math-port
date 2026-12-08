@@ -1,7 +1,7 @@
 // Correctly rounded hyperbolic cosine for binary64 values.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/81a899d67953a619d703660fd9630f0554673524/src/binary64/cosh/cosh.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/ffe7931e1b016bbf74cb15d982e22e84b8c7acea/src/binary64/cosh/cosh.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
