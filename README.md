@@ -150,7 +150,7 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 
 Licensed under the Mozilla Public License, Version 2.0 ([LICENSE](LICENSE) or https://www.mozilla.org/en-US/MPL/2.0/), unless specified below:
 
-The [`core-math`](core-math) directory is licensed under the MIT License (https://gitlab.inria.fr/core-math/core-math/-/blob/master/LICENSE).
+The [`core-math-src`](core-math-src) directory is licensed under the MIT License ([core-math-src/LICENSE](core-math-src/LICENSE) https://gitlab.inria.fr/core-math/core-math/-/blob/master/LICENSE).
 
 The ports in the [`ports`](ports) directory are licensed under the MIT License ([ports/LICENSE](ports/LICENSE) or https://gitlab.inria.fr/core-math/core-math/-/blob/master/LICENSE).
 

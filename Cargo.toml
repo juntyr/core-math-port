@@ -34,7 +34,8 @@ vecmap-rs = { version = "0.2.5", default-features = false }
 # crates.io patches
 [patch.crates-io]
 # keep core-math-sys source in sync
-core-math-sys = { git = "https://github.com/juntyr/core-math-sys.git", rev = "78e1da7e099df8b80d491eb4b9448a83eeff4061" }
+core-math-src = { path = "core-math-src" }
+core-math-sys = { git = "https://github.com/juntyr/core-math-sys.git", rev = "779edfd958ccf666d9f9ea2da5a22eb5a78d1302" }
 
 [package]
 name = "core-math-port"

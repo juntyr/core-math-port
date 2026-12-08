@@ -1,11 +1,12 @@
 [package]
 name = "core-math-src"
-version = "0.1.0"
+version = "0.1.0+17f1c58"
 edition = { workspace = true }
 authors = { workspace = true }
 repository = { workspace = true }
 license = "MIT"
 rust-version = { workspace = true }
+exclude = ["/core-math/ci", "/core-math/doc", "/core-math/**/*.wc"]
 
 links = "core-math-src"
 
