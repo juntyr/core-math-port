@@ -6,11 +6,11 @@
 //
 // DO NOT EDIT
 
-fn get_flags() {
+const fn get_flags() {
     let flag: () = ();
     return flag;
 }
-fn set_flags(flag: ()) {}
+const fn set_flags(flag: ()) {}
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
     let mut s: f64 = 0.0_f64;
     s = (x) + (y);
@@ -140,7 +140,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
         lm2 = u128::wrapping_mul(u128::from(lm), u128::from(lm));
         ls *= 2_i32;
         m2 = u64::wrapping_add(m2, ((lm2) >> ((-(ls)) as u128)) as u64);
-        m2 |= u64::from(!(((lm2) << (((128_i32) + (ls)) as u128)) == (0_u128)));
+        m2 |= u64::from(((lm2) << (((128_i32) + (ls)) as u128)) != (0_u128));
     }
     let mut k: i32 = 0_i32;
     k = (bs) + (re);
@@ -155,7 +155,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
         let mut rm2: u64 = 0_u64;
         rm2 = u64::wrapping_mul(tm, tm);
         D = u64::cast_signed(u64::wrapping_sub(m2, rm2));
-        if !((D) > (0_i64)) {
+        if (D) <= (0_i64) {
             break;
         }
     }
@@ -205,6 +205,7 @@ fn as_hypot_overflow() -> f64 {
     return f;
 }
 /// Correctly-rounded Euclidean distance function (hypot) for binary64 values.
+#[must_use]
 pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     let mut flag: () = ();
     flag = get_flags();
@@ -342,7 +343,7 @@ mod tests {
             super::cr_hypot,
             core_math::hypot,
             "hypot",
-        )
+        );
     }
 
     #[test]
@@ -355,6 +356,6 @@ mod tests {
             super::cr_hypot,
             core_math::hypot,
             "hypot",
-        )
+        );
     }
 }

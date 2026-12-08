@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded base-2 exponent function biased by 1 for binary32 value.
+#[must_use]
 pub fn cr_exp2m1f(x: f32) -> f32 {
     let q: &[[f32; 2]; 3] = &[
         [3.4028235e38_f32, 3.4028235e38_f32],
@@ -224,6 +225,6 @@ mod tests {
             super::cr_exp2m1f,
             core_math::exp2m1f,
             "exp2m1",
-        )
+        );
     }
 }

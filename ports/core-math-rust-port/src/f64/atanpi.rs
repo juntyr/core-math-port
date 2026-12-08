@@ -814,6 +814,7 @@ fn atanpi_small(x: f64) -> f64 {
     return res;
 }
 /// Correctly-rounded atanpi of binary64 value.
+#[must_use]
 pub fn cr_atanpi(x: f64) -> f64 {
     let ch: &[f64; 4] = &[
         1.0_f64,
@@ -950,7 +951,7 @@ mod tests {
             super::cr_atanpi,
             core_math::atanpi,
             "atanpi",
-        )
+        );
     }
 
     #[test]
@@ -963,6 +964,6 @@ mod tests {
             super::cr_atanpi,
             core_math::atanpi,
             "atanpi",
-        )
+        );
     }
 }

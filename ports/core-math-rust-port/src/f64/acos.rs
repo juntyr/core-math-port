@@ -240,6 +240,7 @@ fn as_acos_refine(x: f64, phi: f64) -> f64 {
     return (ph) + (pl);
 }
 /// Correctly-rounded arc cosine of binary64 value.
+#[must_use]
 pub fn cr_acos(x: f64) -> f64 {
     let cc: &[[f64; 8]; 33] = &[
         [
@@ -678,7 +679,7 @@ mod tests {
             super::cr_acos,
             core_math::acos,
             "acos",
-        )
+        );
     }
 
     #[test]
@@ -691,6 +692,6 @@ mod tests {
             super::cr_acos,
             core_math::acos,
             "acos",
-        )
+        );
     }
 }

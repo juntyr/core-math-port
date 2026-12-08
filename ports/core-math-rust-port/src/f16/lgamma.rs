@@ -387,6 +387,6 @@ mod tests {
                 (y1, y2)
             },
             "lgamma",
-        )
+        );
     }
 }

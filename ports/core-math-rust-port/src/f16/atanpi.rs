@@ -34,6 +34,7 @@ const P3: &[f32; 5] = &[
     0.02213344_f32,
 ];
 /// Correctly-rounded half-revolution arc-tangent for binary16 value.
+#[must_use]
 pub fn cr_atanpif16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
@@ -154,6 +155,6 @@ mod tests {
             super::cr_atanpif16,
             core_math::atanpif16,
             "atanpi",
-        )
+        );
     }
 }

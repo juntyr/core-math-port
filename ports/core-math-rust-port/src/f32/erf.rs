@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded error function for binary32 value.
+#[must_use]
 pub fn cr_erff(x: f32) -> f32 {
     let C: &[[f64; 8]; 56] = &[
         [
@@ -653,6 +654,6 @@ mod tests {
             super::cr_erff,
             core_math::erff,
             "erf",
-        )
+        );
     }
 }

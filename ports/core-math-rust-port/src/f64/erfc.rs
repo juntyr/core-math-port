@@ -4291,6 +4291,7 @@ fn cr_erfc_accurate(x: f64) -> f64 {
     return erfc_asympt_accurate(x);
 }
 /// Correctly-rounded complementary error function for the binary64 format
+#[must_use]
 pub fn cr_erfc(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;
@@ -4345,7 +4346,7 @@ mod tests {
             super::cr_erfc,
             core_math::erfc,
             "erfc",
-        )
+        );
     }
 
     #[test]
@@ -4358,6 +4359,6 @@ mod tests {
             super::cr_erfc,
             core_math::erfc,
             "erfc",
-        )
+        );
     }
 }

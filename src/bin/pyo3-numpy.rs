@@ -1,3 +1,5 @@
+#![expect(clippy::unwrap_used)]
+
 use std::{
     fmt::{self, Write},
     fs,
@@ -5,6 +7,7 @@ use std::{
     process::Command,
 };
 
+#[allow(clippy::wildcard_imports)]
 use core_math_port::*;
 
 fn main() {
@@ -93,9 +96,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f16 | {name} | ✅ |");
         }
+        println!("| f16 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -201,9 +203,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         {
             println!("| f32 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f32 | {name} | ✅ |");
         }
+        println!("| f32 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -320,9 +321,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         {
             println!("| f64 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f64 | {name} | ✅ |");
         }
+        println!("| f64 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -384,6 +384,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 struct PyO3NumPyPort;
 
 impl PyO3NumPyPort {
+    #[expect(clippy::too_many_lines)] // FIXME
     pub fn write(
         port: &Port,
         module: &str,
@@ -415,6 +416,7 @@ impl PyO3NumPyPort {
                 Function::U64 { .. } => out_parameters.push(("out", &Type::U64)),
                 Function::I64 { .. } => out_parameters.push(("out", &Type::I64)),
                 Function::U128 { .. } => out_parameters.push(("out", &Type::U128)),
+                #[expect(clippy::unimplemented)]
                 Function::FloatingException { .. } => {
                     unimplemented!("unsupported exported function return type")
                 }
@@ -433,6 +435,7 @@ impl PyO3NumPyPort {
                 | Function::U128 { parameters, .. }
                 | Function::FloatingException { parameters, .. } => {
                     for (name, ty) in parameters {
+                        #[expect(clippy::unimplemented)]
                         if name == "out" {
                             unimplemented!("out parameter name is reserved");
                         }
@@ -454,6 +457,7 @@ impl PyO3NumPyPort {
                                 Self::write_type(ty, writer)?;
                                 writer.write_str(">")?;
                             }
+                            #[expect(clippy::unimplemented)]
                             Type::ArrayU16 { .. }
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
@@ -495,6 +499,7 @@ impl PyO3NumPyPort {
                         Self::write_type(ty, writer)?;
                         writer.write_str(">>")?;
                     }
+                    #[expect(clippy::unimplemented)]
                     Type::ArrayU16 { .. }
                     | Type::ArrayU32 { .. }
                     | Type::ArrayI32 { .. }
@@ -514,6 +519,7 @@ impl PyO3NumPyPort {
             }
             writer.write_str(" {\n")?;
 
+            #[expect(clippy::unimplemented)]
             let Some(reference_param) = reference_param else {
                 unimplemented!("there must be at least one non-out parameter");
             };
@@ -558,6 +564,7 @@ impl PyO3NumPyPort {
                                 Self::write_identifier(name, writer)?;
                                 writer.write_str(".as_array()")?;
                             }
+                            #[expect(clippy::unimplemented)]
                             Type::ArrayU16 { .. }
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
@@ -583,6 +590,7 @@ impl PyO3NumPyPort {
                                     Self::write_identifier(name, writer)?;
                                     writer.write_str(").as_array_mut()")?;
                                 }
+                                #[expect(clippy::unimplemented)]
                                 Type::ArrayU16 { .. }
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
@@ -657,6 +665,7 @@ impl PyO3NumPyPort {
                                 writer.write_char('*')?;
                                 Self::write_identifier(name, writer)?;
                             }
+                            #[expect(clippy::unimplemented)]
                             Type::ArrayU16 { .. }
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
@@ -682,6 +691,7 @@ impl PyO3NumPyPort {
                                 | Type::U64
                                 | Type::I64
                                 | Type::U128 => Self::write_identifier(name, writer)?,
+                                #[expect(clippy::unimplemented)]
                                 Type::ArrayU16 { .. }
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
@@ -747,6 +757,7 @@ impl PyO3NumPyPort {
             Type::U64 => writer.write_str("u64"),
             Type::I64 => writer.write_str("i64"),
             Type::U128 => writer.write_str("u128"),
+            #[expect(clippy::unimplemented)]
             Type::ArrayU16 { .. }
             | Type::ArrayU32 { .. }
             | Type::ArrayI32 { .. }

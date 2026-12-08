@@ -123,11 +123,11 @@ fn is_exact(x: f16, y: f16) -> u64 {
     }
     return 0_u64;
 }
-fn get_flag() {
+const fn get_flag() {
     let flag: () = ();
     return flag;
 }
-fn set_flag(flag: ()) {}
+const fn set_flag(flag: ()) {}
 fn fast_pow(x: f64, y: u64) -> f64 {
     let mut ret: f64 = 0.0_f64;
     ret = 1.0_f64;
@@ -420,6 +420,7 @@ fn exp_in_pow(x: f64) -> f64 {
     return ret;
 }
 /// Correctly-rounded power function for binary16 value.
+#[must_use]
 pub fn cr_powf16(x: f16, y: f16) -> f16 {
     let mut flag: () = ();
     flag = get_flag();
@@ -621,6 +622,6 @@ mod tests {
             super::cr_powf16,
             core_math::powf16,
             "pow",
-        )
+        );
     }
 }

@@ -23,6 +23,7 @@ fn as_special(x: f32) -> f32 {
     return f32::NAN;
 }
 /// Correctly-rounded biased argument natural logarithm function for binary32 value.
+#[must_use]
 pub fn cr_log1pf(x: f32) -> f32 {
     let x0: &[f64; 32] = &[
         0.9846153259277344_f64,
@@ -223,6 +224,6 @@ mod tests {
             super::cr_log1pf,
             core_math::log1pf,
             "log1p",
-        )
+        );
     }
 }

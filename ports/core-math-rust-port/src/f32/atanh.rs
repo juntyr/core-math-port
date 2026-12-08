@@ -20,6 +20,7 @@ fn as_special(x: f32) -> f32 {
     return f32::NAN;
 }
 /// Correctly-rounded inverse hyperbolic tangent function for binary32 value.
+#[must_use]
 pub fn cr_atanhf(x: f32) -> f32 {
     let tr: &[f64; 64] = &[
         0.9922480620443821_f64,
@@ -307,6 +308,6 @@ mod tests {
             super::cr_atanhf,
             core_math::atanhf,
             "atanh",
-        )
+        );
     }
 }

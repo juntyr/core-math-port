@@ -1,3 +1,4 @@
+#![expect(clippy::unwrap_used)]
 #![feature(f16)]
 
 use std::{
@@ -8,6 +9,7 @@ use std::{
     process::Command,
 };
 
+#[allow(clippy::wildcard_imports)]
 use core_math_port::*;
 use ndarray::{ArrayView, Axis, IxDyn};
 
@@ -93,9 +95,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f16 | {name} | ✅ |");
         }
+        println!("| f16 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -294,9 +295,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         {
             println!("| f32 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f32 | {name} | ✅ |");
         }
+        println!("| f32 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -344,6 +344,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
         writeln!(tests, "from core_math_numpy_port.float32 import {cr_func}").unwrap();
+        #[expect(clippy::branches_sharing_code)]
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
@@ -482,9 +483,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         {
             println!("| f64 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f64 | {name} | ✅ |");
         }
+        println!("| f64 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -532,6 +532,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
         writeln!(tests, "from core_math_numpy_port.float64 import {cr_func}").unwrap();
+        #[expect(clippy::branches_sharing_code)]
         if ["hypot"].contains(&name.as_str()) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
@@ -696,6 +697,7 @@ impl NumPyPort {
         x.write(writer)
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     pub fn write(
         port: &Port,
         export_function: impl Fn(&str) -> bool,
@@ -895,6 +897,7 @@ impl NumPyPort {
             writer.write_str("def ")?;
             let mut signature = String::new();
             let mut out_parameters = Vec::with_capacity(1);
+            #[expect(clippy::branches_sharing_code)]
             if export {
                 Self::write_identifier(name, writer)?;
                 writer.write_char('(')?;
@@ -909,6 +912,7 @@ impl NumPyPort {
                     Function::U64 { .. } => out_parameters.push(("out", &Type::U64)),
                     Function::I64 { .. } => out_parameters.push(("out", &Type::I64)),
                     Function::U128 { .. } => out_parameters.push(("out", &Type::U128)),
+                    #[expect(clippy::unimplemented)]
                     Function::FloatingException { .. } => {
                         unimplemented!("unsupported exported function return type")
                     }
@@ -927,6 +931,7 @@ impl NumPyPort {
                     | Function::FloatingException { parameters, .. } => {
                         let mut i: usize = 0;
                         for (name, ty) in parameters {
+                            #[expect(clippy::unimplemented)]
                             if name == "out" {
                                 unimplemented!("out parameter name is reserved");
                             }
@@ -950,6 +955,7 @@ impl NumPyPort {
                                     writer.write_str("]]")?;
                                     i += 1;
                                 }
+                                #[expect(clippy::unimplemented)]
                                 Type::ArrayU16 { .. }
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
@@ -990,6 +996,7 @@ impl NumPyPort {
                             Self::write_type(ty, writer)?;
                             writer.write_str("]]")?;
                         }
+                        #[expect(clippy::unimplemented)]
                         Type::ArrayU16 { .. }
                         | Type::ArrayU32 { .. }
                         | Type::ArrayI32 { .. }
@@ -1046,6 +1053,7 @@ impl NumPyPort {
                                     Self::write_identifier(name, writer)?;
                                     i += 1;
                                 }
+                                #[expect(clippy::unimplemented)]
                                 Type::ArrayU16 { .. }
                                 | Type::ArrayU32 { .. }
                                 | Type::ArrayI32 { .. }
@@ -1106,6 +1114,7 @@ impl NumPyPort {
                                         signature.push_str("()");
                                         i += 1;
                                     }
+                                    #[expect(clippy::unimplemented)]
                                     Type::ArrayU16 { .. }
                                     | Type::ArrayU32 { .. }
                                     | Type::ArrayI32 { .. }
@@ -1151,6 +1160,7 @@ impl NumPyPort {
                                 writer.write_char(']')?;
                                 signature.push_str("()");
                             }
+                            #[expect(clippy::unimplemented)]
                             Type::ArrayU16 { .. }
                             | Type::ArrayU32 { .. }
                             | Type::ArrayI32 { .. }
@@ -1798,6 +1808,7 @@ impl NumPyPort {
         writer.write_str(if x { "True" } else { "False" })
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_type(ty: &Type, writer: &mut impl fmt::Write) -> fmt::Result {
         match ty {
             Type::F16 => writer.write_str("numpy.float16"),
@@ -1982,8 +1993,8 @@ impl NumPyPort {
         }
     }
 
-    fn write_array_u16<'a>(
-        array: ArrayView<'a, u16, IxDyn>,
+    fn write_array_u16(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u16, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2003,8 +2014,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_array_u32<'a>(
-        array: ArrayView<'a, u32, IxDyn>,
+    fn write_array_u32(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u32, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2024,8 +2035,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_array_i32<'a>(
-        array: ArrayView<'a, i32, IxDyn>,
+    fn write_array_i32(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<i32, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2045,8 +2056,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_array_u64<'a>(
-        array: ArrayView<'a, u64, IxDyn>,
+    fn write_array_u64(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u64, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2066,8 +2077,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_array_u128<'a>(
-        array: ArrayView<'a, u128, IxDyn>,
+    fn write_array_u128(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u128, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2087,8 +2098,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_array_f16<'a>(
-        array: ArrayView<'a, f16, IxDyn>,
+    fn write_array_f16(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<f16, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2108,8 +2119,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_array_f32<'a>(
-        array: ArrayView<'a, f32, IxDyn>,
+    fn write_array_f32(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<f32, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2129,8 +2140,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_array_f64<'a>(
-        array: ArrayView<'a, f64, IxDyn>,
+    fn write_array_f64(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<f64, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2150,8 +2161,8 @@ impl NumPyPort {
         Ok(())
     }
 
-    fn write_dynamic_array_f64<'a>(
-        array: ArrayView<'a, ExpressionF64, IxDyn>,
+    fn write_dynamic_array_f64(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<ExpressionF64, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -2189,6 +2200,7 @@ impl NumPyPort {
         writer.write_str(name)
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_statement<T: TypedExpression + NumPyPortWritable>(
         statement: &PortedStatement<T>,
         writer: &mut impl fmt::Write,
@@ -2279,7 +2291,7 @@ impl NumPyPort {
                     match case {
                         None => {
                             has_default = true;
-                            writer.write_char('_')?
+                            writer.write_char('_')?;
                         }
                         Some(case) => writer.write_fmt(format_args!("{case}"))?,
                     }
@@ -2364,6 +2376,7 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_variable_declaration(
         declaration: &VariableDeclaration,
         writer: &mut impl fmt::Write,
@@ -2621,6 +2634,7 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_f16(expr: &ExpressionF16, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionF16::Constant(value) => Self::write_f16(*value, writer),
@@ -2726,6 +2740,7 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_f32(expr: &ExpressionF32, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionF32::Constant(value) => Self::write_f32(*value, writer),
@@ -2907,12 +2922,13 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_f64(expr: &ExpressionF64, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionF64::Constant(value) => Self::write_f64(*value, writer),
-            ExpressionF64::Identifier(name) => Self::write_identifier(name, writer),
-            ExpressionF64::AsMut(name) => Self::write_identifier(name, writer),
-            ExpressionF64::Deref(name) => Self::write_identifier(name, writer),
+            ExpressionF64::Identifier(name)
+            | ExpressionF64::AsMut(name)
+            | ExpressionF64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionF64::F64FromBits(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
@@ -3178,6 +3194,7 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_u32(expr: &ExpressionU32, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionU32::Constant(value) => Self::write_u32(*value, writer),
@@ -3382,12 +3399,13 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_i32(expr: &ExpressionI32, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionI32::Constant(value) => Self::write_i32(*value, writer),
-            ExpressionI32::Identifier(name) => Self::write_identifier(name, writer),
-            ExpressionI32::AsMut(name) => Self::write_identifier(name, writer),
-            ExpressionI32::Deref(name) => Self::write_identifier(name, writer),
+            ExpressionI32::Identifier(name)
+            | ExpressionI32::AsMut(name)
+            | ExpressionI32::Deref(name) => Self::write_identifier(name, writer),
             ExpressionI32::U32AsI32(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
@@ -3582,12 +3600,13 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_u64(expr: &ExpressionU64, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionU64::Constant(value) => Self::write_u64(*value, writer),
-            ExpressionU64::Identifier(name) => Self::write_identifier(name, writer),
-            ExpressionU64::AsMut(name) => Self::write_identifier(name, writer),
-            ExpressionU64::Deref(name) => Self::write_identifier(name, writer),
+            ExpressionU64::Identifier(name)
+            | ExpressionU64::AsMut(name)
+            | ExpressionU64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionU64::F64ToBits(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(expr, writer)?;
@@ -3749,12 +3768,13 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_i64(expr: &ExpressionI64, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionI64::Constant(value) => Self::write_i64(*value, writer),
-            ExpressionI64::Identifier(name) => Self::write_identifier(name, writer),
-            ExpressionI64::AsMut(name) => Self::write_identifier(name, writer),
-            ExpressionI64::Deref(name) => Self::write_identifier(name, writer),
+            ExpressionI64::Identifier(name)
+            | ExpressionI64::AsMut(name)
+            | ExpressionI64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionI64::I64FromBool(expr) => {
                 Self::write_type(&Type::I64, writer)?;
                 writer.write_char('(')?;
@@ -3890,12 +3910,13 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_u128(expr: &ExpressionU128, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionU128::Constant(value) => Self::write_u128(*value, writer),
-            ExpressionU128::Identifier(name) => Self::write_identifier(name, writer),
-            ExpressionU128::AsMut(name) => Self::write_identifier(name, writer),
-            ExpressionU128::Deref(name) => Self::write_identifier(name, writer),
+            ExpressionU128::Identifier(name)
+            | ExpressionU128::AsMut(name)
+            | ExpressionU128::Deref(name) => Self::write_identifier(name, writer),
             ExpressionU128::I32AsU128(expr) => {
                 writer.write_str("utils.int32_as_uint128(numpy.array(")?;
                 Self::write_expression_i32(expr, writer)?;
@@ -4038,6 +4059,7 @@ impl NumPyPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_bool(expr: &ExpressionBool, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionBool::Constant(value) => Self::write_bool(*value, writer),
@@ -4396,8 +4418,9 @@ impl NumPyPort {
                 Self::write_expression_bool(rhs, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Likely(expr) => Self::write_expression_bool(expr, writer),
-            ExpressionBool::Unlikely(expr) => Self::write_expression_bool(expr, writer),
+            ExpressionBool::Likely(expr) | ExpressionBool::Unlikely(expr) => {
+                Self::write_expression_bool(expr, writer)
+            }
         }
     }
 
@@ -4606,9 +4629,10 @@ impl NumPyPort {
         }
     }
 
-    fn needs_argument_wrap(expr: &AnyExpression) -> bool {
+    const fn needs_argument_wrap(expr: &AnyExpression) -> bool {
         match expr {
-            AnyExpression::F16(ExpressionF16::Identifier(_))
+            AnyExpression::Bool(_)
+            | AnyExpression::F16(ExpressionF16::Identifier(_))
             | AnyExpression::F32(ExpressionF32::Identifier(_))
             | AnyExpression::F64(ExpressionF64::Identifier(_) | ExpressionF64::AsMut(_))
             | AnyExpression::U16(ExpressionU16::Identifier(_))
@@ -4616,19 +4640,7 @@ impl NumPyPort {
             | AnyExpression::I32(ExpressionI32::Identifier(_) | ExpressionI32::AsMut(_))
             | AnyExpression::U64(ExpressionU64::Identifier(_) | ExpressionU64::AsMut(_))
             | AnyExpression::I64(ExpressionI64::Identifier(_) | ExpressionI64::AsMut(_))
-            | AnyExpression::U128(ExpressionU128::Identifier(_) | ExpressionU128::AsMut(_)) => {
-                false
-            }
-            AnyExpression::F16(_)
-            | AnyExpression::F32(_)
-            | AnyExpression::F64(_)
-            | AnyExpression::U16(_)
-            | AnyExpression::U32(_)
-            | AnyExpression::I32(_)
-            | AnyExpression::U64(_)
-            | AnyExpression::I64(_)
-            | AnyExpression::U128(_) => true,
-            AnyExpression::Bool(_)
+            | AnyExpression::U128(ExpressionU128::Identifier(_) | ExpressionU128::AsMut(_))
             | AnyExpression::TableF16(_)
             | AnyExpression::TableF32(_)
             | AnyExpression::TableF64(_)
@@ -4638,6 +4650,15 @@ impl NumPyPort {
             | AnyExpression::TableU64(_)
             | AnyExpression::TableU128(_)
             | AnyExpression::FloatingException(_) => false,
+            AnyExpression::F16(_)
+            | AnyExpression::F32(_)
+            | AnyExpression::F64(_)
+            | AnyExpression::U16(_)
+            | AnyExpression::U32(_)
+            | AnyExpression::I32(_)
+            | AnyExpression::U64(_)
+            | AnyExpression::I64(_)
+            | AnyExpression::U128(_) => true,
         }
     }
 }

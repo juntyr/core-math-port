@@ -1905,7 +1905,7 @@ fn sin_large_accurate(x: f64) -> f64 {
     let mut u2h: u128 = 0_u128;
     u2h = (u2) >> (64_u128);
     let mut sbit: i32 = 0_i32;
-    sbit = if (x) > (0.0_f64) { 0_i32 } else { 1_i32 };
+    sbit = i32::from((x) <= (0.0_f64));
     sbit = (((sbit) as u64) ^ ((k) >> (12_u64))) as i32;
     let mut i1: i32 = 0_i32;
     i1 = (((k) >> (6_u64)) & (63_u64)) as i32;
@@ -2058,7 +2058,7 @@ fn cr_sin_large(x: f64) -> f64 {
     let mut j: u64 = 0_u64;
     j = reduce_large(ax, &mut r);
     let mut sbit: i32 = 0_i32;
-    sbit = if (x) > (0.0_f64) { 0_i32 } else { 1_i32 };
+    sbit = i32::from((x) <= (0.0_f64));
     let mut r2: f64 = 0.0_f64;
     r2 = (r) * (r);
     sbit = (((sbit) as u64) ^ ((j) >> (14_u64))) as i32;
@@ -2113,6 +2113,7 @@ fn cr_sin_large(x: f64) -> f64 {
     return sin_large_accurate(x);
 }
 /// Correctly-rounded sine function for binary64 value.
+#[must_use]
 pub fn cr_sin(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;
@@ -2148,7 +2149,7 @@ mod tests {
             super::cr_sin,
             core_math::sin,
             "sin",
-        )
+        );
     }
 
     #[test]
@@ -2161,6 +2162,6 @@ mod tests {
             super::cr_sin,
             core_math::sin,
             "sin",
-        )
+        );
     }
 }

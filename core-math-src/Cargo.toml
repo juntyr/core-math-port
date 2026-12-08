@@ -8,6 +8,14 @@ license = "MIT"
 rust-version = { workspace = true }
 exclude = ["/core-math/ci", "/core-math/doc", "/core-math/**/*.wc"]
 
+description = "Source files for CORE-MATH, which provides correctly-rounded math functions"
+readme = "README.md"
+categories = ["mathematics", "science"]
+keywords = ["core-math", "floating-point", "correctly-rounded"]
+
 links = "core-math-src"
 
 [dependencies]
+
+[lints]
+workspace = true

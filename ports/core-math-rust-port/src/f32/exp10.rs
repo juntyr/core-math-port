@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded 10^x function for binary32 value.
+#[must_use]
 pub fn cr_exp10f(x: f32) -> f32 {
     let c: &[f64; 6] = &[
         0.6931471805599453_f64,
@@ -174,6 +175,6 @@ mod tests {
             super::cr_exp10f,
             core_math::exp10f,
             "exp10",
-        )
+        );
     }
 }

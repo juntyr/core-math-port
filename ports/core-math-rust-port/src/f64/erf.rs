@@ -3917,6 +3917,7 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     }
 }
 /// Correctly-rounded error function for binary64 value.
+#[must_use]
 pub fn cr_erf(x: f64) -> f64 {
     let mut z: f64 = 0.0_f64;
     z = f64::abs(x);
@@ -3984,7 +3985,7 @@ mod tests {
             super::cr_erf,
             core_math::erf,
             "erf",
-        )
+        );
     }
 
     #[test]
@@ -3997,6 +3998,6 @@ mod tests {
             super::cr_erf,
             core_math::erf,
             "erf",
-        )
+        );
     }
 }

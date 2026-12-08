@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded exponential function biased by 1 for binary32 value.
+#[must_use]
 pub fn cr_expm1f(x: f32) -> f32 {
     let c: &[f64; 4] = &[
         1.0_f64,
@@ -175,6 +176,6 @@ mod tests {
             super::cr_expm1f,
             core_math::expm1f,
             "expm1",
-        )
+        );
     }
 }

@@ -1,3 +1,6 @@
+#![expect(clippy::needless_pass_by_value)]
+#![expect(clippy::doc_markdown)]
+
 //! Human-written automatic PyO3 port of [CORE-MATH],
 //! providing correctly-rounded math functions.
 //!

@@ -8207,6 +8207,7 @@ const C2: &[f32; 2048] = &[
     0.0_f32,
 ];
 /// Correctly-rounded sine for binary16 value.
+#[must_use]
 pub fn cr_sinf16(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;
@@ -8249,6 +8250,6 @@ mod tests {
             super::cr_sinf16,
             core_math::sinf16,
             "sin",
-        )
+        );
     }
 }

@@ -37,6 +37,27 @@ vecmap-rs = { version = "0.2.5", default-features = false }
 core-math-src = { path = "core-math-src" }
 core-math-sys = { git = "https://github.com/juntyr/core-math-sys.git", rev = "779edfd958ccf666d9f9ea2da5a22eb5a78d1302" }
 
+[workspace.lints.clippy]
+complexity = { priority = -1, level = "warn" }
+correctness = { priority = -1, level = "warn" }
+nursery = { priority = -1, level = "warn" }
+pedantic = { priority = -1, level = "warn" }
+perf = { priority = -1, level = "warn" }
+style = { priority = -1, level = "warn" }
+suspicious = { priority = -1, level = "warn" }
+
+unwrap_used = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+unreachable = "warn"
+
+cargo = { priority = -1, level = "warn" }
+cargo_common_metadata = "warn"
+multiple_crate_versions = "warn"
+
 [package]
 name = "core-math-port"
 version = "0.1.0"
@@ -45,6 +66,11 @@ authors = { workspace = true }
 repository = { workspace = true }
 license = { workspace = true }
 rust-version = { workspace = true }
+
+description = "Parse and port CORE-MATH"
+readme = "README.md"
+categories = ["compilers", "mathematics", "science"]
+keywords = ["core-math", "floating-point", "correctly-rounded", "parse", "port"]
 
 [dependencies]
 core-math-src = { workspace = true }
@@ -61,3 +87,6 @@ name = "pyo3-numpy"
 
 [[bin]]
 name = "rust"
+
+[lints]
+workspace = true

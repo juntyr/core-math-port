@@ -189,7 +189,7 @@ fn isint(y0: f32) -> i32 {
     }
     return 0_i32;
 }
-fn isodd(y0: f32) -> i32 {
+const fn isodd(y0: f32) -> i32 {
     let mut wy: f32 = 0.0_f32;
     wy = y0;
     let mut ey: i32 = 0_i32;
@@ -213,11 +213,11 @@ fn isodd(y0: f32) -> i32 {
     }
     return odd;
 }
-fn get_flag() {
+const fn get_flag() {
     let flag: () = ();
     return flag;
 }
-fn set_flag(flag: ()) {}
+const fn set_flag(flag: ()) {}
 fn is_exact(x: f32, y: f32) -> i32 {
     let mut v: f32 = 0.0_f32;
     v = x;
@@ -399,6 +399,7 @@ fn is_exact(x: f32, y: f32) -> i32 {
     );
 }
 /// Correctly-rounded power function for binary32 values.
+#[must_use]
 pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
     let mut flag: () = ();
     flag = get_flag();
@@ -701,7 +702,7 @@ mod tests {
             super::cr_powf,
             core_math::powf,
             "pow",
-        )
+        );
     }
 
     #[test]
@@ -714,6 +715,6 @@ mod tests {
             super::cr_powf,
             core_math::powf,
             "pow",
-        )
+        );
     }
 }

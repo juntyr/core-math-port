@@ -8299,6 +8299,6 @@ mod tests {
             },
             core_math::sincosf16,
             "sincos",
-        )
+        );
     }
 }

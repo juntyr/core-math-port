@@ -260,6 +260,7 @@ fn as_cosh_zero(x: f64) -> f64 {
     return (y0) + (y1);
 }
 /// Correctly rounded hyperbolic cosine for binary64 values.
+#[must_use]
 pub fn cr_cosh(x: f64) -> f64 {
     let t0: &[[f64; 2]; 64] = &[
         [0.0_f64, 1.0_f64],
@@ -642,7 +643,7 @@ mod tests {
             super::cr_cosh,
             core_math::cosh,
             "cosh",
-        )
+        );
     }
 
     #[test]
@@ -655,6 +656,6 @@ mod tests {
             super::cr_cosh,
             core_math::cosh,
             "cosh",
-        )
+        );
     }
 }

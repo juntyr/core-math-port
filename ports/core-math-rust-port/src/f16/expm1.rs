@@ -4107,6 +4107,7 @@ const T2: &[f32; 2048] = &[
     f32::NAN,
 ];
 /// Correctly-rounded exponential function biased by 1 for binary16 value.
+#[must_use]
 pub fn cr_expm1f16(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;
@@ -4159,6 +4160,6 @@ mod tests {
             super::cr_expm1f16,
             core_math::expm1f16,
             "expm1",
-        )
+        );
     }
 }

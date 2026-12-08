@@ -4107,6 +4107,7 @@ const T2: &[f32; 2048] = &[
     f32::NAN,
 ];
 /// Correctly-rounded 10^x function for binary16 value.
+#[must_use]
 pub fn cr_exp10f16(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;
@@ -4127,6 +4128,6 @@ mod tests {
             super::cr_exp10f16,
             core_math::exp10f16,
             "exp10",
-        )
+        );
     }
 }

@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded reciprocal square root of binary32 value.
+#[must_use]
 pub fn cr_rsqrtf(x: f32) -> f32 {
     let mut xd: f64 = 0.0_f64;
     xd = f64::from(x);
@@ -53,6 +54,6 @@ mod tests {
             super::cr_rsqrtf,
             core_math::rsqrtf,
             "rsqrt",
-        )
+        );
     }
 }

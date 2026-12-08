@@ -1033,6 +1033,7 @@ const T1: &[f32; 1024] = &[
     4.158761_f32,
 ];
 /// Correctly-rounded hyperbolic arc-tangent for binary16 value.
+#[must_use]
 pub fn cr_atanhf16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
@@ -1101,6 +1102,6 @@ mod tests {
             super::cr_atanhf16,
             core_math::atanhf16,
             "atanh",
-        )
+        );
     }
 }

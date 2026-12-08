@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded inverse hyperbolic sine function for binary32 format.
+#[must_use]
 pub fn cr_asinhf(x: f32) -> f32 {
     let ix: &[f64; 129] = &[
         1.0_f64,
@@ -387,6 +388,6 @@ mod tests {
             super::cr_asinhf,
             core_math::asinhf,
             "asinh",
-        )
+        );
     }
 }

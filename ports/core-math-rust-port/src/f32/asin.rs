@@ -40,6 +40,7 @@ fn poly12(z: f64, c: &[f64]) -> f64 {
     return c0;
 }
 /// Correctly-rounded arc-sine function for binary32 value.
+#[must_use]
 pub fn cr_asinf(x: f32) -> f32 {
     let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;
@@ -168,6 +169,6 @@ mod tests {
             super::cr_asinf,
             core_math::asinf,
             "asin",
-        )
+        );
     }
 }

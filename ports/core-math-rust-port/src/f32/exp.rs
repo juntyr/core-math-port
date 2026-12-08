@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded natural exponential function for binary32 value.
+#[must_use]
 pub fn cr_expf(x: f32) -> f32 {
     let c: &[f64; 6] = &[
         0.6931471805599453_f64,
@@ -177,6 +178,6 @@ mod tests {
             super::cr_expf,
             core_math::expf,
             "exp",
-        )
+        );
     }
 }

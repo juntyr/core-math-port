@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded error function for binary16 value.
+#[must_use]
 pub fn cr_erff16(xf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
@@ -655,6 +656,6 @@ mod tests {
             super::cr_erff16,
             core_math::erff16,
             "erf",
-        )
+        );
     }
 }

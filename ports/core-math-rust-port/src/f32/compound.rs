@@ -172,11 +172,11 @@ const EXP2_U: &[[f64; 2]; 33] = &[
     [1.383909881963832_f64, -6.770511658794786e-17_f64],
     [1.4142135623730951_f64, -9.667293313452913e-17_f64],
 ];
-fn get_flag() {
+const fn get_flag() {
     let flag: () = ();
     return flag;
 }
-fn set_flag(flag: ()) {}
+const fn set_flag(flag: ()) {}
 fn is_signalingf(x: f32) -> i32 {
     let mut u: f32 = 0.0_f32;
     u = x;
@@ -681,7 +681,10 @@ fn exp2_2(mut h: f64, mut l: f64, x: f32, y: f32, exact: i32, flag: ()) -> f32 {
                 f64::from(y)
             );
             eprintln!("Please report the above to core-math@inria.fr");
-            unreachable!();
+            #[expect(clippy::unreachable)]
+            {
+                unreachable!();
+            }
         }
     }
     v = (qh) + (ql);
@@ -998,6 +1001,7 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
     return 0.0_f32;
 }
 /// Correctly-rounded compound function for binary32 values.
+#[must_use]
 pub fn cr_compoundf(x: f32, y: f32) -> f32 {
     let mut mone: f32 = 0.0_f32;
     mone = -1.0_f32;
@@ -1079,7 +1083,7 @@ mod tests {
             super::cr_compoundf,
             core_math::compoundf,
             "compound",
-        )
+        );
     }
 
     #[test]
@@ -1092,6 +1096,6 @@ mod tests {
             super::cr_compoundf,
             core_math::compoundf,
             "compound",
-        )
+        );
     }
 }

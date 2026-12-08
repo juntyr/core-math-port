@@ -1,6 +1,7 @@
 #[cfg(test)]
 use std::ops::Deref;
 
+#[expect(clippy::inline_always)]
 #[inline(always)]
 pub const fn likely(b: bool) -> bool {
     #[cfg(feature = "likely")]
@@ -13,6 +14,7 @@ pub const fn likely(b: bool) -> bool {
     }
 }
 
+#[expect(clippy::inline_always)]
 #[inline(always)]
 pub const fn unlikely(b: bool) -> bool {
     #[cfg(feature = "likely")]
@@ -356,9 +358,11 @@ fn parse_f32(src: &str) -> f32 {
                     );
                     value
                 }
+                #[expect(clippy::unreachable)]
                 parsed => unreachable!("{src:?} -> {parsed:?}"),
             }
         }
+        #[expect(clippy::unwrap_used)]
         src => src.parse().unwrap(),
     }
 }
@@ -372,6 +376,7 @@ pub fn parse_worst_cases_binary_f32(src: &str) -> impl IntoIterator<Item = (f32,
             continue;
         }
 
+        #[expect(clippy::panic)]
         let Some((x1, x2)) = line.split_once(',') else {
             panic!("{line:?}");
         };
@@ -406,9 +411,11 @@ fn parse_f64(src: &str) -> f64 {
                     );
                     value
                 }
+                #[expect(clippy::unreachable)]
                 parsed => unreachable!("{src:?} -> {parsed:?}"),
             }
         }
+        #[expect(clippy::unwrap_used)]
         src => src.parse().unwrap(),
     }
 }
@@ -437,6 +444,7 @@ pub fn parse_worst_cases_binary_f64(src: &str) -> impl IntoIterator<Item = (f64,
             continue;
         }
 
+        #[expect(clippy::panic)]
         let Some((x1, x2)) = line.split_once(',') else {
             panic!("{line:?}");
         };

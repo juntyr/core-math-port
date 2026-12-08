@@ -172,11 +172,11 @@ const EXP2_U: &[[f64; 2]; 33] = &[
     [1.383909881963832_f64, -6.770511658794786e-17_f64],
     [1.4142135623730951_f64, -9.667293313452913e-17_f64],
 ];
-fn get_flag() {
+const fn get_flag() {
     let flag: () = ();
     return flag;
 }
-fn set_flag(flag: ()) {}
+const fn set_flag(flag: ()) {}
 fn is_signalingf(x: f16) -> i32 {
     let mut u: f16 = 0.0_f16;
     u = x;
@@ -967,6 +967,7 @@ fn as_compoundf_special_f16(x: f16, y: f16) -> f16 {
     return 0.0_f16;
 }
 /// Correctly-rounded compound function for binary16 values.
+#[must_use]
 pub fn cr_compoundf16(xf16: f16, yf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
@@ -1053,6 +1054,6 @@ mod tests {
             super::cr_compoundf16,
             core_math::compoundf16,
             "compound",
-        )
+        );
     }
 }

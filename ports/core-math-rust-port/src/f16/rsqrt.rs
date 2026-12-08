@@ -2093,6 +2093,7 @@ const T3: &[f32; 1024] = &[
     128.06255_f32,
 ];
 /// Correctly-rounded reciprocal square root function for binary16 value.
+#[must_use]
 pub fn cr_rsqrtf16(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;
@@ -2130,6 +2131,6 @@ mod tests {
             super::cr_rsqrtf16,
             core_math::rsqrtf16,
             "rsqrt",
-        )
+        );
     }
 }

@@ -33,6 +33,7 @@ fn as_special(x: f32) -> f32 {
     return r;
 }
 /// Correctly-rounded 2^x function for binary32 value.
+#[must_use]
 pub fn cr_exp2f(x: f32) -> f32 {
     let tb: &[f64; 64] = &[
         1.0_f64,
@@ -212,6 +213,6 @@ mod tests {
             super::cr_exp2f,
             core_math::exp2f,
             "exp2",
-        )
+        );
     }
 }

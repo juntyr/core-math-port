@@ -73,6 +73,7 @@ fn cr_atan2f_tiny(y: f32, x: f32) -> f16 {
     return res;
 }
 /// Correctly-rounded arctangent function of two binary16 values.
+#[must_use]
 pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     let mut y: f32 = 0.0_f32;
     y = f32::from(yf16);
@@ -334,6 +335,6 @@ mod tests {
             super::cr_atan2f16,
             core_math::atan2f16,
             "atan2",
-        )
+        );
     }
 }

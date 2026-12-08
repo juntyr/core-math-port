@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded hyperbolic tangent function for binary32 value.
+#[must_use]
 pub fn cr_tanhf(x: f32) -> f32 {
     let mut z: f64 = 0.0_f64;
     z = f64::from(x);
@@ -100,6 +101,6 @@ mod tests {
             super::cr_tanhf,
             core_math::tanhf,
             "tanh",
-        )
+        );
     }
 }

@@ -320,7 +320,7 @@ fn opolyddd(x: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     *l = cl;
     return ch;
 }
-fn as_ldexp(x: f64, i: i64) -> f64 {
+const fn as_ldexp(x: f64, i: i64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
     ix = f64::from_bits(u64::wrapping_add(
@@ -539,6 +539,7 @@ fn as_expm1_accurate(x: f64) -> f64 {
     }
 }
 /// Correctly rounded e^x-1 function for binary64 values.
+#[must_use]
 pub fn cr_expm1(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
@@ -705,7 +706,7 @@ mod tests {
             super::cr_expm1,
             core_math::expm1,
             "expm1",
-        )
+        );
     }
 
     #[test]
@@ -718,6 +719,6 @@ mod tests {
             super::cr_expm1,
             core_math::expm1,
             "expm1",
-        )
+        );
     }
 }

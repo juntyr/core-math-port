@@ -373,6 +373,7 @@ fn as_asin_database(x: f64, f: f64) -> f64 {
     };
 }
 /// Correctly-rounded binary64 arcsine function.
+#[must_use]
 pub fn cr_asin(x: f64) -> f64 {
     let cc: &[[f64; 8]; 33] = &[
         [
@@ -789,7 +790,7 @@ mod tests {
             super::cr_asin,
             core_math::asin,
             "asin",
-        )
+        );
     }
 
     #[test]
@@ -802,6 +803,6 @@ mod tests {
             super::cr_asin,
             core_math::asin,
             "asin",
-        )
+        );
     }
 }

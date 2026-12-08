@@ -406,6 +406,7 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
     return (v1) + (v0);
 }
 /// Correctly-rounded arctangent of binary64 value.
+#[must_use]
 pub fn cr_atan(x: f64) -> f64 {
     let ch: &[f64; 4] = &[
         1.0_f64,
@@ -523,7 +524,7 @@ mod tests {
             super::cr_atan,
             core_math::atan,
             "atan",
-        )
+        );
     }
 
     #[test]
@@ -536,6 +537,6 @@ mod tests {
             super::cr_atan,
             core_math::atan,
             "atan",
-        )
+        );
     }
 }

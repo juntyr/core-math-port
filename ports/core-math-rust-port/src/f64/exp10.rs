@@ -182,7 +182,7 @@ fn opolydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     *l = cl;
     return ch;
 }
-fn as_ldexp(x: f64, i: i64) -> f64 {
+const fn as_ldexp(x: f64, i: i64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
     ix = f64::from_bits(u64::wrapping_add(
@@ -191,7 +191,7 @@ fn as_ldexp(x: f64, i: i64) -> f64 {
     ));
     return ix;
 }
-fn as_todenormal(x: f64) -> f64 {
+const fn as_todenormal(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
     ix = f64::from_bits((f64::to_bits(ix)) & (4503599627370495_u64));
@@ -393,6 +393,7 @@ fn as_exp10_accurate(x: f64) -> f64 {
     return fh;
 }
 /// Correctly rounded 10^x exponential function for binary64 values.
+#[must_use]
 pub fn cr_exp10(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
@@ -521,7 +522,7 @@ mod tests {
             super::cr_exp10,
             core_math::exp10,
             "exp10",
-        )
+        );
     }
 
     #[test]
@@ -534,6 +535,6 @@ mod tests {
             super::cr_exp10,
             core_math::exp10,
             "exp10",
-        )
+        );
     }
 }

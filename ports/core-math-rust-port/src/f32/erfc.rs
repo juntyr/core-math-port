@@ -137,6 +137,7 @@ const E: &[f64; 128] = &[
     1.9891988469672663_f64,
 ];
 /// Correctly-rounded complementary error function for the binary32 format
+#[must_use]
 pub fn cr_erfcf(x: f32) -> f32 {
     let mut ax: f32 = 0.0_f32;
     ax = f32::abs(x);
@@ -304,6 +305,6 @@ mod tests {
             super::cr_erfcf,
             core_math::erfcf,
             "erfc",
-        )
+        );
     }
 }

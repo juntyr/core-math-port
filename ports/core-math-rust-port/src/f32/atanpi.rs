@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded half-revolution arc-tangent of binary32 value.
+#[must_use]
 pub fn cr_atanpif(x: f32) -> f32 {
     let mut t: f32 = 0.0_f32;
     t = x;
@@ -112,6 +113,6 @@ mod tests {
             super::cr_atanpif,
             core_math::atanpif,
             "atanpi",
-        )
+        );
     }
 }

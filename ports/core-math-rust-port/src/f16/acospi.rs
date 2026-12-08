@@ -28,6 +28,7 @@ const P2: &[f32; 5] = &[
     0.004472453_f32,
 ];
 /// Correctly-rounded half-revolution arc-cosine for binary16 value.
+#[must_use]
 pub fn cr_acospif16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
@@ -130,6 +131,6 @@ mod tests {
             super::cr_acospif16,
             core_math::acospif16,
             "acospi",
-        )
+        );
     }
 }

@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded arc-tangent of binary32 value.
+#[must_use]
 pub fn cr_atanf(x: f32) -> f32 {
     let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;
@@ -104,6 +105,6 @@ mod tests {
             super::cr_atanf,
             core_math::atanf,
             "atan",
-        )
+        );
     }
 }

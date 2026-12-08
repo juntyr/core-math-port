@@ -1587,6 +1587,7 @@ fn exp10m1_accurate(x: f64) -> f64 {
     return (h) + (l);
 }
 /// Correctly-rounded exp10m1 function for binary64 value.
+#[must_use]
 pub fn cr_exp10m1(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;
@@ -2097,7 +2098,7 @@ mod tests {
             super::cr_exp10m1,
             core_math::exp10m1,
             "exp10m1",
-        )
+        );
     }
 
     #[test]
@@ -2110,6 +2111,6 @@ mod tests {
             super::cr_exp10m1,
             core_math::exp10m1,
             "exp10m1",
-        )
+        );
     }
 }

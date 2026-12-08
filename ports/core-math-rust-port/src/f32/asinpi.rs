@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded half-revolution arc-sine function for binary32 value.
+#[must_use]
 pub fn cr_asinpif(x: f32) -> f32 {
     let mut ax: f32 = 0.0_f32;
     ax = f32::abs(x);
@@ -248,6 +249,6 @@ mod tests {
             super::cr_asinpif,
             core_math::asinpif,
             "asinpi",
-        )
+        );
     }
 }

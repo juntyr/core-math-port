@@ -13,6 +13,7 @@ fn is_inf(u: u16) -> i32 {
     return i32::from(((i32::from(u)) == (31744_i32)) || ((i32::from(u)) == (64512_i32)));
 }
 /// Correctly-rounded Euclidean distance function (hypot) for binary16 value.
+#[must_use]
 pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
     let mut sx: f16 = 0.0_f16;
     sx = x;
@@ -44,6 +45,6 @@ mod tests {
             super::cr_hypotf16,
             core_math::hypotf16,
             "hypot",
-        )
+        );
     }
 }

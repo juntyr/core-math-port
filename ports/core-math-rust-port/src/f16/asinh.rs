@@ -180,6 +180,7 @@ const P: &[[f32; 7]; 19] = &[
     ],
 ];
 /// Correctly-rounded hyperbolic arc-sine for binary16 value.
+#[must_use]
 pub fn cr_asinhf16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
@@ -266,6 +267,6 @@ mod tests {
             super::cr_asinhf16,
             core_math::asinhf16,
             "asinh",
-        )
+        );
     }
 }

@@ -21,6 +21,7 @@ fn as_special(x: f32) -> f32 {
     return f32::NAN;
 }
 /// Correctly-rounded inverse hyperbolic cosine function for binary32 format.
+#[must_use]
 pub fn cr_acoshf(x: f32) -> f32 {
     let ix: &[f64; 129] = &[
         1.0_f64,
@@ -399,6 +400,6 @@ mod tests {
             super::cr_acoshf,
             core_math::acoshf,
             "acosh",
-        )
+        );
     }
 }

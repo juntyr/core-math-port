@@ -2107,6 +2107,7 @@ fn cr_cos_large(x: f64) -> f64 {
     return cos_large_accurate(x);
 }
 /// Correctly-rounded cosine function for binary64 value.
+#[must_use]
 pub fn cr_cos(x: f64) -> f64 {
     let mut z: f64 = 0.0_f64;
     z = f64::abs(x);
@@ -2138,7 +2139,7 @@ mod tests {
             super::cr_cos,
             core_math::cos,
             "cos",
-        )
+        );
     }
 
     #[test]
@@ -2151,6 +2152,6 @@ mod tests {
             super::cr_cos,
             core_math::cos,
             "cos",
-        )
+        );
     }
 }

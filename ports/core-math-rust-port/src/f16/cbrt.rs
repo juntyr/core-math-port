@@ -73,6 +73,7 @@ const T1: &[f32; 64] = &[
     1.2566314_f32,
 ];
 /// Correctly-rounded cubic root of binary16 value.
+#[must_use]
 pub fn cr_cbrtf16(x: f16) -> f16 {
     let mut t: f16 = 0.0_f16;
     t = x;
@@ -155,6 +156,6 @@ mod tests {
             super::cr_cbrtf16,
             core_math::cbrtf16,
             "cbrt",
-        )
+        );
     }
 }

@@ -25,6 +25,7 @@ fn as_special(x: f32) -> f32 {
     return f32::NAN;
 }
 /// Correctly-rounded binary logarithm function for binary32 value.
+#[must_use]
 pub fn cr_log2f(x: f32) -> f32 {
     let ix: &[f64; 65] = &[
         1.0_f64,
@@ -233,6 +234,6 @@ mod tests {
             super::cr_log2f,
             core_math::log2f,
             "log2",
-        )
+        );
     }
 }

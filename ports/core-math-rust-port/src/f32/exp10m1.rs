@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded base-10 exponent function biased by 1 for binary32 value.
+#[must_use]
 pub fn cr_exp10m1f(x: f32) -> f32 {
     let c: &[f64; 6] = &[
         0.043321698784995886_f64,
@@ -264,6 +265,6 @@ mod tests {
             super::cr_exp10m1f,
             core_math::exp10m1f,
             "exp10m1",
-        )
+        );
     }
 }

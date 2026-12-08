@@ -1,3 +1,4 @@
+#![expect(clippy::unwrap_used)]
 #![feature(f16)]
 
 use std::{
@@ -7,6 +8,7 @@ use std::{
     process::Command,
 };
 
+#[allow(clippy::wildcard_imports)]
 use core_math_port::*;
 use ndarray::{ArrayView, Axis, IxDyn};
 
@@ -99,9 +101,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f16 | {name} | ✅ |");
         }
+        println!("| f16 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -149,7 +150,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name}f16,
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -173,7 +174,7 @@ mod tests {{
             }},
             core_math::{name}f16,
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -205,7 +206,7 @@ mod tests {{
                 (y1, y2)
             }},
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -224,7 +225,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name}f16,
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -298,9 +299,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         {
             println!("| f32 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f32 | {name} | ✅ |");
         }
+        println!("| f32 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -349,7 +349,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name}f,
             {name:?},
-        )
+        );
     }}
 
     #[test]
@@ -361,7 +361,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name}f,
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -380,7 +380,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name}f,
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -462,9 +462,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         {
             println!("| f64 | {name} | ❌ |");
             continue 'skip;
-        } else {
-            println!("| f64 | {name} | ✅ |");
         }
+        println!("| f64 | {name} | ✅ |");
 
         let source = std::fs::read_to_string(&path).unwrap();
         let comment = source
@@ -513,7 +512,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name},
             {name:?},
-        )
+        );
     }}
 
     #[test]
@@ -525,7 +524,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name},
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -545,7 +544,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name},
             {name:?},
-        )
+        );
     }}
 
     #[test]
@@ -557,7 +556,7 @@ mod tests {{
             super::{cr_func},
             core_math::{name},
             {name:?},
-        )
+        );
     }}
 }}
 "
@@ -655,6 +654,7 @@ impl RustPort {
         x.write(writer)
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     pub fn write(
         port: &Port,
         export_function: impl Fn(&str) -> bool,
@@ -1096,6 +1096,7 @@ impl RustPort {
         writer.write_fmt(format_args!("{x}"))
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_type(ty: &Type, writer: &mut impl fmt::Write) -> fmt::Result {
         match ty {
             Type::F16 => writer.write_str("f16"),
@@ -1267,8 +1268,8 @@ impl RustPort {
         }
     }
 
-    fn write_array_u16<'a>(
-        array: ArrayView<'a, u16, IxDyn>,
+    fn write_array_u16(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u16, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1288,8 +1289,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_array_u32<'a>(
-        array: ArrayView<'a, u32, IxDyn>,
+    fn write_array_u32(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u32, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1309,8 +1310,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_array_i32<'a>(
-        array: ArrayView<'a, i32, IxDyn>,
+    fn write_array_i32(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<i32, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1330,8 +1331,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_array_u64<'a>(
-        array: ArrayView<'a, u64, IxDyn>,
+    fn write_array_u64(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u64, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1351,8 +1352,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_array_u128<'a>(
-        array: ArrayView<'a, u128, IxDyn>,
+    fn write_array_u128(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<u128, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1372,8 +1373,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_array_f16<'a>(
-        array: ArrayView<'a, f16, IxDyn>,
+    fn write_array_f16(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<f16, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1393,8 +1394,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_array_f32<'a>(
-        array: ArrayView<'a, f32, IxDyn>,
+    fn write_array_f32(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<f32, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1414,8 +1415,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_array_f64<'a>(
-        array: ArrayView<'a, f64, IxDyn>,
+    fn write_array_f64(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<f64, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1435,8 +1436,8 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_dynamic_array_f64<'a>(
-        array: ArrayView<'a, ExpressionF64, IxDyn>,
+    fn write_dynamic_array_f64(
+        #[expect(clippy::needless_pass_by_value)] array: ArrayView<ExpressionF64, IxDyn>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         if array.shape().is_empty()
@@ -1534,6 +1535,7 @@ impl RustPort {
         Ok(())
     }
 
+    #[allow(clippy::too_many_lines)] // FIXME
     fn write_statement<T: TypedExpression + RustPortWritable>(
         statement: &PortedStatement<T>,
         writer: &mut impl fmt::Write,
@@ -1588,7 +1590,7 @@ impl RustPort {
                     match case {
                         None => {
                             has_default = true;
-                            writer.write_char('_')?
+                            writer.write_char('_')?;
                         }
                         Some(case) => Self::write_i32(*case, writer)?,
                     }
@@ -1645,10 +1647,13 @@ impl RustPort {
                 writer.write_str(");")
             }
             PortedStatement::Break => writer.write_str("break;"),
-            PortedStatement::Panic => writer.write_str("unreachable!();"),
+            PortedStatement::Panic => {
+                writer.write_str("#[expect(clippy::unreachable)] { unreachable!(); }")
+            }
         }
     }
 
+    #[allow(clippy::too_many_lines)] // FIXME
     fn write_variable_declaration(
         declaration: &VariableDeclaration,
         writer: &mut impl fmt::Write,
@@ -1845,6 +1850,7 @@ impl RustPort {
         assignment: &VariableAssignment,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
+        #[expect(clippy::branches_sharing_code)]
         match assignment {
             VariableAssignment::Normal { name, expr } => {
                 if matches!(
@@ -2002,6 +2008,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_f32(expr: &ExpressionF32, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionF32::Constant(value) => Self::write_f32(*value, writer),
@@ -2165,6 +2172,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_f64(expr: &ExpressionF64, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionF64::Constant(value) => Self::write_f64(*value, writer),
@@ -2412,6 +2420,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_u32(expr: &ExpressionU32, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionU32::Constant(value) => Self::write_u32(*value, writer),
@@ -2597,6 +2606,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_i32(expr: &ExpressionI32, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionI32::Constant(value) => Self::write_i32(*value, writer),
@@ -2784,6 +2794,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_u64(expr: &ExpressionU64, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionU64::Constant(value) => Self::write_u64(*value, writer),
@@ -2938,6 +2949,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_i64(expr: &ExpressionI64, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionI64::Constant(value) => Self::write_i64(*value, writer),
@@ -3068,6 +3080,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_u128(expr: &ExpressionU128, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionU128::Constant(value) => Self::write_u128(*value, writer),
@@ -3216,6 +3229,7 @@ impl RustPort {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_bool(expr: &ExpressionBool, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionBool::Constant(value) => Self::write_bool(*value, writer),
@@ -3657,6 +3671,7 @@ impl RustPort {
                 Self::write_array_u64(value.view(), writer)
             }
             ExpressionTableU64::Identifier { name, .. } => Self::write_identifier(name, writer),
+            #[expect(clippy::unimplemented)]
             ExpressionTableU64::TableF64ToBits(_) => {
                 unimplemented!("table casts are not supported")
             }

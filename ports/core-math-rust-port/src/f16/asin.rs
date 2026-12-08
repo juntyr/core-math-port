@@ -9,6 +9,7 @@
 const P0: &[f32; 3] = &[1.0_f32, 0.1665927_f32, 0.07895797_f32];
 const P1: &[f32; 4] = &[1.0_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_f32];
 /// Correctly-rounded arc-sine for binary16 value.
+#[must_use]
 pub fn cr_asinf16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
@@ -125,6 +126,6 @@ mod tests {
             super::cr_asinf16,
             core_math::asinf16,
             "asin",
-        )
+        );
     }
 }

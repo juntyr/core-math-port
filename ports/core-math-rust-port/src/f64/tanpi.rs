@@ -380,6 +380,7 @@ fn divdd(nh: f64, nl: f64, mh: f64, ml: f64, tl: &mut f64) -> f64 {
     return th;
 }
 /// Correctly-rounded tangent function for binary64 half-revolution arguments
+#[must_use]
 pub fn cr_tanpi(x: f64) -> f64 {
     let T: &[[f64; 2]; 32] = &[
         [0.0_f64, 0.0_f64],
@@ -734,7 +735,7 @@ mod tests {
             super::cr_tanpi,
             core_math::tanpi,
             "tanpi",
-        )
+        );
     }
 
     #[test]
@@ -747,6 +748,6 @@ mod tests {
             super::cr_tanpi,
             core_math::tanpi,
             "tanpi",
-        )
+        );
     }
 }

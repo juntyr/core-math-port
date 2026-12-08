@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded square root function for binary16 value.
+#[must_use]
 pub fn cr_sqrtf16(x: f16) -> f16 {
     return (f32::sqrt(f32::from(x))) as f16;
 }
@@ -19,6 +20,6 @@ mod tests {
             super::cr_sqrtf16,
             core_math::sqrtf16,
             "sqrt",
-        )
+        );
     }
 }

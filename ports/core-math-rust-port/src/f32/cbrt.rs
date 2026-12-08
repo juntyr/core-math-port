@@ -7,6 +7,7 @@
 // DO NOT EDIT
 
 /// Correctly-rounded cubic root of binary32 value.
+#[must_use]
 pub fn cr_cbrtf(x: f32) -> f32 {
     let escale: &[f64; 3] = &[1.0_f64, 1.2599210498948732_f64, 1.5874010519681996_f64];
     let mut t: f32 = 0.0_f32;
@@ -110,6 +111,6 @@ mod tests {
             super::cr_cbrtf,
             core_math::cbrtf,
             "cbrt",
-        )
+        );
     }
 }

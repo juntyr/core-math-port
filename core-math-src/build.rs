@@ -1,5 +1,6 @@
 use std::path::Path;
 
+#[expect(clippy::expect_used)]
 fn main() {
     let src = Path::new("core-math");
 
@@ -9,5 +10,5 @@ fn main() {
     let src = src.canonicalize().expect("missing core-math src");
 
     println!("cargo::metadata=root={}", src.display());
-    println!("cargo::rustc-env=CORE_MATH_SRC={}", src.display())
+    println!("cargo::rustc-env=CORE_MATH_SRC={}", src.display());
 }
