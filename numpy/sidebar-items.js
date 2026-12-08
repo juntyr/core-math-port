@@ -1,1 +1,0 @@
-window.SIDEBAR_ITEMS = {"fn":["compute_core_math_commit","main","port_f16","port_f32","port_f64","run_ruff_fix_format"],"struct":["NumPyPort"],"trait":["NumPyPortWritable"]};

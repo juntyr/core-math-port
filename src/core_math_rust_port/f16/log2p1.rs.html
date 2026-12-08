@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `ports/core-math-rust-port/src/f16/log2p1.rs`."><title>log2p1.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="core_math_rust_port" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (0d885462f 2026-12-07)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core_math_rust_port/f16/</div>log2p1.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// Correctly-rounded base-2 biased logarithm function for binary16 value.
+<a href=#2 id=2 data-nosnippet>2</a>//
+<a href=#3 id=3 data-nosnippet>3</a>// Automatically ported from
+<a href=#4 id=4 data-nosnippet>4</a>// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/log2p1/log2p1f16.c
+<a href=#5 id=5 data-nosnippet>5</a>// using https://github.com/juntyr/core-math-port.
+<a href=#6 id=6 data-nosnippet>6</a>//
+<a href=#7 id=7 data-nosnippet>7</a>// DO NOT EDIT
+<a href=#8 id=8 data-nosnippet>8</a>
+<a href=#9 id=9 data-nosnippet>9</a></span><span class="kw">const </span>R: <span class="kw-2">&amp;</span>[[<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>; <span class="number">2</span>]; <span class="number">224</span>] = <span class="kw-2">&amp;</span>[
+<a href=#10 id=10 data-nosnippet>10</a>    [<span class="number">1928.375_f32</span>, -<span class="number">10.91317_f32</span>],
+<a href=#11 id=11 data-nosnippet>11</a>    [<span class="number">1725.375_f32</span>, -<span class="number">10.752694_f32</span>],
+<a href=#12 id=12 data-nosnippet>12</a>    [<span class="number">1561.0_f32</span>, -<span class="number">10.608254_f32</span>],
+<a href=#13 id=13 data-nosnippet>13</a>    [<span class="number">1425.125_f32</span>, -<span class="number">10.476872_f32</span>],
+<a href=#14 id=14 data-nosnippet>14</a>    [<span class="number">1311.125_f32</span>, -<span class="number">10.356589_f32</span>],
+<a href=#15 id=15 data-nosnippet>15</a>    [<span class="number">1214.0_f32</span>, -<span class="number">10.245553_f32</span>],
+<a href=#16 id=16 data-nosnippet>16</a>    [<span class="number">1130.25_f32</span>, -<span class="number">10.1424265_f32</span>],
+<a href=#17 id=17 data-nosnippet>17</a>    [<span class="number">1057.25_f32</span>, -<span class="number">10.046101_f32</span>],
+<a href=#18 id=18 data-nosnippet>18</a>    [<span class="number">964.1875_f32</span>, -<span class="number">9.91317_f32</span>],
+<a href=#19 id=19 data-nosnippet>19</a>    [<span class="number">862.6875_f32</span>, -<span class="number">9.752694_f32</span>],
+<a href=#20 id=20 data-nosnippet>20</a>    [<span class="number">780.5_f32</span>, -<span class="number">9.608254_f32</span>],
+<a href=#21 id=21 data-nosnippet>21</a>    [<span class="number">712.5625_f32</span>, -<span class="number">9.476872_f32</span>],
+<a href=#22 id=22 data-nosnippet>22</a>    [<span class="number">655.5625_f32</span>, -<span class="number">9.356589_f32</span>],
+<a href=#23 id=23 data-nosnippet>23</a>    [<span class="number">607.0_f32</span>, -<span class="number">9.245553_f32</span>],
+<a href=#24 id=24 data-nosnippet>24</a>    [<span class="number">565.125_f32</span>, -<span class="number">9.1424265_f32</span>],
+<a href=#25 id=25 data-nosnippet>25</a>    [<span class="number">528.625_f32</span>, -<span class="number">9.046101_f32</span>],
+<a href=#26 id=26 data-nosnippet>26</a>    [<span class="number">482.09375_f32</span>, -<span class="number">8.91317_f32</span>],
+<a href=#27 id=27 data-nosnippet>27</a>    [<span class="number">431.34375_f32</span>, -<span class="number">8.752694_f32</span>],
+<a href=#28 id=28 data-nosnippet>28</a>    [<span class="number">390.25_f32</span>, -<span class="number">8.608254_f32</span>],
+<a href=#29 id=29 data-nosnippet>29</a>    [<span class="number">356.28125_f32</span>, -<span class="number">8.476872_f32</span>],
+<a href=#30 id=30 data-nosnippet>30</a>    [<span class="number">327.78125_f32</span>, -<span class="number">8.356589_f32</span>],
+<a href=#31 id=31 data-nosnippet>31</a>    [<span class="number">303.5_f32</span>, -<span class="number">8.245553_f32</span>],
+<a href=#32 id=32 data-nosnippet>32</a>    [<span class="number">282.5625_f32</span>, -<span class="number">8.1424265_f32</span>],
+<a href=#33 id=33 data-nosnippet>33</a>    [<span class="number">264.3125_f32</span>, -<span class="number">8.046101_f32</span>],
+<a href=#34 id=34 data-nosnippet>34</a>    [<span class="number">241.04688_f32</span>, -<span class="number">7.91317_f32</span>],
+<a href=#35 id=35 data-nosnippet>35</a>    [<span class="number">215.67188_f32</span>, -<span class="number">7.752694_f32</span>],
+<a href=#36 id=36 data-nosnippet>36</a>    [<span class="number">195.125_f32</span>, -<span class="number">7.608255_f32</span>],
+<a href=#37 id=37 data-nosnippet>37</a>    [<span class="number">178.14063_f32</span>, -<span class="number">7.476873_f32</span>],
+<a href=#38 id=38 data-nosnippet>38</a>    [<span class="number">163.89063_f32</span>, -<span class="number">7.3565893_f32</span>],
+<a href=#39 id=39 data-nosnippet>39</a>    [<span class="number">151.75_f32</span>, -<span class="number">7.2455525_f32</span>],
+<a href=#40 id=40 data-nosnippet>40</a>    [<span class="number">141.28125_f32</span>, -<span class="number">7.142426_f32</span>],
+<a href=#41 id=41 data-nosnippet>41</a>    [<span class="number">132.15625_f32</span>, -<span class="number">7.0461006_f32</span>],
+<a href=#42 id=42 data-nosnippet>42</a>    [<span class="number">120.52344_f32</span>, -<span class="number">6.91317_f32</span>],
+<a href=#43 id=43 data-nosnippet>43</a>    [<span class="number">107.83594_f32</span>, -<span class="number">6.752694_f32</span>],
+<a href=#44 id=44 data-nosnippet>44</a>    [<span class="number">97.5625_f32</span>, -<span class="number">6.608255_f32</span>],
+<a href=#45 id=45 data-nosnippet>45</a>    [<span class="number">89.07031_f32</span>, -<span class="number">6.476873_f32</span>],
+<a href=#46 id=46 data-nosnippet>46</a>    [<span class="number">81.94531_f32</span>, -<span class="number">6.3565893_f32</span>],
+<a href=#47 id=47 data-nosnippet>47</a>    [<span class="number">75.875_f32</span>, -<span class="number">6.2455525_f32</span>],
+<a href=#48 id=48 data-nosnippet>48</a>    [<span class="number">70.640625_f32</span>, -<span class="number">6.142426_f32</span>],
+<a href=#49 id=49 data-nosnippet>49</a>    [<span class="number">66.078125_f32</span>, -<span class="number">6.0461006_f32</span>],
+<a href=#50 id=50 data-nosnippet>50</a>    [<span class="number">60.26172_f32</span>, -<span class="number">5.91317_f32</span>],
+<a href=#51 id=51 data-nosnippet>51</a>    [<span class="number">53.91797_f32</span>, -<span class="number">5.752694_f32</span>],
+<a href=#52 id=52 data-nosnippet>52</a>    [<span class="number">48.78125_f32</span>, -<span class="number">5.608255_f32</span>],
+<a href=#53 id=53 data-nosnippet>53</a>    [<span class="number">44.535156_f32</span>, -<span class="number">5.476873_f32</span>],
+<a href=#54 id=54 data-nosnippet>54</a>    [<span class="number">40.972656_f32</span>, -<span class="number">5.3565893_f32</span>],
+<a href=#55 id=55 data-nosnippet>55</a>    [<span class="number">37.9375_f32</span>, -<span class="number">5.2455525_f32</span>],
+<a href=#56 id=56 data-nosnippet>56</a>    [<span class="number">35.320313_f32</span>, -<span class="number">5.142426_f32</span>],
+<a href=#57 id=57 data-nosnippet>57</a>    [<span class="number">33.039063_f32</span>, -<span class="number">5.0461006_f32</span>],
+<a href=#58 id=58 data-nosnippet>58</a>    [<span class="number">30.13086_f32</span>, -<span class="number">4.91317_f32</span>],
+<a href=#59 id=59 data-nosnippet>59</a>    [<span class="number">26.958984_f32</span>, -<span class="number">4.752694_f32</span>],
+<a href=#60 id=60 data-nosnippet>60</a>    [<span class="number">24.390625_f32</span>, -<span class="number">4.608255_f32</span>],
+<a href=#61 id=61 data-nosnippet>61</a>    [<span class="number">22.267578_f32</span>, -<span class="number">4.476873_f32</span>],
+<a href=#62 id=62 data-nosnippet>62</a>    [<span class="number">20.486328_f32</span>, -<span class="number">4.3565893_f32</span>],
+<a href=#63 id=63 data-nosnippet>63</a>    [<span class="number">18.96875_f32</span>, -<span class="number">4.2455525_f32</span>],
+<a href=#64 id=64 data-nosnippet>64</a>    [<span class="number">17.660156_f32</span>, -<span class="number">4.142426_f32</span>],
+<a href=#65 id=65 data-nosnippet>65</a>    [<span class="number">16.519531_f32</span>, -<span class="number">4.0461006_f32</span>],
+<a href=#66 id=66 data-nosnippet>66</a>    [<span class="number">15.06543_f32</span>, -<span class="number">3.9131699_f32</span>],
+<a href=#67 id=67 data-nosnippet>67</a>    [<span class="number">13.479492_f32</span>, -<span class="number">3.7526941_f32</span>],
+<a href=#68 id=68 data-nosnippet>68</a>    [<span class="number">12.1953125_f32</span>, -<span class="number">3.608255_f32</span>],
+<a href=#69 id=69 data-nosnippet>69</a>    [<span class="number">11.133789_f32</span>, -<span class="number">3.4768727_f32</span>],
+<a href=#70 id=70 data-nosnippet>70</a>    [<span class="number">10.243164_f32</span>, -<span class="number">3.3565896_f32</span>],
+<a href=#71 id=71 data-nosnippet>71</a>    [<span class="number">9.484375_f32</span>, -<span class="number">3.2455528_f32</span>],
+<a href=#72 id=72 data-nosnippet>72</a>    [<span class="number">8.830078_f32</span>, -<span class="number">3.1424263_f32</span>],
+<a href=#73 id=73 data-nosnippet>73</a>    [<span class="number">8.259766_f32</span>, -<span class="number">3.0461009_f32</span>],
+<a href=#74 id=74 data-nosnippet>74</a>    [<span class="number">7.532715_f32</span>, -<span class="number">2.9131699_f32</span>],
+<a href=#75 id=75 data-nosnippet>75</a>    [<span class="number">6.739746_f32</span>, -<span class="number">2.7526941_f32</span>],
+<a href=#76 id=76 data-nosnippet>76</a>    [<span class="number">6.0976563_f32</span>, -<span class="number">2.608255_f32</span>],
+<a href=#77 id=77 data-nosnippet>77</a>    [<span class="number">5.5668945_f32</span>, -<span class="number">2.4768727_f32</span>],
+<a href=#78 id=78 data-nosnippet>78</a>    [<span class="number">5.121582_f32</span>, -<span class="number">2.3565896_f32</span>],
+<a href=#79 id=79 data-nosnippet>79</a>    [<span class="number">4.7421875_f32</span>, -<span class="number">2.2455528_f32</span>],
+<a href=#80 id=80 data-nosnippet>80</a>    [<span class="number">4.415039_f32</span>, -<span class="number">2.1424263_f32</span>],
+<a href=#81 id=81 data-nosnippet>81</a>    [<span class="number">4.129883_f32</span>, -<span class="number">2.0461009_f32</span>],
+<a href=#82 id=82 data-nosnippet>82</a>    [<span class="number">3.7663574_f32</span>, -<span class="number">1.9131699_f32</span>],
+<a href=#83 id=83 data-nosnippet>83</a>    [<span class="number">3.369873_f32</span>, -<span class="number">1.7526942_f32</span>],
+<a href=#84 id=84 data-nosnippet>84</a>    [<span class="number">3.0488281_f32</span>, -<span class="number">1.6082548_f32</span>],
+<a href=#85 id=85 data-nosnippet>85</a>    [<span class="number">2.7834473_f32</span>, -<span class="number">1.4768728_f32</span>],
+<a href=#86 id=86 data-nosnippet>86</a>    [<span class="number">2.560791_f32</span>, -<span class="number">1.3565896_f32</span>],
+<a href=#87 id=87 data-nosnippet>87</a>    [<span class="number">2.3710938_f32</span>, -<span class="number">1.2455527_f32</span>],
+<a href=#88 id=88 data-nosnippet>88</a>    [<span class="number">2.2075195_f32</span>, -<span class="number">1.1424263_f32</span>],
+<a href=#89 id=89 data-nosnippet>89</a>    [<span class="number">2.0649414_f32</span>, -<span class="number">1.0461009_f32</span>],
+<a href=#90 id=90 data-nosnippet>90</a>    [<span class="number">1.8831787_f32</span>, -<span class="number">0.9131699_f32</span>],
+<a href=#91 id=91 data-nosnippet>91</a>    [<span class="number">1.6849365_f32</span>, -<span class="number">0.75269425_f32</span>],
+<a href=#92 id=92 data-nosnippet>92</a>    [<span class="number">1.5244141_f32</span>, -<span class="number">0.60825485_f32</span>],
+<a href=#93 id=93 data-nosnippet>93</a>    [<span class="number">1.3917236_f32</span>, -<span class="number">0.47687274_f32</span>],
+<a href=#94 id=94 data-nosnippet>94</a>    [<span class="number">1.2803955_f32</span>, -<span class="number">0.35658953_f32</span>],
+<a href=#95 id=95 data-nosnippet>95</a>    [<span class="number">1.1855469_f32</span>, -<span class="number">0.2455527_f32</span>],
+<a href=#96 id=96 data-nosnippet>96</a>    [<span class="number">1.1037598_f32</span>, -<span class="number">0.14242621_f32</span>],
+<a href=#97 id=97 data-nosnippet>97</a>    [<span class="number">1.0324707_f32</span>, -<span class="number">0.046100847_f32</span>],
+<a href=#98 id=98 data-nosnippet>98</a>    [<span class="number">0.94158936_f32</span>, <span class="number">0.08683009_f32</span>],
+<a href=#99 id=99 data-nosnippet>99</a>    [<span class="number">0.84246826_f32</span>, <span class="number">0.24730575_f32</span>],
+<a href=#100 id=100 data-nosnippet>100</a>    [<span class="number">0.76220703_f32</span>, <span class="number">0.39174518_f32</span>],
+<a href=#101 id=101 data-nosnippet>101</a>    [<span class="number">0.6958618_f32</span>, <span class="number">0.52312726_f32</span>],
+<a href=#102 id=102 data-nosnippet>102</a>    [<span class="number">0.64019775_f32</span>, <span class="number">0.6434105_f32</span>],
+<a href=#103 id=103 data-nosnippet>103</a>    [<span class="number">0.59277344_f32</span>, <span class="number">0.7544473_f32</span>],
+<a href=#104 id=104 data-nosnippet>104</a>    [<span class="number">0.5518799_f32</span>, <span class="number">0.8575738_f32</span>],
+<a href=#105 id=105 data-nosnippet>105</a>    [<span class="number">0.51623535_f32</span>, <span class="number">0.95389915_f32</span>],
+<a href=#106 id=106 data-nosnippet>106</a>    [<span class="number">0.47079468_f32</span>, <span class="number">1.0868301_f32</span>],
+<a href=#107 id=107 data-nosnippet>107</a>    [<span class="number">0.42123413_f32</span>, <span class="number">1.2473056_f32</span>],
+<a href=#108 id=108 data-nosnippet>108</a>    [<span class="number">0.38110352_f32</span>, <span class="number">1.3917451_f32</span>],
+<a href=#109 id=109 data-nosnippet>109</a>    [<span class="number">0.3479309_f32</span>, <span class="number">1.5231272_f32</span>],
+<a href=#110 id=110 data-nosnippet>110</a>    [<span class="number">0.32009888_f32</span>, <span class="number">1.6434104_f32</span>],
+<a href=#111 id=111 data-nosnippet>111</a>    [<span class="number">0.29638672_f32</span>, <span class="number">1.7544473_f32</span>],
+<a href=#112 id=112 data-nosnippet>112</a>    [<span class="number">0.27593994_f32</span>, <span class="number">1.8575737_f32</span>],
+<a href=#113 id=113 data-nosnippet>113</a>    [<span class="number">0.25811768_f32</span>, <span class="number">1.9538991_f32</span>],
+<a href=#114 id=114 data-nosnippet>114</a>    [<span class="number">0.23539734_f32</span>, <span class="number">2.0868301_f32</span>],
+<a href=#115 id=115 data-nosnippet>115</a>    [<span class="number">0.21061707_f32</span>, <span class="number">2.2473059_f32</span>],
+<a href=#116 id=116 data-nosnippet>116</a>    [<span class="number">0.19055176_f32</span>, <span class="number">2.391745_f32</span>],
+<a href=#117 id=117 data-nosnippet>117</a>    [<span class="number">0.17396545_f32</span>, <span class="number">2.5231273_f32</span>],
+<a href=#118 id=118 data-nosnippet>118</a>    [<span class="number">0.16004944_f32</span>, <span class="number">2.6434104_f32</span>],
+<a href=#119 id=119 data-nosnippet>119</a>    [<span class="number">0.14819336_f32</span>, <span class="number">2.7544472_f32</span>],
+<a href=#120 id=120 data-nosnippet>120</a>    [<span class="number">0.13796997_f32</span>, <span class="number">2.8575737_f32</span>],
+<a href=#121 id=121 data-nosnippet>121</a>    [<span class="number">0.12905884_f32</span>, <span class="number">2.9538991_f32</span>],
+<a href=#122 id=122 data-nosnippet>122</a>    [<span class="number">0.11769867_f32</span>, <span class="number">3.0868301_f32</span>],
+<a href=#123 id=123 data-nosnippet>123</a>    [<span class="number">0.10530853_f32</span>, <span class="number">3.2473059_f32</span>],
+<a href=#124 id=124 data-nosnippet>124</a>    [<span class="number">0.09527588_f32</span>, <span class="number">3.391745_f32</span>],
+<a href=#125 id=125 data-nosnippet>125</a>    [<span class="number">0.08698273_f32</span>, <span class="number">3.5231273_f32</span>],
+<a href=#126 id=126 data-nosnippet>126</a>    [<span class="number">0.08002472_f32</span>, <span class="number">3.6434104_f32</span>],
+<a href=#127 id=127 data-nosnippet>127</a>    [<span class="number">0.07409668_f32</span>, <span class="number">3.7544472_f32</span>],
+<a href=#128 id=128 data-nosnippet>128</a>    [<span class="number">0.068984985_f32</span>, <span class="number">3.8575737_f32</span>],
+<a href=#129 id=129 data-nosnippet>129</a>    [<span class="number">0.06452942_f32</span>, <span class="number">3.9538991_f32</span>],
+<a href=#130 id=130 data-nosnippet>130</a>    [<span class="number">0.058849335_f32</span>, <span class="number">4.08683_f32</span>],
+<a href=#131 id=131 data-nosnippet>131</a>    [<span class="number">0.052654266_f32</span>, <span class="number">4.247306_f32</span>],
+<a href=#132 id=132 data-nosnippet>132</a>    [<span class="number">0.04763794_f32</span>, <span class="number">4.391745_f32</span>],
+<a href=#133 id=133 data-nosnippet>133</a>    [<span class="number">0.043491364_f32</span>, <span class="number">4.523127_f32</span>],
+<a href=#134 id=134 data-nosnippet>134</a>    [<span class="number">0.04001236_f32</span>, <span class="number">4.6434107_f32</span>],
+<a href=#135 id=135 data-nosnippet>135</a>    [<span class="number">0.03704834_f32</span>, <span class="number">4.7544475_f32</span>],
+<a href=#136 id=136 data-nosnippet>136</a>    [<span class="number">0.034492493_f32</span>, <span class="number">4.857574_f32</span>],
+<a href=#137 id=137 data-nosnippet>137</a>    [<span class="number">0.03226471_f32</span>, <span class="number">4.9538994_f32</span>],
+<a href=#138 id=138 data-nosnippet>138</a>    [<span class="number">0.029424667_f32</span>, <span class="number">5.08683_f32</span>],
+<a href=#139 id=139 data-nosnippet>139</a>    [<span class="number">0.026327133_f32</span>, <span class="number">5.247306_f32</span>],
+<a href=#140 id=140 data-nosnippet>140</a>    [<span class="number">0.02381897_f32</span>, <span class="number">5.391745_f32</span>],
+<a href=#141 id=141 data-nosnippet>141</a>    [<span class="number">0.021745682_f32</span>, <span class="number">5.523127_f32</span>],
+<a href=#142 id=142 data-nosnippet>142</a>    [<span class="number">0.02000618_f32</span>, <span class="number">5.6434107_f32</span>],
+<a href=#143 id=143 data-nosnippet>143</a>    [<span class="number">0.01852417_f32</span>, <span class="number">5.7544475_f32</span>],
+<a href=#144 id=144 data-nosnippet>144</a>    [<span class="number">0.017246246_f32</span>, <span class="number">5.857574_f32</span>],
+<a href=#145 id=145 data-nosnippet>145</a>    [<span class="number">0.016132355_f32</span>, <span class="number">5.9538994_f32</span>],
+<a href=#146 id=146 data-nosnippet>146</a>    [<span class="number">0.014712334_f32</span>, <span class="number">6.08683_f32</span>],
+<a href=#147 id=147 data-nosnippet>147</a>    [<span class="number">0.013163567_f32</span>, <span class="number">6.247306_f32</span>],
+<a href=#148 id=148 data-nosnippet>148</a>    [<span class="number">0.011909485_f32</span>, <span class="number">6.391745_f32</span>],
+<a href=#149 id=149 data-nosnippet>149</a>    [<span class="number">0.010872841_f32</span>, <span class="number">6.523127_f32</span>],
+<a href=#150 id=150 data-nosnippet>150</a>    [<span class="number">0.01000309_f32</span>, <span class="number">6.6434107_f32</span>],
+<a href=#151 id=151 data-nosnippet>151</a>    [<span class="number">0.009262085_f32</span>, <span class="number">6.7544475_f32</span>],
+<a href=#152 id=152 data-nosnippet>152</a>    [<span class="number">0.008623123_f32</span>, <span class="number">6.857574_f32</span>],
+<a href=#153 id=153 data-nosnippet>153</a>    [<span class="number">0.008066177_f32</span>, <span class="number">6.9538994_f32</span>],
+<a href=#154 id=154 data-nosnippet>154</a>    [<span class="number">0.007356167_f32</span>, <span class="number">7.08683_f32</span>],
+<a href=#155 id=155 data-nosnippet>155</a>    [<span class="number">0.0065817833_f32</span>, <span class="number">7.247306_f32</span>],
+<a href=#156 id=156 data-nosnippet>156</a>    [<span class="number">0.0059547424_f32</span>, <span class="number">7.391745_f32</span>],
+<a href=#157 id=157 data-nosnippet>157</a>    [<span class="number">0.0054364204_f32</span>, <span class="number">7.523127_f32</span>],
+<a href=#158 id=158 data-nosnippet>158</a>    [<span class="number">0.005001545_f32</span>, <span class="number">7.6434107_f32</span>],
+<a href=#159 id=159 data-nosnippet>159</a>    [<span class="number">0.0046310425_f32</span>, <span class="number">7.7544475_f32</span>],
+<a href=#160 id=160 data-nosnippet>160</a>    [<span class="number">0.0043115616_f32</span>, <span class="number">7.857574_f32</span>],
+<a href=#161 id=161 data-nosnippet>161</a>    [<span class="number">0.0040330887_f32</span>, <span class="number">7.9538994_f32</span>],
+<a href=#162 id=162 data-nosnippet>162</a>    [<span class="number">0.0036780834_f32</span>, <span class="number">8.08683_f32</span>],
+<a href=#163 id=163 data-nosnippet>163</a>    [<span class="number">0.0032908916_f32</span>, <span class="number">8.247306_f32</span>],
+<a href=#164 id=164 data-nosnippet>164</a>    [<span class="number">0.0029773712_f32</span>, <span class="number">8.391746_f32</span>],
+<a href=#165 id=165 data-nosnippet>165</a>    [<span class="number">0.0027182102_f32</span>, <span class="number">8.523128_f32</span>],
+<a href=#166 id=166 data-nosnippet>166</a>    [<span class="number">0.0025007725_f32</span>, <span class="number">8.643411_f32</span>],
+<a href=#167 id=167 data-nosnippet>167</a>    [<span class="number">0.0023155212_f32</span>, <span class="number">8.754447_f32</span>],
+<a href=#168 id=168 data-nosnippet>168</a>    [<span class="number">0.0021557808_f32</span>, <span class="number">8.8575735_f32</span>],
+<a href=#169 id=169 data-nosnippet>169</a>    [<span class="number">0.0020165443_f32</span>, <span class="number">8.953899_f32</span>],
+<a href=#170 id=170 data-nosnippet>170</a>    [<span class="number">0.0018390417_f32</span>, <span class="number">9.08683_f32</span>],
+<a href=#171 id=171 data-nosnippet>171</a>    [<span class="number">0.0016454458_f32</span>, <span class="number">9.247306_f32</span>],
+<a href=#172 id=172 data-nosnippet>172</a>    [<span class="number">0.0014886856_f32</span>, <span class="number">9.391746_f32</span>],
+<a href=#173 id=173 data-nosnippet>173</a>    [<span class="number">0.0013591051_f32</span>, <span class="number">9.523128_f32</span>],
+<a href=#174 id=174 data-nosnippet>174</a>    [<span class="number">0.0012503862_f32</span>, <span class="number">9.643411_f32</span>],
+<a href=#175 id=175 data-nosnippet>175</a>    [<span class="number">0.0011577606_f32</span>, <span class="number">9.754447_f32</span>],
+<a href=#176 id=176 data-nosnippet>176</a>    [<span class="number">0.0010778904_f32</span>, <span class="number">9.8575735_f32</span>],
+<a href=#177 id=177 data-nosnippet>177</a>    [<span class="number">0.0010082722_f32</span>, <span class="number">9.953899_f32</span>],
+<a href=#178 id=178 data-nosnippet>178</a>    [<span class="number">0.00091952085_f32</span>, <span class="number">10.08683_f32</span>],
+<a href=#179 id=179 data-nosnippet>179</a>    [<span class="number">0.0008227229_f32</span>, <span class="number">10.247306_f32</span>],
+<a href=#180 id=180 data-nosnippet>180</a>    [<span class="number">0.0007443428_f32</span>, <span class="number">10.391746_f32</span>],
+<a href=#181 id=181 data-nosnippet>181</a>    [<span class="number">0.00067955256_f32</span>, <span class="number">10.523128_f32</span>],
+<a href=#182 id=182 data-nosnippet>182</a>    [<span class="number">0.0006251931_f32</span>, <span class="number">10.643411_f32</span>],
+<a href=#183 id=183 data-nosnippet>183</a>    [<span class="number">0.0005788803_f32</span>, <span class="number">10.754447_f32</span>],
+<a href=#184 id=184 data-nosnippet>184</a>    [<span class="number">0.0005389452_f32</span>, <span class="number">10.8575735_f32</span>],
+<a href=#185 id=185 data-nosnippet>185</a>    [<span class="number">0.0005041361_f32</span>, <span class="number">10.953899_f32</span>],
+<a href=#186 id=186 data-nosnippet>186</a>    [<span class="number">0.00045976043_f32</span>, <span class="number">11.08683_f32</span>],
+<a href=#187 id=187 data-nosnippet>187</a>    [<span class="number">0.00041136146_f32</span>, <span class="number">11.247306_f32</span>],
+<a href=#188 id=188 data-nosnippet>188</a>    [<span class="number">0.0003721714_f32</span>, <span class="number">11.391746_f32</span>],
+<a href=#189 id=189 data-nosnippet>189</a>    [<span class="number">0.00033977628_f32</span>, <span class="number">11.523128_f32</span>],
+<a href=#190 id=190 data-nosnippet>190</a>    [<span class="number">0.00031259656_f32</span>, <span class="number">11.643411_f32</span>],
+<a href=#191 id=191 data-nosnippet>191</a>    [<span class="number">0.00028944016_f32</span>, <span class="number">11.754447_f32</span>],
+<a href=#192 id=192 data-nosnippet>192</a>    [<span class="number">0.0002694726_f32</span>, <span class="number">11.8575735_f32</span>],
+<a href=#193 id=193 data-nosnippet>193</a>    [<span class="number">0.00025206804_f32</span>, <span class="number">11.953899_f32</span>],
+<a href=#194 id=194 data-nosnippet>194</a>    [<span class="number">0.00022988021_f32</span>, <span class="number">12.08683_f32</span>],
+<a href=#195 id=195 data-nosnippet>195</a>    [<span class="number">0.00020568073_f32</span>, <span class="number">12.247306_f32</span>],
+<a href=#196 id=196 data-nosnippet>196</a>    [<span class="number">0.0001860857_f32</span>, <span class="number">12.391746_f32</span>],
+<a href=#197 id=197 data-nosnippet>197</a>    [<span class="number">0.00016988814_f32</span>, <span class="number">12.523128_f32</span>],
+<a href=#198 id=198 data-nosnippet>198</a>    [<span class="number">0.00015629828_f32</span>, <span class="number">12.643411_f32</span>],
+<a href=#199 id=199 data-nosnippet>199</a>    [<span class="number">0.00014472008_f32</span>, <span class="number">12.754447_f32</span>],
+<a href=#200 id=200 data-nosnippet>200</a>    [<span class="number">0.0001347363_f32</span>, <span class="number">12.8575735_f32</span>],
+<a href=#201 id=201 data-nosnippet>201</a>    [<span class="number">0.00012603402_f32</span>, <span class="number">12.953899_f32</span>],
+<a href=#202 id=202 data-nosnippet>202</a>    [<span class="number">0.00011494011_f32</span>, <span class="number">13.08683_f32</span>],
+<a href=#203 id=203 data-nosnippet>203</a>    [<span class="number">0.000102840364_f32</span>, <span class="number">13.247306_f32</span>],
+<a href=#204 id=204 data-nosnippet>204</a>    [<span class="number">9.304285e-5_f32</span>, <span class="number">13.391746_f32</span>],
+<a href=#205 id=205 data-nosnippet>205</a>    [<span class="number">8.494407e-5_f32</span>, <span class="number">13.523128_f32</span>],
+<a href=#206 id=206 data-nosnippet>206</a>    [<span class="number">7.814914e-5_f32</span>, <span class="number">13.643411_f32</span>],
+<a href=#207 id=207 data-nosnippet>207</a>    [<span class="number">7.236004e-5_f32</span>, <span class="number">13.754447_f32</span>],
+<a href=#208 id=208 data-nosnippet>208</a>    [<span class="number">6.736815e-5_f32</span>, <span class="number">13.8575735_f32</span>],
+<a href=#209 id=209 data-nosnippet>209</a>    [<span class="number">6.301701e-5_f32</span>, <span class="number">13.953899_f32</span>],
+<a href=#210 id=210 data-nosnippet>210</a>    [<span class="number">5.7470053e-5_f32</span>, <span class="number">14.08683_f32</span>],
+<a href=#211 id=211 data-nosnippet>211</a>    [<span class="number">5.1420182e-5_f32</span>, <span class="number">14.247306_f32</span>],
+<a href=#212 id=212 data-nosnippet>212</a>    [<span class="number">4.6521425e-5_f32</span>, <span class="number">14.391746_f32</span>],
+<a href=#213 id=213 data-nosnippet>213</a>    [<span class="number">4.2472035e-5_f32</span>, <span class="number">14.523128_f32</span>],
+<a href=#214 id=214 data-nosnippet>214</a>    [<span class="number">3.907457e-5_f32</span>, <span class="number">14.643411_f32</span>],
+<a href=#215 id=215 data-nosnippet>215</a>    [<span class="number">3.618002e-5_f32</span>, <span class="number">14.754447_f32</span>],
+<a href=#216 id=216 data-nosnippet>216</a>    [<span class="number">3.3684075e-5_f32</span>, <span class="number">14.8575735_f32</span>],
+<a href=#217 id=217 data-nosnippet>217</a>    [<span class="number">3.1508505e-5_f32</span>, <span class="number">14.953899_f32</span>],
+<a href=#218 id=218 data-nosnippet>218</a>    [<span class="number">2.8735027e-5_f32</span>, <span class="number">15.08683_f32</span>],
+<a href=#219 id=219 data-nosnippet>219</a>    [<span class="number">2.5710091e-5_f32</span>, <span class="number">15.247306_f32</span>],
+<a href=#220 id=220 data-nosnippet>220</a>    [<span class="number">2.3260713e-5_f32</span>, <span class="number">15.391746_f32</span>],
+<a href=#221 id=221 data-nosnippet>221</a>    [<span class="number">2.1236017e-5_f32</span>, <span class="number">15.523128_f32</span>],
+<a href=#222 id=222 data-nosnippet>222</a>    [<span class="number">1.9537285e-5_f32</span>, <span class="number">15.643411_f32</span>],
+<a href=#223 id=223 data-nosnippet>223</a>    [<span class="number">1.809001e-5_f32</span>, <span class="number">15.754447_f32</span>],
+<a href=#224 id=224 data-nosnippet>224</a>    [<span class="number">1.6842037e-5_f32</span>, <span class="number">15.8575735_f32</span>],
+<a href=#225 id=225 data-nosnippet>225</a>    [<span class="number">1.5754253e-5_f32</span>, <span class="number">15.953899_f32</span>],
+<a href=#226 id=226 data-nosnippet>226</a>    [<span class="number">1.4367513e-5_f32</span>, <span class="number">16.08683_f32</span>],
+<a href=#227 id=227 data-nosnippet>227</a>    [<span class="number">1.28550455e-5_f32</span>, <span class="number">16.247305_f32</span>],
+<a href=#228 id=228 data-nosnippet>228</a>    [<span class="number">1.1630356e-5_f32</span>, <span class="number">16.391745_f32</span>],
+<a href=#229 id=229 data-nosnippet>229</a>    [<span class="number">1.0618009e-5_f32</span>, <span class="number">16.523127_f32</span>],
+<a href=#230 id=230 data-nosnippet>230</a>    [<span class="number">9.7686425e-6_f32</span>, <span class="number">16.64341_f32</span>],
+<a href=#231 id=231 data-nosnippet>231</a>    [<span class="number">9.045005e-6_f32</span>, <span class="number">16.754448_f32</span>],
+<a href=#232 id=232 data-nosnippet>232</a>    [<span class="number">8.421019e-6_f32</span>, <span class="number">16.857574_f32</span>],
+<a href=#233 id=233 data-nosnippet>233</a>    [<span class="number">7.877126e-6_f32</span>, <span class="number">16.9539_f32</span>],
+<a href=#234 id=234 data-nosnippet>234</a>];
+<a href=#235 id=235 data-nosnippet>235</a><span class="kw">fn </span>log2p1_small(x: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>) -&gt; <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> {
+<a href=#236 id=236 data-nosnippet>236</a>    <span class="kw">let </span><span class="kw-2">mut </span>c3: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> = <span class="number">0.0_f32</span>;
+<a href=#237 id=237 data-nosnippet>237</a>    <a href="#236">c3</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>(<a href="#235">x</a>, -<span class="number">0.25_f32</span>, <span class="number">0.33333334_f32</span>);
+<a href=#238 id=238 data-nosnippet>238</a>    <span class="kw">let </span><span class="kw-2">mut </span>c2: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> = <span class="number">0.0_f32</span>;
+<a href=#239 id=239 data-nosnippet>239</a>    <a href="#238">c2</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>(<a href="#235">x</a>, <a href="#236">c3</a>, -<span class="number">0.5_f32</span>);
+<a href=#240 id=240 data-nosnippet>240</a>    <span class="kw">let </span><span class="kw-2">mut </span>res: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> = <span class="number">0.0_f32</span>;
+<a href=#241 id=241 data-nosnippet>241</a>    <a href="#240">res</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>(<a href="#235">x</a>, (<a href="#235">x</a>) * (<a href="#238">c2</a>), <a href="#235">x</a>);
+<a href=#242 id=242 data-nosnippet>242</a>    <span class="kw">return </span>(<a href="#240">res</a>) * (<span class="number">1.442695_f32</span>);
+<a href=#243 id=243 data-nosnippet>243</a>}
+<a href=#244 id=244 data-nosnippet>244</a><span class="doccomment">/// Correctly-rounded base-2 biased logarithm function for binary16 value.
+<a href=#245 id=245 data-nosnippet>245</a></span><span class="attr">#[must_use]
+<a href=#246 id=246 data-nosnippet>246</a></span><span class="kw">pub fn </span><a href="../../../core_math_rust_port/f16/fn.cr_log2p1f16.html">cr_log2p1f16</a>(x: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>) -&gt; <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a> {
+<a href=#247 id=247 data-nosnippet>247</a>    <span class="kw">let </span><span class="kw-2">mut </span>v: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> = <span class="number">0.0_f32</span>;
+<a href=#248 id=248 data-nosnippet>248</a>    <a href="#247">v</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#246">x</a>);
+<a href=#249 id=249 data-nosnippet>249</a>    <span class="kw">let </span><span class="kw-2">mut </span>u: <a href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a> = <span class="number">0_u32</span>;
+<a href=#250 id=250 data-nosnippet>250</a>    <a href="#249">u</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f32.html#method.to_bits">to_bits</a>(<a href="#247">v</a>);
+<a href=#251 id=251 data-nosnippet>251</a>    <span class="kw">let </span><span class="kw-2">mut </span>au: <a href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a> = <span class="number">0_u32</span>;
+<a href=#252 id=252 data-nosnippet>252</a>    <a href="#251">au</a> = (<a href="#249">u</a>) &amp; (<span class="number">2147483647_u32</span>);
+<a href=#253 id=253 data-nosnippet>253</a>    <span class="kw">if </span>(<a href="#249">u</a>) &gt;= (<span class="number">3212836864_u32</span>) {
+<a href=#254 id=254 data-nosnippet>254</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">3212836864_u32</span>) {
+<a href=#255 id=255 data-nosnippet>255</a>            <span class="kw">return </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f16.html#associatedconstant.NEG_INFINITY">NEG_INFINITY</a>;
+<a href=#256 id=256 data-nosnippet>256</a>        }
+<a href=#257 id=257 data-nosnippet>257</a>        <span class="kw">return </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f16.html#associatedconstant.NAN">NAN</a>;
+<a href=#258 id=258 data-nosnippet>258</a>    }
+<a href=#259 id=259 data-nosnippet>259</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>(((<a href="#251">au</a>) &gt;&gt; (<span class="number">23_u32</span>)) == (<span class="number">255_u32</span>)) {
+<a href=#260 id=260 data-nosnippet>260</a>        <span class="kw">return </span>(<a href="#246">x</a>) + (<a href="#246">x</a>);
+<a href=#261 id=261 data-nosnippet>261</a>    }
+<a href=#262 id=262 data-nosnippet>262</a>    <span class="kw">if </span>(<a href="#251">au</a>) &lt; (<span class="number">1023410176_u32</span>) {
+<a href=#263 id=263 data-nosnippet>263</a>        <span class="kw">let </span><span class="kw-2">mut </span>res: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> = <span class="number">0.0_f32</span>;
+<a href=#264 id=264 data-nosnippet>264</a>        <a href="#263">res</a> = <a href="#235-243">log2p1_small</a>(<a href="#247">v</a>);
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">3114188800_u32</span>) {
+<a href=#266 id=266 data-nosnippet>266</a>            <span class="kw">return </span>-<span class="number">0.000437_f16</span>;
+<a href=#267 id=267 data-nosnippet>267</a>        }
+<a href=#268 id=268 data-nosnippet>268</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">3131088896_u32</span>) {
+<a href=#269 id=269 data-nosnippet>269</a>            <span class="kw">return </span>-<span class="number">0.001769_f16</span>;
+<a href=#270 id=270 data-nosnippet>270</a>        }
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">3166298112_u32</span>) {
+<a href=#272 id=272 data-nosnippet>272</a>            <span class="kw">return </span>-<span class="number">0.0331_f16</span>;
+<a href=#273 id=273 data-nosnippet>273</a>        }
+<a href=#274 id=274 data-nosnippet>274</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">3091349504_u32</span>) {
+<a href=#275 id=275 data-nosnippet>275</a>            <span class="kw">return </span>-<span class="number">6.68e-5_f16</span>;
+<a href=#276 id=276 data-nosnippet>276</a>        }
+<a href=#277 id=277 data-nosnippet>277</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">949379072_u32</span>) {
+<a href=#278 id=278 data-nosnippet>278</a>            <span class="kw">return </span><span class="number">0.0001034_f16</span>;
+<a href=#279 id=279 data-nosnippet>279</a>        }
+<a href=#280 id=280 data-nosnippet>280</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">963166208_u32</span>) {
+<a href=#281 id=281 data-nosnippet>281</a>            <span class="kw">return </span><span class="number">0.0003202_f16</span>;
+<a href=#282 id=282 data-nosnippet>282</a>        }
+<a href=#283 id=283 data-nosnippet>283</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">1019207680_u32</span>) {
+<a href=#284 id=284 data-nosnippet>284</a>            <span class="kw">return </span><span class="number">0.03342_f16</span>;
+<a href=#285 id=285 data-nosnippet>285</a>        }
+<a href=#286 id=286 data-nosnippet>286</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">972431360_u32</span>) {
+<a href=#287 id=287 data-nosnippet>287</a>            <span class="kw">return </span><span class="number">0.000677_f16</span>;
+<a href=#288 id=288 data-nosnippet>288</a>        }
+<a href=#289 id=289 data-nosnippet>289</a>        <span class="kw">if </span>(<a href="#249">u</a>) == (<span class="number">1006592000_u32</span>) {
+<a href=#290 id=290 data-nosnippet>290</a>            <span class="kw">return </span><span class="number">0.0112_f16</span>;
+<a href=#291 id=291 data-nosnippet>291</a>        }
+<a href=#292 id=292 data-nosnippet>292</a>        <span class="kw">return </span>(<span class="kw">if </span>(<a href="#251">au</a>) == (<span class="number">0_u32</span>) { <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#246">x</a>) } <span class="kw">else </span>{ <a href="#263">res</a> }) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#293 id=293 data-nosnippet>293</a>    }
+<a href=#294 id=294 data-nosnippet>294</a>    <a href="#247">v</a> += <span class="number">1.0_f32</span>;
+<a href=#295 id=295 data-nosnippet>295</a>    <a href="#249">u</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f32.html#method.to_bits">to_bits</a>(<a href="#247">v</a>);
+<a href=#296 id=296 data-nosnippet>296</a>    <span class="kw">if </span>(((<a href="#249">u</a>) &lt;&lt; (<span class="number">9_u32</span>)) == (<span class="number">0_u32</span>)) &amp;&amp; ((<a href="#249">u</a>) &gt;= (<span class="number">973078528_u32</span>)) {
+<a href=#297 id=297 data-nosnippet>297</a>        <span class="kw">return </span>((<a href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.u32.html#method.cast_signed">cast_signed</a>((<a href="#249">u</a>) &gt;&gt; (<span class="number">23_u32</span>))) - (<span class="number">127_i32</span>)) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#298 id=298 data-nosnippet>298</a>    }
+<a href=#299 id=299 data-nosnippet>299</a>    <span class="kw">let </span><span class="kw-2">mut </span>i: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a> = <span class="number">0_i32</span>;
+<a href=#300 id=300 data-nosnippet>300</a>    <a href="#299">i</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.u32.html#method.cast_signed">cast_signed</a>((<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f32.html#method.to_bits">to_bits</a>(<a href="#247">v</a>)) &gt;&gt; (<span class="number">20_u32</span>));
+<a href=#301 id=301 data-nosnippet>301</a>    <a href="#299">i</a> -= <span class="number">928_i32</span>;
+<a href=#302 id=302 data-nosnippet>302</a>    <span class="kw">let </span><span class="kw-2">mut </span>z: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> = <span class="number">0.0_f32</span>;
+<a href=#303 id=303 data-nosnippet>303</a>    <a href="#302">z</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>((<span class="kw-2">&amp;</span>(<a href="#9-234">R</a>)[(<a href="#299">i</a>) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>])[<span class="number">0_usize</span>], <a href="#247">v</a>, -<span class="number">1.0_f32</span>);
+<a href=#304 id=304 data-nosnippet>304</a>    <span class="kw">return </span>(((<span class="kw-2">&amp;</span>(<a href="#9-234">R</a>)[(<a href="#299">i</a>) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>])[<span class="number">1_usize</span>]) + (<a href="#235-243">log2p1_small</a>(<a href="#302">z</a>))) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#305 id=305 data-nosnippet>305</a>}
+<a href=#306 id=306 data-nosnippet>306</a><span class="attr">#[cfg(test)]
+<a href=#307 id=307 data-nosnippet>307</a></span><span class="kw">mod </span>tests {
+<a href=#308 id=308 data-nosnippet>308</a>    <span class="attr">#[test]
+<a href=#309 id=309 data-nosnippet>309</a>    </span><span class="kw">fn </span>exhaustive() {
+<a href=#310 id=310 data-nosnippet>310</a>        <span class="kw">crate</span>::utils::check_unary_f16(
+<a href=#311 id=311 data-nosnippet>311</a>            (<span class="number">0</span>..=u16::MAX).into_iter().map(f16::from_bits),
+<a href=#312 id=312 data-nosnippet>312</a>            <span class="kw">super</span>::cr_log2p1f16,
+<a href=#313 id=313 data-nosnippet>313</a>            core_math::log2p1f16,
+<a href=#314 id=314 data-nosnippet>314</a>            <span class="string">"log2p1"</span>,
+<a href=#315 id=315 data-nosnippet>315</a>        );
+<a href=#316 id=316 data-nosnippet>316</a>    }
+<a href=#317 id=317 data-nosnippet>317</a>}
+</code></pre></div></section></main></body></html>

@@ -1,1 +1,0 @@
-rd_("ncore_math_portenumpyjpyo3_numpydrust")
