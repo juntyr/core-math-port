@@ -27,15 +27,14 @@ jobs:
         with:
           submodules: true
 
-      - run: |
-          pwd
-          ls -al
-
       - name: Upload the Cargo lockfiles
         uses: actions/upload-artifact@v7
         with:
           name: checkout
-          path: "*"
+          path: |
+            *
+            !**/.git/
+          include-hidden-files: true
 
   lock:
     name: Cargo.lock
@@ -461,10 +460,6 @@ jobs:
         with:
           name: checkout
 
-      - run: |
-          pwd
-          ls -al
-
       - name: Check with ruff
         uses: astral-sh/ruff-action@v3
         with:
@@ -487,11 +482,6 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: checkout
-          path: ${GITHUB_WORKSPACE}/..
-
-      - run: |
-          pwd
-          ls -al
 
       - name: Validate CITATION.cff
         uses: dieghernan/cff-validator@v5
