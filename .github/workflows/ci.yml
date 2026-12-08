@@ -58,11 +58,11 @@ jobs:
         os: [ubuntu-latest]
         rust:
           - version: "1.87"
-            exclude-features: f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,likely
           - version: stable
-            exclude-features: f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,likely
           - version: nightly
-            exclude-features: default
+            exclude: ""
         lock: [Cargo.lock, Cargo.lock.min]
     runs-on: ${{ matrix.os }}
     needs: lock
@@ -96,7 +96,7 @@ jobs:
         run: |
           cargo hack check --all \
             --feature-powerset \
-            --exclude-features ${{ matrix.rust.exclude-features }} \
+            ${{ matrix.rust.exclude }} \
             --keep-going
 
   test-rust:
@@ -110,10 +110,13 @@ jobs:
         cc: [gcc, clang]
         rust:
           - version: "1.87"
+            exclude-crates: --exclude core-math-port
             features: ""
           - version: stable
+            exclude-crates: --exclude core-math-port
             features: ""
           - version: nightly
+            exclude-crates: ""
             features: --all-features
         lock: [Cargo.lock, Cargo.lock.min]
         exclude:
@@ -158,6 +161,7 @@ jobs:
         run: |
           cargo test --all \
             --release \
+            ${{ matrix.rust.exclude-crates }} \
             ${{ matrix.rust.features }} \
             --no-fail-fast
         env:
@@ -352,11 +356,11 @@ jobs:
         os: [ubuntu-latest]
         rust:
           - version: "1.87"
-            exclude-features: f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,likely
           - version: stable
-            exclude-features: f16,likely
+            exclude: --exclude core-math-port --exclude-features f16,likely
           - version: nightly
-            exclude-features: default
+            exclude: ""
         lock: [Cargo.lock, Cargo.lock.min]
         exclude:
           - lock: Cargo.lock.min
@@ -394,7 +398,7 @@ jobs:
         run: |
           cargo hack clippy --all \
             --feature-powerset \
-            --exclude-features ${{ matrix.rust.exclude-features }} \
+            ${{ matrix.rust.exclude }} \
             --keep-going \
             -- -D warnings
 
