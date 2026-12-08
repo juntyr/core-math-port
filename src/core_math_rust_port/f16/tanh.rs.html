@@ -8264,7 +8264,7 @@
 <a href=#8264 id=8264 data-nosnippet>8264</a>    <span class="attr">#[test]
 <a href=#8265 id=8265 data-nosnippet>8265</a>    </span><span class="kw">fn </span>exhaustive() {
 <a href=#8266 id=8266 data-nosnippet>8266</a>        <span class="kw">crate</span>::utils::check_unary_f16(
-<a href=#8267 id=8267 data-nosnippet>8267</a>            (<span class="number">0</span>..=u16::MAX).into_iter().map(f16::from_bits),
+<a href=#8267 id=8267 data-nosnippet>8267</a>            (<span class="number">0</span>..=u16::MAX).map(f16::from_bits),
 <a href=#8268 id=8268 data-nosnippet>8268</a>            <span class="kw">super</span>::cr_tanhf16,
 <a href=#8269 id=8269 data-nosnippet>8269</a>            core_math::tanhf16,
 <a href=#8270 id=8270 data-nosnippet>8270</a>            <span class="string">"tanh"</span>,

@@ -8290,7 +8290,7 @@
 <a href=#8290 id=8290 data-nosnippet>8290</a>    <span class="attr">#[test]
 <a href=#8291 id=8291 data-nosnippet>8291</a>    </span><span class="kw">fn </span>exhaustive() {
 <a href=#8292 id=8292 data-nosnippet>8292</a>        <span class="kw">crate</span>::utils::check_unary_binary_f16(
-<a href=#8293 id=8293 data-nosnippet>8293</a>            (<span class="number">0</span>..=u16::MAX).into_iter().map(f16::from_bits),
+<a href=#8293 id=8293 data-nosnippet>8293</a>            (<span class="number">0</span>..=u16::MAX).map(f16::from_bits),
 <a href=#8294 id=8294 data-nosnippet>8294</a>            |x| {
 <a href=#8295 id=8295 data-nosnippet>8295</a>                <span class="kw">let </span><span class="kw-2">mut </span>y1 = <span class="number">0.0</span>;
 <a href=#8296 id=8296 data-nosnippet>8296</a>                <span class="kw">let </span><span class="kw-2">mut </span>y2 = <span class="number">0.0</span>;

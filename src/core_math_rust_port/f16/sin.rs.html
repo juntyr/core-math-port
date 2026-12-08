@@ -8246,7 +8246,7 @@
 <a href=#8246 id=8246 data-nosnippet>8246</a>    <span class="attr">#[test]
 <a href=#8247 id=8247 data-nosnippet>8247</a>    </span><span class="kw">fn </span>exhaustive() {
 <a href=#8248 id=8248 data-nosnippet>8248</a>        <span class="kw">crate</span>::utils::check_unary_f16(
-<a href=#8249 id=8249 data-nosnippet>8249</a>            (<span class="number">0</span>..=u16::MAX).into_iter().map(f16::from_bits),
+<a href=#8249 id=8249 data-nosnippet>8249</a>            (<span class="number">0</span>..=u16::MAX).map(f16::from_bits),
 <a href=#8250 id=8250 data-nosnippet>8250</a>            <span class="kw">super</span>::cr_sinf16,
 <a href=#8251 id=8251 data-nosnippet>8251</a>            core_math::sinf16,
 <a href=#8252 id=8252 data-nosnippet>8252</a>            <span class="string">"sin"</span>,

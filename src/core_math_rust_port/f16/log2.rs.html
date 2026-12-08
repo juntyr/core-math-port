@@ -2101,7 +2101,7 @@
 <a href=#2101 id=2101 data-nosnippet>2101</a>    <span class="attr">#[test]
 <a href=#2102 id=2102 data-nosnippet>2102</a>    </span><span class="kw">fn </span>exhaustive() {
 <a href=#2103 id=2103 data-nosnippet>2103</a>        <span class="kw">crate</span>::utils::check_unary_f16(
-<a href=#2104 id=2104 data-nosnippet>2104</a>            (<span class="number">0</span>..=u16::MAX).into_iter().map(f16::from_bits),
+<a href=#2104 id=2104 data-nosnippet>2104</a>            (<span class="number">0</span>..=u16::MAX).map(f16::from_bits),
 <a href=#2105 id=2105 data-nosnippet>2105</a>            <span class="kw">super</span>::cr_log2f16,
 <a href=#2106 id=2106 data-nosnippet>2106</a>            core_math::log2f16,
 <a href=#2107 id=2107 data-nosnippet>2107</a>            <span class="string">"log2"</span>,

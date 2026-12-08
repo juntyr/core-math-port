@@ -4124,7 +4124,7 @@
 <a href=#4124 id=4124 data-nosnippet>4124</a>    <span class="attr">#[test]
 <a href=#4125 id=4125 data-nosnippet>4125</a>    </span><span class="kw">fn </span>exhaustive() {
 <a href=#4126 id=4126 data-nosnippet>4126</a>        <span class="kw">crate</span>::utils::check_unary_f16(
-<a href=#4127 id=4127 data-nosnippet>4127</a>            (<span class="number">0</span>..=u16::MAX).into_iter().map(f16::from_bits),
+<a href=#4127 id=4127 data-nosnippet>4127</a>            (<span class="number">0</span>..=u16::MAX).map(f16::from_bits),
 <a href=#4128 id=4128 data-nosnippet>4128</a>            <span class="kw">super</span>::cr_exp2f16,
 <a href=#4129 id=4129 data-nosnippet>4129</a>            core_math::exp2f16,
 <a href=#4130 id=4130 data-nosnippet>4130</a>            <span class="string">"exp2"</span>,

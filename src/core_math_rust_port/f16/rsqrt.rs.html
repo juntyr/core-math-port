@@ -2127,7 +2127,7 @@
 <a href=#2127 id=2127 data-nosnippet>2127</a>    <span class="attr">#[test]
 <a href=#2128 id=2128 data-nosnippet>2128</a>    </span><span class="kw">fn </span>exhaustive() {
 <a href=#2129 id=2129 data-nosnippet>2129</a>        <span class="kw">crate</span>::utils::check_unary_f16(
-<a href=#2130 id=2130 data-nosnippet>2130</a>            (<span class="number">0</span>..=u16::MAX).into_iter().map(f16::from_bits),
+<a href=#2130 id=2130 data-nosnippet>2130</a>            (<span class="number">0</span>..=u16::MAX).map(f16::from_bits),
 <a href=#2131 id=2131 data-nosnippet>2131</a>            <span class="kw">super</span>::cr_rsqrtf16,
 <a href=#2132 id=2132 data-nosnippet>2132</a>            core_math::rsqrtf16,
 <a href=#2133 id=2133 data-nosnippet>2133</a>            <span class="string">"rsqrt"</span>,

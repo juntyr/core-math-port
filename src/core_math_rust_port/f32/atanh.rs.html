@@ -304,7 +304,7 @@
 <a href=#304 id=304 data-nosnippet>304</a>    <span class="attr">#[test]
 <a href=#305 id=305 data-nosnippet>305</a>    </span><span class="kw">fn </span>exhaustive() {
 <a href=#306 id=306 data-nosnippet>306</a>        <span class="kw">crate</span>::utils::check_unary_f32(
-<a href=#307 id=307 data-nosnippet>307</a>            (<span class="number">0</span>..=u32::MAX).into_iter().map(f32::from_bits),
+<a href=#307 id=307 data-nosnippet>307</a>            (<span class="number">0</span>..=u32::MAX).map(f32::from_bits),
 <a href=#308 id=308 data-nosnippet>308</a>            <span class="kw">super</span>::cr_atanhf,
 <a href=#309 id=309 data-nosnippet>309</a>            core_math::atanhf,
 <a href=#310 id=310 data-nosnippet>310</a>            <span class="string">"atanh"</span>,
