@@ -2,6 +2,7 @@
 //
 // DO NOT EDIT
 
+//! Correctly-rounded functions for binary64 values.
 mod acos;
 pub use acos::cr_acos;
 mod asin;

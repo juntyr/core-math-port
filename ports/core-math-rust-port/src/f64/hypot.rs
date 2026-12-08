@@ -1,3 +1,5 @@
+// Correctly-rounded Euclidean distance function (hypot) for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/a0fce681ad2f73dcf4876a375ada09e0519dbf70/src/binary64/hypot/hypot.c
 // using https://github.com/juntyr/core-math-port.
@@ -202,6 +204,7 @@ fn as_hypot_overflow() -> f64 {
     f = (z) + (z);
     return f;
 }
+/// Correctly-rounded Euclidean distance function (hypot) for binary64 values.
 pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     let mut flag: () = ();
     flag = get_flags();

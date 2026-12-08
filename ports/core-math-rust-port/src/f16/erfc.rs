@@ -1,3 +1,5 @@
+// Correctly-rounded complementary error function for the binary16 format
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/erfc/erfcf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -134,6 +136,7 @@ const E: &[f64; 128] = &[
     1.978456026387951_f64,
     1.9891988469672663_f64,
 ];
+/// Correctly-rounded complementary error function for the binary16 format
 pub fn cr_erfcf16(xf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);

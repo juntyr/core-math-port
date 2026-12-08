@@ -1,9 +1,12 @@
+// Correctly-rounded Euclidean distance function (hypot) for binary32 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/hypot/hypotf.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded Euclidean distance function (hypot) for binary32 values.
 pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     let mut ax: f32 = 0.0_f32;
     ax = f32::abs(x);

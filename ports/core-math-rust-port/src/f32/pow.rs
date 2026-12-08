@@ -1,3 +1,5 @@
+// Correctly-rounded power function for binary32 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/97f312067eacd1df352f2db7ca1d6944c2ebf44a/src/binary32/pow/powf.c
 // using https://github.com/juntyr/core-math-port.
@@ -396,6 +398,7 @@ fn is_exact(x: f32, y: f32) -> i32 {
             && ((((e) * (u32::cast_signed(n))) + (t)) <= (128_i32)),
     );
 }
+/// Correctly-rounded power function for binary32 values.
 pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
     let mut flag: () = ();
     flag = get_flag();

@@ -1,3 +1,5 @@
+// Correctly-rounded half revolution arctangent function of two binary16 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/atan2pi/atan2pif16.c
 // using https://github.com/juntyr/core-math-port.
@@ -41,6 +43,7 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     *l = cl;
     return ch;
 }
+/// Correctly-rounded half revolution arctangent function of two binary16 values.
 pub fn cr_atan2pif16(yf16: f16, xf16: f16) -> f16 {
     let mut y: f32 = 0.0_f32;
     y = f32::from(yf16);

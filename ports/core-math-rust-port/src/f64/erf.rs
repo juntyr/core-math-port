@@ -1,3 +1,5 @@
+// Correctly-rounded error function for binary64 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary64/erf/erf.c
 // using https://github.com/juntyr/core-math-port.
@@ -3914,6 +3916,7 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
         }
     }
 }
+/// Correctly-rounded error function for binary64 value.
 pub fn cr_erf(x: f64) -> f64 {
     let mut z: f64 = 0.0_f64;
     z = f64::abs(x);

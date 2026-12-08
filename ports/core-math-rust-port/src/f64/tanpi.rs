@@ -1,3 +1,5 @@
+// Correctly-rounded tangent function for binary64 half-revolution arguments
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/5f65574e2b3631fb31e9b88dd27782a936c68095/src/binary64/tanpi/tanpi.c
 // using https://github.com/juntyr/core-math-port.
@@ -377,6 +379,7 @@ fn divdd(nh: f64, nl: f64, mh: f64, ml: f64, tl: &mut f64) -> f64 {
         + (((nl) + ((nh) * ((f64::mul_add(-(mh), imh, 1.0_f64)) - ((ml) * (imh))))) * (imh));
     return th;
 }
+/// Correctly-rounded tangent function for binary64 half-revolution arguments
 pub fn cr_tanpi(x: f64) -> f64 {
     let T: &[[f64; 2]; 32] = &[
         [0.0_f64, 0.0_f64],

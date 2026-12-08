@@ -1,9 +1,12 @@
+// Correctly-rounded exponential function biased by 1 for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/1851882b0f85ed581af9185cfa020992cec9e7a1/src/binary32/expm1/expm1f.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded exponential function biased by 1 for binary32 value.
 pub fn cr_expm1f(x: f32) -> f32 {
     let c: &[f64; 4] = &[
         1.0_f64,

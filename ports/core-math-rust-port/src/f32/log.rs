@@ -1,3 +1,5 @@
+// Correctly-rounded logarithm function for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/log/logf.c
 // using https://github.com/juntyr/core-math-port.
@@ -22,6 +24,7 @@ fn as_special(x: f32) -> f32 {
     }
     return f32::NAN;
 }
+/// Correctly-rounded logarithm function for binary32 value.
 pub fn cr_logf(x: f32) -> f32 {
     let tr: &[f64; 65] = &[
         1.0_f64,

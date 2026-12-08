@@ -1,3 +1,5 @@
+// Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/lgamma/lgammaf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -108,6 +110,7 @@ fn as_ln(x: f64) -> f64 {
                     * ((((c)[4_usize]) + ((z) * ((c)[5_usize])))
                         + ((z2) * (((c)[6_usize]) + ((z) * ((c)[7_usize]))))))));
 }
+/// Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value.
 pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);

@@ -1,3 +1,5 @@
+// Correctly-rounded cubic root of binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/23d519cf41317e3a733d38f7c642fb961bd00da6/src/binary16/cbrt/cbrtf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -70,6 +72,7 @@ const T1: &[f32; 64] = &[
     1.2533245_f32,
     1.2566314_f32,
 ];
+/// Correctly-rounded cubic root of binary16 value.
 pub fn cr_cbrtf16(x: f16) -> f16 {
     let mut t: f16 = 0.0_f16;
     t = x;

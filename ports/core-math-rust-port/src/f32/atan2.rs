@@ -1,3 +1,5 @@
+// Correctly-rounded arctangent function of two binary32 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/atan2/atan2f.c
 // using https://github.com/juntyr/core-math-port.
@@ -70,6 +72,7 @@ fn cr_atan2f_tiny(y: f32, x: f32) -> f32 {
     res = (t) as f32;
     return res;
 }
+/// Correctly-rounded arctangent function of two binary32 values.
 pub fn cr_atan2f(y: f32, x: f32) -> f32 {
     let cn: &[f64; 7] = &[
         1.0_f64,

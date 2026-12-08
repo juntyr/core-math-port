@@ -1,3 +1,5 @@
+// Correctly rounded exponential function for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/84fef47b7c7759ef389d370cb1f20d645062f7b4/src/binary64/exp/exp.c
 // using https://github.com/juntyr/core-math-port.
@@ -411,6 +413,7 @@ fn as_exp_accurate(x: f64) -> f64 {
     }
     return fh;
 }
+/// Correctly rounded exponential function for binary64 values.
 pub fn cr_exp(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;

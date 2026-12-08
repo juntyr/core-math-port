@@ -1,3 +1,5 @@
+// Correctly-rounded sine function for binary64 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/1fdc53360d9e1d72bb1d3126c5faff6d6a1944df/src/binary64/sin/sin.c
 // using https://github.com/juntyr/core-math-port.
@@ -2110,6 +2112,7 @@ fn cr_sin_large(x: f64) -> f64 {
     }
     return sin_large_accurate(x);
 }
+/// Correctly-rounded sine function for binary64 value.
 pub fn cr_sin(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;

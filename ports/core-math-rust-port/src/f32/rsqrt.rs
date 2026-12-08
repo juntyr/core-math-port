@@ -1,9 +1,12 @@
+// Correctly-rounded reciprocal square root of binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/e362598277cb03efd5de6e4fb78cea830a10f1a6/src/binary32/rsqrt/rsqrtf.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded reciprocal square root of binary32 value.
 pub fn cr_rsqrtf(x: f32) -> f32 {
     let mut xd: f64 = 0.0_f64;
     xd = f64::from(x);

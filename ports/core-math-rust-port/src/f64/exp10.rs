@@ -1,3 +1,5 @@
+// Correctly rounded 10^x exponential function for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/0ad8451c76003f617b1ad2b0bdfe10822619bdc3/src/binary64/exp10/exp10.c
 // using https://github.com/juntyr/core-math-port.
@@ -390,6 +392,7 @@ fn as_exp10_accurate(x: f64) -> f64 {
     }
     return fh;
 }
+/// Correctly rounded 10^x exponential function for binary64 values.
 pub fn cr_exp10(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;

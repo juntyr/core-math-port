@@ -1,3 +1,5 @@
+// Correctly rounded hyperbolic tangent function for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/dbd377a9e30beba33237c40a5c4e09c1ba18a8fe/src/binary64/tanh/tanh.c
 // using https://github.com/juntyr/core-math-port.
@@ -251,6 +253,7 @@ fn as_tanh_zero(x: f64) -> f64 {
     }
     return (y0) + (y1);
 }
+/// Correctly rounded hyperbolic tangent function for binary64 values.
 pub fn cr_tanh(x: f64) -> f64 {
     let t0: &[[f64; 2]; 64] = &[
         [0.0_f64, 1.0_f64],

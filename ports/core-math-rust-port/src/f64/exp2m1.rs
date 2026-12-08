@@ -1,3 +1,5 @@
+// Correctly-rounded exp2m1 function for binary64 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/exp2m1/exp2m1.c
 // using https://github.com/juntyr/core-math-port.
@@ -1251,6 +1253,7 @@ fn exp2m1_accurate(x: f64) -> f64 {
     l += u;
     return (h) + (l);
 }
+/// Correctly-rounded exp2m1 function for binary64 value.
 pub fn cr_exp2m1(mut x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;

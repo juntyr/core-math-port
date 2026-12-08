@@ -1,3 +1,5 @@
+// Correctly-rounded logarithm function for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/log/logf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -2090,6 +2092,7 @@ const T3: &[f32; 1024] = &[
     -9.706016_f32,
     -9.705037_f32,
 ];
+/// Correctly-rounded logarithm function for binary16 value.
 pub fn cr_logf16(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;

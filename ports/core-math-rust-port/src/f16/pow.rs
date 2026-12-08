@@ -1,3 +1,5 @@
+// Correctly-rounded power function for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/33b3f73d7eeec90c59b1698ecbc96ad364cb0f7a/src/binary16/pow/powf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -417,6 +419,7 @@ fn exp_in_pow(x: f64) -> f64 {
     ));
     return ret;
 }
+/// Correctly-rounded power function for binary16 value.
 pub fn cr_powf16(x: f16, y: f16) -> f16 {
     let mut flag: () = ();
     flag = get_flag();

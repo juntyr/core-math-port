@@ -1,3 +1,5 @@
+// Correctly-rounded half-revolution arc-cosine for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/acospi/acospif16.c
 // using https://github.com/juntyr/core-math-port.
@@ -25,6 +27,7 @@ const P2: &[f32; 5] = &[
     -0.024903178_f32,
     0.004472453_f32,
 ];
+/// Correctly-rounded half-revolution arc-cosine for binary16 value.
 pub fn cr_acospif16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);

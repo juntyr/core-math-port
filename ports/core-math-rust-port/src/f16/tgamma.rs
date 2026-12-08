@@ -1,9 +1,12 @@
+// Correctly-rounded true gamma function for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary16/tgamma/tgammaf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded true gamma function for binary16 value.
 pub fn cr_tgammaf16(xf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);

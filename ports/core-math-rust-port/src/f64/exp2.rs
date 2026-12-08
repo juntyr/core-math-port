@@ -1,3 +1,5 @@
+// Correctly rounded exp2 function for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/a44b8b08c3e3feae8b51a9684b50464f9f24fb15/src/binary64/exp2/exp2.c
 // using https://github.com/juntyr/core-math-port.
@@ -384,6 +386,7 @@ fn as_exp2_accurate(x: f64) -> f64 {
     }
     return fh;
 }
+/// Correctly rounded exp2 function for binary64 values.
 pub fn cr_exp2(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;

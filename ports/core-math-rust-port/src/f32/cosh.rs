@@ -1,9 +1,12 @@
+// Correctly-rounded hyperbolic cosine function for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary32/cosh/coshf.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded hyperbolic cosine function for binary32 value.
 pub fn cr_coshf(x: f32) -> f32 {
     let c: &[f64; 4] = &[
         1.0_f64,

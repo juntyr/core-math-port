@@ -1,3 +1,5 @@
+// Correctly rounded hyperbolic sine for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/6a4458059c4f552ff2cf219cf4e91d778db325ab/src/binary64/sinh/sinh.c
 // using https://github.com/juntyr/core-math-port.
@@ -407,6 +409,7 @@ fn as_sinh_database(x: f64, mut f: f64) -> f64 {
     }
     return f;
 }
+/// Correctly rounded hyperbolic sine for binary64 values.
 pub fn cr_sinh(x: f64) -> f64 {
     let t0: &[[f64; 2]; 64] = &[
         [0.0_f64, 1.0_f64],

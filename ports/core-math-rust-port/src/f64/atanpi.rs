@@ -1,3 +1,5 @@
+// Correctly-rounded atanpi of binary64 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/21307d6af7cd3666b0defcd5812e93d165011bc5/src/binary64/atanpi/atanpi.c
 // using https://github.com/juntyr/core-math-port.
@@ -811,6 +813,7 @@ fn atanpi_small(x: f64) -> f64 {
     res = f64::mul_add(corr, 1.232595164407831e-32_f64, h);
     return res;
 }
+/// Correctly-rounded atanpi of binary64 value.
 pub fn cr_atanpi(x: f64) -> f64 {
     let ch: &[f64; 4] = &[
         1.0_f64,

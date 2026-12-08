@@ -1,3 +1,5 @@
+// Correctly-rounded biased argument natural logarithm function for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/log1p/log1pf.c
 // using https://github.com/juntyr/core-math-port.
@@ -20,6 +22,7 @@ fn as_special(x: f32) -> f32 {
     }
     return f32::NAN;
 }
+/// Correctly-rounded biased argument natural logarithm function for binary32 value.
 pub fn cr_log1pf(x: f32) -> f32 {
     let x0: &[f64; 32] = &[
         0.9846153259277344_f64,

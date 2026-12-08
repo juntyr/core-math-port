@@ -1,3 +1,5 @@
+// Correctly rounded e^x-1 function for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/expm1/expm1.c
 // using https://github.com/juntyr/core-math-port.
@@ -536,6 +538,7 @@ fn as_expm1_accurate(x: f64) -> f64 {
         return fh;
     }
 }
+/// Correctly rounded e^x-1 function for binary64 values.
 pub fn cr_expm1(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;

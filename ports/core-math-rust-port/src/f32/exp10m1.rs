@@ -1,9 +1,12 @@
+// Correctly-rounded base-10 exponent function biased by 1 for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/exp10m1/exp10m1f.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded base-10 exponent function biased by 1 for binary32 value.
 pub fn cr_exp10m1f(x: f32) -> f32 {
     let c: &[f64; 6] = &[
         0.043321698784995886_f64,

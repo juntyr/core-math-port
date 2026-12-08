@@ -1,3 +1,5 @@
+// Correctly-rounded Euclidean distance function (hypot) for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/c765931fb285b2f5143556ccfb19c711f4bf3272/src/binary16/hypot/hypotf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -10,6 +12,7 @@ fn is_qnan(u: u16) -> i32 {
 fn is_inf(u: u16) -> i32 {
     return i32::from(((i32::from(u)) == (31744_i32)) || ((i32::from(u)) == (64512_i32)));
 }
+/// Correctly-rounded Euclidean distance function (hypot) for binary16 value.
 pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
     let mut sx: f16 = 0.0_f16;
     sx = x;

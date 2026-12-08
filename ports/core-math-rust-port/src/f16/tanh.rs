@@ -1,3 +1,5 @@
+// Correctly-rounded hyperbolic tangent for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/tanh/tanhf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -8204,6 +8206,7 @@ const C2: &[f32; 2048] = &[
     f32::NAN,
     f32::NAN,
 ];
+/// Correctly-rounded hyperbolic tangent for binary16 value.
 pub fn cr_tanhf16(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;

@@ -1,9 +1,12 @@
+// Correctly-rounded cubic root of binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/d088505854ae58ecc4e5ef3448d397281bdd8765/src/binary32/cbrt/cbrtf.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded cubic root of binary32 value.
 pub fn cr_cbrtf(x: f32) -> f32 {
     let escale: &[f64; 3] = &[1.0_f64, 1.2599210498948732_f64, 1.5874010519681996_f64];
     let mut t: f32 = 0.0_f32;

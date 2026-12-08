@@ -1,3 +1,5 @@
+// Correctly-rounded half-revolution arc-tangent for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/atanpi/atanpif16.c
 // using https://github.com/juntyr/core-math-port.
@@ -31,6 +33,7 @@ const P3: &[f32; 5] = &[
     0.00022199101_f32,
     0.02213344_f32,
 ];
+/// Correctly-rounded half-revolution arc-tangent for binary16 value.
 pub fn cr_atanpif16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);

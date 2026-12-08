@@ -1,3 +1,5 @@
+// Correctly-rounded complementary error function for the binary32 format
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/erfc/erfcf.c
 // using https://github.com/juntyr/core-math-port.
@@ -134,6 +136,7 @@ const E: &[f64; 128] = &[
     1.978456026387951_f64,
     1.9891988469672663_f64,
 ];
+/// Correctly-rounded complementary error function for the binary32 format
 pub fn cr_erfcf(x: f32) -> f32 {
     let mut ax: f32 = 0.0_f32;
     ax = f32::abs(x);

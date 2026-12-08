@@ -1,3 +1,5 @@
+// Correctly-rounded cosine function for binary64 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/1fdc53360d9e1d72bb1d3126c5faff6d6a1944df/src/binary64/cos/cos.c
 // using https://github.com/juntyr/core-math-port.
@@ -2104,6 +2106,7 @@ fn cr_cos_large(x: f64) -> f64 {
     }
     return cos_large_accurate(x);
 }
+/// Correctly-rounded cosine function for binary64 value.
 pub fn cr_cos(x: f64) -> f64 {
     let mut z: f64 = 0.0_f64;
     z = f64::abs(x);

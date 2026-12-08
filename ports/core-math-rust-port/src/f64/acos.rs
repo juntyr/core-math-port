@@ -1,3 +1,5 @@
+// Correctly-rounded arc cosine of binary64 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/acos/acos.c
 // using https://github.com/juntyr/core-math-port.
@@ -237,6 +239,7 @@ fn as_acos_refine(x: f64, phi: f64) -> f64 {
     }
     return (ph) + (pl);
 }
+/// Correctly-rounded arc cosine of binary64 value.
 pub fn cr_acos(x: f64) -> f64 {
     let cc: &[[f64; 8]; 33] = &[
         [

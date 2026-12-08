@@ -1,9 +1,12 @@
+// Correctly-rounded error function for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/erf/erff.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded error function for binary32 value.
 pub fn cr_erff(x: f32) -> f32 {
     let C: &[[f64; 8]; 56] = &[
         [

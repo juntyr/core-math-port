@@ -1,3 +1,5 @@
+// Correctly rounded hyperbolic cosine for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/81a899d67953a619d703660fd9630f0554673524/src/binary64/cosh/cosh.c
 // using https://github.com/juntyr/core-math-port.
@@ -257,6 +259,7 @@ fn as_cosh_zero(x: f64) -> f64 {
     }
     return (y0) + (y1);
 }
+/// Correctly rounded hyperbolic cosine for binary64 values.
 pub fn cr_cosh(x: f64) -> f64 {
     let t0: &[[f64; 2]; 64] = &[
         [0.0_f64, 1.0_f64],

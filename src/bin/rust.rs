@@ -89,6 +89,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
+    writeln!(module, "//! Correctly-rounded functions for binary16 values.").unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [].contains(&name.as_str()) {
@@ -99,6 +100,10 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             fs::read_to_string(parent.join(include)).unwrap()
@@ -106,6 +111,9 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "// {comment}\n//\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -119,7 +127,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f16");
-        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(
@@ -260,6 +268,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
+    writeln!(module, "//! Correctly-rounded functions for binary32 values.").unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [
@@ -286,6 +295,10 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             fs::read_to_string(parent.join(include)).unwrap()
@@ -293,6 +306,9 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "// {comment}\n//\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -306,7 +322,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f");
-        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             // TODO: test also via fuzzing
@@ -404,6 +420,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
+    writeln!(module, "//! Correctly-rounded functions for binary64 values.").unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [
@@ -438,6 +455,10 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             fs::read_to_string(parent.join(include)).unwrap()
@@ -445,6 +466,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = ReorderFunctionsBorrows::apply(port);
         let port = NoVariableShadowing::apply(port);
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "// {comment}\n//\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -458,7 +482,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}");
-        RustPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
         if ["hypot"].contains(&name.as_str()) {
             // TODO: test also via fuzzing
@@ -622,6 +646,7 @@ impl RustPort {
     pub fn write(
         port: &Port,
         export_function: impl Fn(&str) -> bool,
+        export_comment: Option<&str>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         for (name, constant) in &port.constants {
@@ -824,6 +849,9 @@ impl RustPort {
 
         for (name, function) in &port.functions {
             if export_function(name.as_str()) {
+                if let Some(comment) = export_comment {
+                    writer.write_fmt(format_args!("/// {comment}\n"))?;
+                }
                 writer.write_str("pub ")?;
             }
             writer.write_str("fn ")?;

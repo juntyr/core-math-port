@@ -1,9 +1,12 @@
+// Correctly-rounded 10^x function for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary32/exp10/exp10f.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded 10^x function for binary32 value.
 pub fn cr_exp10f(x: f32) -> f32 {
     let c: &[f64; 6] = &[
         0.6931471805599453_f64,

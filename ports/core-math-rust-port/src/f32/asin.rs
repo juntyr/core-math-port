@@ -1,3 +1,5 @@
+// Correctly-rounded arc-sine function for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/asin/asinf.c
 // using https://github.com/juntyr/core-math-port.
@@ -37,6 +39,7 @@ fn poly12(z: f64, c: &[f64]) -> f64 {
     c0 += (z4) * ((c4) + ((z4) * (c8)));
     return c0;
 }
+/// Correctly-rounded arc-sine function for binary32 value.
 pub fn cr_asinf(x: f32) -> f32 {
     let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;

@@ -1,3 +1,5 @@
+// Correctly-rounded arc-sine for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/asin/asinf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -6,6 +8,7 @@
 
 const P0: &[f32; 3] = &[1.0_f32, 0.1665927_f32, 0.07895797_f32];
 const P1: &[f32; 4] = &[1.0_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_f32];
+/// Correctly-rounded arc-sine for binary16 value.
 pub fn cr_asinf16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);

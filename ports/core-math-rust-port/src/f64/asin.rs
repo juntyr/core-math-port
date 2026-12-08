@@ -1,3 +1,5 @@
+// Correctly-rounded binary64 arcsine function.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/7f0987882e2412620af1da1f9dc9b909fdc88aed/src/binary64/asin/asin.c
 // using https://github.com/juntyr/core-math-port.
@@ -370,6 +372,7 @@ fn as_asin_database(x: f64, f: f64) -> f64 {
         f
     };
 }
+/// Correctly-rounded binary64 arcsine function.
 pub fn cr_asin(x: f64) -> f64 {
     let cc: &[[f64; 8]; 33] = &[
         [

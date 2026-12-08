@@ -1,3 +1,5 @@
+// Correctly-rounded arctangent of binary64 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/cd0b9d9091604338e9ea4f1fcb7bcd92233d6b08/src/binary64/atan/atan.c
 // using https://github.com/juntyr/core-math-port.
@@ -403,6 +405,7 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
     }
     return (v1) + (v0);
 }
+/// Correctly-rounded arctangent of binary64 value.
 pub fn cr_atan(x: f64) -> f64 {
     let ch: &[f64; 4] = &[
         1.0_f64,

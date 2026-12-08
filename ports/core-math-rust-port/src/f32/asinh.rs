@@ -1,9 +1,12 @@
+// Correctly-rounded inverse hyperbolic sine function for binary32 format.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/asinh/asinhf.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded inverse hyperbolic sine function for binary32 format.
 pub fn cr_asinhf(x: f32) -> f32 {
     let ix: &[f64; 129] = &[
         1.0_f64,

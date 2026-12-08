@@ -1,3 +1,5 @@
+// Correctly-rounded half-revolution cosine for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/474f0f8b62af400897d5fbb43a1d6aa50f0fd393/src/binary16/cospi/cospif16.c
 // using https://github.com/juntyr/core-math-port.
@@ -8204,6 +8206,7 @@ const C2: &[f32; 2048] = &[
     0.0_f32,
     0.0_f32,
 ];
+/// Correctly-rounded half-revolution cosine for binary16 value.
 pub fn cr_cospif16(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;

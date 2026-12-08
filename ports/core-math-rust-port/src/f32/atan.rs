@@ -1,9 +1,12 @@
+// Correctly-rounded arc-tangent of binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/atan/atanf.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded arc-tangent of binary32 value.
 pub fn cr_atanf(x: f32) -> f32 {
     let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;

@@ -1,3 +1,5 @@
+// Correctly-rounded biased logarithm function for binary16 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/log1p/log1pf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -239,6 +241,7 @@ fn log1p_small(x: f32) -> f32 {
     res = f32::mul_add(x, (x) * (c2), x);
     return res;
 }
+/// Correctly-rounded biased logarithm function for binary16 value.
 pub fn cr_log1pf16(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);

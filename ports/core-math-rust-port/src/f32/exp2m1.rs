@@ -1,9 +1,12 @@
+// Correctly-rounded base-2 exponent function biased by 1 for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/exp2m1/exp2m1f.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded base-2 exponent function biased by 1 for binary32 value.
 pub fn cr_exp2m1f(x: f32) -> f32 {
     let q: &[[f32; 2]; 3] = &[
         [3.4028235e38_f32, 3.4028235e38_f32],

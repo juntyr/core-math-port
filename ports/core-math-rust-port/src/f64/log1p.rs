@@ -1,3 +1,5 @@
+// Correctly rounded log(1+x) for binary64 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/1fdc53360d9e1d72bb1d3126c5faff6d6a1944df/src/binary64/log1p/log1p.c
 // using https://github.com/juntyr/core-math-port.
@@ -794,6 +796,7 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
     }
     return (ln22) + (ln21);
 }
+/// Correctly rounded log(1+x) for binary64 values.
 pub fn cr_log1p(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;

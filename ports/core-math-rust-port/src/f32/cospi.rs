@@ -1,9 +1,12 @@
+// Correctly-rounded cosine of binary32 value for angles in half-revolutions
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/cospi/cospif.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
 
+/// Correctly-rounded cosine of binary32 value for angles in half-revolutions
 pub fn cr_cospif(x: f32) -> f32 {
     let sn: &[f64; 3] = &[
         1.142904749427467e-11_f64,

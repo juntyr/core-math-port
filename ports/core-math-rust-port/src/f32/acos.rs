@@ -1,3 +1,5 @@
+// Correctly-rounded arc-cosine function for binary32 value.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/50864ddfb13a26e08ae7a963671e7420023023b2/src/binary32/acos/acosf.c
 // using https://github.com/juntyr/core-math-port.
@@ -47,6 +49,7 @@ fn poly12(z: f64, c: &[f64]) -> f64 {
     c0 += (z4) * ((c4) + ((z4) * (c8)));
     return c0;
 }
+/// Correctly-rounded arc-cosine function for binary32 value.
 pub fn cr_acosf(x: f32) -> f32 {
     let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;

@@ -1,3 +1,5 @@
+// Correctly-rounded compound function for binary32 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/b9ba9cb981822af418b95611d8e2d02d09edbb9c/src/binary32/compound/compoundf.c
 // using https://github.com/juntyr/core-math-port.
@@ -995,6 +997,7 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
     }
     return 0.0_f32;
 }
+/// Correctly-rounded compound function for binary32 values.
 pub fn cr_compoundf(x: f32, y: f32) -> f32 {
     let mut mone: f32 = 0.0_f32;
     mone = -1.0_f32;

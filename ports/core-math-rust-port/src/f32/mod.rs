@@ -2,6 +2,7 @@
 //
 // DO NOT EDIT
 
+//! Correctly-rounded functions for binary32 values.
 mod acos;
 pub use acos::cr_acosf;
 mod acosh;

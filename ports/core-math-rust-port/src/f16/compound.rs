@@ -1,3 +1,5 @@
+// Correctly-rounded compound function for binary16 values.
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/17f1c5829a0ac7b3e185581e702bc6184b63410f/src/binary16/compound/compoundf16.c
 // using https://github.com/juntyr/core-math-port.
@@ -964,6 +966,7 @@ fn as_compoundf_special_f16(x: f16, y: f16) -> f16 {
     }
     return 0.0_f16;
 }
+/// Correctly-rounded compound function for binary16 values.
 pub fn cr_compoundf16(xf16: f16, yf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);

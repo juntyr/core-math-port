@@ -1,3 +1,5 @@
+// Correctly-rounded complementary error function for the binary64 format
+//
 // Automatically ported from
 // https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/erfc/erfc.c
 // using https://github.com/juntyr/core-math-port.
@@ -4288,6 +4290,7 @@ fn cr_erfc_accurate(x: f64) -> f64 {
     }
     return erfc_asympt_accurate(x);
 }
+/// Correctly-rounded complementary error function for the binary64 format
 pub fn cr_erfc(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;
