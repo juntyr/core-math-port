@@ -463,12 +463,14 @@ jobs:
       - name: Check with ruff
         uses: astral-sh/ruff-action@v3
         with:
-          args: check ports
+          args: check
+          src: ports
 
       - name: Check format with ruff
         uses: astral-sh/ruff-action@v3
         with:
-          args: format --diff --check ports
+          args: format --diff --check
+          src: ports
 
   citation:
     name: Citation Metadata
