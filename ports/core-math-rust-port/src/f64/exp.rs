@@ -393,7 +393,7 @@ fn as_exp_accurate(x: f64) -> f64 {
     fh = muldd(dxh, dxl, fh, fl, &mut fl);
     fh = muldd(fh, fl, th, tl, &mut fl);
     fh = fastsum(th, tl, fh, fl, &mut fl);
-    if ::core::hint::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
+    if crate::utils::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
         ix = f64::from_bits(i64::cast_unsigned(((1_i64) - (ie)) << (52_i64)));
         let mut e: f64 = 0.0_f64;
         fh = fasttwosum(ix, fh, &mut e);
@@ -404,7 +404,7 @@ fn as_exp_accurate(x: f64) -> f64 {
         ix = fl;
         let mut d: u64 = 0_u64;
         d = (u64::wrapping_add(f64::to_bits(ix), 4_u64)) & (4503599627370495_u64);
-        if ::core::hint::unlikely((d) <= (4_u64)) {
+        if crate::utils::unlikely((d) <= (4_u64)) {
             fh = as_exp_database(x, fh);
         }
         fh = as_ldexp(fh, ie);
@@ -416,10 +416,10 @@ pub fn cr_exp(x: f64) -> f64 {
     ix = x;
     let mut aix: u64 = 0_u64;
     aix = (f64::to_bits(ix)) & (9223372036854775807_u64);
-    if ::core::hint::unlikely((aix) <= (4363988038922010624_u64)) {
+    if crate::utils::unlikely((aix) <= (4363988038922010624_u64)) {
         return (1.0_f64) + (x);
     }
-    if ::core::hint::unlikely((aix) >= (4649454530587146736_u64)) {
+    if crate::utils::unlikely((aix) >= (4649454530587146736_u64)) {
         if (aix) > (9218868437227405312_u64) {
             return (x) + (x);
         }
@@ -489,7 +489,7 @@ pub fn cr_exp(x: f64) -> f64 {
     fl = (tl) + ((tx) * (p));
     let mut eps: f64 = 0.0_f64;
     eps = 2.498747194400186e-19_f64;
-    if ::core::hint::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
+    if crate::utils::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
         ix = f64::from_bits(i64::cast_unsigned(((1_i64) - (ie)) << (52_i64)));
         let mut e: f64 = 0.0_f64;
         fh = fasttwosum(ix, fh, &mut e);
@@ -498,7 +498,7 @@ pub fn cr_exp(x: f64) -> f64 {
         ub = (fh) + ((fl) + (eps));
         let mut lb: f64 = 0.0_f64;
         lb = (fh) + ((fl) - (eps));
-        if ::core::hint::unlikely((ub) != (lb)) {
+        if crate::utils::unlikely((ub) != (lb)) {
             return as_exp_accurate(x);
         }
         fh = as_todenormal(lb);
@@ -507,7 +507,7 @@ pub fn cr_exp(x: f64) -> f64 {
         ub = (fh) + ((fl) + (eps));
         let mut lb: f64 = 0.0_f64;
         lb = (fh) + ((fl) - (eps));
-        if ::core::hint::unlikely((ub) != (lb)) {
+        if crate::utils::unlikely((ub) != (lb)) {
             return as_exp_accurate(x);
         }
         fh = as_ldexp(lb, ie);

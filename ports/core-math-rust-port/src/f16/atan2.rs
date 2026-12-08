@@ -127,7 +127,7 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     ax = (ux) & (2147483647_u32);
     let mut ay: u32 = 0_u32;
     ay = (uy) & (2147483647_u32);
-    if ::core::hint::unlikely(((ay) >= (2139095040_u32)) || ((ax) >= (2139095040_u32))) {
+    if crate::utils::unlikely(((ay) >= (2139095040_u32)) || ((ax) >= (2139095040_u32))) {
         if (ay) > (2139095040_u32) {
             return ((x) + (y)) as f16;
         }
@@ -156,8 +156,8 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
             return ((1.5707963267948966_f64) * ((sgn)[((uy) >> (31_u32)) as usize])) as f16;
         }
     }
-    if ::core::hint::unlikely((ay) == (0_u32)) {
-        if ::core::hint::unlikely((ax) == (0_u32)) {
+    if crate::utils::unlikely((ay) == (0_u32)) {
+        if crate::utils::unlikely((ax) == (0_u32)) {
             let mut i: u32 = 0_u32;
             i = u32::wrapping_add(
                 u32::wrapping_mul((uy) >> (31_u32), 4_u32),
@@ -193,7 +193,7 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     let mut r: f64 = 0.0_f64;
     let mut d: i32 = 0_i32;
     d = (u32::cast_signed(ax)) - (u32::cast_signed(ay));
-    if ::core::hint::likely(((d) < (226492416_i32)) && ((d) > (-226492416_i32))) {
+    if crate::utils::likely(((d) < (226492416_i32)) && ((d) > (-226492416_i32))) {
         let mut z2: f64 = 0.0_f64;
         z2 = (z) * (z);
         let mut z4: f64 = 0.0_f64;
@@ -230,7 +230,7 @@ pub fn cr_atan2f16(yf16: f16, xf16: f16) -> f16 {
     r = ((z) * (r)) + ((off)[(i) as usize]);
     let mut res: f64 = 0.0_f64;
     res = r;
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         ((u64::wrapping_add(f64::to_bits(res), 8_u64)) & (268435455_u64)) <= (16_u64),
     ) {
         if ((ay) < (ax)) && (((u32::wrapping_sub(ax, ay)) >> (23_u32)) >= (25_u32)) {

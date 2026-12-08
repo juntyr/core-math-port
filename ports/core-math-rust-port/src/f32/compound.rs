@@ -402,7 +402,7 @@ fn exp2_1(t: f64) -> f32 {
         f64::to_bits(v),
         i64::cast_unsigned(((k) as i64) * (4503599627370496_i64)),
     ));
-    if ::core::hint::unlikely((v) < (1.175494350822881e-38_f64)) {
+    if crate::utils::unlikely((v) < (1.175494350822881e-38_f64)) {
         return -1.0_f32;
     }
     err = f64::from_bits(u64::wrapping_add(
@@ -423,12 +423,12 @@ fn is_exact_or_midpoint(x: f32, y: f32, midpoint: &mut i32) -> i32 {
     v = x;
     let mut w: f32 = 0.0_f32;
     w = y;
-    if ::core::hint::likely(
+    if crate::utils::likely(
         (((f32::to_bits(v)) << (1_u32)) != (0_u32)) && (((f32::to_bits(w)) << (16_u32)) != (0_u32)),
     ) {
         return 0_i32;
     }
-    if ::core::hint::unlikely(((f32::to_bits(v)) << (1_u32)) == (0_u32)) {
+    if crate::utils::unlikely(((f32::to_bits(v)) << (1_u32)) == (0_u32)) {
         return 1_i32;
     }
     let mut e: i32 = 0_i32;
@@ -699,7 +699,7 @@ fn exp2_2(mut h: f64, mut l: f64, x: f32, y: f32, exact: i32, flag: ()) -> f32 {
 }
 fn log2p1_accurate(x: f64, h: &mut f64, l: &mut f64) {
     if (1.0_f64) >= (x) {
-        if ::core::hint::likely((f64::abs(x)) >= (1.1102230246251565e-16_f64)) {
+        if crate::utils::likely((f64::abs(x)) >= (1.1102230246251565e-16_f64)) {
             let _: () = fast_two_sum(1.0_f64, x, h, l);
         } else {
             *h = 1.0_f64;
@@ -914,7 +914,7 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
     ax = (f32::to_bits(nx)) << (1_u32);
     let mut ay: u32 = 0_u32;
     ay = (f32::to_bits(ny)) << (1_u32);
-    if ::core::hint::unlikely(((ax) == (0_u32)) || ((ay) == (0_u32))) {
+    if crate::utils::unlikely(((ax) == (0_u32)) || ((ay) == (0_u32))) {
         if (ax) == (0_u32) {
             return if (is_signalingf(y)) != (0_i32) {
                 (x) + (y)
@@ -927,7 +927,7 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
                 return (x) + (y);
             }
             if (x) < (-1.0_f32) {
-                return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+                return f32::NAN;
             } else {
                 return 1.0_f32;
             }
@@ -935,13 +935,13 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
     }
     let mut mone: f32 = 0.0_f32;
     mone = -1.0_f32;
-    if ::core::hint::unlikely((ay) >= (4278190080_u32)) {
+    if crate::utils::unlikely((ay) >= (4278190080_u32)) {
         if (ax) > (4278190080_u32) {
             return (x) + (y);
         }
         if (ay) == (4278190080_u32) {
             if (f32::to_bits(nx)) > (f32::to_bits(mone)) {
-                return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+                return f32::NAN;
             }
             let mut sy: i32 = 0_i32;
             sy = u32::cast_signed((f32::to_bits(ny)) >> (31_u32));
@@ -970,10 +970,10 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
         }
         return (x) + (y);
     }
-    if ::core::hint::unlikely((f32::to_bits(nx)) >= (2139095040_u32)) {
+    if crate::utils::unlikely((f32::to_bits(nx)) >= (2139095040_u32)) {
         if (ax) == (4278190080_u32) {
             if ((f32::to_bits(nx)) >> (31_u32)) != (0_u32) {
-                return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+                return f32::NAN;
             }
             return if ((f32::to_bits(ny)) >> (31_u32)) != (0_u32) {
                 (1.0_f32) / (x)
@@ -985,10 +985,10 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
             return (x) + (y);
         }
         if (f32::to_bits(nx)) > (f32::to_bits(mone)) {
-            return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+            return f32::NAN;
         }
         if ((f32::to_bits(ny)) >> (31_u32)) != (0_u32) {
-            return (1.0_f32) / ::core::hint::black_box(0.0_f32);
+            return f32::INFINITY;
         } else {
             return 0.0_f32;
         }
@@ -1002,14 +1002,14 @@ pub fn cr_compoundf(x: f32, y: f32) -> f32 {
     nx = x;
     let mut ny: f32 = 0.0_f32;
     ny = y;
-    if ::core::hint::unlikely((f32::to_bits(nx)) >= (f32::to_bits(mone))) {
+    if crate::utils::unlikely((f32::to_bits(nx)) >= (f32::to_bits(mone))) {
         return as_compoundf_special(x, y);
     }
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(nx)) << (1_u32);
     let mut ay: u32 = 0_u32;
     ay = (f32::to_bits(ny)) << (1_u32);
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         ((((ax) == (0_u32)) || ((ax) >= (4278190080_u32))) || ((ay) == (0_u32)))
             || ((ay) >= (4278190080_u32)),
     ) {
@@ -1026,7 +1026,7 @@ pub fn cr_compoundf(x: f32, y: f32) -> f32 {
     let mut flag: () = ();
     flag = get_flag();
     let mut l: f64 = 0.0_f64;
-    if ::core::hint::unlikely((ax) < (1644167168_u32)) {
+    if crate::utils::unlikely((ax) < (1644167168_u32)) {
         let mut t: f64 = 0.0_f64;
         t = (xd) - (((xd) * (xd)) * (0.5_f64));
         l = (1.4426950408889634_f64) * (t);
@@ -1035,7 +1035,7 @@ pub fn cr_compoundf(x: f32, y: f32) -> f32 {
     }
     let mut t: f64 = 0.0_f64;
     t = (l) * (ty);
-    if ::core::hint::unlikely(((f64::to_bits(t)) << (1_u64)) >= (9277415232383221760_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(t)) << (1_u64)) >= (9277415232383221760_u64)) {
         if (f64::to_bits(t)) >= (13862853709232340992_u64) {
             return 0.0_f32;
         } else {
@@ -1044,7 +1044,7 @@ pub fn cr_compoundf(x: f32, y: f32) -> f32 {
             }
         }
     }
-    if ::core::hint::unlikely(((f64::to_bits(t)) << (1_u64)) <= (8993172298867517874_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(t)) << (1_u64)) <= (8993172298867517874_u64)) {
         return if ((f64::to_bits(t)) >> (63_u64)) != (0_u64) {
             1.0_f32
         } else {
@@ -1057,7 +1057,7 @@ pub fn cr_compoundf(x: f32, y: f32) -> f32 {
     exact = is_exact_or_midpoint(x, y, &mut midpoint);
     let mut res: f32 = 0.0_f32;
     res = exp2_1(t);
-    if ::core::hint::likely((res) != (-1.0_f32)) {
+    if crate::utils::likely((res) != (-1.0_f32)) {
         if ((exact) != (0_i32)) && ((midpoint) == (0_i32)) {
             let _: () = set_flag(flag);
         }

@@ -99,13 +99,13 @@ pub fn cr_exp2f(x: f32) -> f32 {
     ];
     let mut t: f32 = 0.0_f32;
     t = x;
-    if ::core::hint::unlikely(((f32::to_bits(t)) & (65535_u32)) == (0_u32)) {
+    if crate::utils::unlikely(((f32::to_bits(t)) & (65535_u32)) == (0_u32)) {
         let mut k: i32 = 0_i32;
         k = u32::cast_signed(u32::wrapping_sub(
             ((f32::to_bits(t)) >> (23_u32)) & (255_u32),
             127_u32,
         ));
-        if ::core::hint::unlikely(
+        if crate::utils::unlikely(
             (0_i32..9_i32).contains(&(k))
                 && (((f32::to_bits(t)) << (i32::cast_unsigned((9_i32) + (k)))) == (0_u32)),
         ) {
@@ -130,8 +130,8 @@ pub fn cr_exp2f(x: f32) -> f32 {
     }
     let mut ux: u32 = 0_u32;
     ux = (f32::to_bits(t)) << (1_u32);
-    if ::core::hint::unlikely(!(1694498816_u32..2248146944_u32).contains(&(ux))) {
-        if ::core::hint::likely((ux) < (1694498816_u32)) {
+    if crate::utils::unlikely(!(1694498816_u32..2248146944_u32).contains(&(ux))) {
+        if crate::utils::likely((ux) < (1694498816_u32)) {
             return (1.0_f32) + (x);
         }
         if !(((f32::to_bits(t)) >= (3271557120_u32)) && ((f32::to_bits(t)) < (3272933376_u32))) {
@@ -170,8 +170,8 @@ pub fn cr_exp2f(x: f32) -> f32 {
     ub = (r) as f32;
     let mut lb: f32 = 0.0_f32;
     lb = ((r) - ((r) * (eps))) as f32;
-    if ::core::hint::likely((ub) != (lb)) {
-        if ::core::hint::unlikely((ux) <= (2045203054_u32)) {
+    if crate::utils::likely((ub) != (lb)) {
+        if crate::utils::unlikely((ux) <= (2045203054_u32)) {
             if (f32::to_bits(t)) == (994221367_u32) {
                 return 1.0020605_f32;
             }

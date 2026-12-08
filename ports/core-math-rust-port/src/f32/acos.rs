@@ -22,7 +22,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+    return f32::NAN;
 }
 fn poly12(z: f64, c: &[f64]) -> f64 {
     let mut z2: f64 = 0.0_f64;
@@ -58,10 +58,10 @@ pub fn cr_acosf(x: f32) -> f32 {
     t = x;
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
-    if ::core::hint::unlikely((ax) >= (2130706432_u32)) {
+    if crate::utils::unlikely((ax) >= (2130706432_u32)) {
         return as_special(x);
     }
-    if ::core::hint::likely((ax) < (2126684636_u32)) {
+    if crate::utils::likely((ax) < (2126684636_u32)) {
         let b: &[f64; 16] = &[
             0.9999999997220561_f64,
             0.1666675305523315_f64,
@@ -80,7 +80,7 @@ pub fn cr_acosf(x: f32) -> f32 {
             -235.92908248702702_f64,
             43.51567221246845_f64,
         ];
-        if ::core::hint::unlikely((ax) < (1073741824_u32)) {
+        if crate::utils::unlikely((ax) < (1073741824_u32)) {
             let mut pi2h: f32 = 0.0_f32;
             pi2h = 1.5707964_f32;
             let mut pi2l: f32 = 0.0_f32;

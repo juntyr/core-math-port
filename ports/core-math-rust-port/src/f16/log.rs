@@ -2100,7 +2100,7 @@ pub fn cr_logf16(x: f16) -> f16 {
     let mut i2: u16 = 0_u16;
     i2 = ((i32::from(u)) & (1023_i32)) as u16;
     let mut nan: f16 = 0.0_f16;
-    nan = ::core::hint::black_box(f16::from_bits(31745))/*NaN*/;
+    nan = f16::NAN;
     let mut inf: f16 = 0.0_f16;
     inf = f16::INFINITY;
     let mut minus_inf: f16 = 0.0_f16;

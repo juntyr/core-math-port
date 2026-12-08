@@ -824,7 +824,7 @@ pub fn cr_atanpi(x: f64) -> f64 {
     at = (f64::to_bits(t)) & (9223372036854775807_u64);
     let mut i: i64 = 0_i64;
     i = u64::cast_signed(u64::wrapping_sub((at) >> (51_u64), 2030_u64));
-    if ::core::hint::unlikely((at) < (4574286974200198698_u64)) {
+    if crate::utils::unlikely((at) < (4574286974200198698_u64)) {
         if (at) < (4363988038922010624_u64) {
             return atanpi_small(x);
         }
@@ -857,7 +857,7 @@ pub fn cr_atanpi(x: f64) -> f64 {
         ub = (h) + (f64::mul_add(5.254251250936832e-21_f64, x, l));
         let mut lb: f64 = 0.0_f64;
         lb = (h) + (f64::mul_add(-5.254251250936832e-21_f64, x, l));
-        if ::core::hint::likely((ub) == (lb)) {
+        if crate::utils::likely((ub) == (lb)) {
             return ub;
         }
         ub = ((f) + ((f) * (9.992007221626409e-16_f64))) + (x);
@@ -866,9 +866,9 @@ pub fn cr_atanpi(x: f64) -> f64 {
     let mut h: f64 = 0.0_f64;
     let mut ah: f64 = 0.0_f64;
     let mut al: f64 = 0.0_f64;
-    if ::core::hint::unlikely((at) > (4639515589252649013_u64)) {
-        if ::core::hint::unlikely((at) >= (4847103760562505859_u64)) {
-            if ::core::hint::unlikely((at) >= (9218868437227405312_u64)) {
+    if crate::utils::unlikely((at) > (4639515589252649013_u64)) {
+        if crate::utils::unlikely((at) >= (4847103760562505859_u64)) {
+            if crate::utils::unlikely((at) >= (9218868437227405312_u64)) {
                 if (at) == (9218868437227405312_u64) {
                     return f64::copysign(0.5_f64, x);
                 }
@@ -880,7 +880,7 @@ pub fn cr_atanpi(x: f64) -> f64 {
         ah = f64::copysign(1.5707963267948966_f64, x);
         al = f64::copysign(6.123233995736766e-17_f64, x);
     } else {
-        if ::core::hint::unlikely((at) == (4607182418800017408_u64)) {
+        if crate::utils::unlikely((at) == (4607182418800017408_u64)) {
             return f64::copysign(0.25_f64, x);
         }
         let mut u: u64 = 0_u64;
@@ -933,7 +933,7 @@ pub fn cr_atanpi(x: f64) -> f64 {
     ub = ((al) + (e)) + (ah);
     let mut lb: f64 = 0.0_f64;
     lb = ((al) - (e)) + (ah);
-    if ::core::hint::likely((ub) == (lb)) {
+    if crate::utils::likely((ub) == (lb)) {
         return ub;
     }
     return as_atan_refine2(x, ub0);

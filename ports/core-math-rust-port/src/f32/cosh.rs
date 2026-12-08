@@ -62,7 +62,7 @@ pub fn cr_coshf(x: f32) -> f32 {
     z = f64::from(x);
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
-    if ::core::hint::unlikely((ax) > (2238032376_u32)) {
+    if crate::utils::unlikely((ax) > (2238032376_u32)) {
         if (ax) >= (4278190080_u32) {
             return (x) * (x);
         }
@@ -70,9 +70,9 @@ pub fn cr_coshf(x: f32) -> f32 {
         r = f32::INFINITY;
         return r;
     }
-    if ::core::hint::unlikely((ax) < (2080374784_u32)) {
-        if ::core::hint::unlikely((ax) < (1946157056_u32)) {
-            if ::core::hint::unlikely((ax) < (1711276032_u32)) {
+    if crate::utils::unlikely((ax) < (2080374784_u32)) {
+        if crate::utils::unlikely((ax) < (1946157056_u32)) {
+            if crate::utils::unlikely((ax) < (1711276032_u32)) {
                 return f32::mul_add(f32::abs(x), 2.9802322e-8_f32, 1.0_f32);
             }
             return (((0.5_f32) * (x)) * (x)) + (1.0_f32);
@@ -131,7 +131,7 @@ pub fn cr_coshf(x: f32) -> f32 {
     ub = (r) as f32;
     let mut lb: f32 = 0.0_f32;
     lb = ((r) - ((1.45e-10_f64) * (r))) as f32;
-    if ::core::hint::unlikely((ub) != (lb)) {
+    if crate::utils::unlikely((ub) != (lb)) {
         let mut iln2h: f64 = 0.0_f64;
         iln2h = 46.16624128818512_f64;
         let mut iln2l: f64 = 0.0_f64;

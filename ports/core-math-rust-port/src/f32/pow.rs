@@ -221,13 +221,13 @@ fn is_exact(x: f32, y: f32) -> i32 {
     v = x;
     let mut w: f32 = 0.0_f32;
     w = y;
-    if ::core::hint::likely(
+    if crate::utils::likely(
         (((f32::to_bits(v)) << (1_u32)) != (2130706432_u32))
             && (((f32::to_bits(w)) << (16_u32)) != (0_u32)),
     ) {
         return 0_i32;
     }
-    if ::core::hint::unlikely(((f32::to_bits(v)) << (1_u32)) == (2130706432_u32)) {
+    if crate::utils::unlikely(((f32::to_bits(v)) << (1_u32)) == (2130706432_u32)) {
         return 1_i32;
     }
     let xmax: &[u32; 16] = &[
@@ -479,7 +479,7 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
     ty = y;
     let mut xsgn: i32 = 0_i32;
     xsgn = 0_i32;
-    if ::core::hint::unlikely(((f64::to_bits(tx)) << (1_u64)) == (9214364837600034816_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(tx)) << (1_u64)) == (9214364837600034816_u64)) {
         if ((f64::to_bits(tx)) >> (63_u64)) != (0_u64) {
             if ((f64::to_bits(ty)) << (1_u64)) > (18437736874454810624_u64) {
                 return (y0) + (y0);
@@ -495,21 +495,21 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
             x0
         };
     }
-    if ::core::hint::unlikely(((f64::to_bits(ty)) << (1_u64)) == (0_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(ty)) << (1_u64)) == (0_u64)) {
         return if (is_signalingf(x0)) != (0_i32) {
             (x0) + (y0)
         } else {
             1.0_f32
         };
     }
-    if ::core::hint::unlikely((f64::to_bits(ty)) == (4607182418800017408_u64)) {
+    if crate::utils::unlikely((f64::to_bits(ty)) == (4607182418800017408_u64)) {
         return if (is_signalingf(x0)) != (0_i32) {
             (x0) + (y0)
         } else {
             x0
         };
     }
-    if ::core::hint::unlikely(((f64::to_bits(ty)) << (1_u64)) >= (18437736874454810624_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(ty)) << (1_u64)) >= (18437736874454810624_u64)) {
         if ((f64::to_bits(tx)) << (1_u64)) > (18437736874454810624_u64) {
             return (x0) + (y0);
         }
@@ -525,7 +525,7 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
         }
         return (x0) + (y0);
     }
-    if ::core::hint::unlikely((f64::to_bits(tx)) >= (9218868437227405312_u64)) {
+    if crate::utils::unlikely((f64::to_bits(tx)) >= (9218868437227405312_u64)) {
         if ((f64::to_bits(tx)) << (1_u64)) == (18437736874454810624_u64) {
             if (isodd(y0)) == (0_i32) {
                 x0 = f32::abs(x0);
@@ -539,19 +539,19 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
         if ((f64::to_bits(tx)) << (1_u64)) > (18437736874454810624_u64) {
             return (x0) + (x0);
         }
-        if ::core::hint::unlikely((f64::to_bits(tx)) > (9218868437227405312_u64)) {
+        if crate::utils::unlikely((f64::to_bits(tx)) > (9218868437227405312_u64)) {
             xsgn = 1_i32;
             if ((isint(y0)) == (0_i32)) && ((x) != (0.0_f64)) {
                 return (((x) - (x)) / ((x) - (x))) as f32;
             }
         }
     }
-    if ::core::hint::unlikely(((f64::to_bits(tx)) << (1_u64)) == (0_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(tx)) << (1_u64)) == (0_u64)) {
         if ((f64::to_bits(ty)) >> (63_u64)) != (0_u64) {
             if (isodd(y0)) != (0_i32) {
                 return (1.0_f32) / (f32::copysign(0.0_f32, x0));
             } else {
-                return (1.0_f32) / ::core::hint::black_box(0.0_f32);
+                return f32::INFINITY;
             }
         } else {
             if (isodd(y0)) != (0_i32) {
@@ -605,14 +605,14 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
     let mut zt: f64 = 0.0_f64;
     zt = ((f64::from(e)) - ((&(lix)[(j) as usize])[0_usize])) * (y);
     z = ((l) * (y)) + (zt);
-    if ::core::hint::unlikely((z) > (2048.0_f64)) {
+    if crate::utils::unlikely((z) > (2048.0_f64)) {
         if (isodd(y0)) != (0_i32) {
             return (f32::copysign(1.7014118e38_f32, x0)) * (1.7014118e38_f32);
         } else {
             return f32::INFINITY;
         }
     }
-    if ::core::hint::unlikely((z) < (-2400.0_f64)) {
+    if crate::utils::unlikely((z) < (-2400.0_f64)) {
         if (isodd(y0)) != (0_i32) {
             return (f32::copysign(1.1754944e-38_f32, x0)) * (1.1754944e-38_f32);
         } else {
@@ -681,7 +681,7 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
     {
         return as_powf_accurate2(x0, y0, is_exact(x0, y0), flag);
     }
-    if ::core::hint::unlikely(((xsgn) != (0_i32)) && ((isodd(y0)) != (0_i32))) {
+    if crate::utils::unlikely(((xsgn) != (0_i32)) && ((isodd(y0)) != (0_i32))) {
         rr = -(rr);
     }
     let mut res: f32 = 0.0_f32;

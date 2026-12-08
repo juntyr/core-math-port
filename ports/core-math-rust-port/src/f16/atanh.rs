@@ -1046,7 +1046,7 @@ pub fn cr_atanhf16(x: f16) -> f16 {
         if (au) > (2139095040_u32) {
             return (x) + (x);
         }
-        return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+        return f16::NAN;
     }
     let mut t: f32 = 0.0_f32;
     t = v;

@@ -9,10 +9,10 @@ pub fn cr_tanpif(x: f32) -> f32 {
     ix = x;
     let mut e: u32 = 0_u32;
     e = (f32::to_bits(ix)) & (2139095040_u32);
-    if ::core::hint::unlikely((e) > (1258291200_u32)) {
+    if crate::utils::unlikely((e) > (1258291200_u32)) {
         if (e) == (2139095040_u32) {
             if ((f32::to_bits(ix)) << (9_u32)) == (0_u32) {
-                return ::core::hint::black_box(f32::from_bits(2143289344))/*NaN*/;
+                return f32::NAN;
             }
             return (x) + (x);
         }
@@ -28,7 +28,7 @@ pub fn cr_tanpif(x: f32) -> f32 {
     ni = f32::round_ties_even(x);
     let mut zf: f32 = 0.0_f32;
     zf = (x) - (ni);
-    if ::core::hint::unlikely((dx4) == (0.0_f32)) {
+    if crate::utils::unlikely((dx4) == (0.0_f32)) {
         let mut k: i32 = 0_i32;
         k = (x4) as i32;
         if ((k) & (1_i32)) != (0_i32) {
@@ -42,17 +42,17 @@ pub fn cr_tanpif(x: f32) -> f32 {
             return -(f32::copysign(0.0_f32, x));
         }
         if (k) == (2_i32) {
-            return (1.0_f32) / ::core::hint::black_box(0.0_f32);
+            return f32::INFINITY;
         }
-        return (-1.0_f32) / ::core::hint::black_box(0.0_f32);
+        return f32::NEG_INFINITY;
     }
     ix = zf;
     let mut a: u32 = 0_u32;
     a = (f32::to_bits(ix)) & (2147483647_u32);
-    if ::core::hint::unlikely((a) == (1049835522_u32)) {
+    if crate::utils::unlikely((a) == (1049835522_u32)) {
         return (f32::copysign(1.2687947_f32, zf)) + (f32::copysign(2.9802322e-8_f32, zf));
     }
-    if ::core::hint::unlikely((a) == (955410053_u32)) {
+    if crate::utils::unlikely((a) == (955410053_u32)) {
         return (f32::copysign(0.00036312273_f32, zf)) + (f32::copysign(7.275958e-12_f32, zf));
     }
     let mut z: f64 = 0.0_f64;

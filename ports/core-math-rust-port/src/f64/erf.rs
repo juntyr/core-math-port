@@ -3921,7 +3921,7 @@ pub fn cr_erf(x: f64) -> f64 {
     t = z;
     let mut ux: u64 = 0_u64;
     ux = f64::to_bits(t);
-    if ::core::hint::unlikely((ux) > (4618353132899493414_u64)) {
+    if crate::utils::unlikely((ux) > (4618353132899493414_u64)) {
         let mut os: f64 = 0.0_f64;
         os = f64::copysign(1.0_f64, x);
         if (ux) > (9218868437227405312_u64) {
@@ -3935,7 +3935,7 @@ pub fn cr_erf(x: f64) -> f64 {
     let mut h: f64 = 0.0_f64;
     let mut l: f64 = 0.0_f64;
     let mut err: f64 = 0.0_f64;
-    if ::core::hint::unlikely((z) < (4.336808689942018e-19_f64)) {
+    if crate::utils::unlikely((z) < (4.336808689942018e-19_f64)) {
         if (x) == (0.0_f64) {
             return x;
         }
@@ -3962,7 +3962,7 @@ pub fn cr_erf(x: f64) -> f64 {
     left = (u) + (f64::mul_add(err, -(u), v));
     let mut right: f64 = 0.0_f64;
     right = (u) + (f64::mul_add(err, u, v));
-    if ::core::hint::likely((left) == (right)) {
+    if crate::utils::likely((left) == (right)) {
         return left;
     }
     let _: () = cr_erf_accurate(z, &mut h, &mut l);

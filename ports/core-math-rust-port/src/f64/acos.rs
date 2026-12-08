@@ -204,7 +204,7 @@ fn as_acos_refine(x: f64, phi: f64) -> f64 {
     let mut m: u64 = 0_u64;
     m = u64::wrapping_sub(4503599627370496_u64, (1_u64) << (i64::cast_unsigned(e)));
     e = if (e) == (0_i64) { 64_i64 } else { e };
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         ((u64::wrapping_add(
             f64::to_bits(t),
             (1_u64) << (i64::cast_unsigned((e) - (1_i64))),
@@ -590,14 +590,14 @@ pub fn cr_acos(x: f64) -> f64 {
         k = u64::cast_signed((f64::to_bits(ix)) >> (63_u64));
         f0h = (&(off)[(k) as usize])[0_usize];
         f0l = (&(off)[(k) as usize])[1_usize];
-        if ::core::hint::unlikely((ax) >= (9214364837600034816_u64)) {
+        if crate::utils::unlikely((ax) >= (9214364837600034816_u64)) {
             if (ax) == (9214364837600034816_u64) {
                 return (f0h) + (f0l);
             }
             if (ax) > (18437736874454810624_u64) {
                 return (x) + (x);
             }
-            return ::core::hint::black_box(f64::from_bits(9221120237041090560))/*NaN*/;
+            return f64::NAN;
         }
         t = (2.0_f64) - ((2.0_f64) * (f64::abs(x)));
         jd = f64::round_ties_even((t) * (32.0_f64));
@@ -608,7 +608,7 @@ pub fn cr_acos(x: f64) -> f64 {
     } else {
         f0h = 1.5707963267948966_f64;
         f0l = 6.123233995736766e-17_f64;
-        if ::core::hint::unlikely((ax) <= (9079256848778919936_u64)) {
+        if crate::utils::unlikely((ax) <= (9079256848778919936_u64)) {
             let mut c: f64 = 0.0_f64;
             c = -0.16666666666666666_f64;
             let mut v: f64 = 0.0_f64;
@@ -628,7 +628,7 @@ pub fn cr_acos(x: f64) -> f64 {
             lb = (h) + ((l) - (eps1));
             let mut ub: f64 = 0.0_f64;
             ub = (h) + ((l) + (eps1));
-            if ::core::hint::unlikely((lb) != (ub)) {
+            if crate::utils::unlikely((lb) != (ub)) {
                 return as_acos_refine(x, lb);
             }
             return lb;
@@ -661,7 +661,7 @@ pub fn cr_acos(x: f64) -> f64 {
     lb = (fh) + ((fl) - (eps));
     let mut ub: f64 = 0.0_f64;
     ub = (fh) + ((fl) + (eps));
-    if ::core::hint::unlikely((lb) != (ub)) {
+    if crate::utils::unlikely((lb) != (ub)) {
         return as_acos_refine(x, lb);
     }
     return lb;

@@ -149,9 +149,9 @@ pub fn cr_sinpif(x: f32) -> f32 {
     ix = x;
     let mut e: i32 = 0_i32;
     e = u32::cast_signed(((f32::to_bits(ix)) >> (23_u32)) & (255_u32));
-    if ::core::hint::unlikely((e) == (255_i32)) {
+    if crate::utils::unlikely((e) == (255_i32)) {
         if ((f32::to_bits(ix)) << (9_u32)) == (0_u32) {
-            return ::core::hint::black_box(f32::from_bits(2143289344))/*NaN*/;
+            return f32::NAN;
         }
         return (x) + (x);
     }
@@ -163,8 +163,8 @@ pub fn cr_sinpif(x: f32) -> f32 {
     m = ((m) ^ (sgn)) - (sgn);
     let mut s: i32 = 0_i32;
     s = (143_i32) - (e);
-    if ::core::hint::unlikely((s) < (0_i32)) {
-        if ::core::hint::unlikely((s) < (-6_i32)) {
+    if crate::utils::unlikely((s) < (0_i32)) {
+        if crate::utils::unlikely((s) < (-6_i32)) {
             return f32::copysign(0.0_f32, x);
         }
         let mut iq: i32 = 0_i32;
@@ -175,7 +175,7 @@ pub fn cr_sinpif(x: f32) -> f32 {
         }
         return ((S)[(iq) as usize]) as f32;
     } else {
-        if ::core::hint::unlikely((s) > (30_i32)) {
+        if crate::utils::unlikely((s) > (30_i32)) {
             let mut z: f64 = 0.0_f64;
             z = f64::from(x);
             let mut z2: f64 = 0.0_f64;
@@ -185,7 +185,7 @@ pub fn cr_sinpif(x: f32) -> f32 {
     }
     let mut si: i32 = 0_i32;
     si = (25_i32) - (s);
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         ((si) >= (0_i32)) && (((i32::cast_unsigned(m)) << (i32::cast_unsigned(si))) == (0_u32)),
     ) {
         return f32::copysign(0.0_f32, x);

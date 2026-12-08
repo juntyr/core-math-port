@@ -12,7 +12,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+    return f32::NAN;
 }
 fn poly12(z: f64, c: &[f64]) -> f64 {
     let mut z2: f64 = 0.0_f64;
@@ -47,11 +47,11 @@ pub fn cr_asinf(x: f32) -> f32 {
     t = x;
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
-    if ::core::hint::unlikely((ax) > (2130706432_u32)) {
+    if crate::utils::unlikely((ax) > (2130706432_u32)) {
         return as_special(x);
     }
-    if ::core::hint::likely((ax) < (2126680064_u32)) {
-        if ::core::hint::unlikely((ax) < (1929379840_u32)) {
+    if crate::utils::likely((ax) < (2126680064_u32)) {
+        if crate::utils::unlikely((ax) < (1929379840_u32)) {
             return f32::mul_add(x, 2.9802322e-8_f32, x);
         }
         let b: &[f64; 16] = &[
@@ -125,10 +125,10 @@ pub fn cr_asinf(x: f32) -> f32 {
         c0 = poly12(z2, c);
         r = (z) + (((z) * (z2)) * (c0));
     } else {
-        if ::core::hint::unlikely((ax) == (2119526538_u32)) {
+        if crate::utils::unlikely((ax) == (2119526538_u32)) {
             return (f32::copysign(0.72992426_f32, x)) + (f32::copysign(1.4901161e-8_f32, x));
         }
-        if ::core::hint::unlikely((ax) == (2115007540_u32)) {
+        if crate::utils::unlikely((ax) == (2115007540_u32)) {
             return (f32::copysign(0.56112206_f32, x)) + (f32::copysign(1.4901161e-8_f32, x));
         }
         let mut bx: f64 = 0.0_f64;

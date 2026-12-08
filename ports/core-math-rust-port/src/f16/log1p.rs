@@ -248,11 +248,11 @@ pub fn cr_log1pf16(x: f16) -> f16 {
     au = (u) & (2147483647_u32);
     if (u) >= (3212836864_u32) {
         if (u) == (3212836864_u32) {
-            return ((-1.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+            return f16::NEG_INFINITY;
         }
-        return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+        return f16::NAN;
     }
-    if ::core::hint::unlikely(((au) >> (23_u32)) == (255_u32)) {
+    if crate::utils::unlikely(((au) >> (23_u32)) == (255_u32)) {
         return (x) + (x);
     }
     if (au) < (1023410176_u32) {

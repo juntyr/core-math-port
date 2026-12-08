@@ -54,12 +54,12 @@ fn as_hypot_denorm(mut a: u64, mut b: u64, flag: ()) -> f64 {
     sb = i32::from((D) != (0_i64));
     rm = i64::cast_unsigned((tm) >> (1_i64));
     underflow = i32::from((rm) < (4503599627370496_u64));
-    if ::core::hint::likely((sb) != (0_i32)) {
+    if crate::utils::likely((sb) != (0_i32)) {
         let mut op: f64 = 0.0_f64;
         op = 1.0_f64;
         let mut om: f64 = 0.0_f64;
         om = 1.0_f64;
-        if ::core::hint::likely((op) == (om)) {
+        if crate::utils::likely((op) == (om)) {
             rm = u64::wrapping_add(rm, (rb) as u64);
             if (((rm) >> (52_u64)) != (0_u64)) && ((rb2) != (0_i32)) {
                 underflow = 0_i32;
@@ -113,7 +113,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
         i = 0_i32;
         while (i) < (3_i32) {
             {
-                if ::core::hint::likely((rm) == (4503599627370496_u64)) {
+                if crate::utils::likely((rm) == (4503599627370496_u64)) {
                     rm = 9007199254740991_u64;
                     re -= 1_i32;
                 } else {
@@ -130,7 +130,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
     de = (be) - (le);
     let mut ls: i32 = 0_i32;
     ls = (bs) - (de);
-    if ::core::hint::likely((ls) >= (0_i32)) {
+    if crate::utils::likely((ls) >= (0_i32)) {
         lm <<= (ls) as u64;
         m2 = u64::wrapping_add(m2, u64::wrapping_mul(lm, lm));
     } else {
@@ -160,14 +160,14 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
     if (D) == (0_i64) {
         let _: () = set_flags(flag);
     } else {
-        if ::core::hint::likely((op) == (om)) {
+        if crate::utils::likely((op) == (om)) {
             let mut tm: u64 = 0_u64;
             tm = u64::wrapping_sub(
                 (rm) << ((k) as u64),
                 ((1_i32) << ((k) - (i32::from((rm) <= (9007199254740992_u64))))) as u64,
             );
             D = u64::cast_signed(u64::wrapping_sub(m2, u64::wrapping_mul(tm, tm)));
-            if ::core::hint::likely((D) != (0_i64)) {
+            if crate::utils::likely((D) != (0_i64)) {
                 rm = u64::wrapping_add(rm, i64::cast_unsigned((D) >> (63_i64)));
             } else {
                 rm = u64::wrapping_sub(
@@ -217,7 +217,7 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     ey = (f64::to_bits(yi)) & (emsk);
     x = f64::abs(x);
     y = f64::abs(y);
-    if ::core::hint::unlikely(((ex) == (emsk)) || ((ey) == (emsk))) {
+    if crate::utils::unlikely(((ex) == (emsk)) || ((ey) == (emsk))) {
         let mut wx: u64 = 0_u64;
         wx = (f64::to_bits(xi)) << (1_u64);
         let mut wy: u64 = 0_u64;
@@ -242,12 +242,12 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     let mut yd: f64 = 0.0_f64;
     yd = v;
     ey = f64::to_bits(yd);
-    if ::core::hint::unlikely(((ey) >> (52_u64)) == (0_u64)) {
+    if crate::utils::unlikely(((ey) >> (52_u64)) == (0_u64)) {
         if (ey) == (0_u64) {
             return xd;
         }
         ex = f64::to_bits(xd);
-        if ::core::hint::unlikely(((ex) >> (52_u64)) == (0_u64)) {
+        if crate::utils::unlikely(((ex) >> (52_u64)) == (0_u64)) {
             return as_hypot_denorm(ex, ey, flag);
         }
         let mut nz: i32 = 0_i32;
@@ -264,7 +264,7 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     }
     let mut de: u64 = 0_u64;
     de = u64::wrapping_sub(f64::to_bits(xd), f64::to_bits(yd));
-    if ::core::hint::unlikely((de) > (121597189939003392_u64)) {
+    if crate::utils::unlikely((de) > (121597189939003392_u64)) {
         let mut r: f64 = 0.0_f64;
         r = f64::mul_add(7.450580596923828e-9_f64, v, u);
         return r;
@@ -314,7 +314,7 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     mid = (u64::wrapping_add(u64::wrapping_sub(aidr, 4363988038922010624_u64), 16_u64)) >> (5_u64);
     let mut midm: u64 = 0_u64;
     midm = (u64::wrapping_add(u64::wrapping_sub(aidr, 4359484439294640128_u64), 16_u64)) >> (5_u64);
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         ((((mid) == (0_u64)) || ((midm) == (0_u64))) || ((aidr) < (4156822456062967808_u64)))
             || ((aidr) > (4368491638549380992_u64)),
     ) {
@@ -324,7 +324,7 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
         f64::to_bits(thd),
         i64::cast_unsigned(off),
     ));
-    if ::core::hint::unlikely((f64::to_bits(thd)) >= (9218868437227405312_u64)) {
+    if crate::utils::unlikely((f64::to_bits(thd)) >= (9218868437227405312_u64)) {
         return as_hypot_overflow();
     }
     return thd;

@@ -15,14 +15,14 @@ pub fn cr_atanf(x: f32) -> f32 {
     gt = i32::from((e) >= (127_i32));
     let mut ta: u32 = 0_u32;
     ta = (f32::to_bits(t)) & (2147483647_u32);
-    if ::core::hint::unlikely((ta) >= (1282409752_u32)) {
+    if crate::utils::unlikely((ta) >= (1282409752_u32)) {
         if (ta) > (2139095040_u32) {
             return (x) + (x);
         }
         return (f64::copysign(pi2, f64::from(x))) as f32;
     }
-    if ::core::hint::unlikely((e) < (114_i32)) {
-        if ::core::hint::unlikely((e) < (102_i32)) {
+    if crate::utils::unlikely((e) < (114_i32)) {
+        if crate::utils::unlikely((e) < (102_i32)) {
             if ((f32::to_bits(t)) << (1_u32)) == (0_u32) {
                 return x;
             }

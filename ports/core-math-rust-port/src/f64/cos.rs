@@ -2009,7 +2009,7 @@ fn cr_cos_moderate(x: f64) -> f64 {
     lb = (fh) + ((fl) - (eps));
     let mut ub: f64 = 0.0_f64;
     ub = (fh) + ((fl) + (eps));
-    if ::core::hint::likely((ub) == (lb)) {
+    if crate::utils::likely((ub) == (lb)) {
         return lb;
     }
     return cos_large_accurate(x);
@@ -2099,7 +2099,7 @@ fn cr_cos_large(x: f64) -> f64 {
     lb = (fh) + ((fl) - (eps));
     let mut ub: f64 = 0.0_f64;
     ub = (fh) + ((fl) + (eps));
-    if ::core::hint::likely((lb) == (ub)) {
+    if crate::utils::likely((lb) == (ub)) {
         return lb;
     }
     return cos_large_accurate(x);
@@ -2111,13 +2111,13 @@ pub fn cr_cos(x: f64) -> f64 {
     t = z;
     let mut e: i32 = 0_i32;
     e = ((f64::to_bits(t)) >> (52_u64)) as i32;
-    if ::core::hint::unlikely((e) < (996_i32)) {
+    if crate::utils::unlikely((e) < (996_i32)) {
         return f64::mul_add(x, -(x), 1.0_f64);
     }
-    if ::core::hint::likely((e) < (1054_i32)) {
+    if crate::utils::likely((e) < (1054_i32)) {
         return cr_cos_moderate(z);
     }
-    if ::core::hint::unlikely((e) == (2047_i32)) {
+    if crate::utils::unlikely((e) == (2047_i32)) {
         (f64::to_bits(t));
         (9221120237041090560_u64);
         t = x;

@@ -272,9 +272,9 @@ pub fn cr_asinhf(x: f32) -> f32 {
     t = f32::from_bits((f32::to_bits(t)) & (2147483647_u32));
     let mut xs: f64 = 0.0_f64;
     xs = f64::from(x);
-    if ::core::hint::unlikely((f32::to_bits(t)) <= (1048663655_u32)) {
-        if ::core::hint::unlikely((f32::to_bits(t)) <= (970830807_u32)) {
-            if ::core::hint::unlikely((f32::to_bits(t)) == (0_u32)) {
+    if crate::utils::unlikely((f32::to_bits(t)) <= (1048663655_u32)) {
+        if crate::utils::unlikely((f32::to_bits(t)) <= (970830807_u32)) {
+            if crate::utils::unlikely((f32::to_bits(t)) == (0_u32)) {
                 return x;
             }
             let mut res: f32 = 0.0_f32;
@@ -308,7 +308,7 @@ pub fn cr_asinhf(x: f32) -> f32 {
         r = (xs) - ((xs) * (f));
         return (r) as f32;
     } else {
-        if ::core::hint::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
+        if crate::utils::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
             return (x) + (x);
         }
         let mut xd: f64 = 0.0_f64;
@@ -338,7 +338,7 @@ pub fn cr_asinhf(x: f32) -> f32 {
         r = (((((lix)[128_usize]) * (f64::from(e))) + ((lix)[(j) as usize]))
             + ((z) * ((c)[0_usize])))
             + ((z2) * (((c)[1_usize]) + ((z) * ((c)[2_usize]))));
-        if ::core::hint::unlikely(
+        if crate::utils::unlikely(
             ((u64::wrapping_add(f64::to_bits(r), 259000_u64)) & (268435455_u64)) < (260000_u64),
         ) {
             let cp: &[f64; 6] = &[
@@ -366,7 +366,7 @@ pub fn cr_asinhf(x: f32) -> f32 {
             let mut Ll: f64 = 0.0_f64;
             Ll = (ln2l) * (f64::from(e));
             r = (((z) * (c0)) + ((Ll) + ((lix)[(j) as usize]))) + (Lh);
-            if ::core::hint::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
+            if crate::utils::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
                 let mut h: f64 = 0.0_f64;
                 h = (((z) * (c0)) + ((Ll) + ((lix)[(j) as usize]))) + ((Lh) - (r));
                 r += (64.0_f64) * (h);

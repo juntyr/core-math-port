@@ -99,8 +99,8 @@ pub fn cr_expf(x: f32) -> f32 {
     u = (a) + (big);
     let mut ux: u32 = 0_u32;
     ux = (f32::to_bits(t)) << (1_u32);
-    if ::core::hint::unlikely(!(1871937854_u32..=2237850670_u32).contains(&(ux))) {
-        if ::core::hint::likely((ux) < (1871937854_u32)) {
+    if crate::utils::unlikely(!(1871937854_u32..=2237850670_u32).contains(&(ux))) {
+        if crate::utils::likely((ux) < (1871937854_u32)) {
             return ((1.0_f64) + ((z) * ((1.0_f64) + ((z) * (0.5_f64))))) as f32;
         }
         if (ux) >= (4278190080_u32) {
@@ -144,7 +144,7 @@ pub fn cr_expf(x: f32) -> f32 {
     ub = (r) as f32;
     let mut lb: f32 = 0.0_f32;
     lb = ((r) - ((r) * (1.45e-10_f64))) as f32;
-    if ::core::hint::unlikely((ub) != (lb)) {
+    if crate::utils::unlikely((ub) != (lb)) {
         let mut iln2h: f64 = 0.0_f64;
         iln2h = 1.442695040255785_f64;
         let mut iln2l: f64 = 0.0_f64;

@@ -1,6 +1,30 @@
 #[cfg(test)]
 use std::ops::Deref;
 
+#[inline(always)]
+pub const fn likely(b: bool) -> bool {
+    #[cfg(feature = "likely")]
+    {
+        core::hint::likely(b)
+    }
+    #[cfg(not(feature = "likely"))]
+    {
+        b
+    }
+}
+
+#[inline(always)]
+pub const fn unlikely(b: bool) -> bool {
+    #[cfg(feature = "likely")]
+    {
+        core::hint::unlikely(b)
+    }
+    #[cfg(not(feature = "likely"))]
+    {
+        b
+    }
+}
+
 // Adopted from
 // - https://rust-lang.github.io/packed_simd/src/libm/math/scalbn.rs.html
 // - https://github.com/rust-lang/compiler-builtins/blob/099953f8e944dd1aac83a1f0b5f7d07624fdc6c7/libm/src/math/generic/scalbn.rs

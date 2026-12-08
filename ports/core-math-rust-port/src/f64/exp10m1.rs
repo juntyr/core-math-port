@@ -269,7 +269,7 @@ fn exp_1(xh: f64, xl: f64, hi: &mut f64, lo: &mut f64) {
     let _: () = d_mul(*hi, *lo, qh, ql, hi, lo);
     let mut _d: f64 = 0.0_f64;
     _d = f64::from_bits(i64::cast_unsigned((M) << (52_i64)));
-    if ::core::hint::unlikely((M) == (2047_i64)) {
+    if crate::utils::unlikely((M) == (2047_i64)) {
         *hi *= 2.0_f64;
         *lo *= 2.0_f64;
         _d = f64::from_bits(i64::cast_unsigned(((M) - (1_i64)) << (52_i64)));
@@ -303,7 +303,7 @@ fn exp_2(x: f64, hi: &mut f64, lo: &mut f64) {
     let mut el: f64 = 0.0_f64;
     let mut k: f64 = 0.0_f64;
     k = f64::round_ties_even((x) * (13606.617476658635_f64));
-    if ::core::hint::unlikely((k) == (4194304.0_f64)) {
+    if crate::utils::unlikely((k) == (4194304.0_f64)) {
         k = 4194303.0_f64;
     }
     let mut yh: f64 = 0.0_f64;
@@ -343,7 +343,7 @@ fn exp_2(x: f64, hi: &mut f64, lo: &mut f64) {
     let _: () = d_mul(*hi, *lo, qh, ql, hi, lo);
     let mut _d: f64 = 0.0_f64;
     _d = f64::from_bits(i64::cast_unsigned((M) << (52_i64)));
-    if ::core::hint::unlikely((M) == (2047_i64)) {
+    if crate::utils::unlikely((M) == (2047_i64)) {
         *hi *= 2.0_f64;
         *lo *= 2.0_f64;
         _d = f64::from_bits(i64::cast_unsigned(((M) - (1_i64)) << (52_i64)));
@@ -1591,7 +1591,7 @@ pub fn cr_exp10m1(x: f64) -> f64 {
     ux = f64::to_bits(t);
     let mut ax: u64 = 0_u64;
     ax = (ux) & (9223372036854775807_u64);
-    if ::core::hint::unlikely((ux) >= (13848640804731916016_u64)) {
+    if crate::utils::unlikely((ux) >= (13848640804731916016_u64)) {
         if ((ux) >> (52_u64)) == (4095_u64) {
             return if (ux) > (18442240474082181120_u64) {
                 (x) + (x)
@@ -1601,7 +1601,7 @@ pub fn cr_exp10m1(x: f64) -> f64 {
         }
         return -1.0_f64;
     } else {
-        if ::core::hint::unlikely((ax) > (4644130490496809470_u64)) {
+        if crate::utils::unlikely((ax) > (4644130490496809470_u64)) {
             if ((ux) >> (52_u64)) == (2047_u64) {
                 return (x) + (x);
             }
@@ -2042,7 +2042,7 @@ pub fn cr_exp10m1(x: f64) -> f64 {
             }
         }
     }
-    if ::core::hint::unlikely(((ux) << (15_u64)) == (0_u64)) {
+    if crate::utils::unlikely(((ux) << (15_u64)) == (0_u64)) {
         let mut i: i32 = 0_i32;
         i = (f64::floor(x)) as i32;
         if (((x) == (f64::from(i))) && ((1_i32) <= (i))) && ((i) <= (15_i32)) {
@@ -2080,7 +2080,7 @@ pub fn cr_exp10m1(x: f64) -> f64 {
     left = (h) + ((l) - (err));
     let mut right: f64 = 0.0_f64;
     right = (h) + ((l) + (err));
-    if ::core::hint::likely((left) == (right)) {
+    if crate::utils::likely((left) == (right)) {
         return left;
     }
     return exp10m1_accurate(x);

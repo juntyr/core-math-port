@@ -12,7 +12,7 @@ fn as_special(x: f32) -> f32 {
     let mut ax: u32 = 0_u32;
     ax = (ux) << (1_u32);
     if (ax) == (0_u32) {
-        return (-1.0_f32) / ::core::hint::black_box(0.0_f32);
+        return f32::NEG_INFINITY;
     }
     if (ux) == (2139095040_u32) {
         return x;
@@ -20,7 +20,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+    return f32::NAN;
 }
 pub fn cr_logf(x: f32) -> f32 {
     let tr: &[f64; 65] = &[
@@ -175,7 +175,7 @@ pub fn cr_logf(x: f32) -> f32 {
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
-    if ::core::hint::unlikely(!(8388608_u32..2139095040_u32).contains(&(ux))) {
+    if crate::utils::unlikely(!(8388608_u32..2139095040_u32).contains(&(ux))) {
         if ((ux) == (0_u32)) || ((ux) >= (2139095040_u32)) {
             return as_special(x);
         }
@@ -184,7 +184,7 @@ pub fn cr_logf(x: f32) -> f32 {
         ux <<= i32::cast_unsigned(n);
         ux = u32::wrapping_sub(ux, i32::cast_unsigned((n) << (23_i32)));
     }
-    if ::core::hint::unlikely((ux) == (1065353216_u32)) {
+    if crate::utils::unlikely((ux) == (1065353216_u32)) {
         return 0.0_f32;
     }
     let mut m: u32 = 0_u32;
@@ -207,7 +207,7 @@ pub fn cr_logf(x: f32) -> f32 {
     ub = (r) as f32;
     let mut lb: f32 = 0.0_f32;
     lb = ((r) + (2.2572521629626863e-10_f64)) as f32;
-    if ::core::hint::unlikely((ub) != (lb)) {
+    if crate::utils::unlikely((ub) != (lb)) {
         let mut f: f64 = 0.0_f64;
         f = (z2)
             * ((((c)[0_usize]) + ((z) * ((c)[1_usize])))
@@ -216,7 +216,7 @@ pub fn cr_logf(x: f32) -> f32 {
                         + ((z2)
                             * ((((c)[4_usize]) + ((z) * ((c)[5_usize])))
                                 + ((z2) * ((c)[6_usize])))))));
-        if ::core::hint::unlikely((f32::abs((x) - (1.0_f32))) < (0.0009765625_f32)) {
+        if crate::utils::unlikely((f32::abs((x) - (1.0_f32))) < (0.0009765625_f32)) {
             return ((z) + (f)) as f32;
         }
         f -= (1.8641886737243033e-15_f64) * (f64::from(e));
@@ -227,7 +227,7 @@ pub fn cr_logf(x: f32) -> f32 {
         r = (el) + (f);
         ub = (r) as f32;
         tz = r;
-        if ::core::hint::unlikely(((f64::to_bits(tz)) & (268435455_u64)) == (0_u64)) {
+        if crate::utils::unlikely(((f64::to_bits(tz)) & (268435455_u64)) == (0_u64)) {
             let mut dr: f64 = 0.0_f64;
             dr = ((el) - (r)) + (f);
             r += (dr) * (64.0_f64);

@@ -18,7 +18,7 @@ pub fn cr_exp2m1f(x: f32) -> f32 {
     ux = f32::to_bits(t);
     let mut ax: u32 = 0_u32;
     ax = (ux) & (2147483647_u32);
-    if ::core::hint::unlikely((ux) >= (3251109888_u32)) {
+    if crate::utils::unlikely((ux) >= (3251109888_u32)) {
         if (ax) > (2139095040_u32) {
             return (x) + (x);
         }
@@ -28,7 +28,7 @@ pub fn cr_exp2m1f(x: f32) -> f32 {
             ((&(q)[2_usize])[0_usize]) + ((&(q)[2_usize])[1_usize])
         };
     } else {
-        if ::core::hint::unlikely((ax) >= (1124073472_u32)) {
+        if crate::utils::unlikely((ax) >= (1124073472_u32)) {
             if (ax) > (2139095040_u32) {
                 return (x) + (x);
             }
@@ -44,27 +44,27 @@ pub fn cr_exp2m1f(x: f32) -> f32 {
                 ((&(q)[(special) as usize])[0_usize]) + ((&(q)[(special) as usize])[1_usize])
             };
         } else {
-            if ::core::hint::unlikely((ax) < (1039752991_u32)) {
+            if crate::utils::unlikely((ax) < (1039752991_u32)) {
                 let mut z2: f64 = 0.0_f64;
                 z2 = (z) * (z);
                 let mut r: f64 = 0.0_f64;
-                if ::core::hint::unlikely((ax) < (1030202572_u32)) {
-                    if ::core::hint::unlikely((ax) < (1017786350_u32)) {
-                        if ::core::hint::unlikely((ax) < (1001133061_u32)) {
-                            if ::core::hint::unlikely((ax) < (976586870_u32)) {
-                                if ::core::hint::unlikely((ax) < (936586998_u32)) {
-                                    if ::core::hint::unlikely((ax) < (857726338_u32)) {
-                                        if ::core::hint::unlikely((ax) < (624470587_u32)) {
+                if crate::utils::unlikely((ax) < (1030202572_u32)) {
+                    if crate::utils::unlikely((ax) < (1017786350_u32)) {
+                        if crate::utils::unlikely((ax) < (1001133061_u32)) {
+                            if crate::utils::unlikely((ax) < (976586870_u32)) {
+                                if crate::utils::unlikely((ax) < (936586998_u32)) {
+                                    if crate::utils::unlikely((ax) < (857726338_u32)) {
+                                        if crate::utils::unlikely((ax) < (624470587_u32)) {
                                             r = 0.6931471805599453_f64;
                                         } else {
                                             r = (0.6931471805599454_f64)
                                                 + ((z) * (0.24022650695910072_f64));
                                         }
                                     } else {
-                                        if ::core::hint::unlikely((ux) == (3017297925_u32)) {
+                                        if crate::utils::unlikely((ux) == (3017297925_u32)) {
                                             return -6.98196e-8_f32;
                                         }
-                                        if ::core::hint::unlikely((ux) == (859325069_u32)) {
+                                        if crate::utils::unlikely((ux) == (859325069_u32)) {
                                             return 2.9736961e-8_f32;
                                         }
                                         let c: &[f64; 3] = &[
@@ -76,7 +76,7 @@ pub fn cr_exp2m1f(x: f32) -> f32 {
                                             + ((z) * (((c)[1_usize]) + ((z) * ((c)[2_usize]))));
                                     }
                                 } else {
-                                    if ::core::hint::unlikely((ux) == (948685391_u32)) {
+                                    if crate::utils::unlikely((ux) == (948685391_u32)) {
                                         return 4.6204314e-5_f32;
                                     }
                                     let c: &[f64; 4] = &[

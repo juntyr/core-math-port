@@ -16,7 +16,7 @@ fn as_special(x: f32) -> f32 {
     if (f32::to_bits(t)) == (2139095040_u32) {
         return x;
     }
-    return ::core::hint::black_box(f32::from_bits(2143289344))/*NaN*/;
+    return f32::NAN;
 }
 pub fn cr_acoshf(x: f32) -> f32 {
     let ix: &[f64; 129] = &[
@@ -283,10 +283,10 @@ pub fn cr_acoshf(x: f32) -> f32 {
     ];
     let mut t: f32 = 0.0_f32;
     t = x;
-    if ::core::hint::unlikely((f32::to_bits(t)) <= (1065353216_u32)) {
+    if crate::utils::unlikely((f32::to_bits(t)) <= (1065353216_u32)) {
         return as_special(x);
     } else {
-        if ::core::hint::unlikely((f32::to_bits(t)) <= (1067047715_u32)) {
+        if crate::utils::unlikely((f32::to_bits(t)) <= (1067047715_u32)) {
             let mut zf: f32 = 0.0_f32;
             zf = (x) - (1.0_f32);
             let mut z: f64 = 0.0_f64;
@@ -317,7 +317,7 @@ pub fn cr_acoshf(x: f32) -> f32 {
             r = (a) + (((a) * (z)) * (f));
             return (r) as f32;
         } else {
-            if ::core::hint::likely((f32::to_bits(t)) < (2139095040_u32)) {
+            if crate::utils::likely((f32::to_bits(t)) < (2139095040_u32)) {
                 let mut xd: f64 = 0.0_f64;
                 xd = f64::from(x);
                 let mut x2: f64 = 0.0_f64;
@@ -345,7 +345,7 @@ pub fn cr_acoshf(x: f32) -> f32 {
                 r = (((((lix)[128_usize]) * (f64::from(e))) + ((lix)[(j) as usize]))
                     + ((z) * ((c)[0_usize])))
                     + ((z2) * (((c)[1_usize]) + ((z) * ((c)[2_usize]))));
-                if ::core::hint::unlikely(
+                if crate::utils::unlikely(
                     ((u64::wrapping_add(f64::to_bits(r), 259000_u64)) & (268435455_u64))
                         < (260000_u64),
                 ) {
@@ -374,7 +374,7 @@ pub fn cr_acoshf(x: f32) -> f32 {
                     let mut Ll: f64 = 0.0_f64;
                     Ll = (ln2l) * (f64::from(e));
                     r = (((z) * (c0)) + ((Ll) + ((lix)[(j) as usize]))) + (Lh);
-                    if ::core::hint::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
+                    if crate::utils::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
                         let mut h: f64 = 0.0_f64;
                         h = (((z) * (c0)) + ((Ll) + ((lix)[(j) as usize]))) + ((Lh) - (r));
                         r += (64.0_f64) * (h);

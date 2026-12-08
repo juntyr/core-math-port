@@ -3373,9 +3373,7 @@ impl TypedExpression for ExpressionF32 {
                 },
             },
             Self::Divide { left, right } => match (left.constant_fold(), right.constant_fold()) {
-                (Self::Constant(left), Self::Constant(right)) if right != 0.0 => {
-                    Self::Constant(left / right)
-                }
+                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left / right),
                 (left, right) => Self::Divide {
                     left: Box::new(left),
                     right: Box::new(right),

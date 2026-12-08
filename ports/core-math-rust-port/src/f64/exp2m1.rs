@@ -264,7 +264,7 @@ fn exp_1(xh: f64, xl: f64, hi: &mut f64, lo: &mut f64) {
     let _: () = d_mul(*hi, *lo, qh, ql, hi, lo);
     let mut _d: f64 = 0.0_f64;
     _d = f64::from_bits(i64::cast_unsigned((M) << (52_i64)));
-    if ::core::hint::unlikely((M) == (2047_i64)) {
+    if crate::utils::unlikely((M) == (2047_i64)) {
         *hi *= 2.0_f64;
         *lo *= 2.0_f64;
         _d = f64::from_bits(i64::cast_unsigned(((M) - (1_i64)) << (52_i64)));
@@ -329,7 +329,7 @@ fn exp_2(x: f64, hi: &mut f64, lo: &mut f64) {
     let _: () = d_mul(*hi, *lo, qh, ql, hi, lo);
     let mut _d: f64 = 0.0_f64;
     _d = f64::from_bits(i64::cast_unsigned((M) << (52_i64)));
-    if ::core::hint::unlikely((M) == (2047_i64)) {
+    if crate::utils::unlikely((M) == (2047_i64)) {
         *hi *= 2.0_f64;
         *lo *= 2.0_f64;
         _d = f64::from_bits(i64::cast_unsigned(((M) - (1_i64)) << (52_i64)));
@@ -1258,7 +1258,7 @@ pub fn cr_exp2m1(mut x: f64) -> f64 {
     ux = f64::to_bits(t);
     let mut ax: u64 = 0_u64;
     ax = (ux) & (9223372036854775807_u64);
-    if ::core::hint::unlikely((ux) >= (13856168678535462912_u64)) {
+    if crate::utils::unlikely((ux) >= (13856168678535462912_u64)) {
         if ((ux) >> (52_u64)) == (4095_u64) {
             return if (ux) > (18442240474082181120_u64) {
                 (x) + (x)
@@ -1268,7 +1268,7 @@ pub fn cr_exp2m1(mut x: f64) -> f64 {
         }
         return -1.0_f64;
     } else {
-        if ::core::hint::unlikely((ax) >= (4652218415073722368_u64)) {
+        if crate::utils::unlikely((ax) >= (4652218415073722368_u64)) {
             if ((ux) >> (52_u64)) == (2047_u64) {
                 return (x) + (x);
             }
@@ -1612,7 +1612,7 @@ pub fn cr_exp2m1(mut x: f64) -> f64 {
             }
         }
     }
-    if ::core::hint::unlikely(((ux) << (17_u64)) == (0_u64)) {
+    if crate::utils::unlikely(((ux) << (17_u64)) == (0_u64)) {
         let mut i: i32 = 0_i32;
         i = (f64::floor(x)) as i32;
         if (((x) == (f64::from(i))) && ((-53_i32) <= (i))) && ((i) <= (53_i32)) {
@@ -1636,7 +1636,7 @@ pub fn cr_exp2m1(mut x: f64) -> f64 {
     left = (h) + ((l) - (err));
     let mut right: f64 = 0.0_f64;
     right = (h) + ((l) + (err));
-    if ::core::hint::likely((left) == (right)) {
+    if crate::utils::likely((left) == (right)) {
         return left;
     }
     return exp2m1_accurate(x);

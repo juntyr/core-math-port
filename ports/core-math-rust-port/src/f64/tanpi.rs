@@ -429,13 +429,13 @@ pub fn cr_tanpi(x: f64) -> f64 {
     ix = x;
     let mut ax: u64 = 0_u64;
     ax = (f64::to_bits(ix)) & (9223372036854775807_u64);
-    if ::core::hint::likely((ax) >= (4553139223271571456_u64)) {
-        if ::core::hint::unlikely((ax) >= (4814348001659060224_u64)) {
-            if ::core::hint::unlikely((ax) >= (9218868437227405312_u64)) {
-                if ::core::hint::unlikely((ax) > (9218868437227405312_u64)) {
+    if crate::utils::likely((ax) >= (4553139223271571456_u64)) {
+        if crate::utils::unlikely((ax) >= (4814348001659060224_u64)) {
+            if crate::utils::unlikely((ax) >= (9218868437227405312_u64)) {
+                if crate::utils::unlikely((ax) > (9218868437227405312_u64)) {
                     return (x) + (x);
                 }
-                return ::core::hint::black_box(f64::from_bits(9221120237041090560))/*NaN*/;
+                return f64::NAN;
             }
             let mut e: i32 = 0_i32;
             e = ((ax) >> (52_u64)) as i32;
@@ -501,8 +501,8 @@ pub fn cr_tanpi(x: f64) -> f64 {
         k = u64::cast_signed((i64::cast_unsigned(sm)) << (((e) - (1005_i32)) as u64));
         let mut z: f64 = 0.0_f64;
         z = (k) as f64;
-        if ::core::hint::unlikely(((i64::cast_unsigned(k)) << (1_u64)) == (0_u64)) {
-            if ::core::hint::unlikely((k) == (0_i64)) {
+        if crate::utils::unlikely(((i64::cast_unsigned(k)) << (1_u64)) == (0_u64)) {
+            if crate::utils::unlikely((k) == (0_i64)) {
                 if ((iq) & (31_u64)) == (0_u64) {
                     let mut jq: i64 = 0_i64;
                     jq = (sm) >> (i64::from((s) + (6_i32)));
@@ -545,7 +545,7 @@ pub fn cr_tanpi(x: f64) -> f64 {
         eps = ((z3) * (8.636168555094445e-78_f64)) + (f64::copysign(4.930380657631324e-32_f64, z));
         th = mulddd(ph, pl, z, &mut tl);
         th = fastsumddd(th, tl, f, &mut tl);
-        if ::core::hint::unlikely((iq) == (32_u64)) {
+        if crate::utils::unlikely((iq) == (32_u64)) {
             let mut ith: f64 = 0.0_f64;
             ith = (-1.0_f64) / (th);
             tl = ((f64::mul_add(ith, th, 1.0_f64)) + ((tl) * (ith))) * (ith);
@@ -601,7 +601,7 @@ pub fn cr_tanpi(x: f64) -> f64 {
         tl = (z2) * (((cl)[0_usize]) + ((z2) * (((cl)[1_usize]) + ((z2) * ((cl)[2_usize])))));
         th = polydd(z2, dz2, 5_i32, ch, &mut tl);
         th = mulddd(th, tl, z, &mut tl);
-        if ::core::hint::unlikely((iq) == (32_u64)) {
+        if crate::utils::unlikely((iq) == (32_u64)) {
             let mut ith: f64 = 0.0_f64;
             ith = (-1.0_f64) / (th);
             tl = ((f64::mul_add(ith, th, 1.0_f64)) + ((tl) * (ith))) * (ith);
@@ -628,15 +628,15 @@ pub fn cr_tanpi(x: f64) -> f64 {
         th = fasttwosum(th, tl, &mut tl);
         res = th;
     } else {
-        if ::core::hint::unlikely((ax) == (0_u64)) {
+        if crate::utils::unlikely((ax) == (0_u64)) {
             return x;
         }
         let mut pi0: f64 = 0.0_f64;
         pi0 = 3.141592653589793_f64;
         let mut pi1: f64 = 0.0_f64;
         pi1 = 1.2246467991473532e-16_f64;
-        if ::core::hint::unlikely((ax) < (4368491638549381120_u64)) {
-            if ::core::hint::unlikely((ax) < (481885160128643072_u64)) {
+        if crate::utils::unlikely((ax) < (4368491638549381120_u64)) {
+            if crate::utils::unlikely((ax) < (481885160128643072_u64)) {
                 let mut e: i32 = 0_i32;
                 e = ((ax) >> (52_u64)) as i32;
                 let mut sc: f64 = 0.0_f64;
@@ -717,7 +717,7 @@ pub fn cr_tanpi(x: f64) -> f64 {
     er = (u64::wrapping_add(f64::to_bits(ul), 6_u64)) & (4503599627370495_u64);
     let mut de: u64 = 0_u64;
     de = ((u64::wrapping_sub(f64::to_bits(uh), f64::to_bits(ul))) >> (52_u64)) & (2047_u64);
-    if ::core::hint::unlikely(((er) <= (12_u64)) || ((de) > (102_u64))) {
+    if crate::utils::unlikely(((er) <= (12_u64)) || ((de) > (102_u64))) {
         return as_tanpi_database(x, res);
     }
     return res;

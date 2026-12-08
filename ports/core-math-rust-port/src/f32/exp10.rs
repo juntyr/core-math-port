@@ -77,7 +77,7 @@ pub fn cr_exp10f(x: f32) -> f32 {
     z = f64::from(x);
     let mut ux: u32 = 0_u32;
     ux = (f32::to_bits(t)) << (1_u32);
-    if ::core::hint::unlikely(!(1924002246_u32..=2218017076_u32).contains(&(ux))) {
+    if crate::utils::unlikely(!(1924002246_u32..=2218017076_u32).contains(&(ux))) {
         if (ux) < (1924002246_u32) {
             return ((1.0_f64)
                 + ((z)
@@ -107,7 +107,7 @@ pub fn cr_exp10f(x: f32) -> f32 {
             return r;
         }
     }
-    if ::core::hint::unlikely(((f32::to_bits(t)) << (12_u32)) == (0_u32)) {
+    if crate::utils::unlikely(((f32::to_bits(t)) << (12_u32)) == (0_u32)) {
         let mut k: u32 = 0_u32;
         k = u32::wrapping_sub((f32::to_bits(t)) >> (20_u32), 1016_u32);
         if (k) <= (26_u32) {
@@ -145,7 +145,7 @@ pub fn cr_exp10f(x: f32) -> f32 {
     ub = (r) as f32;
     let mut lb: f32 = 0.0_f32;
     lb = ((r) - ((r) * (1.45e-10_f64))) as f32;
-    if ::core::hint::unlikely((ub) != (lb)) {
+    if crate::utils::unlikely((ub) != (lb)) {
         h = (((iln102h) * (z)) - ((ia) * (0.03125_f64))) + ((iln102l) * (z));
         let mut s: f64 = 0.0_f64;
         s = sv;

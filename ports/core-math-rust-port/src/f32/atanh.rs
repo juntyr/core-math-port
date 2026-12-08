@@ -10,12 +10,12 @@ fn as_special(x: f32) -> f32 {
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
     if (ax) == (2130706432_u32) {
-        return (x) / ::core::hint::black_box(0.0_f32);
+        return (x) / (0.0_f32);
     }
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+    return f32::NAN;
 }
 pub fn cr_atanhf(x: f32) -> f32 {
     let tr: &[f64; 64] = &[
@@ -188,11 +188,11 @@ pub fn cr_atanhf(x: f32) -> f32 {
     ux = f32::to_bits(t);
     let mut ax: u32 = 0_u32;
     ax = (ux) << (1_u32);
-    if ::core::hint::unlikely(!(2049966080_u32..2130706432_u32).contains(&(ax))) {
-        if ::core::hint::unlikely((ax) >= (2130706432_u32)) {
+    if crate::utils::unlikely(!(2049966080_u32..2130706432_u32).contains(&(ax))) {
+        if crate::utils::unlikely((ax) >= (2130706432_u32)) {
             return as_special(x);
         }
-        if ::core::hint::unlikely((ax) < (1936799556_u32)) {
+        if crate::utils::unlikely((ax) < (1936799556_u32)) {
             if (ax) == (0_u32) {
                 return x;
             }
@@ -259,7 +259,7 @@ pub fn cr_atanhf(x: f32) -> f32 {
     ub = (r) as f32;
     let mut lb: f32 = 0.0_f32;
     lb = ((r) + ((sgn) * (2.26e-10_f64))) as f32;
-    if ::core::hint::unlikely((ub) != (lb)) {
+    if crate::utils::unlikely((ub) != (lb)) {
         let c: &[f64; 7] = &[
             0.5_f64,
             -0.2500000000000015_f64,

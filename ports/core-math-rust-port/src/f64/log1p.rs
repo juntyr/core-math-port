@@ -712,11 +712,11 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
             && ((f64::to_bits(ix)) < (13826050856027422720_u64))
         {
             t = twosum(1.0_f64, x, &mut dt);
-            if ::core::hint::unlikely(((f64::to_bits(dt)) << (1_u64)) == (0_u64)) {
+            if crate::utils::unlikely(((f64::to_bits(dt)) << (1_u64)) == (0_u64)) {
                 dt = 0.0_f64;
             }
         } else {
-            if ::core::hint::unlikely(
+            if crate::utils::unlikely(
                 (u64::cast_signed(f64::to_bits(ix))) >= (5084563979301289984_i64),
             ) {
                 t = x;
@@ -782,7 +782,7 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
     ln21 = fasttwosum(ln21, ln20, &mut ln20);
     let mut t: f64 = 0.0_f64;
     t = ln21;
-    if ::core::hint::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (0_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (0_u64)) {
         let mut w: f64 = 0.0_f64;
         w = ln20;
         if (((f64::to_bits(w)) ^ (f64::to_bits(t))) >> (63_u64)) != (0_u64) {
@@ -802,8 +802,8 @@ pub fn cr_log1p(x: f64) -> f64 {
     let mut ln1: f64 = 0.0_f64;
     let mut ln0: f64 = 0.0_f64;
     let mut eps: f64 = 0.0_f64;
-    if ::core::hint::likely((ax) < (9178336040581070848_u64)) {
-        if ::core::hint::unlikely((ax) < (8736983277098762240_u64)) {
+    if crate::utils::likely((ax) < (9178336040581070848_u64)) {
+        if crate::utils::unlikely((ax) < (8736983277098762240_u64)) {
             if (ax) == (0_u64) {
                 return x;
             }
@@ -813,10 +813,10 @@ pub fn cr_log1p(x: f64) -> f64 {
         }
         let mut x2: f64 = 0.0_f64;
         x2 = (x) * (x);
-        if ::core::hint::likely((ax) < (9106278446543142912_u64)) {
+        if crate::utils::likely((ax) < (9106278446543142912_u64)) {
             ln1 = x;
             eps = (8.809142651444724e-20_f64) * (x);
-            if ::core::hint::likely((ax) < (9026117451808505856_u64)) {
+            if crate::utils::likely((ax) < (9026117451808505856_u64)) {
                 let c: &[f64; 2] = &[-0.5000000000000516_f64, 0.33333333333338494_f64];
                 ln0 = (x2) * (((c)[0_usize]) + ((x) * ((c)[1_usize])));
             } else {
@@ -876,17 +876,17 @@ pub fn cr_log1p(x: f64) -> f64 {
         ];
         let mut t: f64 = 0.0_f64;
         let mut dt: f64 = 0.0_f64;
-        if ::core::hint::likely(
+        if crate::utils::likely(
             ((u64::cast_signed(f64::to_bits(ix))) < (4845873199050653696_i64))
                 && ((f64::to_bits(ix)) < (13830554455654793216_u64)),
         ) {
             t = fasttwosum(1.0_f64, x, &mut dt);
         } else {
-            if ::core::hint::likely((f64::to_bits(ix)) < (5084563979301289984_u64)) {
+            if crate::utils::likely((f64::to_bits(ix)) < (5084563979301289984_u64)) {
                 t = x;
                 dt = 1.0_f64;
             } else {
-                if ::core::hint::likely((f64::to_bits(ix)) < (9218868437227405312_u64)) {
+                if crate::utils::likely((f64::to_bits(ix)) < (9218868437227405312_u64)) {
                     t = x;
                     dt = 0.0_f64;
                 } else {
@@ -899,7 +899,7 @@ pub fn cr_log1p(x: f64) -> f64 {
                     if (f64::to_bits(ix)) == (13830554455654793216_u64) {
                         return f64::NEG_INFINITY;
                     }
-                    return ::core::hint::black_box(f64::from_bits(9221120237041090560))/*NaN*/;
+                    return f64::NAN;
                 }
             }
         }
@@ -913,7 +913,7 @@ pub fn cr_log1p(x: f64) -> f64 {
         eoff = u64::cast_signed((i64::cast_unsigned(je)) << (52_u64));
         let mut rs: f64 = 0.0_f64;
         rs = (RF)[(j1) as usize];
-        if ::core::hint::likely((je) < (1022_i64)) {
+        if crate::utils::likely((je) < (1022_i64)) {
             rs = f64::from_bits(u64::wrapping_sub(
                 f64::to_bits(rs),
                 i64::cast_unsigned(eoff),
@@ -951,7 +951,7 @@ pub fn cr_log1p(x: f64) -> f64 {
     lb = (ln1) + ((ln0) - (eps));
     let mut ub: f64 = 0.0_f64;
     ub = (ln1) + ((ln0) + (eps));
-    if ::core::hint::unlikely((lb) != (ub)) {
+    if crate::utils::unlikely((lb) != (ub)) {
         return as_log1p_refine(x, lb);
     }
     return lb;

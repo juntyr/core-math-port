@@ -16,7 +16,7 @@ pub fn cr_cbrtf(x: f32) -> f32 {
     sgn = (u) >> (31_u32);
     let mut e: u32 = 0_u32;
     e = (au) >> (24_u32);
-    if ::core::hint::unlikely(!(16777216_u32..4278190080_u32).contains(&(au))) {
+    if crate::utils::unlikely(!(16777216_u32..4278190080_u32).contains(&(au))) {
         if (au) >= (4278190080_u32) {
             return (x) + (x);
         }
@@ -74,7 +74,7 @@ pub fn cr_cbrtf(x: f32) -> f32 {
     ub = (r) as f32;
     let mut lb: f32 = 0.0_f32;
     lb = ((r) - ((cvt2) * (1.4182e-9_f64))) as f32;
-    if ::core::hint::likely((ub) == (lb)) {
+    if crate::utils::likely((ub) == (lb)) {
         cvt2 = r;
         return ub;
     }
@@ -90,7 +90,7 @@ pub fn cr_cbrtf(x: f32) -> f32 {
     m0 = u64::cast_signed((f64::to_bits(cvt1)) << (19_u64));
     let mut m1: i64 = 0_i64;
     m1 = (m0) >> (63_i64);
-    if ::core::hint::unlikely(((m0) ^ (m1)) < (2147483648_i64)) {
+    if crate::utils::unlikely(((m0) ^ (m1)) < (2147483648_i64)) {
         cvt1 = f64::from_bits(
             (u64::wrapping_add(f64::to_bits(cvt1), 2147483648_u64)) & (18446744069414584320_u64),
         );

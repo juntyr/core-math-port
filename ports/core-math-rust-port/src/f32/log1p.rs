@@ -8,7 +8,7 @@ fn as_special(x: f32) -> f32 {
     let mut t: f32 = 0.0_f32;
     t = x;
     if (f32::to_bits(t)) == (3212836864_u32) {
-        return (-1.0_f32) / ::core::hint::black_box(0.0_f32);
+        return f32::NEG_INFINITY;
     }
     if (f32::to_bits(t)) == (2139095040_u32) {
         return x;
@@ -18,7 +18,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+    return f32::NAN;
 }
 pub fn cr_log1pf(x: f32) -> f32 {
     let x0: &[f64; 32] = &[
@@ -111,16 +111,16 @@ pub fn cr_log1pf(x: f32) -> f32 {
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
-    if ::core::hint::unlikely((ux) >= (3212836864_u32)) {
+    if crate::utils::unlikely((ux) >= (3212836864_u32)) {
         return as_special(x);
     }
     let mut ax: u32 = 0_u32;
     ax = (ux) & (2147483647_u32);
-    if ::core::hint::unlikely((ax) >= (2139095040_u32)) {
+    if crate::utils::unlikely((ax) >= (2139095040_u32)) {
         return as_special(x);
     }
-    if ::core::hint::likely((ax) < (1015545856_u32)) {
-        if ::core::hint::unlikely((ax) < (855638016_u32)) {
+    if crate::utils::likely((ax) < (1015545856_u32)) {
+        if crate::utils::unlikely((ax) < (855638016_u32)) {
             if (ax) == (0_u32) {
                 return x;
             }
@@ -139,7 +139,7 @@ pub fn cr_log1pf(x: f32) -> f32 {
                 + ((z4) * (((b)[5_usize]) + ((z) * (((b)[6_usize]) + ((z) * ((b)[7_usize])))))));
         let mut r: f64 = 0.0_f64;
         r = (z) + (f);
-        if ::core::hint::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
+        if crate::utils::unlikely(((f64::to_bits(r)) & (268435455_u64)) == (0_u64)) {
             r = (r) + ((16384.0_f64) * ((f) + ((z) - (r))));
         }
         return (r) as f32;
@@ -170,7 +170,7 @@ pub fn cr_log1pf(x: f32) -> f32 {
         ub = (r) as f32;
         let mut lb: f32 = 0.0_f32;
         lb = ((r) - (eps)) as f32;
-        if ::core::hint::unlikely((ub) != (lb)) {
+        if crate::utils::unlikely((ub) != (lb)) {
             let mut z4: f64 = 0.0_f64;
             z4 = (z2) * (z2);
             let mut f: f64 = 0.0_f64;

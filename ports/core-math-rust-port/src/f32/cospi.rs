@@ -149,9 +149,9 @@ pub fn cr_cospif(x: f32) -> f32 {
     ix = x;
     let mut e: i32 = 0_i32;
     e = u32::cast_signed(((f32::to_bits(ix)) >> (23_u32)) & (255_u32));
-    if ::core::hint::unlikely((e) == (255_i32)) {
+    if crate::utils::unlikely((e) == (255_i32)) {
         if ((f32::to_bits(ix)) << (9_u32)) == (0_u32) {
-            return ::core::hint::black_box(f32::from_bits(2143289344))/*NaN*/;
+            return f32::NAN;
         }
         return (x) + (x);
     }
@@ -161,7 +161,7 @@ pub fn cr_cospif(x: f32) -> f32 {
     s = (143_i32) - (e);
     let mut p: i32 = 0_i32;
     p = (e) - (112_i32);
-    if ::core::hint::unlikely((p) < (0_i32)) {
+    if crate::utils::unlikely((p) < (0_i32)) {
         let mut ax: u32 = 0_u32;
         ax = (f32::to_bits(ix)) & (2147483647_u32);
         if (ax) >= (1699888_u32) {
@@ -170,8 +170,8 @@ pub fn cr_cospif(x: f32) -> f32 {
             return f32::mul_add(-(x), x, 1.0_f32);
         }
     }
-    if ::core::hint::unlikely((p) > (31_i32)) {
-        if ::core::hint::unlikely((p) > (63_i32)) {
+    if crate::utils::unlikely((p) > (31_i32)) {
+        if crate::utils::unlikely((p) > (63_i32)) {
             return 1.0_f32;
         }
         let mut iq: i32 = 0_i32;
@@ -180,7 +180,7 @@ pub fn cr_cospif(x: f32) -> f32 {
     }
     let mut k: i32 = 0_i32;
     k = u32::cast_signed((i32::cast_unsigned(m)) << (i32::cast_unsigned(p)));
-    if ::core::hint::unlikely((k) == (0_i32)) {
+    if crate::utils::unlikely((k) == (0_i32)) {
         let mut iq: i32 = 0_i32;
         iq = (m) >> ((32_i32) - (p));
         return ((S)[(((iq) + (32_i32)) & (127_i32)) as usize]) as f32;

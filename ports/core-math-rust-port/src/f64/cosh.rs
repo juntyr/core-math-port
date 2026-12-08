@@ -242,7 +242,7 @@ fn as_cosh_zero(x: f64) -> f64 {
     y1 = fasttwosum(y1, y2, &mut y2);
     let mut t: f64 = 0.0_f64;
     t = y1;
-    if ::core::hint::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (0_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (0_u64)) {
         let mut w: f64 = 0.0_f64;
         w = y2;
         if (((f64::to_bits(w)) ^ (f64::to_bits(t))) >> (63_u64)) != (0_u64) {
@@ -252,7 +252,7 @@ fn as_cosh_zero(x: f64) -> f64 {
         }
         y1 = t;
     }
-    if ::core::hint::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (1048575_u64)) {
+    if crate::utils::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (1048575_u64)) {
         return as_cosh_database(x, (y0) + (y1));
     }
     return (y0) + (y1);
@@ -409,8 +409,8 @@ pub fn cr_cosh(x: f64) -> f64 {
     ix = ax;
     let mut aix: u64 = 0_u64;
     aix = f64::to_bits(ix);
-    if ::core::hint::unlikely((aix) < (4593671619917905920_u64)) {
-        if ::core::hint::unlikely((aix) < (4490088828488384512_u64)) {
+    if crate::utils::unlikely((aix) < (4593671619917905920_u64)) {
+        if crate::utils::unlikely((aix) < (4490088828488384512_u64)) {
             return f64::mul_add(ax, 2.7755575615628914e-17_f64, 1.0_f64);
         }
         let c: &[f64; 5] = &[
@@ -439,7 +439,7 @@ pub fn cr_cosh(x: f64) -> f64 {
         }
         return as_cosh_zero(x);
     }
-    if ::core::hint::unlikely((aix) > (4649460627574225021_u64)) {
+    if crate::utils::unlikely((aix) > (4649460627574225021_u64)) {
         if (aix) > (9218868437227405312_u64) {
             return (x) + (x);
         }
@@ -502,8 +502,8 @@ pub fn cr_cosh(x: f64) -> f64 {
             + ((dx2) * (((ch)[2_usize]) + ((dx) * ((ch)[3_usize])))));
     let mut rh: f64 = 0.0_f64;
     let mut rl: f64 = 0.0_f64;
-    if ::core::hint::unlikely((aix) > (4617315517961601024_u64)) {
-        if ::core::hint::unlikely((aix) > (4630367062351886330_u64)) {
+    if crate::utils::unlikely((aix) > (4617315517961601024_u64)) {
+        if crate::utils::unlikely((aix) > (4630367062351886330_u64)) {
             sp = f64::from_bits(i64::cast_unsigned(((1021_i64) + (ie)) << (52_i64)));
             rh = th;
             rl = (tl) + ((th) * (pp));
@@ -557,7 +557,7 @@ pub fn cr_cosh(x: f64) -> f64 {
             return lb;
         }
         th = as_exp_accurate(ax, t, th, tl, &mut tl);
-        if ::core::hint::unlikely((aix) > (4629531531950843494_u64)) {
+        if crate::utils::unlikely((aix) > (4629531531950843494_u64)) {
             rh = (th) + (qh);
             rl = (((th) - (rh)) + (qh)) + (tl);
         } else {
@@ -625,7 +625,7 @@ pub fn cr_cosh(x: f64) -> f64 {
     let mut ml: i64 = 0_i64;
     ml = u64::cast_signed((u64::wrapping_add(f64::to_bits(ul), 8_u64)) & (1048575_u64));
     rh += rl;
-    if ::core::hint::unlikely((ml) <= (16_i64)) {
+    if crate::utils::unlikely((ml) <= (16_i64)) {
         return as_cosh_database(x, rh);
     }
     return rh;

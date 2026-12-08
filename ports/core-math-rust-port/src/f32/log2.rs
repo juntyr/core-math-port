@@ -12,7 +12,7 @@ fn as_special(x: f32) -> f32 {
     let mut ax: u32 = 0_u32;
     ax = (ux) << (1_u32);
     if (ax) == (0_u32) {
-        return (-1.0_f32) / ::core::hint::black_box(0.0_f32);
+        return f32::NEG_INFINITY;
     }
     if (ux) == (2139095040_u32) {
         return x;
@@ -20,7 +20,7 @@ fn as_special(x: f32) -> f32 {
     if (ax) > (4278190080_u32) {
         return (x) + (x);
     }
-    return (0.0_f32) / ::core::hint::black_box(0.0_f32);
+    return f32::NAN;
 }
 pub fn cr_log2f(x: f32) -> f32 {
     let ix: &[f64; 65] = &[
@@ -174,11 +174,11 @@ pub fn cr_log2f(x: f32) -> f32 {
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
-    if ::core::hint::unlikely((ux) >= (2139095040_u32)) {
+    if crate::utils::unlikely((ux) >= (2139095040_u32)) {
         return as_special(x);
     }
-    if ::core::hint::unlikely((ux) < (8388608_u32)) {
-        if ::core::hint::unlikely((ux) == (0_u32)) {
+    if crate::utils::unlikely((ux) < (8388608_u32)) {
+        if crate::utils::unlikely((ux) == (0_u32)) {
             return as_special(x);
         }
         let mut n: i32 = 0_i32;
@@ -190,7 +190,7 @@ pub fn cr_log2f(x: f32) -> f32 {
     e = ((u32::cast_signed(ux)) >> (23_i32)) - (127_i32);
     let mut m: u32 = 0_u32;
     m = (ux) & (8388607_u32);
-    if ::core::hint::unlikely((m) == (0_u32)) {
+    if crate::utils::unlikely((m) == (0_u32)) {
         return (e) as f32;
     }
     let mut j: i32 = 0_i32;
@@ -209,7 +209,7 @@ pub fn cr_log2f(x: f32) -> f32 {
     lb = (f) as f32;
     let mut ub: f32 = 0.0_f32;
     ub = ((f) + (3.256559466535691e-10_f64)) as f32;
-    if ::core::hint::likely((lb) == (ub)) {
+    if crate::utils::likely((lb) == (ub)) {
         return lb;
     }
     let mut c0: f64 = 0.0_f64;

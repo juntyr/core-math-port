@@ -13,16 +13,16 @@ pub fn cr_tanhf(x: f32) -> f32 {
     ux = f32::to_bits(t);
     let mut e: i32 = 0_i32;
     e = u32::cast_signed(((ux) >> (23_u32)) & (255_u32));
-    if ::core::hint::unlikely((e) == (255_i32)) {
+    if crate::utils::unlikely((e) == (255_i32)) {
         if ((ux) << (9_u32)) != (0_u32) {
             return (x) + (x);
         }
         let ir: &[f32; 2] = &[1.0_f32, -1.0_f32];
         return (ir)[((ux) >> (31_u32)) as usize];
     }
-    if ::core::hint::unlikely((e) < (115_i32)) {
-        if ::core::hint::unlikely((e) < (102_i32)) {
-            if ::core::hint::unlikely(((ux) << (1_u32)) == (0_u32)) {
+    if crate::utils::unlikely((e) < (115_i32)) {
+        if crate::utils::unlikely((e) < (102_i32)) {
+            if crate::utils::unlikely(((ux) << (1_u32)) == (0_u32)) {
                 return x;
             }
             let mut res: f32 = 0.0_f32;

@@ -1,6 +1,6 @@
 #![cfg_attr(feature = "f16", feature(f16))]
 #![cfg_attr(feature = "f16", feature(f32_from_f16))]
-#![feature(likely_unlikely)]
+#![cfg_attr(feature = "likely", feature(likely_unlikely))]
 // FIXME: clippy --fix cannot fix these lints automatically
 #![allow(clippy::approx_constant)]
 // x + x is sometimes required for correct NaN propagation

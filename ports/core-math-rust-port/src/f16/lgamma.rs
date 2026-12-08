@@ -117,14 +117,14 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
     ax = f32::abs(x);
     let mut t: f32 = 0.0_f32;
     t = ax;
-    if ::core::hint::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
+    if crate::utils::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
         if (f32::to_bits(t)) == (2139095040_u32) {
             *signgam = 1_i32;
-            return ((1.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+            return f16::INFINITY;
         }
         return ((x) + (x)) as f16;
     }
-    if ::core::hint::unlikely((fx) == (x)) {
+    if crate::utils::unlikely((fx) == (x)) {
         if (x) <= (0.0_f32) {
             t = x;
             if ((f32::to_bits(t)) << (1_u32)) == (0_u32) {
@@ -133,7 +133,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
                     u32::wrapping_mul(2_u32, (f32::to_bits(t)) >> (31_u32)),
                 ));
             }
-            return ((1.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+            return f16::INFINITY;
         }
         if ((x) == (1.0_f32)) || ((x) == (2.0_f32)) {
             *signgam = 1_i32;
@@ -142,7 +142,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
     }
     let mut s: f64 = 0.0_f64;
     s = f64::from(x);
-    if ::core::hint::likely((fx) >= (0.0_f32)) {
+    if crate::utils::likely((fx) >= (0.0_f32)) {
         *signgam = 1_i32;
     } else {
         *signgam = (1_i32) - ((((fx) as i32) & (1_i32)) << (1_i32));
@@ -150,7 +150,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
     let mut z: f64 = 0.0_f64;
     z = f64::from(ax);
     let mut f: f64 = 0.0_f64;
-    if ::core::hint::unlikely((ax) < (0.66015625_f32)) {
+    if crate::utils::unlikely((ax) < (0.66015625_f32)) {
         let rn: &[f64; 8] = &[
             -21.02242974712385_f64,
             -5.2778355372066486_f64,
@@ -176,7 +176,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
         f = ((((c0) * (s)) * (as_r8(s, rn))) / (as_r8(s, rd))) - (as_ln(z));
     } else {
         if (ax) > (3.3730965_f32) {
-            if ::core::hint::unlikely((x) >= (8180.0_f32)) {
+            if crate::utils::unlikely((x) >= (8180.0_f32)) {
                 let mut r: f16 = 0.0_f16;
                 if (x) > (8180.0_f32) {
                     r = f16::INFINITY;
@@ -267,7 +267,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
             f = (((((z) - (1.0_f64)) * ((z) - (2.0_f64))) * (c0)) * (as_r7(z, rn)))
                 / (as_r8(z, rd));
             if (x) < (0.0_f32) {
-                if ::core::hint::unlikely(
+                if crate::utils::unlikely(
                     ((f32::to_bits(t)) < (1076894611_u32))
                         && ((f32::to_bits(t)) > (1076860354_u32)),
                 ) {
@@ -294,7 +294,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
                                 * ((((c)[4_usize]) + ((h) * ((c)[5_usize])))
                                     + ((h2) * (((c)[6_usize]) + ((h) * ((c)[7_usize])))))));
                 } else {
-                    if ::core::hint::unlikely(
+                    if crate::utils::unlikely(
                         ((f32::to_bits(t)) > (1075637451_u32))
                             && ((f32::to_bits(t)) < (1075680714_u32)),
                     ) {
@@ -320,7 +320,7 @@ pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
                                     * ((((c)[4_usize]) + ((h) * ((c)[5_usize])))
                                         + ((h2) * ((c)[6_usize])))));
                     } else {
-                        if ::core::hint::unlikely(
+                        if crate::utils::unlikely(
                             ((f32::to_bits(t)) > (1078534153_u32))
                                 && ((f32::to_bits(t)) < (1078542575_u32)),
                         ) {

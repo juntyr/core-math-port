@@ -977,10 +977,7 @@ impl RustPort {
 
     fn write_f16(x: f16, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
-            return writer.write_fmt(format_args!(
-                "::core::hint::black_box(f16::from_bits({}))/*{x}*/",
-                x.to_bits()
-            ));
+            return writer.write_str("f16::NAN");
         }
         if x == f16::INFINITY {
             return writer.write_str("f16::INFINITY");
@@ -994,10 +991,7 @@ impl RustPort {
 
     fn write_f32(x: f32, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
-            return writer.write_fmt(format_args!(
-                "::core::hint::black_box(f32::from_bits({}))/*{x}*/",
-                x.to_bits()
-            ));
+            return writer.write_str("f32::NAN");
         }
         if x == f32::INFINITY {
             return writer.write_str("f32::INFINITY");
@@ -1011,10 +1005,7 @@ impl RustPort {
 
     fn write_f64(x: f64, writer: &mut impl fmt::Write) -> fmt::Result {
         if x.is_nan() {
-            return writer.write_fmt(format_args!(
-                "::core::hint::black_box(f64::from_bits({}))/*{x}*/",
-                x.to_bits()
-            ));
+            return writer.write_str("f64::NAN");
         }
         if x == f64::INFINITY {
             return writer.write_str("f64::INFINITY");
@@ -1941,11 +1932,7 @@ impl RustPort {
             ExpressionF16::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
-                writer.write_str(") / ")?;
-                if let ExpressionF16::Constant(0.0) = &**right {
-                    writer.write_str("::core::hint::black_box")?;
-                }
-                writer.write_char('(')?;
+                writer.write_str(") / (")?;
                 Self::write_expression_f16(right, writer)?;
                 writer.write_char(')')
             }
@@ -2025,11 +2012,7 @@ impl RustPort {
             ExpressionF32::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
-                writer.write_str(") / ")?;
-                if let ExpressionF32::Constant(0.0) = &**right {
-                    writer.write_str("::core::hint::black_box")?;
-                }
-                writer.write_char('(')?;
+                writer.write_str(") / (")?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
@@ -2224,11 +2207,7 @@ impl RustPort {
             ExpressionF64::Divide { left, right } => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
-                writer.write_str(") / ")?;
-                if let ExpressionF64::Constant(0.0) = &**right {
-                    writer.write_str("::core::hint::black_box")?;
-                }
-                writer.write_char('(')?;
+                writer.write_str(") / (")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
@@ -3556,12 +3535,12 @@ impl RustPort {
                 writer.write_char(')')
             }
             ExpressionBool::Likely(expr) => {
-                writer.write_str("::core::hint::likely(")?;
+                writer.write_str("crate::utils::likely(")?;
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::Unlikely(expr) => {
-                writer.write_str("::core::hint::unlikely(")?;
+                writer.write_str("crate::utils::unlikely(")?;
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }

@@ -11,10 +11,10 @@ pub fn cr_atanpif(x: f32) -> f32 {
     e = u32::cast_signed(((f32::to_bits(t)) >> (23_u32)) & (255_u32));
     let mut gt: i32 = 0_i32;
     gt = i32::from((e) >= (127_i32));
-    if ::core::hint::unlikely((e) > (151_i32)) {
+    if crate::utils::unlikely((e) > (151_i32)) {
         let mut f: f32 = 0.0_f32;
         f = f32::copysign(0.5_f32, x);
-        if ::core::hint::unlikely((e) == (255_i32)) {
+        if crate::utils::unlikely((e) == (255_i32)) {
             if ((f32::to_bits(t)) << (9_u32)) != (0_u32) {
                 return (x) + (x);
             }
@@ -28,23 +28,23 @@ pub fn cr_atanpif(x: f32) -> f32 {
     }
     let mut z: f64 = 0.0_f64;
     z = f64::from(x);
-    if ::core::hint::unlikely((e) < (114_i32)) {
+    if crate::utils::unlikely((e) < (114_i32)) {
         let mut sx: f64 = 0.0_f64;
         sx = (z) * (0.3183098861837907_f64);
-        if ::core::hint::unlikely((e) < (102_i32)) {
+        if crate::utils::unlikely((e) < (102_i32)) {
             return (sx) as f32;
         }
         return ((sx) - (((0.3333333333333333_f64) * (sx)) * ((z) * (z)))) as f32;
     }
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) & (2147483647_u32);
-    if ::core::hint::unlikely((ax) == (1067608029_u32)) {
+    if crate::utils::unlikely((ax) == (1067608029_u32)) {
         return (f32::copysign(0.28753668_f32, x)) - (f32::copysign(2.7755576e-17_f32, x));
     }
-    if ::core::hint::unlikely((ax) == (1063859505_u32)) {
+    if crate::utils::unlikely((ax) == (1063859505_u32)) {
         return (f32::copysign(0.23518063_f32, x)) + (f32::copysign(3.7252903e-9_f32, x));
     }
-    if ::core::hint::unlikely((ax) == (1065353216_u32)) {
+    if crate::utils::unlikely((ax) == (1065353216_u32)) {
         return f32::copysign(0.25_f32, x);
     }
     if (gt) != (0_i32) {

@@ -9,7 +9,7 @@ pub fn cr_rsqrtf(x: f32) -> f32 {
     xd = f64::from(x);
     let mut ix: f32 = 0.0_f32;
     ix = x;
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         ((f32::to_bits(ix)) >= (2139095040_u32)) || ((f32::to_bits(ix)) == (0_u32)),
     ) {
         if ((f32::to_bits(ix)) << (1_u32)) == (0_u32) {
@@ -20,7 +20,7 @@ pub fn cr_rsqrtf(x: f32) -> f32 {
             if (f32::to_bits(ix)) > (2139095040_u32) {
                 return (x) + (x);
             }
-            return ::core::hint::black_box(f32::from_bits(2143289344))/*NaN*/;
+            return f32::NAN;
         }
         if ((f32::to_bits(ix)) << (9_u32)) == (0_u32) {
             return 0.0_f32;
@@ -33,7 +33,7 @@ pub fn cr_rsqrtf(x: f32) -> f32 {
     sq = f64::sqrt(xd);
     let mut m: u32 = 0_u32;
     m = (f32::to_bits(ix)) << (8_u32);
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         (((f32::to_bits(ix)) == (3112490_u32)) || ((m) == (3187189760_u32)))
             || ((m) == (1438104832_u32)),
     ) {

@@ -78,7 +78,7 @@ pub fn cr_atan2pif(y: f32, x: f32) -> f32 {
     ax = (ux) & (2147483647_u32);
     let mut ay: u32 = 0_u32;
     ay = (uy) & (2147483647_u32);
-    if ::core::hint::unlikely(((ay) >= (2139095040_u32)) || ((ax) >= (2139095040_u32))) {
+    if crate::utils::unlikely(((ay) >= (2139095040_u32)) || ((ax) >= (2139095040_u32))) {
         if (ay) > (2139095040_u32) {
             return (x) + (y);
         }
@@ -107,8 +107,8 @@ pub fn cr_atan2pif(y: f32, x: f32) -> f32 {
             return (0.5_f32) * ((sgnf)[((uy) >> (31_u32)) as usize]);
         }
     }
-    if ::core::hint::unlikely((ay) == (0_u32)) {
-        if ::core::hint::unlikely(((ay) | (ax)) == (0_u32)) {
+    if crate::utils::unlikely((ay) == (0_u32)) {
+        if crate::utils::unlikely(((ay) | (ax)) == (0_u32)) {
             let mut i: u32 = 0_u32;
             i = u32::wrapping_add(
                 u32::wrapping_mul((uy) >> (31_u32), 4_u32),
@@ -120,7 +120,7 @@ pub fn cr_atan2pif(y: f32, x: f32) -> f32 {
             return (0.0_f32) * ((sgnf)[((uy) >> (31_u32)) as usize]);
         }
     }
-    if ::core::hint::unlikely((ax) == (ay)) {
+    if crate::utils::unlikely((ax) == (ay)) {
         let s: &[f32; 4] = &[0.25_f32, 0.75_f32, -0.25_f32, -0.75_f32];
         let mut i: u32 = 0_u32;
         i = u32::wrapping_add(u32::wrapping_mul((uy) >> (31_u32), 2_u32), (ux) >> (31_u32));
@@ -148,7 +148,7 @@ pub fn cr_atan2pif(y: f32, x: f32) -> f32 {
     let mut z2: f64 = 0.0_f64;
     z2 = (z) * (z);
     z *= (sgn)[(gt) as usize];
-    if ::core::hint::likely((z2) > (5.551115123125783e-17_f64)) {
+    if crate::utils::likely((z2) > (5.551115123125783e-17_f64)) {
         let mut z4: f64 = 0.0_f64;
         z4 = (z2) * (z2);
         let mut z8: f64 = 0.0_f64;
@@ -180,7 +180,7 @@ pub fn cr_atan2pif(y: f32, x: f32) -> f32 {
     r = ((z) * (r)) + ((off)[(i) as usize]);
     let mut res: f64 = 0.0_f64;
     res = r;
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         (((f64::to_bits(res)) << (1_u64)) > (7872292148643627008_u64))
             && (((u64::wrapping_add(f64::to_bits(res), 8_u64)) & (268435455_u64)) <= (16_u64)),
     ) {

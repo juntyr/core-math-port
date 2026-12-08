@@ -11,7 +11,7 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
     t = x;
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
-    if ::core::hint::unlikely((ax) >= (4278190080_u32)) {
+    if crate::utils::unlikely((ax) >= (4278190080_u32)) {
         if (ax) == (4278190080_u32) {
             if ((f32::to_bits(t)) >> (31_u32)) != (0_u32) {
                 return ((x) / (x)) as f16;
@@ -22,7 +22,7 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
     }
     let mut z: f64 = 0.0_f64;
     z = f64::from(x);
-    if ::core::hint::unlikely((ax) <= (1862270976_u32)) {
+    if crate::utils::unlikely((ax) <= (1862270976_u32)) {
         let mut d: f64 = 0.0_f64;
         d = (((0.9890559953279725_f64) - ((0.9074790760808863_f64) * (z))) * (z))
             - (0.5772156649015329_f64);
@@ -34,17 +34,17 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
     }
     let mut fx: f32 = 0.0_f32;
     fx = f32::floor(x);
-    if ::core::hint::unlikely((x) >= (9.2265625_f32)) {
+    if crate::utils::unlikely((x) >= (9.2265625_f32)) {
         return f16::INFINITY;
     }
     let mut k: i32 = 0_i32;
     k = (fx) as i32;
-    if ::core::hint::unlikely((fx) == (x)) {
+    if crate::utils::unlikely((fx) == (x)) {
         if (x) == (0.0_f32) {
             return ((1.0_f32) / (x)) as f16;
         }
         if (x) < (0.0_f32) {
-            return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+            return f16::NAN;
         }
         let mut t0: f64 = 0.0_f64;
         t0 = 1.0_f64;
@@ -61,7 +61,7 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
         }
         return (t0) as f16;
     }
-    if ::core::hint::unlikely((x) < (-16.0_f32)) {
+    if crate::utils::unlikely((x) < (-16.0_f32)) {
         let sgn: &[f32; 2] = &[5.877472e-39_f32, -5.877472e-39_f32];
         return ((5.877472e-39_f32) * ((sgn)[((k) & (1_i32)) as usize])) as f16;
     }

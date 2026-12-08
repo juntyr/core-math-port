@@ -579,7 +579,7 @@ pub fn cr_erff16(xf16: f16) -> f16 {
     s = f64::from(x);
     let mut z: f64 = 0.0_f64;
     z = f64::from(ax);
-    if ::core::hint::unlikely((ux) > (1081791556_u32)) {
+    if crate::utils::unlikely((ux) > (1081791556_u32)) {
         let mut os: f32 = 0.0_f32;
         os = f32::copysign(1.0_f32, x);
         if (ux) > (2139095040_u32) {
@@ -594,7 +594,7 @@ pub fn cr_erff16(xf16: f16) -> f16 {
     v = f64::floor((16.0_f64) * (z));
     let mut i: u32 = 0_u32;
     i = ((16.0_f32) * (ax)) as u32;
-    if ::core::hint::unlikely((ux) < (1054867456_u32)) {
+    if crate::utils::unlikely((ux) < (1054867456_u32)) {
         let c: &[f64; 8] = &[
             1.1283791670955126_f64,
             -0.3761263890317818_f64,

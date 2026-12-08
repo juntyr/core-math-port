@@ -2041,7 +2041,7 @@ fn cr_sin_moderate(x: f64, mut sbit: i32) -> f64 {
     lb = (fh) + ((fl) - (eps));
     let mut ub: f64 = 0.0_f64;
     ub = (fh) + ((fl) + (eps));
-    if ::core::hint::likely((ub) == (lb)) {
+    if crate::utils::likely((ub) == (lb)) {
         return lb;
     }
     if (f64::abs(x)) < (1.52587890625e-5_f64) {
@@ -2105,7 +2105,7 @@ fn cr_sin_large(x: f64) -> f64 {
     lb = (fh) + ((fl) - (eps));
     let mut ub: f64 = 0.0_f64;
     ub = (fh) + ((fl) + (eps));
-    if ::core::hint::likely((lb) == (ub)) {
+    if crate::utils::likely((lb) == (ub)) {
         return lb;
     }
     return sin_large_accurate(x);
@@ -2115,7 +2115,7 @@ pub fn cr_sin(x: f64) -> f64 {
     t = x;
     let mut e: i32 = 0_i32;
     e = (((f64::to_bits(t)) >> (52_u64)) & (2047_u64)) as i32;
-    if ::core::hint::unlikely((e) < (997_i32)) {
+    if crate::utils::unlikely((e) < (997_i32)) {
         let mut au: u64 = 0_u64;
         au = (f64::to_bits(t)) << (1_u64);
         if (au) == (0_u64) {
@@ -2125,13 +2125,13 @@ pub fn cr_sin(x: f64) -> f64 {
         res = f64::mul_add(x, -5.551115123125783e-17_f64, x);
         return res;
     }
-    if ::core::hint::likely((e) < (1054_i32)) {
+    if crate::utils::likely((e) < (1054_i32)) {
         return cr_sin_moderate(x, ((f64::to_bits(t)) >> (63_u64)) as i32);
     }
-    if ::core::hint::unlikely((e) == (2047_i32)) {
+    if crate::utils::unlikely((e) == (2047_i32)) {
         let mut au: u64 = 0_u64;
         au = (f64::to_bits(t)) << (1_u64);
-        t = ::core::hint::black_box(f64::from_bits(9221120237041090560))/*NaN*/;
+        t = f64::NAN;
         return t;
     }
     return cr_sin_large(x);

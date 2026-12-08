@@ -434,7 +434,7 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
             if (isint(vy)) != (0_i32) {
                 return if (isodd(vy)) != (0_i32) { vx } else { -(vx) };
             }
-            return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+            return f16::NAN;
         }
         return if (((i32::from(f16::to_bits(vy))) & (32767_i32)) > (31744_i32))
             && (((i32::from(f16::to_bits(vy))) & (512_i32)) == (0_i32))
@@ -498,7 +498,7 @@ pub fn cr_powf16(x: f16, y: f16) -> f16 {
             return (x) + (x);
         }
         if (isint(vy)) == (0_i32) {
-            return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+            return f16::NAN;
         } else {
             if (isodd(vy)) != (0_i32) {
                 sign = 9223372036854775808_u64;

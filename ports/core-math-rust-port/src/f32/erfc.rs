@@ -149,8 +149,8 @@ pub fn cr_erfcf(x: f32) -> f32 {
     sgn = (f32::to_bits(t)) >> (31_u32);
     let mut i: i64 = 0_i64;
     i = i64::from((at) > (1074073600_u32));
-    if ::core::hint::unlikely((f32::to_bits(t)) > (3228911562_u32)) {
-        if ::core::hint::unlikely((f32::to_bits(t)) >= (4286578688_u32)) {
+    if crate::utils::unlikely((f32::to_bits(t)) > (3228911562_u32)) {
+        if crate::utils::unlikely((f32::to_bits(t)) >= (4286578688_u32)) {
             if (f32::to_bits(t)) == (4286578688_u32) {
                 return 2.0_f32;
             }
@@ -158,8 +158,8 @@ pub fn cr_erfcf(x: f32) -> f32 {
         }
         return 2.0_f32;
     }
-    if ::core::hint::unlikely((at) >= (1092673020_u32)) {
-        if ::core::hint::unlikely((at) >= (2139095040_u32)) {
+    if crate::utils::unlikely((at) >= (1092673020_u32)) {
+        if crate::utils::unlikely((at) >= (2139095040_u32)) {
             if (at) == (2139095040_u32) {
                 return 0.0_f32;
             }
@@ -167,12 +167,12 @@ pub fn cr_erfcf(x: f32) -> f32 {
         }
         return 0.0_f32;
     }
-    if ::core::hint::unlikely((at) <= (1035468800_u32)) {
-        if ::core::hint::unlikely((f32::to_bits(t)) == (3077349218_u32)) {
+    if crate::utils::unlikely((at) <= (1035468800_u32)) {
+        if crate::utils::unlikely((f32::to_bits(t)) == (3077349218_u32)) {
             return 1.0000159_f32;
         }
-        if ::core::hint::unlikely((at) <= (853729220_u32)) {
-            if ::core::hint::unlikely((at) == (0_u32)) {
+        if crate::utils::unlikely((at) <= (853729220_u32)) {
+            if crate::utils::unlikely((at) == (0_u32)) {
                 return 1.0_f32;
             }
             let d: &[f32; 2] = &[-1.4901161e-8_f32, 2.9802322e-8_f32];

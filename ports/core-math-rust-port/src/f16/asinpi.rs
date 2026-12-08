@@ -24,7 +24,7 @@ pub fn cr_asinpif16(x: f16) -> f16 {
         if (((au) >> (23_u32)) == (1023_u32)) && (((au) & (8388607_u32)) != (0_u32)) {
             return (x) + (x);
         }
-        return ((0.0_f32) / ::core::hint::black_box(0.0_f32)) as f16;
+        return f16::NAN;
     }
     let mut t: f32 = 0.0_f32;
     t = v;

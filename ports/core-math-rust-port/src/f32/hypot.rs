@@ -13,7 +13,7 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     tx = ax;
     let mut ty: f32 = 0.0_f32;
     ty = ay;
-    if ::core::hint::unlikely(
+    if crate::utils::unlikely(
         ((f32::to_bits(tx)) >= (2139095040_u32)) || ((f32::to_bits(ty)) >= (2139095040_u32)),
     ) {
         let mut snan_x: i32 = 0_i32;
@@ -51,7 +51,7 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     y2 = (yd) * (yd);
     let mut r2: f64 = 0.0_f64;
     r2 = (x2) + (y2);
-    if ::core::hint::unlikely((yd) < ((xd) * (0.00024414061044808477_f64))) {
+    if crate::utils::unlikely((yd) < ((xd) * (0.00024414061044808477_f64))) {
         c = f32::mul_add(0.00012207031_f32, ay, at);
         return c;
     }
@@ -63,7 +63,7 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     if (f64::to_bits(t)) > (5183643170566569984_u64) {
         return c;
     }
-    if ::core::hint::likely(
+    if crate::utils::likely(
         ((u64::wrapping_add(f64::to_bits(t), 1_u64)) & (268435455_u64)) > (2_u64),
     ) {
         return c;
@@ -88,7 +88,7 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     let mut rl: f64 = 0.0_f64;
     rl = (dr) + ((r) - (rh));
     t = rh;
-    if ::core::hint::likely(((f64::to_bits(t)) & (268435455_u64)) == (0_u64)) {
+    if crate::utils::likely(((f64::to_bits(t)) & (268435455_u64)) == (0_u64)) {
         if (rl) > (0.0_f64) {
             t = f64::from_bits(u64::wrapping_add(f64::to_bits(t), 1_u64));
         }

@@ -341,7 +341,7 @@ fn as_exp2_accurate(x: f64) -> f64 {
     let mut fh: f64 = 0.0_f64;
     fh = polydd(z, 6_i32, cd, &mut fl);
     fh = mulddd(z, fh, fl, &mut fl);
-    if ::core::hint::likely((f64::to_bits(ix)) <= (13875572859742453760_u64)) {
+    if crate::utils::likely((f64::to_bits(ix)) <= (13875572859742453760_u64)) {
         if ((-8.008566259537294e-17_f64)..=1.6017132519074586e-16_f64).contains(&(x)) {
             return f64::mul_add(x, 0.5_f64, 1.0_f64);
         } else {
@@ -369,7 +369,7 @@ fn as_exp2_accurate(x: f64) -> f64 {
         ix = fl;
         let mut d: u64 = 0_u64;
         d = (u64::wrapping_add(f64::to_bits(ix), 2_u64)) & (4503599627370495_u64);
-        if ::core::hint::unlikely((d) <= (2_u64)) {
+        if crate::utils::unlikely((d) <= (2_u64)) {
             fh = as_exp2_database(x, fh);
         }
         fh = as_ldexp(fh, ie);
@@ -389,10 +389,10 @@ pub fn cr_exp2(x: f64) -> f64 {
     ix = x;
     let mut ax: u64 = 0_u64;
     ax = (f64::to_bits(ix)) << (1_u64);
-    if ::core::hint::unlikely((ax) == (0_u64)) {
+    if crate::utils::unlikely((ax) == (0_u64)) {
         return 1.0_f64;
     }
-    if ::core::hint::unlikely((ax) >= (9304436830147444736_u64)) {
+    if crate::utils::unlikely((ax) >= (9304436830147444736_u64)) {
         if (ax) > (18437736874454810624_u64) {
             return (x) + (x);
         }
@@ -413,7 +413,7 @@ pub fn cr_exp2(x: f64) -> f64 {
             return (8.98846567431158e307_f64) * (x);
         }
     }
-    if ::core::hint::unlikely((ax) <= (8731963520286393852_u64)) {
+    if crate::utils::unlikely((ax) <= (8731963520286393852_u64)) {
         return (1.0_f64) + (f64::copysign(5.551115123125783e-17_f64, x));
     }
     let mut m: u64 = 0_u64;
@@ -466,12 +466,12 @@ pub fn cr_exp2(x: f64) -> f64 {
         + (tl);
     let mut eps: f64 = 0.0_f64;
     eps = 2.1556988507621944e-19_f64;
-    if ::core::hint::likely((f64::to_bits(ix)) <= (13875572859742453760_u64)) {
-        if ::core::hint::likely((frac) != (0_u64)) {
+    if crate::utils::likely((f64::to_bits(ix)) <= (13875572859742453760_u64)) {
+        if crate::utils::likely((frac) != (0_u64)) {
             let mut ub: f64 = 0.0_f64;
             ub = (fh) + ((fl) + (eps));
             fh += (fl) - (eps);
-            if ::core::hint::unlikely((ub) != (fh)) {
+            if crate::utils::unlikely((ub) != (fh)) {
                 return as_exp2_accurate(x);
             }
         }
@@ -481,11 +481,11 @@ pub fn cr_exp2(x: f64) -> f64 {
         let mut e: f64 = 0.0_f64;
         fh = fasttwosum(ix, fh, &mut e);
         fl += e;
-        if ::core::hint::likely((frac) != (0_u64)) {
+        if crate::utils::likely((frac) != (0_u64)) {
             let mut ub: f64 = 0.0_f64;
             ub = (fh) + ((fl) + (eps));
             fh += (fl) - (eps);
-            if ::core::hint::unlikely((ub) != (fh)) {
+            if crate::utils::unlikely((ub) != (fh)) {
                 return as_exp2_accurate(x);
             }
         }

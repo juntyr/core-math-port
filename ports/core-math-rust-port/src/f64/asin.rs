@@ -723,14 +723,14 @@ pub fn cr_asin(x: f64) -> f64 {
         k = u64::cast_signed((f64::to_bits(ix)) >> (63_u64));
         f0h = (&(off)[(k) as usize])[0_usize];
         f0l = (&(off)[(k) as usize])[1_usize];
-        if ::core::hint::unlikely((ax) >= (9214364837600034816_u64)) {
+        if crate::utils::unlikely((ax) >= (9214364837600034816_u64)) {
             if (ax) == (9214364837600034816_u64) {
                 return (f0h) + (f0l);
             }
             if (ax) > (18437736874454810624_u64) {
                 return (x) + (x);
             }
-            return ::core::hint::black_box(f64::from_bits(9221120237041090560))/*NaN*/;
+            return f64::NAN;
         }
         t = (2.0_f64) - ((2.0_f64) * (f64::abs(x)));
         jd = f64::round_ties_even((t) * (32.0_f64));
@@ -739,7 +739,7 @@ pub fn cr_asin(x: f64) -> f64 {
         t = ((0.25_f64) * (t)) - ((jd) * (0.0078125_f64));
         eps = (f64::abs((z) * (t))) * (3.5475095083725705e-16_f64);
     } else {
-        if ::core::hint::unlikely((ax) < (8984161086976851436_u64)) {
+        if crate::utils::unlikely((ax) < (8984161086976851436_u64)) {
             return f64::mul_add(2.7755575615628914e-17_f64, x, x);
         }
         f0h = 0.0_f64;
@@ -772,7 +772,7 @@ pub fn cr_asin(x: f64) -> f64 {
     lb = (fh) + ((fl) - (eps));
     let mut ub: f64 = 0.0_f64;
     ub = (fh) + ((fl) + (eps));
-    if ::core::hint::unlikely((lb) != (ub)) {
+    if crate::utils::unlikely((lb) != (ub)) {
         return as_asin_refine(x, lb);
     }
     return lb;
