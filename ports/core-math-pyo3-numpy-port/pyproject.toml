@@ -15,4 +15,4 @@ dependencies = ["numpy~=2.4"]
 
 [tool.maturin]
 config = ["env.RUSTC_BOOTSTRAP=\"1\""]
-features = ["f16"]
+features = ["float16", "core-math-rust-port/likely"]

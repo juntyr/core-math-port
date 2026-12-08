@@ -80,6 +80,11 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
+    writeln!(
+        module,
+        "\"\"\" Correctly-rounded functions for binary16 values. \"\"\""
+    )
+    .unwrap();
 
     let mut module_body = String::new();
     let mut module_all = Vec::with_capacity(paths.len());
@@ -93,6 +98,10 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
@@ -100,6 +109,9 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "# {comment}\n#\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -113,7 +125,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f16");
-        NumPyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        NumPyPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
         writeln!(module_body, "from .{name} import {cr_func}").unwrap();
 
@@ -121,7 +133,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             port_path
                 .join("src")
                 .join("core_math_numpy_port")
-                .join("f16")
+                .join("float16")
                 .join(format!("{name}.py")),
             ported,
         )
@@ -130,7 +142,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let mut tests = String::new();
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
-        writeln!(tests, "from core_math_numpy_port.f16 import {cr_func}").unwrap();
+        writeln!(tests, "from core_math_numpy_port.float16 import {cr_func}").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
@@ -147,7 +159,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             .unwrap();
             writeln!(
                 tests,
-                "    _check_binary_float16(xs1, xs2, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
+                "    _check_binary_float16(xs1, xs2, {cr_func}, pyo3.float16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else if ["sincos"].contains(&name.as_str()) {
@@ -164,7 +176,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             .unwrap();
             writeln!(
                 tests,
-                "    _check_unary_binary_float16(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
+                "    _check_unary_binary_float16(xs, {cr_func}, pyo3.float16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else if ["lgamma"].contains(&name.as_str()) {
@@ -181,7 +193,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             .unwrap();
             writeln!(
                 tests,
-                "    _check_unary_binary_float16_int32(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
+                "    _check_unary_binary_float16_int32(xs, {cr_func}, pyo3.float16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else {
@@ -198,7 +210,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             .unwrap();
             writeln!(
                 tests,
-                "    _check_unary_float16(xs, {cr_func}, pyo3.f16.{cr_func}, {cr_func:?})"
+                "    _check_unary_float16(xs, {cr_func}, pyo3.float16.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         }
@@ -206,7 +218,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         fs::write(
             port_path
                 .join("tests")
-                .join("f16")
+                .join("float16")
                 .join(format!("test_{name}_float16.py")),
             tests,
         )
@@ -223,7 +235,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         port_path
             .join("src")
             .join("core_math_numpy_port")
-            .join("f16")
+            .join("float16")
             .join("__init__.py"),
         module,
     )
@@ -257,6 +269,11 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
+    writeln!(
+        module,
+        "\"\"\" Correctly-rounded functions for binary32 values. \"\"\""
+    )
+    .unwrap();
 
     let mut module_body = String::new();
     let mut module_all = Vec::with_capacity(paths.len());
@@ -282,6 +299,10 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
@@ -289,6 +310,9 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "# {comment}\n#\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -302,7 +326,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f");
-        NumPyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        NumPyPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
         writeln!(module_body, "from .{name} import {cr_func}").unwrap();
 
@@ -310,7 +334,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             port_path
                 .join("src")
                 .join("core_math_numpy_port")
-                .join("f32")
+                .join("float32")
                 .join(format!("{name}.py")),
             ported,
         )
@@ -319,7 +343,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let mut tests = String::new();
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
-        writeln!(tests, "from core_math_numpy_port.f32 import {cr_func}").unwrap();
+        writeln!(tests, "from core_math_numpy_port.float32 import {cr_func}").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
@@ -336,7 +360,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             .unwrap();
             writeln!(
                 tests,
-                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
+                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.float32.{cr_func}, {cr_func:?})"
             )
             .unwrap();
             writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
@@ -349,7 +373,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float32(Path(\"core-math-src\", \"core-math\", \"src\", \"binary32\", {name:?}, \"{name}f.wc\").read_text().splitlines())").unwrap();
             writeln!(
                 tests,
-                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
+                "    _check_binary_float32(xs1, xs2, {cr_func}, pyo3.float32.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else {
@@ -362,7 +386,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "    xs = _samples_float32()").unwrap();
             writeln!(
                 tests,
-                "    _check_unary_float32(xs, {cr_func}, pyo3.f32.{cr_func}, {cr_func:?})"
+                "    _check_unary_float32(xs, {cr_func}, pyo3.float32.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         }
@@ -370,7 +394,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         fs::write(
             port_path
                 .join("tests")
-                .join("f32")
+                .join("float32")
                 .join(format!("test_{name}_float32.py")),
             tests,
         )
@@ -387,7 +411,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         port_path
             .join("src")
             .join("core_math_numpy_port")
-            .join("f32")
+            .join("float32")
             .join("__init__.py"),
         module,
     )
@@ -419,6 +443,11 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 # DO NOT EDIT
 
 "
+    )
+    .unwrap();
+    writeln!(
+        module,
+        "\"\"\" Correctly-rounded functions for binary64 values. \"\"\""
     )
     .unwrap();
 
@@ -458,6 +487,10 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
@@ -465,6 +498,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "# {comment}\n#\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -478,7 +514,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}");
-        NumPyPort::write(&port, |func| func == cr_func, &mut ported).unwrap();
+        NumPyPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
         writeln!(module_body, "from .{name} import {cr_func}").unwrap();
 
@@ -486,7 +522,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             port_path
                 .join("src")
                 .join("core_math_numpy_port")
-                .join("f64")
+                .join("float64")
                 .join(format!("{name}.py")),
             ported,
         )
@@ -495,7 +531,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let mut tests = String::new();
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
-        writeln!(tests, "from core_math_numpy_port.f64 import {cr_func}").unwrap();
+        writeln!(tests, "from core_math_numpy_port.float64 import {cr_func}").unwrap();
         if ["hypot"].contains(&name.as_str()) {
             writeln!(tests, "def test_{cr_func}_sample():").unwrap();
             writeln!(
@@ -512,7 +548,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             .unwrap();
             writeln!(
                 tests,
-                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.float64.{cr_func}, {cr_func:?})"
             )
             .unwrap();
             writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
@@ -525,7 +561,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "    xs1, xs2 = _parse_worst_cases_binary_float64(Path(Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
             writeln!(
                 tests,
-                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+                "    _check_binary_float64(xs1, xs2, {cr_func}, pyo3.float64.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         } else {
@@ -538,7 +574,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "    xs = _samples_float64()").unwrap();
             writeln!(
                 tests,
-                "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+                "    _check_unary_float64(xs, {cr_func}, pyo3.float64.{cr_func}, {cr_func:?})"
             )
             .unwrap();
             writeln!(tests, "def test_{cr_func}_worst_cases():").unwrap();
@@ -551,7 +587,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             writeln!(tests, "    xs = _parse_worst_cases_unary_float64(Path(Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\")).read_text().splitlines())").unwrap();
             writeln!(
                 tests,
-                "    _check_unary_float64(xs, {cr_func}, pyo3.f64.{cr_func}, {cr_func:?})"
+                "    _check_unary_float64(xs, {cr_func}, pyo3.float64.{cr_func}, {cr_func:?})"
             )
             .unwrap();
         }
@@ -559,7 +595,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         fs::write(
             port_path
                 .join("tests")
-                .join("f64")
+                .join("float64")
                 .join(format!("test_{name}_float64.py")),
             tests,
         )
@@ -576,7 +612,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         port_path
             .join("src")
             .join("core_math_numpy_port")
-            .join("f64")
+            .join("float64")
             .join("__init__.py"),
         module,
     )
@@ -663,6 +699,7 @@ impl NumPyPort {
     pub fn write(
         port: &Port,
         export_function: impl Fn(&str) -> bool,
+        export_comment: Option<&str>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         writer.write_str("import typing\n")?;
@@ -971,6 +1008,10 @@ impl NumPyPort {
                     writer.write_char(']')?;
                 }
                 writer.write_str(":\n")?;
+                if let Some(comment) = export_comment {
+                    writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                    writer.write_fmt(format_args!("\"\"\"{comment}\"\"\"\n"))?;
+                }
                 writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                 writer.write_str("return ")?;
                 Self::write_identifier(name, writer)?;

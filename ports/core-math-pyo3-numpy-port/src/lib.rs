@@ -1,17 +1,26 @@
-#![cfg_attr(feature = "f16", feature(f16))]
+//! Human-written automatic PyO3 port of [CORE-MATH],
+//! providing correctly-rounded math functions.
+//!
+//! [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
 
-#[cfg(feature = "f16")]
-mod f16;
-mod f32;
-mod f64;
+#![cfg_attr(feature = "float16", feature(f16))]
+
+#[cfg(feature = "float16")]
+mod float16;
+mod float32;
+mod float64;
 
 #[numpy::pyo3::pymodule(crate = "numpy::pyo3")]
+/// Human-written automatic PyO3 port of [CORE-MATH],
+/// providing correctly-rounded math functions.
+///
+/// [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
 mod core_math_pyo3_numpy_port {
-    #[cfg(feature = "f16")]
+    #[cfg(feature = "float16")]
     #[pymodule_export]
-    use super::f16::f16;
+    use super::float16::float16;
     #[pymodule_export]
-    use super::f32::f32;
+    use super::float32::float32;
     #[pymodule_export]
-    use super::f64::f64;
+    use super::float64::float64;
 }

@@ -98,11 +98,18 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "// {comment}\n//\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -116,12 +123,15 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f16");
-        PyO3NumPyPort::write(&port, "f16", |func| func == cr_func, &mut ported).unwrap();
+        PyO3NumPyPort::write(&port, "f16", |func| func == cr_func, comment, &mut ported).unwrap();
 
         writeln!(module, "mod {name};").unwrap();
 
         fs::write(
-            port_path.join("src").join("f16").join(format!("{name}.rs")),
+            port_path
+                .join("src")
+                .join("float16")
+                .join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
@@ -130,14 +140,19 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     }
 
     writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
-    writeln!(module, "pub mod f16 {{").unwrap();
+    writeln!(
+        module,
+        "/// Correctly-rounded functions for binary16 values."
+    )
+    .unwrap();
+    writeln!(module, "pub mod float16 {{").unwrap();
     for (r#mod, func) in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
         writeln!(module, "use super::{mod}::{func};").unwrap();
     }
     writeln!(module, "}}").unwrap();
 
-    fs::write(port_path.join("src").join("f16").join("mod.rs"), module).unwrap();
+    fs::write(port_path.join("src").join("float16").join("mod.rs"), module).unwrap();
 }
 
 fn port_f32(core_math_path: &Path, port_path: &Path) {
@@ -191,11 +206,18 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "// {comment}\n//\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -209,12 +231,15 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f");
-        PyO3NumPyPort::write(&port, "f32", |func| func == cr_func, &mut ported).unwrap();
+        PyO3NumPyPort::write(&port, "f32", |func| func == cr_func, comment, &mut ported).unwrap();
 
         writeln!(module, "mod {name};").unwrap();
 
         fs::write(
-            port_path.join("src").join("f32").join(format!("{name}.rs")),
+            port_path
+                .join("src")
+                .join("float32")
+                .join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
@@ -222,14 +247,19 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
     }
 
     writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
-    writeln!(module, "pub mod f32 {{").unwrap();
+    writeln!(
+        module,
+        "/// Correctly-rounded functions for binary32 values."
+    )
+    .unwrap();
+    writeln!(module, "pub mod float32 {{").unwrap();
     for (r#mod, func) in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
         writeln!(module, "use super::{mod}::{func};").unwrap();
     }
     writeln!(module, "}}").unwrap();
 
-    fs::write(port_path.join("src").join("f32").join("mod.rs"), module).unwrap();
+    fs::write(port_path.join("src").join("float32").join("mod.rs"), module).unwrap();
 }
 
 fn port_f64(core_math_path: &Path, port_path: &Path) {
@@ -295,11 +325,18 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         }
 
         let source = std::fs::read_to_string(&path).unwrap();
+        let comment = source
+            .lines()
+            .next()
+            .map(|line| line.strip_prefix("/*").unwrap_or(line).trim());
         let commit = compute_core_math_commit(core_math_path, &path);
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
         let mut ported = String::new();
+        if let Some(comment) = comment {
+            write!(ported, "// {comment}\n//\n").unwrap();
+        }
         write!(
             ported,
             "\
@@ -313,12 +350,15 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}");
-        PyO3NumPyPort::write(&port, "f64", |func| func == cr_func, &mut ported).unwrap();
+        PyO3NumPyPort::write(&port, "f64", |func| func == cr_func, comment, &mut ported).unwrap();
 
         writeln!(module, "mod {name};").unwrap();
 
         fs::write(
-            port_path.join("src").join("f64").join(format!("{name}.rs")),
+            port_path
+                .join("src")
+                .join("float64")
+                .join(format!("{name}.rs")),
             ported,
         )
         .unwrap();
@@ -326,14 +366,19 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
     }
 
     writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
-    writeln!(module, "pub mod f64 {{").unwrap();
+    writeln!(
+        module,
+        "/// Correctly-rounded functions for binary64 values."
+    )
+    .unwrap();
+    writeln!(module, "pub mod float64 {{").unwrap();
     for (r#mod, func) in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
         writeln!(module, "use super::{mod}::{func};").unwrap();
     }
     writeln!(module, "}}").unwrap();
 
-    fs::write(port_path.join("src").join("f64").join("mod.rs"), module).unwrap();
+    fs::write(port_path.join("src").join("float64").join("mod.rs"), module).unwrap();
 }
 
 struct PyO3NumPyPort;
@@ -343,6 +388,7 @@ impl PyO3NumPyPort {
         port: &Port,
         module: &str,
         export_function: impl Fn(&str) -> bool,
+        export_comment: Option<&str>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         for (name, function) in &port.functions {
@@ -350,6 +396,9 @@ impl PyO3NumPyPort {
                 continue;
             }
             writer.write_str("#[numpy::pyo3::pyfunction(crate=\"numpy::pyo3\")]\n")?;
+            if let Some(comment) = export_comment {
+                writer.write_fmt(format_args!("/// {comment}\n"))?;
+            }
             writer.write_str("pub fn ")?;
             Self::write_identifier(name, writer)?;
             writer.write_str("<'py>(py: numpy::pyo3::Python<'py>")?;

@@ -2,7 +2,7 @@
 
 Human-written automatic ports of [CORE-MATH] for Rust and NumPy.
 
-All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does not obtain vectorised performance.
+All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does not achieve vectorised performance.
 
 ## Related Projects
 

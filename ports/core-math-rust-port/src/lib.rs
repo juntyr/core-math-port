@@ -1,4 +1,4 @@
-//! Human-written automatic Rust ports of [CORE-MATH],
+//! Human-written automatic Rust port of [CORE-MATH],
 //! providing correctly-rounded math functions.
 //!
 //! [CORE-MATH]: https://core-math.gitlabpages.inria.fr/

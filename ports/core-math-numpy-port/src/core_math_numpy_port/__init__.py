@@ -1,3 +1,13 @@
-__all__ = ["f16", "f32", "f64"]
+"""
+Human-written automatic NumPy port of [CORE-MATH],
+providing correctly-rounded math functions.
 
-from . import f16, f32, f64
+The port uses `numpy.vectorize` but is internally scalar and does not achieve
+vectorised performance.
+
+[CORE-MATH]: https://core-math.gitlabpages.inria.fr/
+"""
+
+__all__ = ["float16", "float32", "float64"]
+
+from . import float16, float32, float64

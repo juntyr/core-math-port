@@ -89,7 +89,11 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
-    writeln!(module, "//! Correctly-rounded functions for binary16 values.").unwrap();
+    writeln!(
+        module,
+        "//! Correctly-rounded functions for binary16 values."
+    )
+    .unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [].contains(&name.as_str()) {
@@ -268,7 +272,11 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
-    writeln!(module, "//! Correctly-rounded functions for binary32 values.").unwrap();
+    writeln!(
+        module,
+        "//! Correctly-rounded functions for binary32 values."
+    )
+    .unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [
@@ -420,7 +428,11 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 "
     )
     .unwrap();
-    writeln!(module, "//! Correctly-rounded functions for binary64 values.").unwrap();
+    writeln!(
+        module,
+        "//! Correctly-rounded functions for binary64 values."
+    )
+    .unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [

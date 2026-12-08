@@ -8,7 +8,7 @@ license = "MIT"
 rust-version = { workspace = true }
 
 [features]
-f16 = ["dep:half", "core-math-rust-port/f16", "numpy/half"]
+float16 = ["dep:half", "core-math-rust-port/f16", "numpy/half"]
 
 [dependencies]
 core-math-rust-port = { workspace = true }
