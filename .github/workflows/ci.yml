@@ -57,10 +57,10 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         rust:
-          # - version: "1.87"
-          #   exclude-features: f16
-          # - version: stable
-          #   exclude-features: f16
+          - version: "1.87"
+            exclude-features: f16,likely
+          - version: stable
+            exclude-features: f16,likely
           - version: nightly
             exclude-features: default
         lock: [Cargo.lock, Cargo.lock.min]
@@ -109,10 +109,10 @@ jobs:
         os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26, macos-26-intel]
         cc: [gcc, clang]
         rust:
-          # - version: "1.87"
-          #   features: ""
-          # - version: stable
-          #   features: ""
+          - version: "1.87"
+            features: ""
+          - version: stable
+            features: ""
           - version: nightly
             features: --all-features
         lock: [Cargo.lock, Cargo.lock.min]
@@ -351,10 +351,10 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         rust:
-          # - version: "1.87"
-          #   exclude-features: f16
-          # - version: stable
-          #   exclude-features: f16
+          - version: "1.87"
+            exclude-features: f16,likely
+          - version: stable
+            exclude-features: f16,likely
           - version: nightly
             exclude-features: default
         lock: [Cargo.lock, Cargo.lock.min]
