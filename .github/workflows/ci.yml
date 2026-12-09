@@ -308,7 +308,10 @@ jobs:
         run: uv run --no-sync python -c "import numpy; numpy.show_config(); numpy.show_runtime()"
 
       - name: Run tests
-        run: uv run --no-sync pytest -v -W error
+        run: |
+          uv run --no-sync \
+            pytest -v -W error \
+            ports/core-math-numpy-port
 
   typecheck-numpy:
     name: Typecheck NumPy Port

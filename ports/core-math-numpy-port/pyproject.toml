@@ -38,9 +38,6 @@ typecheck = ["mypy~=2.3"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-"core_math_numpy_port" = ["py.typed"]
-
 [tool.ruff.lint]
 # fixes that cannot be applied automatically
 ignore = ["F841", "SIM102", "RUF034", "UP031"]
@@ -48,3 +45,9 @@ ignore = ["F841", "SIM102", "RUF034", "UP031"]
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib", "--strict-markers"]
 xfail_strict = true
+
+# FIXME: https://github.com/astral-sh/uv/issues/15125
+[tool.uv]
+constraint-dependencies = [
+    "numpy>=2.5.2,==2.*; python_version == '3.15'",
+]
