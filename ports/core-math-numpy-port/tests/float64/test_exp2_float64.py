@@ -1,26 +1,21 @@
+from pathlib import Path
+
 import core_math_pyo3_numpy_port as pyo3
 
 from core_math_numpy_port.float64 import cr_exp2
 
+from .utils import check_unary_float64, parse_worst_cases_unary_float64, samples_float64
+
 
 def test_cr_exp2_sample():
-    from core_math_numpy_port.utils import _check_unary_float64, _samples_float64
-
-    xs = _samples_float64()
-    _check_unary_float64(xs, cr_exp2, pyo3.float64.cr_exp2, "cr_exp2")
+    xs = samples_float64()
+    check_unary_float64(xs, cr_exp2, pyo3.float64.cr_exp2, "cr_exp2")
 
 
 def test_cr_exp2_worst_cases():
-    from pathlib import Path
-
-    from core_math_numpy_port.utils import (
-        _check_unary_float64,
-        _parse_worst_cases_unary_float64,
-    )
-
-    xs = _parse_worst_cases_unary_float64(
-        Path(Path("core-math-src", "core-math", "src", "binary64", "exp2", "exp2.wc"))
+    xs = parse_worst_cases_unary_float64(
+        Path("core-math-src", "core-math", "src", "binary64", "exp2", "exp2.wc")
         .read_text()
         .splitlines()
     )
-    _check_unary_float64(xs, cr_exp2, pyo3.float64.cr_exp2, "cr_exp2")
+    check_unary_float64(xs, cr_exp2, pyo3.float64.cr_exp2, "cr_exp2")
