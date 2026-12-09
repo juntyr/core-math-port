@@ -18,13 +18,11 @@ pub fn cr_atan2pif16<'py>(
         .and(xf16.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|yf16, xf16, out| {
-            *out = half::f16::from_bits(
-                core_math_rust_port::f16::cr_atan2pif16(
-                    f16::from_bits(yf16.to_bits()),
-                    f16::from_bits(xf16.to_bits()),
-                )
-                .to_bits(),
+            let out_f16: f16 = core_math_rust_port::f16::cr_atan2pif16(
+                f16::from_bits(yf16.to_bits()),
+                f16::from_bits(xf16.to_bits()),
             );
+            *out = half::f16::from_bits(out_f16.to_bits());
         });
     out
 }

@@ -16,9 +16,8 @@ pub fn cr_sqrtf16<'py>(
     numpy::ndarray::Zip::from(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, out| {
-            *out = half::f16::from_bits(
-                core_math_rust_port::f16::cr_sqrtf16(f16::from_bits(x.to_bits())).to_bits(),
-            );
+            let out_f16: f16 = core_math_rust_port::f16::cr_sqrtf16(f16::from_bits(x.to_bits()));
+            *out = half::f16::from_bits(out_f16.to_bits());
         });
     out
 }

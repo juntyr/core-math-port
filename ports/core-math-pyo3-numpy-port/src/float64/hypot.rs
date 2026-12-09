@@ -18,7 +18,7 @@ pub fn cr_hypot<'py>(
         .and(y.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, y, out| {
-            *out = core_math_rust_port::f64::cr_hypot(*x, *y);
+            (*out) = core_math_rust_port::f64::cr_hypot(*x, *y);
         });
     out
 }

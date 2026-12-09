@@ -16,9 +16,9 @@ pub fn cr_tgammaf16<'py>(
     numpy::ndarray::Zip::from(xf16.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|xf16, out| {
-            *out = half::f16::from_bits(
-                core_math_rust_port::f16::cr_tgammaf16(f16::from_bits(xf16.to_bits())).to_bits(),
-            );
+            let out_f16: f16 =
+                core_math_rust_port::f16::cr_tgammaf16(f16::from_bits(xf16.to_bits()));
+            *out = half::f16::from_bits(out_f16.to_bits());
         });
     out
 }

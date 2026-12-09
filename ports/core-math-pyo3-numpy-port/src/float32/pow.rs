@@ -18,7 +18,7 @@ pub fn cr_powf<'py>(
         .and(y0.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x0, y0, out| {
-            *out = core_math_rust_port::f32::cr_powf(*x0, *y0);
+            (*out) = core_math_rust_port::f32::cr_powf(*x0, *y0);
         });
     out
 }

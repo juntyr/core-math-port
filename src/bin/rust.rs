@@ -178,12 +178,7 @@ mod tests {{
     fn exhaustive() {{
         crate::utils::check_unary_binary_f16(
             (0..=u16::MAX).map(f16::from_bits),
-            |x| {{
-                let mut y1 = 0.0;
-                let mut y2 = 0.0;
-                let _: () = super::{cr_func}(x, &mut y1, &mut y2);
-                (y1, y2)
-            }},
+            super::{cr_func},
             core_math::{name}f16,
             {name:?},
         );
@@ -206,13 +201,9 @@ mod tests {{
 
         crate::utils::check_unary_binary_f16_i32(
             (0..=u16::MAX).map(f16::from_bits),
+            super::{cr_func},
             |x| {{
-                let mut y2 = 42;
-                let y1 = super::{cr_func}(x, &mut y2);
-                (y1, y2)
-            }},
-            |x| {{
-                unsafe {{ signgam = 42; }}
+                unsafe {{ signgam = 0; }}
                 let y1 = core_math::{name}f16(x);
                 let y2 = unsafe {{ signgam }};
                 (y1, y2)
@@ -872,14 +863,207 @@ impl RustPort {
         }
 
         for (name, function) in &port.functions {
-            if export_function(name.as_str()) {
+            let export = export_function(name.as_str());
+            if export {
                 if let Some(comment) = export_comment {
                     writer.write_fmt(format_args!("/// {comment}\n"))?;
                 }
                 writer.write_str("pub ")?;
             }
             writer.write_str("fn ")?;
-            Self::write_identifier(name, writer)?;
+            let mut out_parameters = Vec::with_capacity(1);
+            #[expect(clippy::branches_sharing_code)]
+            if export {
+                Self::write_identifier(name, writer)?;
+                match function {
+                    Function::Unit { .. } => (),
+                    Function::F16 { .. } => out_parameters.push(("out", &Type::F16)),
+                    Function::F32 { .. } => out_parameters.push(("out", &Type::F32)),
+                    Function::F64 { .. } => out_parameters.push(("out", &Type::F64)),
+                    Function::U16 { .. } => out_parameters.push(("out", &Type::U16)),
+                    Function::U32 { .. } => out_parameters.push(("out", &Type::U32)),
+                    Function::I32 { .. } => out_parameters.push(("out", &Type::I32)),
+                    Function::U64 { .. } => out_parameters.push(("out", &Type::U64)),
+                    Function::I64 { .. } => out_parameters.push(("out", &Type::I64)),
+                    Function::U128 { .. } => out_parameters.push(("out", &Type::U128)),
+                    #[expect(clippy::unimplemented)]
+                    Function::FloatingException { .. } => {
+                        unimplemented!("unsupported exported function return type")
+                    }
+                }
+                match function {
+                    Function::Unit { parameters, .. }
+                    | Function::F16 { parameters, .. }
+                    | Function::F32 { parameters, .. }
+                    | Function::F64 { parameters, .. }
+                    | Function::U16 { parameters, .. }
+                    | Function::U32 { parameters, .. }
+                    | Function::I32 { parameters, .. }
+                    | Function::U64 { parameters, .. }
+                    | Function::I64 { parameters, .. }
+                    | Function::U128 { parameters, .. }
+                    | Function::FloatingException { parameters, .. } => {
+                        for (name, ty) in parameters {
+                            #[expect(clippy::unimplemented)]
+                            if name == "out" {
+                                unimplemented!("out parameter name is reserved");
+                            }
+                            if let Type::Out(ty) = ty {
+                                out_parameters.push((name.as_str(), &**ty));
+                            }
+                        }
+                    }
+                }
+                if out_parameters.is_empty()
+                    || matches!(out_parameters.as_slice(), [(name, _ty), _rest @ ..] if *name != "out")
+                    || matches!(out_parameters.as_slice(), [(name, _ty), _next, _rest @ ..] if *name == "out")
+                {
+                    writer.write_char('(')?;
+                    match function {
+                        Function::Unit { parameters, .. }
+                        | Function::F16 { parameters, .. }
+                        | Function::F32 { parameters, .. }
+                        | Function::F64 { parameters, .. }
+                        | Function::U16 { parameters, .. }
+                        | Function::U32 { parameters, .. }
+                        | Function::I32 { parameters, .. }
+                        | Function::U64 { parameters, .. }
+                        | Function::I64 { parameters, .. }
+                        | Function::U128 { parameters, .. }
+                        | Function::FloatingException { parameters, .. } => {
+                            let mut i: usize = 0;
+                            for (name, ty) in parameters {
+                                match ty {
+                                    ty @ (Type::F16
+                                    | Type::F32
+                                    | Type::F64
+                                    | Type::U16
+                                    | Type::U32
+                                    | Type::I32
+                                    | Type::U64
+                                    | Type::I64
+                                    | Type::U128) => {
+                                        if i > 0 {
+                                            writer.write_str(", ")?;
+                                        }
+                                        Self::write_identifier(name, writer)?;
+                                        writer.write_str(": ")?;
+                                        Self::write_type(ty, writer)?;
+                                        i += 1;
+                                    }
+                                    #[expect(clippy::unimplemented)]
+                                    Type::ArrayU16 { .. }
+                                    | Type::ArrayU32 { .. }
+                                    | Type::ArrayI32 { .. }
+                                    | Type::ArrayU64 { .. }
+                                    | Type::ArrayU128 { .. }
+                                    | Type::ArrayF16 { .. }
+                                    | Type::ArrayF32 { .. }
+                                    | Type::ArrayF64 { .. }
+                                    | Type::FloatingException => {
+                                        unimplemented!(
+                                            "unsupported exported function parameter type"
+                                        )
+                                    }
+                                    Type::Out(_) => (),
+                                }
+                            }
+                        }
+                    }
+                    writer.write_char(')')?;
+                    if !out_parameters.is_empty() {
+                        writer.write_str(" -> (")?;
+                    }
+                    for (i, (_name, ty)) in out_parameters.iter().enumerate() {
+                        if i > 0 {
+                            writer.write_str(", ")?;
+                        }
+                        match *ty {
+                            ty @ (Type::F16
+                            | Type::F32
+                            | Type::F64
+                            | Type::U16
+                            | Type::U32
+                            | Type::I32
+                            | Type::U64
+                            | Type::I64
+                            | Type::U128) => {
+                                Self::write_type(ty, writer)?;
+                            }
+                            #[expect(clippy::unimplemented)]
+                            Type::ArrayU16 { .. }
+                            | Type::ArrayU32 { .. }
+                            | Type::ArrayI32 { .. }
+                            | Type::ArrayU64 { .. }
+                            | Type::ArrayU128 { .. }
+                            | Type::ArrayF16 { .. }
+                            | Type::ArrayF32 { .. }
+                            | Type::ArrayF64 { .. }
+                            | Type::FloatingException
+                            | Type::Out(_) => {
+                                unimplemented!("unsupported exported function parameter type")
+                            }
+                        }
+                    }
+                    if !out_parameters.is_empty() {
+                        writer.write_char(')')?;
+                    }
+                    writer.write_str(" {\n")?;
+
+                    for (name, ty) in &out_parameters {
+                        if *name == "out" {
+                            continue;
+                        }
+                        writer.write_str("let mut ")?;
+                        Self::write_identifier(name, writer)?;
+                        writer.write_str(": ")?;
+                        Self::write_type(ty, writer)?;
+                        writer.write_str(" = 0_")?;
+                        Self::write_type(ty, writer)?;
+                        writer.write_str(";\n")?;
+                    }
+                    writer.write_str("let out = ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str("_impl(")?;
+                    match function {
+                        Function::Unit { parameters, .. }
+                        | Function::F16 { parameters, .. }
+                        | Function::F32 { parameters, .. }
+                        | Function::F64 { parameters, .. }
+                        | Function::U16 { parameters, .. }
+                        | Function::U32 { parameters, .. }
+                        | Function::I32 { parameters, .. }
+                        | Function::U64 { parameters, .. }
+                        | Function::I64 { parameters, .. }
+                        | Function::U128 { parameters, .. }
+                        | Function::FloatingException { parameters, .. } => {
+                            for (i, (name, ty)) in parameters.iter().enumerate() {
+                                if i > 0 {
+                                    writer.write_str(", ")?;
+                                }
+                                if matches!(ty, Type::Out(_)) {
+                                    writer.write_str("&mut ")?;
+                                }
+                                Self::write_identifier(name, writer)?;
+                            }
+                        }
+                    }
+                    writer.write_str(");\n")?;
+                    writer.write_char('(')?;
+                    for (i, (name, _ty)) in out_parameters.iter().enumerate() {
+                        if i > 0 {
+                            writer.write_str(", ")?;
+                        }
+                        Self::write_identifier(name, writer)?;
+                    }
+                    writer.write_str(")\n}\n")?;
+                    writer.write_str("fn ")?;
+                    Self::write_identifier(name, writer)?;
+                    writer.write_str("_impl")?;
+                }
+            } else {
+                Self::write_identifier(name, writer)?;
+            }
             writer.write_char('(')?;
             match function {
                 Function::Unit { parameters, .. }

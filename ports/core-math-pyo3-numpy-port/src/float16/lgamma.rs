@@ -21,10 +21,10 @@ pub fn cr_lgammaf16<'py>(
         .and(numpy::PyArrayMethods::readwrite(&signgam).as_array_mut())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|xf16, signgam, out| {
-            *out = half::f16::from_bits(
-                core_math_rust_port::f16::cr_lgammaf16(f16::from_bits(xf16.to_bits()), signgam)
-                    .to_bits(),
-            );
+            let out_f16: f16;
+            (out_f16, *signgam) =
+                core_math_rust_port::f16::cr_lgammaf16(f16::from_bits(xf16.to_bits()));
+            *out = half::f16::from_bits(out_f16.to_bits());
         });
     (out, signgam)
 }

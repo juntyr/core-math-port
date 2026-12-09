@@ -21,13 +21,9 @@ pub fn cr_sincosf16<'py>(
         .and(numpy::PyArrayMethods::readwrite(&s).as_array_mut())
         .and(numpy::PyArrayMethods::readwrite(&c).as_array_mut())
         .for_each(|x, s, c| {
-            let mut s_f16: f16 = f16::from_bits(s.to_bits());
-            let mut c_f16: f16 = f16::from_bits(c.to_bits());
-            core_math_rust_port::f16::cr_sincosf16(
-                f16::from_bits(x.to_bits()),
-                &mut s_f16,
-                &mut c_f16,
-            );
+            let s_f16: f16;
+            let c_f16: f16;
+            (s_f16, c_f16) = core_math_rust_port::f16::cr_sincosf16(f16::from_bits(x.to_bits()));
             *s = half::f16::from_bits(s_f16.to_bits());
             *c = half::f16::from_bits(c_f16.to_bits());
         });

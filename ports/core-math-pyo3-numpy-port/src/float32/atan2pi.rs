@@ -18,7 +18,7 @@ pub fn cr_atan2pif<'py>(
         .and(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|y, x, out| {
-            *out = core_math_rust_port::f32::cr_atan2pif(*y, *x);
+            (*out) = core_math_rust_port::f32::cr_atan2pif(*y, *x);
         });
     out
 }

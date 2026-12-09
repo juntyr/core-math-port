@@ -638,33 +638,40 @@ impl PyO3NumPyPort {
                     }
                     writer.write_str("| {\n")?;
 
-                    for (name, ty) in parameters {
-                        if matches!(ty, Type::Out(ty) if matches!(&**ty, Type::F16)) {
-                            writer.write_str("let mut \n")?;
+                    for (name, ty) in &out_parameters {
+                        if matches!(ty, Type::F16) {
+                            writer.write_str("let ")?;
                             Self::write_identifier(name, writer)?;
-                            writer.write_str("_f16: f16 = f16::from_bits(")?;
-                            Self::write_identifier(name, writer)?;
-                            writer.write_str(".to_bits());\n")?;
+                            writer.write_str("_f16: f16;\n")?;
                         }
                     }
 
-                    if matches!(out_parameters.as_slice(), [(name, _ty), _rest @ ..] if *name == "out")
-                    {
-                        writer.write_str("*out = ")?;
-                        if matches!(function, Function::F16 { .. }) {
-                            writer.write_str("half::f16::from_bits(")?;
-                        }
-                    }
-                    writer.write_fmt(format_args!("core_math_rust_port::{module}::{name}("))?;
-                    for (i, (name, ty)) in parameters.iter().enumerate() {
+                    writer.write_char('(')?;
+                    for (i, (name, ty)) in out_parameters.iter().enumerate() {
                         if i > 0 {
                             writer.write_str(", ")?;
                         }
+                        if matches!(ty, Type::F16) {
+                            Self::write_identifier(name, writer)?;
+                            writer.write_str("_f16")?;
+                        } else {
+                            writer.write_char('*')?;
+                            Self::write_identifier(name, writer)?;
+                        }
+                    }
+                    writer.write_str(") = ")?;
+                    writer.write_fmt(format_args!("core_math_rust_port::{module}::{name}("))?;
+                    let mut i: usize = 0;
+                    for (name, ty) in parameters {
                         match ty {
                             Type::F16 => {
+                                if i > 0 {
+                                    writer.write_str(", ")?;
+                                }
                                 writer.write_str("f16::from_bits(")?;
                                 Self::write_identifier(name, writer)?;
                                 writer.write_str(".to_bits())")?;
+                                i += 1;
                             }
                             Type::F32
                             | Type::F64
@@ -674,8 +681,12 @@ impl PyO3NumPyPort {
                             | Type::U64
                             | Type::I64
                             | Type::U128 => {
+                                if i > 0 {
+                                    writer.write_str(", ")?;
+                                }
                                 writer.write_char('*')?;
                                 Self::write_identifier(name, writer)?;
+                                i += 1;
                             }
                             #[expect(clippy::unimplemented)]
                             Type::ArrayU16 { .. }
@@ -689,46 +700,13 @@ impl PyO3NumPyPort {
                             | Type::FloatingException => {
                                 unimplemented!("unsupported exported function parameter type")
                             }
-                            Type::Out(ty) => match &**ty {
-                                Type::F16 => {
-                                    writer.write_str("&mut ")?;
-                                    Self::write_identifier(name, writer)?;
-                                    writer.write_str("_f16")?;
-                                }
-                                Type::F32
-                                | Type::F64
-                                | Type::U16
-                                | Type::U32
-                                | Type::I32
-                                | Type::U64
-                                | Type::I64
-                                | Type::U128 => Self::write_identifier(name, writer)?,
-                                #[expect(clippy::unimplemented)]
-                                Type::ArrayU16 { .. }
-                                | Type::ArrayU32 { .. }
-                                | Type::ArrayI32 { .. }
-                                | Type::ArrayU64 { .. }
-                                | Type::ArrayU128 { .. }
-                                | Type::ArrayF16 { .. }
-                                | Type::ArrayF32 { .. }
-                                | Type::ArrayF64 { .. }
-                                | Type::FloatingException
-                                | Type::Out(_) => {
-                                    unimplemented!("unsupported exported function parameter type")
-                                }
-                            },
+                            Type::Out(_) => (),
                         }
                     }
-                    writer.write_char(')')?;
-                    if matches!(out_parameters.as_slice(), [(name, _ty), _rest @ ..] if *name == "out")
-                        && matches!(function, Function::F16 { .. })
-                    {
-                        writer.write_str(".to_bits())")?;
-                    }
-                    writer.write_str(";\n")?;
+                    writer.write_str(");\n")?;
 
-                    for (name, ty) in parameters {
-                        if matches!(ty, Type::Out(ty) if matches!(&**ty, Type::F16)) {
+                    for (name, ty) in &out_parameters {
+                        if matches!(ty, Type::F16) {
                             writer.write_char('*')?;
                             Self::write_identifier(name, writer)?;
                             writer.write_str(" = ")?;

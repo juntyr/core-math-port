@@ -8207,7 +8207,14 @@ const C2: &[f32; 2048] = &[
     0.0_f32,
 ];
 /// Correctly-rounded sincos of binary16 value.
-pub fn cr_sincosf16(x: f16, s: &mut f16, c: &mut f16) {
+#[must_use]
+pub fn cr_sincosf16(x: f16) -> (f16, f16) {
+    let mut s: f16 = 0_f16;
+    let mut c: f16 = 0_f16;
+    cr_sincosf16_impl(x, &mut s, &mut c);
+    (s, c)
+}
+fn cr_sincosf16_impl(x: f16, s: &mut f16, c: &mut f16) {
     let mut v: f16 = 0.0_f16;
     v = x;
     let mut u: u16 = 0_u16;
@@ -8291,12 +8298,7 @@ mod tests {
     fn exhaustive() {
         crate::utils::check_unary_binary_f16(
             (0..=u16::MAX).map(f16::from_bits),
-            |x| {
-                let mut y1 = 0.0;
-                let mut y2 = 0.0;
-                let _: () = super::cr_sincosf16(x, &mut y1, &mut y2);
-                (y1, y2)
-            },
+            super::cr_sincosf16,
             core_math::sincosf16,
             "sincos",
         );

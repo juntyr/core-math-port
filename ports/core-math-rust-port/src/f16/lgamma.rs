@@ -111,7 +111,13 @@ fn as_ln(x: f64) -> f64 {
                         + ((z2) * (((c)[6_usize]) + ((z) * ((c)[7_usize]))))))));
 }
 /// Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value.
-pub fn cr_lgammaf16(xf16: f16, signgam: &mut i32) -> f16 {
+#[must_use]
+pub fn cr_lgammaf16(xf16: f16) -> (f16, i32) {
+    let mut signgam: i32 = 0_i32;
+    let out = cr_lgammaf16_impl(xf16, &mut signgam);
+    (out, signgam)
+}
+fn cr_lgammaf16_impl(xf16: f16, signgam: &mut i32) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
     let mut fx: f32 = 0.0_f32;
@@ -373,14 +379,10 @@ mod tests {
 
         crate::utils::check_unary_binary_f16_i32(
             (0..=u16::MAX).map(f16::from_bits),
-            |x| {
-                let mut y2 = 42;
-                let y1 = super::cr_lgammaf16(x, &mut y2);
-                (y1, y2)
-            },
+            super::cr_lgammaf16,
             |x| {
                 unsafe {
-                    signgam = 42;
+                    signgam = 0;
                 }
                 let y1 = core_math::lgammaf16(x);
                 let y2 = unsafe { signgam };
