@@ -8,8 +8,9 @@ on:
   pull_request:
     branches:
       - "*"
-  schedule:
-    - cron: "0 0 * * MON"
+  release:
+    branch: main
+    types: [released]
 
 env:
   CARGO_TERM_COLOR: always
@@ -361,7 +362,7 @@ jobs:
       - name: Typecheck core-math-numpy-port
         run: uv run --no-sync mypy -p core_math_numpy_port
 
-  fmt:
+  rustfmt:
     name: Rustfmt
     permissions:
       contents: read
@@ -493,3 +494,89 @@ jobs:
 
       - name: Validate .zenodo.json
         uses: vsoch/zenodo-validator@00643f085e550b329ab56bc79da510ba18b2d547
+
+  publish-crates:
+    name: Publish to crates.io
+    runs-on: ubuntu-latest
+    environment: crates.io
+    permissions:
+      contents: read
+      id-token: write
+    if: ${{ github.event_name == 'release' }}
+    needs:
+      # require all jobs to succeed
+      - checkout
+      - lock
+      - check
+      - test-rust
+      - build-numpy
+      - build-pyo3-numpy
+      - test-numpy
+      - typecheck-numpy
+      - rustfmt
+      - clippy
+      - ruff
+      - citation
+
+    steps:
+      - name: Checkout the Repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Install the Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+
+      - name: Authenticate with crates.io
+        uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+
+      - name: Publish the crates
+        run: |
+          cargo publish \
+            -p core-math-src \
+            -p core-math-rust-port
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  publish-pypi:
+    name: Publish to PyPi
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    if: ${{ github.event_name == 'release' }}
+    needs:
+      # require all jobs to succeed
+      - checkout
+      - lock
+      - check
+      - test-rust
+      - build-numpy
+      - build-pyo3-numpy
+      - test-numpy
+      - typecheck-numpy
+      - rustfmt
+      - clippy
+      - ruff
+      - citation
+
+    steps:
+      - name: Download the NumPy dist artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: numpy-dist
+          path: dist
+
+      - name: List the built dist files
+        run: ls -lh dist/
+
+      - name: Publish the packages
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
