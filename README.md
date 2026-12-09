@@ -1,16 +1,18 @@
 # core-math-port
 
-Human-written automatic ports of [CORE-MATH] for Rust and NumPy.
+Human-written automatic ports of [CORE-MATH] for Rust and NumPy, providing correctly-rounded math functions.
 
 All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does not achieve vectorised performance.
 
 ## Related Projects
 
 - [`core-math`]: safe Rust bindings to the [CORE-MATH] C library, via the [`core-math-sys`] crate, which we use to test these ports
+- [`metallic-rs`]: AI-generated correctly-rounded math functions in Rust
 
 [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
 [`core-math`]: https://github.com/jdh8/core-math
 [`core-math-sys`]: https://github.com/jdh8/core-math-sys
+[`metallic-rs`]: https://github.com/jdh8/metallic-rs
 
 ## Porting Progress
 
