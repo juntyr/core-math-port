@@ -177,15 +177,15 @@ def cr_atan2f_tiny(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atan2f(
+def atan2(
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded arctangent function of two binary32 values."""
-    return cr_atan2f_vectorised(y, x)
+    return atan2_vectorised(y, x)
 
 
-def cr_atan2f_scalar(
+def atan2_scalar(
     y: utils.Scalar[numpy.float32], x: utils.Scalar[numpy.float32]
 ) -> utils.Scalar[numpy.float32]:
     y = numpy.array(y, copy=True)
@@ -839,6 +839,6 @@ def cr_atan2f_scalar(
     return numpy.array(rf)
 
 
-cr_atan2f_vectorised = numpy.vectorize(
-    cr_atan2f_scalar, otypes=[numpy.dtype(numpy.float32)], signature="(),()->()"
+atan2_vectorised = numpy.vectorize(
+    atan2_scalar, otypes=[numpy.dtype(numpy.float32)], signature="(),()->()"
 )

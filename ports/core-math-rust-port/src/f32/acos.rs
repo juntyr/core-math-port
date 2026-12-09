@@ -51,7 +51,7 @@ fn poly12(z: f64, c: &[f64]) -> f64 {
 }
 /// Correctly-rounded arc-cosine function for binary32 value.
 #[must_use]
-pub fn cr_acosf(x: f32) -> f32 {
+pub fn acos(x: f32) -> f32 {
     let mut pi2: f64 = 0.0_f64;
     pi2 = 1.5707963267948966_f64;
     let o: &[f64; 2] = &[0.0_f64, 3.141592653589793_f64];

@@ -2094,7 +2094,7 @@ const T3: &[f32; 1024] = &[
 ];
 /// Correctly-rounded radix-10 logarithm function for binary16 value.
 #[must_use]
-pub fn cr_log10f16(x: f16) -> f16 {
+pub fn log10(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;
     let mut u: u16 = 0_u16;

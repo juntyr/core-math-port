@@ -7,7 +7,7 @@ fn sample() {
     let xs = crate::f32::utils::samples_f32();
     crate::f32::utils::check_binary_f32(
         itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
-        core_math_rust_port::f32::cr_powf,
+        core_math_rust_port::f32::pow,
         core_math::powf,
         "pow",
     );
@@ -20,7 +20,7 @@ fn worst_cases() {
             env!("CORE_MATH_SRC"),
             "/src/binary32/pow/powf.wc"
         ))),
-        core_math_rust_port::f32::cr_powf,
+        core_math_rust_port::f32::pow,
         core_math::powf,
         "pow",
     );

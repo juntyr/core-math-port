@@ -749,14 +749,14 @@ def as_sinh_database(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_sinh(
+def sinh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly rounded hyperbolic sine for binary64 values."""
-    return cr_sinh_vectorised(x)
+    return sinh_vectorised(x)
 
 
-def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     t0: numpy.ndarray[
         tuple[typing.Literal[64], typing.Literal[2]], numpy.dtype[numpy.float64]
@@ -1965,6 +1965,6 @@ def cr_sinh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     return numpy.array(rh)
 
 
-cr_sinh_vectorised = numpy.vectorize(
-    cr_sinh_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+sinh_vectorised = numpy.vectorize(
+    sinh_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

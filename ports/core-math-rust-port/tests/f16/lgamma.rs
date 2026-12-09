@@ -10,7 +10,7 @@ fn exhaustive() {
 
     crate::f16::utils::check_unary_binary_f16_i32(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::cr_lgammaf16,
+        core_math_rust_port::f16::lgamma,
         |x| {
             unsafe {
                 signgam = 0;

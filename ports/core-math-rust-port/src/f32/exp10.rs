@@ -8,7 +8,7 @@
 
 /// Correctly-rounded 10^x function for binary32 value.
 #[must_use]
-pub fn cr_exp10f(x: f32) -> f32 {
+pub fn exp10(x: f32) -> f32 {
     let c: &[f64; 6] = &[
         0.6931471805599453_f64,
         0.24022650695910072_f64,

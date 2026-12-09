@@ -4123,14 +4123,14 @@ T2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp10m1f16(
+def exp10m1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded base-10 exponential biased by 1 for binary16 value."""
-    return cr_exp10m1f16_vectorised(x)
+    return exp10m1_vectorised(x)
 
 
-def cr_exp10m1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def exp10m1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -4245,6 +4245,6 @@ def cr_exp10m1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.f
     return numpy.array((res).astype(numpy.float16, casting="unsafe"))
 
 
-cr_exp10m1f16_vectorised = numpy.vectorize(
-    cr_exp10m1f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+exp10m1_vectorised = numpy.vectorize(
+    exp10m1_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

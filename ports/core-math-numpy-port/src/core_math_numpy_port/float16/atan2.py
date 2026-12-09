@@ -158,15 +158,15 @@ def cr_atan2f_tiny(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atan2f16(
+def atan2(
     yf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded arctangent function of two binary16 values."""
-    return cr_atan2f16_vectorised(yf16, xf16)
+    return atan2_vectorised(yf16, xf16)
 
 
-def cr_atan2f16_scalar(
+def atan2_scalar(
     yf16: utils.Scalar[numpy.float16], xf16: utils.Scalar[numpy.float16]
 ) -> utils.Scalar[numpy.float16]:
     yf16 = numpy.array(yf16, copy=True)
@@ -792,6 +792,6 @@ def cr_atan2f16_scalar(
     return numpy.array(rf_0)
 
 
-cr_atan2f16_vectorised = numpy.vectorize(
-    cr_atan2f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+atan2_vectorised = numpy.vectorize(
+    atan2_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
 )

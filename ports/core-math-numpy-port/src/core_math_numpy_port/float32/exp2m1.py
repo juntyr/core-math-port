@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp2m1f(
+def exp2m1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded base-2 exponent function biased by 1 for binary32 value."""
-    return cr_exp2m1f_vectorised(x)
+    return exp2m1_vectorised(x)
 
 
-def cr_exp2m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def exp2m1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     q: numpy.ndarray[
         tuple[typing.Literal[3], typing.Literal[2]], numpy.dtype[numpy.float32]
@@ -471,6 +471,6 @@ def cr_exp2m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.floa
                 )
 
 
-cr_exp2m1f_vectorised = numpy.vectorize(
-    cr_exp2m1f_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+exp2m1_vectorised = numpy.vectorize(
+    exp2m1_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

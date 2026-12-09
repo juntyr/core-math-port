@@ -2683,14 +2683,14 @@ def exp10m1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp10m1(
+def exp10m1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded exp10m1 function for binary64 value."""
-    return cr_exp10m1_vectorised(x)
+    return exp10m1_vectorised(x)
 
 
-def cr_exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -3456,6 +3456,6 @@ def cr_exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.floa
     return numpy.array(exp10m1_accurate(x))
 
 
-cr_exp10m1_vectorised = numpy.vectorize(
-    cr_exp10m1_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+exp10m1_vectorised = numpy.vectorize(
+    exp10m1_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

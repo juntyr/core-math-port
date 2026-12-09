@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded cosine function for binary64 value.
-pub fn cr_cos<'py>(
+pub fn cos<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, f64>,
 ) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<f64>> {
@@ -16,7 +16,7 @@ pub fn cr_cos<'py>(
     numpy::ndarray::Zip::from(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, out| {
-            (*out) = core_math_rust_port::f64::cr_cos(*x);
+            (*out) = core_math_rust_port::f64::cos(*x);
         });
     out
 }

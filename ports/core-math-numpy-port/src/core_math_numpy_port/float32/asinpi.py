@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_asinpif(
+def asinpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded half-revolution arc-sine function for binary32 value."""
-    return cr_asinpif_vectorised(x)
+    return asinpi_vectorised(x)
 
 
-def cr_asinpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def asinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -344,6 +344,6 @@ def cr_asinpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.floa
         return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_asinpif_vectorised = numpy.vectorize(
-    cr_asinpif_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+asinpi_vectorised = numpy.vectorize(
+    asinpi_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

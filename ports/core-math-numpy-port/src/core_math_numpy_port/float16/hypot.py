@@ -32,15 +32,15 @@ def is_inf(u: utils.Scalar[numpy.uint16]) -> utils.Scalar[numpy.int32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_hypotf16(
+def hypot(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded Euclidean distance function (hypot) for binary16 value."""
-    return cr_hypotf16_vectorised(x, y)
+    return hypot_vectorised(x, y)
 
 
-def cr_hypotf16_scalar(
+def hypot_scalar(
     x: utils.Scalar[numpy.float16], y: utils.Scalar[numpy.float16]
 ) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
@@ -78,6 +78,6 @@ def cr_hypotf16_scalar(
     return numpy.array((ret).astype(numpy.float16, casting="unsafe"))
 
 
-cr_hypotf16_vectorised = numpy.vectorize(
-    cr_hypotf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+hypot_vectorised = numpy.vectorize(
+    hypot_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
 )

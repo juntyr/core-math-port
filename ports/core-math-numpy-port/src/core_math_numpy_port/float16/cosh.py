@@ -8231,14 +8231,14 @@ C2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_coshf16(
+def cosh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic cosine for binary16 value."""
-    return cr_coshf16_vectorised(x)
+    return cosh_vectorised(x)
 
 
-def cr_coshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def cosh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -8292,6 +8292,6 @@ def cr_coshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     return numpy.array((res).astype(numpy.float16, casting="unsafe"))
 
 
-cr_coshf16_vectorised = numpy.vectorize(
-    cr_coshf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+cosh_vectorised = numpy.vectorize(
+    cosh_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

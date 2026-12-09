@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded sincos of binary16 value.
-pub fn cr_sincosf16<'py>(
+pub fn sincos<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, half::f16>,
 ) -> (
@@ -23,7 +23,7 @@ pub fn cr_sincosf16<'py>(
         .for_each(|x, s, c| {
             let s_f16: f16;
             let c_f16: f16;
-            (s_f16, c_f16) = core_math_rust_port::f16::cr_sincosf16(f16::from_bits(x.to_bits()));
+            (s_f16, c_f16) = core_math_rust_port::f16::sincos(f16::from_bits(x.to_bits()));
             *s = half::f16::from_bits(s_f16.to_bits());
             *c = half::f16::from_bits(c_f16.to_bits());
         });

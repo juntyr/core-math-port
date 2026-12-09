@@ -1255,7 +1255,7 @@ fn exp2m1_accurate(x: f64) -> f64 {
 }
 /// Correctly-rounded exp2m1 function for binary64 value.
 #[must_use]
-pub fn cr_exp2m1(mut x: f64) -> f64 {
+pub fn exp2m1(mut x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;
     let mut ux: u64 = 0_u64;

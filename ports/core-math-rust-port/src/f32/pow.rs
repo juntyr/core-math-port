@@ -400,7 +400,7 @@ fn is_exact(x: f32, y: f32) -> i32 {
 }
 /// Correctly-rounded power function for binary32 values.
 #[must_use]
-pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
+pub fn pow(mut x0: f32, y0: f32) -> f32 {
     let mut flag: () = ();
     flag = get_flag();
     let ix: &[f64; 33] = &[

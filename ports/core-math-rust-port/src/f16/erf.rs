@@ -8,7 +8,7 @@
 
 /// Correctly-rounded error function for binary16 value.
 #[must_use]
-pub fn cr_erff16(xf16: f16) -> f16 {
+pub fn erf(xf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
     let C: &[[f64; 8]; 56] = &[

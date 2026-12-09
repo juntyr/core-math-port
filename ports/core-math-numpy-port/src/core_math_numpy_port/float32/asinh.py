@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_asinhf(
+def asinh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded inverse hyperbolic sine function for binary32 format."""
-    return cr_asinhf_vectorised(x)
+    return asinh_vectorised(x)
 
 
-def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def asinh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[typing.Literal[129]], numpy.dtype[numpy.float64]]
     ix = numpy.array(
@@ -518,6 +518,6 @@ def cr_asinhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
         )
 
 
-cr_asinhf_vectorised = numpy.vectorize(
-    cr_asinhf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+asinh_vectorised = numpy.vectorize(
+    asinh_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

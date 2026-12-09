@@ -3981,14 +3981,14 @@ def cr_sin_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_sin(
+def sin(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded sine function for binary64 value."""
-    return cr_sin_vectorised(x)
+    return sin_vectorised(x)
 
 
-def cr_sin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def sin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -4046,6 +4046,6 @@ def cr_sin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     return numpy.array(cr_sin_large(x))
 
 
-cr_sin_vectorised = numpy.vectorize(
-    cr_sin_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+sin_vectorised = numpy.vectorize(
+    sin_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

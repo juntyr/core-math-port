@@ -6,7 +6,7 @@
 fn sample() {
     crate::f64::utils::check_unary_f64(
         crate::f64::utils::samples_f64(),
-        core_math_rust_port::f64::cr_exp2,
+        core_math_rust_port::f64::exp2,
         core_math::exp2,
         "exp2",
     );
@@ -19,7 +19,7 @@ fn worst_cases() {
             env!("CORE_MATH_SRC"),
             "/src/binary64/exp2/exp2.wc"
         ))),
-        core_math_rust_port::f64::cr_exp2,
+        core_math_rust_port::f64::exp2,
         core_math::exp2,
         "exp2",
     );

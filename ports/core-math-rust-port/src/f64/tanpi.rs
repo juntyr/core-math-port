@@ -381,7 +381,7 @@ fn divdd(nh: f64, nl: f64, mh: f64, ml: f64, tl: &mut f64) -> f64 {
 }
 /// Correctly-rounded tangent function for binary64 half-revolution arguments
 #[must_use]
-pub fn cr_tanpi(x: f64) -> f64 {
+pub fn tanpi(x: f64) -> f64 {
     let T: &[[f64; 2]; 32] = &[
         [0.0_f64, 0.0_f64],
         [9.097765655528944e-20_f64, 0.049126849769467254_f64],

@@ -12,15 +12,15 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_hypotf(
+def hypot(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded Euclidean distance function (hypot) for binary32 values."""
-    return cr_hypotf_vectorised(x, y)
+    return hypot_vectorised(x, y)
 
 
-def cr_hypotf_scalar(
+def hypot_scalar(
     x: utils.Scalar[numpy.float32], y: utils.Scalar[numpy.float32]
 ) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
@@ -193,6 +193,6 @@ def cr_hypotf_scalar(
     return numpy.array((t).astype(numpy.float32, casting="unsafe"))
 
 
-cr_hypotf_vectorised = numpy.vectorize(
-    cr_hypotf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="(),()->()"
+hypot_vectorised = numpy.vectorize(
+    hypot_scalar, otypes=[numpy.dtype(numpy.float32)], signature="(),()->()"
 )

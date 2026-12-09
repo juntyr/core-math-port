@@ -14,7 +14,7 @@ fn is_inf(u: u16) -> i32 {
 }
 /// Correctly-rounded Euclidean distance function (hypot) for binary16 value.
 #[must_use]
-pub fn cr_hypotf16(x: f16, y: f16) -> f16 {
+pub fn hypot(x: f16, y: f16) -> f16 {
     let mut sx: f16 = 0.0_f16;
     sx = x;
     let mut sy: f16 = 0.0_f16;

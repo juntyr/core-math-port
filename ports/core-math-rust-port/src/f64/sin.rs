@@ -2114,7 +2114,7 @@ fn cr_sin_large(x: f64) -> f64 {
 }
 /// Correctly-rounded sine function for binary64 value.
 #[must_use]
-pub fn cr_sin(x: f64) -> f64 {
+pub fn sin(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;
     let mut e: i32 = 0_i32;

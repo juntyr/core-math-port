@@ -82,7 +82,7 @@ fn cr_atan2f_tiny(y: f32, x: f32) -> f32 {
 }
 /// Correctly-rounded arctangent function of two binary32 values.
 #[must_use]
-pub fn cr_atan2f(y: f32, x: f32) -> f32 {
+pub fn atan2(y: f32, x: f32) -> f32 {
     let cn: &[f64; 7] = &[
         1.0_f64,
         2.506848521335565_f64,

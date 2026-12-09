@@ -935,14 +935,14 @@ def as_exp_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp(
+def exp(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly rounded exponential function for binary64 values."""
-    return cr_exp_vectorised(x)
+    return exp_vectorised(x)
 
 
-def cr_exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1114,6 +1114,6 @@ def cr_exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     return numpy.array(fh)
 
 
-cr_exp_vectorised = numpy.vectorize(
-    cr_exp_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+exp_vectorised = numpy.vectorize(
+    exp_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

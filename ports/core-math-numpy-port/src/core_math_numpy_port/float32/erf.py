@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_erff(
+def erf(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded error function for binary32 value."""
-    return cr_erff_vectorised(x)
+    return erf_vectorised(x)
 
 
-def cr_erff_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def erf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     C: numpy.ndarray[
         tuple[typing.Literal[56], typing.Literal[8]], numpy.dtype[numpy.float64]
@@ -827,6 +827,6 @@ def cr_erff_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32
     )
 
 
-cr_erff_vectorised = numpy.vectorize(
-    cr_erff_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+erf_vectorised = numpy.vectorize(
+    erf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

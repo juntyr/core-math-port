@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_tanpif(
+def tanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded tangent of binary32 value for angles in half-revolutions"""
-    return cr_tanpif_vectorised(x)
+    return tanpi_vectorised(x)
 
 
-def cr_tanpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def tanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -155,6 +155,6 @@ def cr_tanpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_tanpif_vectorised = numpy.vectorize(
-    cr_tanpif_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+tanpi_vectorised = numpy.vectorize(
+    tanpi_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

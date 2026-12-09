@@ -5,91 +5,91 @@
 """Correctly-rounded functions for binary16 values."""
 
 __all__ = [
-    "cr_acosf16",
-    "cr_acoshf16",
-    "cr_acospif16",
-    "cr_asinf16",
-    "cr_asinhf16",
-    "cr_asinpif16",
-    "cr_atan2f16",
-    "cr_atan2pif16",
-    "cr_atanf16",
-    "cr_atanhf16",
-    "cr_atanpif16",
-    "cr_cbrtf16",
-    "cr_compoundf16",
-    "cr_cosf16",
-    "cr_coshf16",
-    "cr_cospif16",
-    "cr_erfcf16",
-    "cr_erff16",
-    "cr_exp2f16",
-    "cr_exp2m1f16",
-    "cr_exp10f16",
-    "cr_exp10m1f16",
-    "cr_expf16",
-    "cr_expm1f16",
-    "cr_hypotf16",
-    "cr_lgammaf16",
-    "cr_log1pf16",
-    "cr_log2f16",
-    "cr_log2p1f16",
-    "cr_log10f16",
-    "cr_log10p1f16",
-    "cr_logf16",
-    "cr_powf16",
-    "cr_rsqrtf16",
-    "cr_sincosf16",
-    "cr_sinf16",
-    "cr_sinhf16",
-    "cr_sinpif16",
-    "cr_sqrtf16",
-    "cr_tanf16",
-    "cr_tanhf16",
-    "cr_tanpif16",
-    "cr_tgammaf16",
+    "acos",
+    "acosh",
+    "acospi",
+    "asin",
+    "asinh",
+    "asinpi",
+    "atan",
+    "atan2",
+    "atan2pi",
+    "atanh",
+    "atanpi",
+    "cbrt",
+    "compound",
+    "cos",
+    "cosh",
+    "cospi",
+    "erf",
+    "erfc",
+    "exp",
+    "exp2",
+    "exp2m1",
+    "exp10",
+    "exp10m1",
+    "expm1",
+    "hypot",
+    "lgamma",
+    "log",
+    "log1p",
+    "log2",
+    "log2p1",
+    "log10",
+    "log10p1",
+    "pow",
+    "rsqrt",
+    "sin",
+    "sincos",
+    "sinh",
+    "sinpi",
+    "sqrt",
+    "tan",
+    "tanh",
+    "tanpi",
+    "tgamma",
 ]
 
-from .acos import cr_acosf16
-from .acosh import cr_acoshf16
-from .acospi import cr_acospif16
-from .asin import cr_asinf16
-from .asinh import cr_asinhf16
-from .asinpi import cr_asinpif16
-from .atan import cr_atanf16
-from .atan2 import cr_atan2f16
-from .atan2pi import cr_atan2pif16
-from .atanh import cr_atanhf16
-from .atanpi import cr_atanpif16
-from .cbrt import cr_cbrtf16
-from .compound import cr_compoundf16
-from .cos import cr_cosf16
-from .cosh import cr_coshf16
-from .cospi import cr_cospif16
-from .erf import cr_erff16
-from .erfc import cr_erfcf16
-from .exp import cr_expf16
-from .exp2 import cr_exp2f16
-from .exp2m1 import cr_exp2m1f16
-from .exp10 import cr_exp10f16
-from .exp10m1 import cr_exp10m1f16
-from .expm1 import cr_expm1f16
-from .hypot import cr_hypotf16
-from .lgamma import cr_lgammaf16
-from .log import cr_logf16
-from .log1p import cr_log1pf16
-from .log2 import cr_log2f16
-from .log2p1 import cr_log2p1f16
-from .log10 import cr_log10f16
-from .log10p1 import cr_log10p1f16
-from .pow import cr_powf16
-from .rsqrt import cr_rsqrtf16
-from .sin import cr_sinf16
-from .sincos import cr_sincosf16
-from .sinh import cr_sinhf16
-from .sinpi import cr_sinpif16
-from .sqrt import cr_sqrtf16
-from .tan import cr_tanf16
-from .tanh import cr_tanhf16
-from .tanpi import cr_tanpif16
-from .tgamma import cr_tgammaf16
+from .acos import acos
+from .acosh import acosh
+from .acospi import acospi
+from .asin import asin
+from .asinh import asinh
+from .asinpi import asinpi
+from .atan import atan
+from .atan2 import atan2
+from .atan2pi import atan2pi
+from .atanh import atanh
+from .atanpi import atanpi
+from .cbrt import cbrt
+from .compound import compound
+from .cos import cos
+from .cosh import cosh
+from .cospi import cospi
+from .erf import erf
+from .erfc import erfc
+from .exp import exp
+from .exp2 import exp2
+from .exp2m1 import exp2m1
+from .exp10 import exp10
+from .exp10m1 import exp10m1
+from .expm1 import expm1
+from .hypot import hypot
+from .lgamma import lgamma
+from .log import log
+from .log1p import log1p
+from .log2 import log2
+from .log2p1 import log2p1
+from .log10 import log10
+from .log10p1 import log10p1
+from .pow import pow
+from .rsqrt import rsqrt
+from .sin import sin
+from .sincos import sincos
+from .sinh import sinh
+from .sinpi import sinpi
+from .sqrt import sqrt
+from .tan import tan
+from .tanh import tanh
+from .tanpi import tanpi
+from .tgamma import tgamma

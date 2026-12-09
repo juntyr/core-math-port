@@ -5,11 +5,11 @@
 import core_math_pyo3_numpy_port as pyo3
 import numpy
 
-from core_math_numpy_port.float16 import cr_log10f16
+from core_math_numpy_port.float16 import log10
 
 from .utils import check_unary_float16
 
 
-def test_cr_log10f16_exhaustive():
+def test_log10_exhaustive():
     xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)
-    check_unary_float16(xs, cr_log10f16, pyo3.float16.cr_log10f16, "cr_log10f16")
+    check_unary_float16(xs, log10, pyo3.float16.log10, "log10")

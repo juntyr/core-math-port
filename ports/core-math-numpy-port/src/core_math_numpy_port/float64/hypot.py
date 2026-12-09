@@ -385,15 +385,15 @@ def as_hypot_overflow() -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_hypot(
+def hypot(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded Euclidean distance function (hypot) for binary64 values."""
-    return cr_hypot_vectorised(x, y)
+    return hypot_vectorised(x, y)
 
 
-def cr_hypot_scalar(
+def hypot_scalar(
     x: utils.Scalar[numpy.float64], y: utils.Scalar[numpy.float64]
 ) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
@@ -632,6 +632,6 @@ def cr_hypot_scalar(
     return numpy.array(thd)
 
 
-cr_hypot_vectorised = numpy.vectorize(
-    cr_hypot_scalar, otypes=[numpy.dtype(numpy.float64)], signature="(),()->()"
+hypot_vectorised = numpy.vectorize(
+    hypot_scalar, otypes=[numpy.dtype(numpy.float64)], signature="(),()->()"
 )

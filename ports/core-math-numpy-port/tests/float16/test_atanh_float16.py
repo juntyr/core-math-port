@@ -5,11 +5,11 @@
 import core_math_pyo3_numpy_port as pyo3
 import numpy
 
-from core_math_numpy_port.float16 import cr_atanhf16
+from core_math_numpy_port.float16 import atanh
 
 from .utils import check_unary_float16
 
 
-def test_cr_atanhf16_exhaustive():
+def test_atanh_exhaustive():
     xs = numpy.arange(2**16, dtype=numpy.uint16).view(numpy.float16)
-    check_unary_float16(xs, cr_atanhf16, pyo3.float16.cr_atanhf16, "cr_atanhf16")
+    check_unary_float16(xs, atanh, pyo3.float16.atanh, "atanh")

@@ -4,11 +4,11 @@
 
 import core_math_pyo3_numpy_port as pyo3
 
-from core_math_numpy_port.float32 import cr_erfcf
+from core_math_numpy_port.float32 import erfc
 
 from .utils import check_unary_float32, samples_float32
 
 
-def test_cr_erfcf_sample():
+def test_erfc_sample():
     xs = samples_float32()
-    check_unary_float32(xs, cr_erfcf, pyo3.float32.cr_erfcf, "cr_erfcf")
+    check_unary_float32(xs, erfc, pyo3.float32.erfc, "erfc")

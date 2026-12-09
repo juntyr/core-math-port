@@ -687,14 +687,14 @@ def divdd(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_tanpi(
+def tanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded tangent function for binary64 half-revolution arguments"""
-    return cr_tanpi_vectorised(x)
+    return tanpi_vectorised(x)
 
 
-def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     T: numpy.ndarray[
         tuple[typing.Literal[32], typing.Literal[2]], numpy.dtype[numpy.float64]
@@ -1638,6 +1638,6 @@ def cr_tanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     return numpy.array(res)
 
 
-cr_tanpi_vectorised = numpy.vectorize(
-    cr_tanpi_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+tanpi_vectorised = numpy.vectorize(
+    tanpi_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

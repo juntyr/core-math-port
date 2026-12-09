@@ -388,7 +388,7 @@ fn as_exp2_accurate(x: f64) -> f64 {
 }
 /// Correctly rounded exp2 function for binary64 values.
 #[must_use]
-pub fn cr_exp2(x: f64) -> f64 {
+pub fn exp2(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
     let mut ax: u64 = 0_u64;

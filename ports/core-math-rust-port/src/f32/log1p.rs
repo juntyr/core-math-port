@@ -24,7 +24,7 @@ fn as_special(x: f32) -> f32 {
 }
 /// Correctly-rounded biased argument natural logarithm function for binary32 value.
 #[must_use]
-pub fn cr_log1pf(x: f32) -> f32 {
+pub fn log1p(x: f32) -> f32 {
     let x0: &[f64; 32] = &[
         0.9846153259277344_f64,
         0.9552239179611206_f64,

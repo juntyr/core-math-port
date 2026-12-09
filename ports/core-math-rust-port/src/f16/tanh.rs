@@ -8208,7 +8208,7 @@ const C2: &[f32; 2048] = &[
 ];
 /// Correctly-rounded hyperbolic tangent for binary16 value.
 #[must_use]
-pub fn cr_tanhf16(x: f16) -> f16 {
+pub fn tanh(x: f16) -> f16 {
     let mut v: f16 = 0.0_f16;
     v = x;
     let mut u: u16 = 0_u16;

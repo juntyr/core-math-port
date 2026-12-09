@@ -1595,14 +1595,14 @@ def atanpi_small(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atanpi(
+def atanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded atanpi of binary64 value."""
-    return cr_atanpi_vectorised(x)
+    return atanpi_vectorised(x)
 
 
-def cr_atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     ch: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
     ch = numpy.array(
@@ -1865,6 +1865,6 @@ def cr_atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
     return numpy.array(as_atan_refine2(x, ub0))
 
 
-cr_atanpi_vectorised = numpy.vectorize(
-    cr_atanpi_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+atanpi_vectorised = numpy.vectorize(
+    atanpi_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

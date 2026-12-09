@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded exponential function biased by 1 for binary32 value.
-pub fn cr_expm1f<'py>(
+pub fn expm1<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, f32>,
 ) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<f32>> {
@@ -16,7 +16,7 @@ pub fn cr_expm1f<'py>(
     numpy::ndarray::Zip::from(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, out| {
-            (*out) = core_math_rust_port::f32::cr_expm1f(*x);
+            (*out) = core_math_rust_port::f32::expm1(*x);
         });
     out
 }

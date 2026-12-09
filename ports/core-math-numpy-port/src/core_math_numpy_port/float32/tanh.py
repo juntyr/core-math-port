@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_tanhf(
+def tanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded hyperbolic tangent function for binary32 value."""
-    return cr_tanhf_vectorised(x)
+    return tanh_vectorised(x)
 
 
-def cr_tanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def tanh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -165,6 +165,6 @@ def cr_tanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_tanhf_vectorised = numpy.vectorize(
-    cr_tanhf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+tanh_vectorised = numpy.vectorize(
+    tanh_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

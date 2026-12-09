@@ -1045,14 +1045,14 @@ T1: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atanhf16(
+def atanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic arc-tangent for binary16 value."""
-    return cr_atanhf16_vectorised(x)
+    return atanh_vectorised(x)
 
 
-def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -1189,6 +1189,6 @@ def cr_atanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     return numpy.array(((t) * (c1)).astype(numpy.float16, casting="unsafe"))
 
 
-cr_atanhf16_vectorised = numpy.vectorize(
-    cr_atanhf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+atanh_vectorised = numpy.vectorize(
+    atanh_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

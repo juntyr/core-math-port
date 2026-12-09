@@ -8,7 +8,7 @@
 
 /// Correctly-rounded half-revolution arc-cosine function for binary32 value.
 #[must_use]
-pub fn cr_acospif(x: f32) -> f32 {
+pub fn acospi(x: f32) -> f32 {
     let mut ax: f32 = 0.0_f32;
     ax = f32::abs(x);
     let mut az: f64 = 0.0_f64;

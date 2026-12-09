@@ -243,7 +243,7 @@ fn log1p_small(x: f32) -> f32 {
 }
 /// Correctly-rounded biased logarithm function for binary16 value.
 #[must_use]
-pub fn cr_log1pf16(x: f16) -> f16 {
+pub fn log1p(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;

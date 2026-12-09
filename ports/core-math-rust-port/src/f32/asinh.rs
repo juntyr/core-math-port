@@ -8,7 +8,7 @@
 
 /// Correctly-rounded inverse hyperbolic sine function for binary32 format.
 #[must_use]
-pub fn cr_asinhf(x: f32) -> f32 {
+pub fn asinh(x: f32) -> f32 {
     let ix: &[f64; 129] = &[
         1.0_f64,
         0.9922480620152783_f64,

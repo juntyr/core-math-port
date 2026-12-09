@@ -95,7 +95,7 @@ def check_unary_float64(
     fi = numpy.argmax(~i)
 
     assert numpy.all(i), (
-        f"{numpy.mean(~i):.2%}: {name}({xs[fi]} @ "
+        f"{numpy.mean(~i):.2%}: float64::{name}({xs[fi]} @ "
         f"{xs.view(numpy.uint64)[fi]:#016x}) = ({ys1[fi]} @ "
         f"{ys1.view(numpy.uint64)[fi]:#016x}) vs ({ys2[fi]} @ "
         f"{ys2.view(numpy.uint64)[fi]:#016x})"
@@ -137,7 +137,7 @@ def check_binary_float64(
     fi = numpy.argmax(~i)
 
     assert numpy.all(i), (
-        f"{numpy.mean(~i):.2%}: {name}({xs1[fi]} @ "
+        f"{numpy.mean(~i):.2%}: float64::{name}({xs1[fi]} @ "
         f"{xs1.view(numpy.uint64)[fi]:#016x}, {xs2[fi]} @ "
         f"{xs2.view(numpy.uint64)[fi]:#016x}) = ({ys1[fi]} @ "
         f"{ys1.view(numpy.uint64)[fi]:#016x}) vs ({ys2[fi]} @ "

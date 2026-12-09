@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded power function for binary32 values.
-pub fn cr_powf<'py>(
+pub fn pow<'py>(
     py: numpy::pyo3::Python<'py>,
     x0: numpy::PyReadonlyArrayDyn<'py, f32>,
     y0: numpy::PyReadonlyArrayDyn<'py, f32>,
@@ -18,7 +18,7 @@ pub fn cr_powf<'py>(
         .and(y0.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x0, y0, out| {
-            (*out) = core_math_rust_port::f32::cr_powf(*x0, *y0);
+            (*out) = core_math_rust_port::f32::pow(*x0, *y0);
         });
     out
 }

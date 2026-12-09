@@ -5,71 +5,71 @@
 """Correctly-rounded functions for binary32 values."""
 
 __all__ = [
-    "cr_acosf",
-    "cr_acoshf",
-    "cr_acospif",
-    "cr_asinf",
-    "cr_asinhf",
-    "cr_asinpif",
-    "cr_atan2f",
-    "cr_atan2pif",
-    "cr_atanf",
-    "cr_atanhf",
-    "cr_atanpif",
-    "cr_cbrtf",
-    "cr_compoundf",
-    "cr_coshf",
-    "cr_cospif",
-    "cr_erfcf",
-    "cr_erff",
-    "cr_exp2f",
-    "cr_exp2m1f",
-    "cr_exp10f",
-    "cr_exp10m1f",
-    "cr_expf",
-    "cr_expm1f",
-    "cr_hypotf",
-    "cr_log1pf",
-    "cr_log2f",
-    "cr_log10f",
-    "cr_logf",
-    "cr_powf",
-    "cr_rsqrtf",
-    "cr_sinpif",
-    "cr_tanhf",
-    "cr_tanpif",
+    "acos",
+    "acosh",
+    "acospi",
+    "asin",
+    "asinh",
+    "asinpi",
+    "atan",
+    "atan2",
+    "atan2pi",
+    "atanh",
+    "atanpi",
+    "cbrt",
+    "compound",
+    "cosh",
+    "cospi",
+    "erf",
+    "erfc",
+    "exp",
+    "exp2",
+    "exp2m1",
+    "exp10",
+    "exp10m1",
+    "expm1",
+    "hypot",
+    "log",
+    "log1p",
+    "log2",
+    "log10",
+    "pow",
+    "rsqrt",
+    "sinpi",
+    "tanh",
+    "tanpi",
 ]
 
-from .acos import cr_acosf
-from .acosh import cr_acoshf
-from .acospi import cr_acospif
-from .asin import cr_asinf
-from .asinh import cr_asinhf
-from .asinpi import cr_asinpif
-from .atan import cr_atanf
-from .atan2 import cr_atan2f
-from .atan2pi import cr_atan2pif
-from .atanh import cr_atanhf
-from .atanpi import cr_atanpif
-from .cbrt import cr_cbrtf
-from .compound import cr_compoundf
-from .cosh import cr_coshf
-from .cospi import cr_cospif
-from .erf import cr_erff
-from .erfc import cr_erfcf
-from .exp import cr_expf
-from .exp2 import cr_exp2f
-from .exp2m1 import cr_exp2m1f
-from .exp10 import cr_exp10f
-from .exp10m1 import cr_exp10m1f
-from .expm1 import cr_expm1f
-from .hypot import cr_hypotf
-from .log import cr_logf
-from .log1p import cr_log1pf
-from .log2 import cr_log2f
-from .log10 import cr_log10f
-from .pow import cr_powf
-from .rsqrt import cr_rsqrtf
-from .sinpi import cr_sinpif
-from .tanh import cr_tanhf
-from .tanpi import cr_tanpif
+from .acos import acos
+from .acosh import acosh
+from .acospi import acospi
+from .asin import asin
+from .asinh import asinh
+from .asinpi import asinpi
+from .atan import atan
+from .atan2 import atan2
+from .atan2pi import atan2pi
+from .atanh import atanh
+from .atanpi import atanpi
+from .cbrt import cbrt
+from .compound import compound
+from .cosh import cosh
+from .cospi import cospi
+from .erf import erf
+from .erfc import erfc
+from .exp import exp
+from .exp2 import exp2
+from .exp2m1 import exp2m1
+from .exp10 import exp10
+from .exp10m1 import exp10m1
+from .expm1 import expm1
+from .hypot import hypot
+from .log import log
+from .log1p import log1p
+from .log2 import log2
+from .log10 import log10
+from .pow import pow
+from .rsqrt import rsqrt
+from .sinpi import sinpi
+from .tanh import tanh
+from .tanpi import tanpi

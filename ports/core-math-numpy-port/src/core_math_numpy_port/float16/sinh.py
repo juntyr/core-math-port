@@ -8231,14 +8231,14 @@ C2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_sinhf16(
+def sinh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic sine for binary16 value."""
-    return cr_sinhf16_vectorised(x)
+    return sinh_vectorised(x)
 
 
-def cr_sinhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def sinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -8284,6 +8284,6 @@ def cr_sinhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     return numpy.array((res).astype(numpy.float16, casting="unsafe"))
 
 
-cr_sinhf16_vectorised = numpy.vectorize(
-    cr_sinhf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+sinh_vectorised = numpy.vectorize(
+    sinh_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

@@ -4,11 +4,11 @@
 
 import core_math_pyo3_numpy_port as pyo3
 
-from core_math_numpy_port.float32 import cr_atanf
+from core_math_numpy_port.float32 import atan
 
 from .utils import check_unary_float32, samples_float32
 
 
-def test_cr_atanf_sample():
+def test_atan_sample():
     xs = samples_float32()
-    check_unary_float32(xs, cr_atanf, pyo3.float32.cr_atanf, "cr_atanf")
+    check_unary_float32(xs, atan, pyo3.float32.atan, "atan")

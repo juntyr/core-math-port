@@ -138,7 +138,7 @@ const P: &[[f32; 6]; 16] = &[
 ];
 /// Correctly-rounded hyperbolic arc-cosine for binary16 value.
 #[must_use]
-pub fn cr_acoshf16(x: f16) -> f16 {
+pub fn acosh(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;

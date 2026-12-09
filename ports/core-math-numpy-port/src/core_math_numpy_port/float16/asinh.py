@@ -232,14 +232,14 @@ P: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_asinhf16(
+def asinh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic arc-sine for binary16 value."""
-    return cr_asinhf16_vectorised(x)
+    return asinh_vectorised(x)
 
 
-def cr_asinhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -394,6 +394,6 @@ def cr_asinhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     return numpy.array((y).astype(numpy.float16, casting="unsafe"))
 
 
-cr_asinhf16_vectorised = numpy.vectorize(
-    cr_asinhf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+asinh_vectorised = numpy.vectorize(
+    asinh_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

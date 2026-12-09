@@ -2108,7 +2108,7 @@ fn cr_cos_large(x: f64) -> f64 {
 }
 /// Correctly-rounded cosine function for binary64 value.
 #[must_use]
-pub fn cr_cos(x: f64) -> f64 {
+pub fn cos(x: f64) -> f64 {
     let mut z: f64 = 0.0_f64;
     z = f64::abs(x);
     let mut t: f64 = 0.0_f64;

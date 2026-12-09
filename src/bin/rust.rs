@@ -157,7 +157,13 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f16");
-        RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
+        RustPort::write(
+            &port,
+            |func| (func == cr_func).then_some(name.as_str()),
+            comment,
+            &mut ported,
+        )
+        .unwrap();
 
         fs::write(
             port_path.join("src").join("f16").join(format!("{name}.rs")),
@@ -166,7 +172,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::{cr_func};").unwrap();
+        writeln!(module, "pub use {name}::{name};").unwrap();
 
         let mut tests = String::new();
         write!(
@@ -190,7 +196,7 @@ fn exhaustive() {{
             (0..=u16::MAX).map(f16::from_bits),
             (0..=u16::MAX).map(f16::from_bits),
         ),
-        core_math_rust_port::f16::{cr_func},
+        core_math_rust_port::f16::{name},
         core_math::{name}f16,
         {name:?},
     );
@@ -206,7 +212,7 @@ fn exhaustive() {{
 fn exhaustive() {{
     crate::f16::utils::check_unary_binary_f16(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::{cr_func},
+        core_math_rust_port::f16::{name},
         core_math::{name}f16,
         {name:?},
     );
@@ -226,7 +232,7 @@ fn exhaustive() {{
 
     crate::f16::utils::check_unary_binary_f16_i32(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::{cr_func},
+        core_math_rust_port::f16::{name},
         |x| {{
             unsafe {{ signgam = 0; }}
             let y1 = core_math::{name}f16(x);
@@ -247,7 +253,7 @@ fn exhaustive() {{
 fn exhaustive() {{
     crate::f16::utils::check_unary_f16(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::{cr_func},
+        core_math_rust_port::f16::{name},
         core_math::{name}f16,
         {name:?},
     );
@@ -375,7 +381,13 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f");
-        RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
+        RustPort::write(
+            &port,
+            |func| (func == cr_func).then_some(name.as_str()),
+            comment,
+            &mut ported,
+        )
+        .unwrap();
 
         fs::write(
             port_path.join("src").join("f32").join(format!("{name}.rs")),
@@ -384,7 +396,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::{cr_func};").unwrap();
+        writeln!(module, "pub use {name}::{name};").unwrap();
 
         let mut tests = String::new();
         write!(
@@ -409,7 +421,7 @@ fn sample() {{
         itertools::Itertools::cartesian_product(
             xs.iter().copied(), xs.iter().copied()
         ),
-        core_math_rust_port::f32::{cr_func},
+        core_math_rust_port::f32::{name},
         core_math::{name}f,
         {name:?},
     );
@@ -421,7 +433,7 @@ fn worst_cases() {{
         crate::f32::utils::parse_worst_cases_binary_f32(include_str!(concat!(
             env!(\"CORE_MATH_SRC\"), \"/src/binary32/{name}/{name}f.wc\"
         ))),
-        core_math_rust_port::f32::{cr_func},
+        core_math_rust_port::f32::{name},
         core_math::{name}f,
         {name:?},
     );
@@ -437,7 +449,7 @@ fn worst_cases() {{
 fn exhaustive() {{
     crate::f32::utils::check_unary_f32(
         (0..=u32::MAX).map(f32::from_bits),
-        core_math_rust_port::f32::{cr_func},
+        core_math_rust_port::f32::{name},
         core_math::{name}f,
         {name:?},
     );
@@ -573,7 +585,13 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}");
-        RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
+        RustPort::write(
+            &port,
+            |func| (func == cr_func).then_some(name.as_str()),
+            comment,
+            &mut ported,
+        )
+        .unwrap();
 
         fs::write(
             port_path.join("src").join("f64").join(format!("{name}.rs")),
@@ -582,7 +600,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::{cr_func};").unwrap();
+        writeln!(module, "pub use {name}::{name};").unwrap();
 
         let mut tests = String::new();
         write!(
@@ -607,7 +625,7 @@ fn sample() {{
         itertools::Itertools::cartesian_product(
             xs.iter().copied(), xs.iter().copied()
         ),
-        core_math_rust_port::f64::{cr_func},
+        core_math_rust_port::f64::{name},
         core_math::{name},
         {name:?},
     );
@@ -619,7 +637,7 @@ fn worst_cases() {{
         crate::f64::utils::parse_worst_cases_binary_f64(include_str!(concat!(
             env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
         ))),
-        core_math_rust_port::f64::{cr_func},
+        core_math_rust_port::f64::{name},
         core_math::{name},
         {name:?},
     );
@@ -636,7 +654,7 @@ fn worst_cases() {{
 fn sample() {{
     crate::f64::utils::check_unary_f64(
         crate::f64::utils::samples_f64(),
-        core_math_rust_port::f64::{cr_func},
+        core_math_rust_port::f64::{name},
         core_math::{name},
         {name:?},
     );
@@ -648,7 +666,7 @@ fn worst_cases() {{
         crate::f64::utils::parse_worst_cases_unary_f64(include_str!(concat!(
             env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
         ))),
-        core_math_rust_port::f64::{cr_func},
+        core_math_rust_port::f64::{name},
         core_math::{name},
         {name:?},
     );
@@ -757,9 +775,9 @@ impl RustPort {
     }
 
     #[expect(clippy::too_many_lines)] // FIXME
-    pub fn write(
+    pub fn write<'a>(
         port: &Port,
-        export_function: impl Fn(&str) -> bool,
+        export_function: impl Fn(&str) -> Option<&'a str>,
         export_comment: Option<&str>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
@@ -963,7 +981,7 @@ impl RustPort {
 
         for (name, function) in &port.functions {
             let export = export_function(name.as_str());
-            if export {
+            if export.is_some() {
                 if let Some(comment) = export_comment {
                     writer.write_fmt(format_args!("/// {comment}\n"))?;
                 }
@@ -971,8 +989,7 @@ impl RustPort {
             }
             writer.write_str("fn ")?;
             let mut out_parameters = Vec::with_capacity(1);
-            #[expect(clippy::branches_sharing_code)]
-            if export {
+            if let Some(name) = export {
                 Self::write_identifier(name, writer)?;
                 match function {
                     Function::Unit { .. } => (),

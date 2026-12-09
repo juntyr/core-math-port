@@ -815,7 +815,7 @@ fn atanpi_small(x: f64) -> f64 {
 }
 /// Correctly-rounded atanpi of binary64 value.
 #[must_use]
-pub fn cr_atanpi(x: f64) -> f64 {
+pub fn atanpi(x: f64) -> f64 {
     let ch: &[f64; 4] = &[
         1.0_f64,
         -0.333333333333331_f64,

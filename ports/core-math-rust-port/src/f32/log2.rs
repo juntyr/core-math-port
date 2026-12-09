@@ -26,7 +26,7 @@ fn as_special(x: f32) -> f32 {
 }
 /// Correctly-rounded binary logarithm function for binary32 value.
 #[must_use]
-pub fn cr_log2f(x: f32) -> f32 {
+pub fn log2(x: f32) -> f32 {
     let ix: &[f64; 65] = &[
         1.0_f64,
         0.9846153855323792_f64,

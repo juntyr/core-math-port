@@ -49,89 +49,89 @@ mod tgamma;
 /// Correctly-rounded functions for binary16 values.
 pub mod float16 {
     #[pymodule_export]
-    use super::acos::cr_acosf16;
+    use super::acos::acos;
     #[pymodule_export]
-    use super::acosh::cr_acoshf16;
+    use super::acosh::acosh;
     #[pymodule_export]
-    use super::acospi::cr_acospif16;
+    use super::acospi::acospi;
     #[pymodule_export]
-    use super::asin::cr_asinf16;
+    use super::asin::asin;
     #[pymodule_export]
-    use super::asinh::cr_asinhf16;
+    use super::asinh::asinh;
     #[pymodule_export]
-    use super::asinpi::cr_asinpif16;
+    use super::asinpi::asinpi;
     #[pymodule_export]
-    use super::atan::cr_atanf16;
+    use super::atan::atan;
     #[pymodule_export]
-    use super::atan2::cr_atan2f16;
+    use super::atan2::atan2;
     #[pymodule_export]
-    use super::atan2pi::cr_atan2pif16;
+    use super::atan2pi::atan2pi;
     #[pymodule_export]
-    use super::atanh::cr_atanhf16;
+    use super::atanh::atanh;
     #[pymodule_export]
-    use super::atanpi::cr_atanpif16;
+    use super::atanpi::atanpi;
     #[pymodule_export]
-    use super::cbrt::cr_cbrtf16;
+    use super::cbrt::cbrt;
     #[pymodule_export]
-    use super::compound::cr_compoundf16;
+    use super::compound::compound;
     #[pymodule_export]
-    use super::cos::cr_cosf16;
+    use super::cos::cos;
     #[pymodule_export]
-    use super::cosh::cr_coshf16;
+    use super::cosh::cosh;
     #[pymodule_export]
-    use super::cospi::cr_cospif16;
+    use super::cospi::cospi;
     #[pymodule_export]
-    use super::erf::cr_erff16;
+    use super::erf::erf;
     #[pymodule_export]
-    use super::erfc::cr_erfcf16;
+    use super::erfc::erfc;
     #[pymodule_export]
-    use super::exp::cr_expf16;
+    use super::exp::exp;
     #[pymodule_export]
-    use super::exp2::cr_exp2f16;
+    use super::exp2::exp2;
     #[pymodule_export]
-    use super::exp2m1::cr_exp2m1f16;
+    use super::exp2m1::exp2m1;
     #[pymodule_export]
-    use super::exp10::cr_exp10f16;
+    use super::exp10::exp10;
     #[pymodule_export]
-    use super::exp10m1::cr_exp10m1f16;
+    use super::exp10m1::exp10m1;
     #[pymodule_export]
-    use super::expm1::cr_expm1f16;
+    use super::expm1::expm1;
     #[pymodule_export]
-    use super::hypot::cr_hypotf16;
+    use super::hypot::hypot;
     #[pymodule_export]
-    use super::lgamma::cr_lgammaf16;
+    use super::lgamma::lgamma;
     #[pymodule_export]
-    use super::log::cr_logf16;
+    use super::log::log;
     #[pymodule_export]
-    use super::log1p::cr_log1pf16;
+    use super::log1p::log1p;
     #[pymodule_export]
-    use super::log2::cr_log2f16;
+    use super::log2::log2;
     #[pymodule_export]
-    use super::log2p1::cr_log2p1f16;
+    use super::log2p1::log2p1;
     #[pymodule_export]
-    use super::log10::cr_log10f16;
+    use super::log10::log10;
     #[pymodule_export]
-    use super::log10p1::cr_log10p1f16;
+    use super::log10p1::log10p1;
     #[pymodule_export]
-    use super::pow::cr_powf16;
+    use super::pow::pow;
     #[pymodule_export]
-    use super::rsqrt::cr_rsqrtf16;
+    use super::rsqrt::rsqrt;
     #[pymodule_export]
-    use super::sin::cr_sinf16;
+    use super::sin::sin;
     #[pymodule_export]
-    use super::sincos::cr_sincosf16;
+    use super::sincos::sincos;
     #[pymodule_export]
-    use super::sinh::cr_sinhf16;
+    use super::sinh::sinh;
     #[pymodule_export]
-    use super::sinpi::cr_sinpif16;
+    use super::sinpi::sinpi;
     #[pymodule_export]
-    use super::sqrt::cr_sqrtf16;
+    use super::sqrt::sqrt;
     #[pymodule_export]
-    use super::tan::cr_tanf16;
+    use super::tan::tan;
     #[pymodule_export]
-    use super::tanh::cr_tanhf16;
+    use super::tanh::tanh;
     #[pymodule_export]
-    use super::tanpi::cr_tanpif16;
+    use super::tanpi::tanpi;
     #[pymodule_export]
-    use super::tgamma::cr_tgammaf16;
+    use super::tgamma::tgamma;
 }

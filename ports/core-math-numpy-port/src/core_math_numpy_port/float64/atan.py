@@ -958,14 +958,14 @@ def as_atan_refine2(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atan(
+def atan(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded arctangent of binary64 value."""
-    return cr_atan_vectorised(x)
+    return atan_vectorised(x)
 
 
-def cr_atan_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def atan_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     ch: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
     ch = numpy.array(
@@ -1188,6 +1188,6 @@ def cr_atan_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     return numpy.array(as_atan_refine2(x, ub_0))
 
 
-cr_atan_vectorised = numpy.vectorize(
-    cr_atan_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+atan_vectorised = numpy.vectorize(
+    atan_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

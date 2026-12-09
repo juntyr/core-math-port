@@ -421,7 +421,7 @@ fn exp_in_pow(x: f64) -> f64 {
 }
 /// Correctly-rounded power function for binary16 value.
 #[must_use]
-pub fn cr_powf16(x: f16, y: f16) -> f16 {
+pub fn pow(x: f16, y: f16) -> f16 {
     let mut flag: () = ();
     flag = get_flag();
     let mut vx: f16 = 0.0_f16;

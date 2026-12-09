@@ -30,14 +30,14 @@ p1: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_asinf16(
+def asin(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded arc-sine for binary16 value."""
-    return cr_asinf16_vectorised(x)
+    return asin_vectorised(x)
 
 
-def cr_asinf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def asin_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -209,6 +209,6 @@ def cr_asinf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     return numpy.array((y).astype(numpy.float16, casting="unsafe"))
 
 
-cr_asinf16_vectorised = numpy.vectorize(
-    cr_asinf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+asin_vectorised = numpy.vectorize(
+    asin_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

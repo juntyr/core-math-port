@@ -765,15 +765,15 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_powf16(
+def pow(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded power function for binary16 value."""
-    return cr_powf16_vectorised(x, y)
+    return pow_vectorised(x, y)
 
 
-def cr_powf16_scalar(
+def pow_scalar(
     x: utils.Scalar[numpy.float16], y: utils.Scalar[numpy.float16]
 ) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
@@ -1168,6 +1168,6 @@ def cr_powf16_scalar(
     return numpy.array((ret).astype(numpy.float16, casting="unsafe"))
 
 
-cr_powf16_vectorised = numpy.vectorize(
-    cr_powf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+pow_vectorised = numpy.vectorize(
+    pow_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
 )

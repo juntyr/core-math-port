@@ -42,14 +42,14 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_log10f(
+def log10(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded radix-10 logarithm function for binary32 value."""
-    return cr_log10f_vectorised(x)
+    return log10_vectorised(x)
 
 
-def cr_log10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def log10_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     tr: numpy.ndarray[tuple[typing.Literal[65]], numpy.dtype[numpy.float64]]
     tr = numpy.array(
@@ -393,6 +393,6 @@ def cr_log10f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     return numpy.array(ub)
 
 
-cr_log10f_vectorised = numpy.vectorize(
-    cr_log10f_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+log10_vectorised = numpy.vectorize(
+    log10_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

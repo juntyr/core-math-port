@@ -149,14 +149,14 @@ E: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_erfcf16(
+def erfc(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded complementary error function for the binary16 format"""
-    return cr_erfcf16_vectorised(xf16)
+    return erfc_vectorised(xf16)
 
 
-def cr_erfcf16_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     xf16 = numpy.array(xf16, copy=True)
     x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -468,6 +468,6 @@ def cr_erfcf16_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.f
     return numpy.array((y).astype(numpy.float16, casting="unsafe"))
 
 
-cr_erfcf16_vectorised = numpy.vectorize(
-    cr_erfcf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+erfc_vectorised = numpy.vectorize(
+    erfc_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

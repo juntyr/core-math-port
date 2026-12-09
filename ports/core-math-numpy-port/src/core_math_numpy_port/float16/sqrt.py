@@ -12,14 +12,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_sqrtf16(
+def sqrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded square root function for binary16 value."""
-    return cr_sqrtf16_vectorised(x)
+    return sqrt_vectorised(x)
 
 
-def cr_sqrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def sqrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     return numpy.array(
         (numpy.sqrt((x).astype(numpy.float32, casting="safe"))).astype(
@@ -28,6 +28,6 @@ def cr_sqrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     )
 
 
-cr_sqrtf16_vectorised = numpy.vectorize(
-    cr_sqrtf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+sqrt_vectorised = numpy.vectorize(
+    sqrt_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

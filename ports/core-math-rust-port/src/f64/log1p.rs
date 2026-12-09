@@ -798,7 +798,7 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
 }
 /// Correctly rounded log(1+x) for binary64 values.
 #[must_use]
-pub fn cr_log1p(x: f64) -> f64 {
+pub fn log1p(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
     let mut ax: u64 = 0_u64;

@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_cbrtf(
+def cbrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded cubic root of binary32 value."""
-    return cr_cbrtf_vectorised(x)
+    return cbrt_vectorised(x)
 
 
-def cr_cbrtf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     escale: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
     escale = numpy.array(
@@ -208,6 +208,6 @@ def cr_cbrtf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     return numpy.array(ub)
 
 
-cr_cbrtf_vectorised = numpy.vectorize(
-    cr_cbrtf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+cbrt_vectorised = numpy.vectorize(
+    cbrt_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

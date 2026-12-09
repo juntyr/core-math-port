@@ -8208,13 +8208,13 @@ const C2: &[f32; 2048] = &[
 ];
 /// Correctly-rounded sincos of binary16 value.
 #[must_use]
-pub fn cr_sincosf16(x: f16) -> (f16, f16) {
+pub fn sincos(x: f16) -> (f16, f16) {
     let mut s: f16 = 0_f16;
     let mut c: f16 = 0_f16;
-    cr_sincosf16_impl(x, &mut s, &mut c);
+    sincos_impl(x, &mut s, &mut c);
     (s, c)
 }
-fn cr_sincosf16_impl(x: f16, s: &mut f16, c: &mut f16) {
+fn sincos_impl(x: f16, s: &mut f16, c: &mut f16) {
     let mut v: f16 = 0.0_f16;
     v = x;
     let mut u: u16 = 0_u16;

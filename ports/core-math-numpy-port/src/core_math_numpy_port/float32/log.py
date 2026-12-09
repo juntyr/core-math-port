@@ -40,14 +40,14 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_logf(
+def log(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded logarithm function for binary32 value."""
-    return cr_logf_vectorised(x)
+    return log_vectorised(x)
 
 
-def cr_logf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def log_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     tr: numpy.ndarray[tuple[typing.Literal[65]], numpy.dtype[numpy.float64]]
     tr = numpy.array(
@@ -352,6 +352,6 @@ def cr_logf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32
     return numpy.array(ub)
 
 
-cr_logf_vectorised = numpy.vectorize(
-    cr_logf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+log_vectorised = numpy.vectorize(
+    log_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

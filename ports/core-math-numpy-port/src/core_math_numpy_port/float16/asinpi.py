@@ -35,14 +35,14 @@ p1: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_asinpif16(
+def asinpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution arc-sine for binary16 value."""
-    return cr_asinpif16_vectorised(x)
+    return asinpi_vectorised(x)
 
 
-def cr_asinpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -223,6 +223,6 @@ def cr_asinpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.fl
     )
 
 
-cr_asinpif16_vectorised = numpy.vectorize(
-    cr_asinpif16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+asinpi_vectorised = numpy.vectorize(
+    asinpi_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

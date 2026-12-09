@@ -8231,14 +8231,14 @@ C2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_cospif16(
+def cospi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution cosine for binary16 value."""
-    return cr_cospif16_vectorised(x)
+    return cospi_vectorised(x)
 
 
-def cr_cospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def cospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -8367,6 +8367,6 @@ def cr_cospif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
 
 
-cr_cospif16_vectorised = numpy.vectorize(
-    cr_cospif16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+cospi_vectorised = numpy.vectorize(
+    cospi_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

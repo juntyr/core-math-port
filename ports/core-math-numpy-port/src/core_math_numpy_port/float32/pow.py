@@ -840,15 +840,15 @@ def is_exact(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_powf(
+def pow(
     x0: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
     y0: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded power function for binary32 values."""
-    return cr_powf_vectorised(x0, y0)
+    return pow_vectorised(x0, y0)
 
 
-def cr_powf_scalar(
+def pow_scalar(
     x0: utils.Scalar[numpy.float32], y0: utils.Scalar[numpy.float32]
 ) -> utils.Scalar[numpy.float32]:
     x0 = numpy.array(x0, copy=True)
@@ -1329,6 +1329,6 @@ def cr_powf_scalar(
     return numpy.array(res)
 
 
-cr_powf_vectorised = numpy.vectorize(
-    cr_powf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="(),()->()"
+pow_vectorised = numpy.vectorize(
+    pow_scalar, otypes=[numpy.dtype(numpy.float32)], signature="(),()->()"
 )

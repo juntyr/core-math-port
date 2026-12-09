@@ -137,7 +137,14 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f16");
-        PyO3NumPyPort::write(&port, "f16", |func| func == cr_func, comment, &mut ported).unwrap();
+        PyO3NumPyPort::write(
+            &port,
+            "f16",
+            |func| (func == cr_func).then_some(name.as_str()),
+            comment,
+            &mut ported,
+        )
+        .unwrap();
 
         writeln!(module, "mod {name};").unwrap();
 
@@ -150,7 +157,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
 
-        exports.push((name, cr_func));
+        exports.push(name);
     }
 
     writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
@@ -160,9 +167,9 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     )
     .unwrap();
     writeln!(module, "pub mod float16 {{").unwrap();
-    for (r#mod, func) in exports {
+    for name in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
-        writeln!(module, "use super::{mod}::{func};").unwrap();
+        writeln!(module, "use super::{name}::{name};").unwrap();
     }
     writeln!(module, "}}").unwrap();
 
@@ -244,7 +251,14 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}f");
-        PyO3NumPyPort::write(&port, "f32", |func| func == cr_func, comment, &mut ported).unwrap();
+        PyO3NumPyPort::write(
+            &port,
+            "f32",
+            |func| (func == cr_func).then_some(name.as_str()),
+            comment,
+            &mut ported,
+        )
+        .unwrap();
 
         writeln!(module, "mod {name};").unwrap();
 
@@ -256,7 +270,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             ported,
         )
         .unwrap();
-        exports.push((name, cr_func));
+        exports.push(name);
     }
 
     writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
@@ -266,9 +280,9 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
     )
     .unwrap();
     writeln!(module, "pub mod float32 {{").unwrap();
-    for (r#mod, func) in exports {
+    for name in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
-        writeln!(module, "use super::{mod}::{func};").unwrap();
+        writeln!(module, "use super::{name}::{name};").unwrap();
     }
     writeln!(module, "}}").unwrap();
 
@@ -362,7 +376,14 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         let cr_func = format!("cr_{name}");
-        PyO3NumPyPort::write(&port, "f64", |func| func == cr_func, comment, &mut ported).unwrap();
+        PyO3NumPyPort::write(
+            &port,
+            "f64",
+            |func| (func == cr_func).then_some(name.as_str()),
+            comment,
+            &mut ported,
+        )
+        .unwrap();
 
         writeln!(module, "mod {name};").unwrap();
 
@@ -374,7 +395,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             ported,
         )
         .unwrap();
-        exports.push((name, cr_func));
+        exports.push(name);
     }
 
     writeln!(module, "#[numpy::pyo3::pymodule(crate=\"numpy::pyo3\")]").unwrap();
@@ -384,9 +405,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
     )
     .unwrap();
     writeln!(module, "pub mod float64 {{").unwrap();
-    for (r#mod, func) in exports {
+    for name in exports {
         writeln!(module, "#[pymodule_export]").unwrap();
-        writeln!(module, "use super::{mod}::{func};").unwrap();
+        writeln!(module, "use super::{name}::{name};").unwrap();
     }
     writeln!(module, "}}").unwrap();
 
@@ -397,17 +418,17 @@ struct PyO3NumPyPort;
 
 impl PyO3NumPyPort {
     #[expect(clippy::too_many_lines)] // FIXME
-    pub fn write(
+    pub fn write<'a>(
         port: &Port,
         module: &str,
-        export_function: impl Fn(&str) -> bool,
+        export_function: impl Fn(&str) -> Option<&'a str>,
         export_comment: Option<&str>,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         for (name, function) in &port.functions {
-            if !export_function(name.as_str()) {
+            let Some(name) = export_function(name.as_str()) else {
                 continue;
-            }
+            };
             writer.write_str("#[numpy::pyo3::pyfunction(crate=\"numpy::pyo3\")]\n")?;
             if let Some(comment) = export_comment {
                 writer.write_fmt(format_args!("/// {comment}\n"))?;

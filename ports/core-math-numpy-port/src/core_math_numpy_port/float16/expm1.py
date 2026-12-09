@@ -4123,14 +4123,14 @@ T2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_expm1f16(
+def expm1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded exponential function biased by 1 for binary16 value."""
-    return cr_expm1f16_vectorised(x)
+    return expm1_vectorised(x)
 
 
-def cr_expm1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def expm1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -4228,6 +4228,6 @@ def cr_expm1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
 
 
-cr_expm1f16_vectorised = numpy.vectorize(
-    cr_expm1f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+expm1_vectorised = numpy.vectorize(
+    expm1_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

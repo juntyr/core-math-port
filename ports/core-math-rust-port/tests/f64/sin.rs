@@ -6,7 +6,7 @@
 fn sample() {
     crate::f64::utils::check_unary_f64(
         crate::f64::utils::samples_f64(),
-        core_math_rust_port::f64::cr_sin,
+        core_math_rust_port::f64::sin,
         core_math::sin,
         "sin",
     );
@@ -19,7 +19,7 @@ fn worst_cases() {
             env!("CORE_MATH_SRC"),
             "/src/binary64/sin/sin.wc"
         ))),
-        core_math_rust_port::f64::cr_sin,
+        core_math_rust_port::f64::sin,
         core_math::sin,
         "sin",
     );

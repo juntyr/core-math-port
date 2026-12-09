@@ -39,69 +39,69 @@ mod tanpi;
 /// Correctly-rounded functions for binary32 values.
 pub mod float32 {
     #[pymodule_export]
-    use super::acos::cr_acosf;
+    use super::acos::acos;
     #[pymodule_export]
-    use super::acosh::cr_acoshf;
+    use super::acosh::acosh;
     #[pymodule_export]
-    use super::acospi::cr_acospif;
+    use super::acospi::acospi;
     #[pymodule_export]
-    use super::asin::cr_asinf;
+    use super::asin::asin;
     #[pymodule_export]
-    use super::asinh::cr_asinhf;
+    use super::asinh::asinh;
     #[pymodule_export]
-    use super::asinpi::cr_asinpif;
+    use super::asinpi::asinpi;
     #[pymodule_export]
-    use super::atan::cr_atanf;
+    use super::atan::atan;
     #[pymodule_export]
-    use super::atan2::cr_atan2f;
+    use super::atan2::atan2;
     #[pymodule_export]
-    use super::atan2pi::cr_atan2pif;
+    use super::atan2pi::atan2pi;
     #[pymodule_export]
-    use super::atanh::cr_atanhf;
+    use super::atanh::atanh;
     #[pymodule_export]
-    use super::atanpi::cr_atanpif;
+    use super::atanpi::atanpi;
     #[pymodule_export]
-    use super::cbrt::cr_cbrtf;
+    use super::cbrt::cbrt;
     #[pymodule_export]
-    use super::compound::cr_compoundf;
+    use super::compound::compound;
     #[pymodule_export]
-    use super::cosh::cr_coshf;
+    use super::cosh::cosh;
     #[pymodule_export]
-    use super::cospi::cr_cospif;
+    use super::cospi::cospi;
     #[pymodule_export]
-    use super::erf::cr_erff;
+    use super::erf::erf;
     #[pymodule_export]
-    use super::erfc::cr_erfcf;
+    use super::erfc::erfc;
     #[pymodule_export]
-    use super::exp::cr_expf;
+    use super::exp::exp;
     #[pymodule_export]
-    use super::exp2::cr_exp2f;
+    use super::exp2::exp2;
     #[pymodule_export]
-    use super::exp2m1::cr_exp2m1f;
+    use super::exp2m1::exp2m1;
     #[pymodule_export]
-    use super::exp10::cr_exp10f;
+    use super::exp10::exp10;
     #[pymodule_export]
-    use super::exp10m1::cr_exp10m1f;
+    use super::exp10m1::exp10m1;
     #[pymodule_export]
-    use super::expm1::cr_expm1f;
+    use super::expm1::expm1;
     #[pymodule_export]
-    use super::hypot::cr_hypotf;
+    use super::hypot::hypot;
     #[pymodule_export]
-    use super::log::cr_logf;
+    use super::log::log;
     #[pymodule_export]
-    use super::log1p::cr_log1pf;
+    use super::log1p::log1p;
     #[pymodule_export]
-    use super::log2::cr_log2f;
+    use super::log2::log2;
     #[pymodule_export]
-    use super::log10::cr_log10f;
+    use super::log10::log10;
     #[pymodule_export]
-    use super::pow::cr_powf;
+    use super::pow::pow;
     #[pymodule_export]
-    use super::rsqrt::cr_rsqrtf;
+    use super::rsqrt::rsqrt;
     #[pymodule_export]
-    use super::sinpi::cr_sinpif;
+    use super::sinpi::sinpi;
     #[pymodule_export]
-    use super::tanh::cr_tanhf;
+    use super::tanh::tanh;
     #[pymodule_export]
-    use super::tanpi::cr_tanpif;
+    use super::tanpi::tanpi;
 }

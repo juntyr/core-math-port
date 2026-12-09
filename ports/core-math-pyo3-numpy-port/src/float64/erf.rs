@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded error function for binary64 value.
-pub fn cr_erf<'py>(
+pub fn erf<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, f64>,
 ) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<f64>> {
@@ -16,7 +16,7 @@ pub fn cr_erf<'py>(
     numpy::ndarray::Zip::from(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, out| {
-            (*out) = core_math_rust_port::f64::cr_erf(*x);
+            (*out) = core_math_rust_port::f64::erf(*x);
         });
     out
 }

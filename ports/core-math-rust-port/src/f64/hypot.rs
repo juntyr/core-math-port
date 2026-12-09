@@ -206,7 +206,7 @@ fn as_hypot_overflow() -> f64 {
 }
 /// Correctly-rounded Euclidean distance function (hypot) for binary64 values.
 #[must_use]
-pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
+pub fn hypot(mut x: f64, mut y: f64) -> f64 {
     let mut flag: () = ();
     flag = get_flags();
     let mut xi: f64 = 0.0_f64;

@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_expf(
+def exp(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded natural exponential function for binary32 value."""
-    return cr_expf_vectorised(x)
+    return exp_vectorised(x)
 
 
-def cr_expf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def exp_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     c: numpy.ndarray[tuple[typing.Literal[6]], numpy.dtype[numpy.float64]]
     c = numpy.array(
@@ -285,6 +285,6 @@ def cr_expf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32
     return numpy.array(ub)
 
 
-cr_expf_vectorised = numpy.vectorize(
-    cr_expf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+exp_vectorised = numpy.vectorize(
+    exp_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

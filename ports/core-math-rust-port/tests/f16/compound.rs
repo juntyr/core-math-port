@@ -9,7 +9,7 @@ fn exhaustive() {
             (0..=u16::MAX).map(f16::from_bits),
             (0..=u16::MAX).map(f16::from_bits),
         ),
-        core_math_rust_port::f16::cr_compoundf16,
+        core_math_rust_port::f16::compound,
         core_math::compoundf16,
         "compound",
     );

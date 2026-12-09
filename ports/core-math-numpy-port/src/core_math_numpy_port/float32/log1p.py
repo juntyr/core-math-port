@@ -36,14 +36,14 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_log1pf(
+def log1p(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded biased argument natural logarithm function for binary32 value."""
-    return cr_log1pf_vectorised(x)
+    return log1p_vectorised(x)
 
 
-def cr_log1pf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def log1p_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     x0: numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float64]]
     x0 = numpy.array(
@@ -389,6 +389,6 @@ def cr_log1pf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
         return numpy.array(ub)
 
 
-cr_log1pf_vectorised = numpy.vectorize(
-    cr_log1pf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+log1p_vectorised = numpy.vectorize(
+    log1p_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

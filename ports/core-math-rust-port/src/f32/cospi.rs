@@ -8,7 +8,7 @@
 
 /// Correctly-rounded cosine of binary32 value for angles in half-revolutions
 #[must_use]
-pub fn cr_cospif(x: f32) -> f32 {
+pub fn cospi(x: f32) -> f32 {
     let sn: &[f64; 3] = &[
         1.142904749427467e-11_f64,
         -2.488163196168101e-34_f64,

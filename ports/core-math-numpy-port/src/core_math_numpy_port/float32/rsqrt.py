@@ -12,14 +12,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_rsqrtf(
+def rsqrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded reciprocal square root of binary32 value."""
-    return cr_rsqrtf_vectorised(x)
+    return rsqrt_vectorised(x)
 
 
-def cr_rsqrtf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def rsqrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -72,6 +72,6 @@ def cr_rsqrtf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     return numpy.array(((sq) * ((c) / (xd))).astype(numpy.float32, casting="unsafe"))
 
 
-cr_rsqrtf_vectorised = numpy.vectorize(
-    cr_rsqrtf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+rsqrt_vectorised = numpy.vectorize(
+    rsqrt_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

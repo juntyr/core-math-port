@@ -411,7 +411,7 @@ fn as_sinh_database(x: f64, mut f: f64) -> f64 {
 }
 /// Correctly rounded hyperbolic sine for binary64 values.
 #[must_use]
-pub fn cr_sinh(x: f64) -> f64 {
+pub fn sinh(x: f64) -> f64 {
     let t0: &[[f64; 2]; 64] = &[
         [0.0_f64, 1.0_f64],
         [-1.523477860336858e-17_f64, 1.0108892860517005_f64],

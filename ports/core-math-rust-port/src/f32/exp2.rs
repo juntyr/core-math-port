@@ -34,7 +34,7 @@ fn as_special(x: f32) -> f32 {
 }
 /// Correctly-rounded 2^x function for binary32 value.
 #[must_use]
-pub fn cr_exp2f(x: f32) -> f32 {
+pub fn exp2(x: f32) -> f32 {
     let tb: &[f64; 64] = &[
         1.0_f64,
         1.0108892860517005_f64,

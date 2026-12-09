@@ -8,7 +8,7 @@
 
 /// Correctly-rounded tangent of binary32 value for angles in half-revolutions
 #[must_use]
-pub fn cr_tanpif(x: f32) -> f32 {
+pub fn tanpi(x: f32) -> f32 {
     let mut ix: f32 = 0.0_f32;
     ix = x;
     let mut e: u32 = 0_u32;

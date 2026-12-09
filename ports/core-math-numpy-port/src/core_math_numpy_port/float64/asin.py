@@ -849,14 +849,14 @@ def as_asin_database(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_asin(
+def asin(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded binary64 arcsine function."""
-    return cr_asin_vectorised(x)
+    return asin_vectorised(x)
 
 
-def cr_asin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def asin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     cc: numpy.ndarray[
         tuple[typing.Literal[33], typing.Literal[8]], numpy.dtype[numpy.float64]
@@ -1419,6 +1419,6 @@ def cr_asin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     return numpy.array(lb)
 
 
-cr_asin_vectorised = numpy.vectorize(
-    cr_asin_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+asin_vectorised = numpy.vectorize(
+    asin_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

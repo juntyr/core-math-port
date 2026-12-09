@@ -8231,14 +8231,14 @@ C2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_tanf16(
+def tan(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded tangent for binary16 value."""
-    return cr_tanf16_vectorised(x)
+    return tan_vectorised(x)
 
 
-def cr_tanf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def tan_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -8359,6 +8359,6 @@ def cr_tanf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
     return numpy.array(((s) / (c)).astype(numpy.float16, casting="unsafe"))
 
 
-cr_tanf16_vectorised = numpy.vectorize(
-    cr_tanf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+tan_vectorised = numpy.vectorize(
+    tan_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

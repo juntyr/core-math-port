@@ -29,7 +29,7 @@ const P2: &[f32; 5] = &[
 ];
 /// Correctly-rounded arc-cosine for binary16 value.
 #[must_use]
-pub fn cr_acosf16(x: f16) -> f16 {
+pub fn acos(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;

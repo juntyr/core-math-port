@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp10m1f(
+def exp10m1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded base-10 exponent function biased by 1 for binary32 value."""
-    return cr_exp10m1f_vectorised(x)
+    return exp10m1_vectorised(x)
 
 
-def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def exp10m1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     c: numpy.ndarray[tuple[typing.Literal[6]], numpy.dtype[numpy.float64]]
     c = numpy.array(
@@ -531,6 +531,6 @@ def cr_exp10m1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.flo
                 )
 
 
-cr_exp10m1f_vectorised = numpy.vectorize(
-    cr_exp10m1f_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+exp10m1_vectorised = numpy.vectorize(
+    exp10m1_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

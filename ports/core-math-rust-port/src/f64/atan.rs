@@ -407,7 +407,7 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
 }
 /// Correctly-rounded arctangent of binary64 value.
 #[must_use]
-pub fn cr_atan(x: f64) -> f64 {
+pub fn atan(x: f64) -> f64 {
     let ch: &[f64; 4] = &[
         1.0_f64,
         -0.333333333333331_f64,

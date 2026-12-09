@@ -64,14 +64,14 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp2f(
+def exp2(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded 2^x function for binary32 value."""
-    return cr_exp2f_vectorised(x)
+    return exp2_vectorised(x)
 
 
-def cr_exp2f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def exp2_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     tb: numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
     tb = numpy.array(
@@ -332,6 +332,6 @@ def cr_exp2f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     return numpy.array(ub)
 
 
-cr_exp2f_vectorised = numpy.vectorize(
-    cr_exp2f_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+exp2_vectorised = numpy.vectorize(
+    exp2_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

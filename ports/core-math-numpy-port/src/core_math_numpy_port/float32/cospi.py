@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_cospif(
+def cospi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded cosine of binary32 value for angles in half-revolutions"""
-    return cr_cospif_vectorised(x)
+    return cospi_vectorised(x)
 
 
-def cr_cospif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def cospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     sn: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
     sn = numpy.array(
@@ -311,6 +311,6 @@ def cr_cospif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_cospif_vectorised = numpy.vectorize(
-    cr_cospif_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+cospi_vectorised = numpy.vectorize(
+    cospi_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

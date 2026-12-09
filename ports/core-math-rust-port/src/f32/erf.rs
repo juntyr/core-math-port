@@ -8,7 +8,7 @@
 
 /// Correctly-rounded error function for binary32 value.
 #[must_use]
-pub fn cr_erff(x: f32) -> f32 {
+pub fn erf(x: f32) -> f32 {
     let C: &[[f64; 8]; 56] = &[
         [
             0.4926134732179379_f64,

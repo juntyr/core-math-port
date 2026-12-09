@@ -1355,14 +1355,14 @@ def as_expm1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.floa
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_expm1(
+def expm1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly rounded e^x-1 function for binary64 values."""
-    return cr_expm1_vectorised(x)
+    return expm1_vectorised(x)
 
 
-def cr_expm1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def expm1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1661,6 +1661,6 @@ def cr_expm1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
         return numpy.array(as_ldexp(lb_0, ie))
 
 
-cr_expm1_vectorised = numpy.vectorize(
-    cr_expm1_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+expm1_vectorised = numpy.vectorize(
+    expm1_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

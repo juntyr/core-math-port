@@ -5739,14 +5739,14 @@ def cr_erfc_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_erfc(
+def erfc(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded complementary error function for the binary64 format"""
-    return cr_erfc_vectorised(x)
+    return erfc_vectorised(x)
 
 
-def cr_erfc_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def erfc_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -5818,6 +5818,6 @@ def cr_erfc_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     return numpy.array(cr_erfc_accurate(x))
 
 
-cr_erfc_vectorised = numpy.vectorize(
-    cr_erfc_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+erfc_vectorised = numpy.vectorize(
+    erfc_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

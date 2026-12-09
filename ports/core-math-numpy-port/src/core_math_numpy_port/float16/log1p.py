@@ -276,14 +276,14 @@ def log1p_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_log1pf16(
+def log1p(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded biased logarithm function for binary16 value."""
-    return cr_log1pf16_vectorised(x)
+    return log1p_vectorised(x)
 
 
-def cr_log1pf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def log1p_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -361,6 +361,6 @@ def cr_log1pf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
 
 
-cr_log1pf16_vectorised = numpy.vectorize(
-    cr_log1pf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+log1p_vectorised = numpy.vectorize(
+    log1p_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

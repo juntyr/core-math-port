@@ -8,7 +8,7 @@
 
 /// Correctly-rounded Euclidean distance function (hypot) for binary32 values.
 #[must_use]
-pub fn cr_hypotf(x: f32, y: f32) -> f32 {
+pub fn hypot(x: f32, y: f32) -> f32 {
     let mut ax: f32 = 0.0_f32;
     ax = f32::abs(x);
     let mut ay: f32 = 0.0_f32;

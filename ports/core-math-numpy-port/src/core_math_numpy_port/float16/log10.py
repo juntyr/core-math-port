@@ -2113,14 +2113,14 @@ T3: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_log10f16(
+def log10(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded radix-10 logarithm function for binary16 value."""
-    return cr_log10f16_vectorised(x)
+    return log10_vectorised(x)
 
 
-def cr_log10f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def log10_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -2187,6 +2187,6 @@ def cr_log10f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     )
 
 
-cr_log10f16_vectorised = numpy.vectorize(
-    cr_log10f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+log10_vectorised = numpy.vectorize(
+    log10_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

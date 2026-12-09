@@ -540,7 +540,7 @@ fn as_expm1_accurate(x: f64) -> f64 {
 }
 /// Correctly rounded e^x-1 function for binary64 values.
 #[must_use]
-pub fn cr_expm1(x: f64) -> f64 {
+pub fn expm1(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
     let mut aix: u64 = 0_u64;

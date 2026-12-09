@@ -3955,14 +3955,14 @@ def cr_cos_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_cos(
+def cos(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded cosine function for binary64 value."""
-    return cr_cos_vectorised(x)
+    return cos_vectorised(x)
 
 
-def cr_cos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def cos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -4003,6 +4003,6 @@ def cr_cos_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     return numpy.array(cr_cos_large(z))
 
 
-cr_cos_vectorised = numpy.vectorize(
-    cr_cos_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+cos_vectorised = numpy.vectorize(
+    cos_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

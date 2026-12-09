@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded compound function for binary32 values.
-pub fn cr_compoundf<'py>(
+pub fn compound<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, f32>,
     y: numpy::PyReadonlyArrayDyn<'py, f32>,
@@ -18,7 +18,7 @@ pub fn cr_compoundf<'py>(
         .and(y.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, y, out| {
-            (*out) = core_math_rust_port::f32::cr_compoundf(*x, *y);
+            (*out) = core_math_rust_port::f32::compound(*x, *y);
         });
     out
 }

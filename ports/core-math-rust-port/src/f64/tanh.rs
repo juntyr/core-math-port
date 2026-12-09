@@ -255,7 +255,7 @@ fn as_tanh_zero(x: f64) -> f64 {
 }
 /// Correctly rounded hyperbolic tangent function for binary64 values.
 #[must_use]
-pub fn cr_tanh(x: f64) -> f64 {
+pub fn tanh(x: f64) -> f64 {
     let t0: &[[f64; 2]; 64] = &[
         [0.0_f64, 1.0_f64],
         [-1.523477860336858e-17_f64, 1.0108892860517005_f64],

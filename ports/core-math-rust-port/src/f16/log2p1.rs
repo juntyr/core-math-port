@@ -243,7 +243,7 @@ fn log2p1_small(x: f32) -> f32 {
 }
 /// Correctly-rounded base-2 biased logarithm function for binary16 value.
 #[must_use]
-pub fn cr_log2p1f16(x: f16) -> f16 {
+pub fn log2p1(x: f16) -> f16 {
     let mut v: f32 = 0.0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;

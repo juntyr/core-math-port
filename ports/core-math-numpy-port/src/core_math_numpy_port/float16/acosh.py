@@ -183,14 +183,14 @@ P: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_acoshf16(
+def acosh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic arc-cosine for binary16 value."""
-    return cr_acoshf16_vectorised(x)
+    return acosh_vectorised(x)
 
 
-def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def acosh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -342,6 +342,6 @@ def cr_acoshf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     return numpy.array((y).astype(numpy.float16, casting="unsafe"))
 
 
-cr_acoshf16_vectorised = numpy.vectorize(
-    cr_acoshf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+acosh_vectorised = numpy.vectorize(
+    acosh_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

@@ -6,20 +6,20 @@ from pathlib import Path
 
 import core_math_pyo3_numpy_port as pyo3
 
-from core_math_numpy_port.float64 import cr_cos
+from core_math_numpy_port.float64 import cos
 
 from .utils import check_unary_float64, parse_worst_cases_unary_float64, samples_float64
 
 
-def test_cr_cos_sample():
+def test_cos_sample():
     xs = samples_float64()
-    check_unary_float64(xs, cr_cos, pyo3.float64.cr_cos, "cr_cos")
+    check_unary_float64(xs, cos, pyo3.float64.cos, "cos")
 
 
-def test_cr_cos_worst_cases():
+def test_cos_worst_cases():
     xs = parse_worst_cases_unary_float64(
         Path("core-math-src", "core-math", "src", "binary64", "cos", "cos.wc")
         .read_text()
         .splitlines()
     )
-    check_unary_float64(xs, cr_cos, pyo3.float64.cr_cos, "cr_cos")
+    check_unary_float64(xs, cos, pyo3.float64.cos, "cos")

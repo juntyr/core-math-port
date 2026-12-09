@@ -217,25 +217,25 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_lgammaf16(
+def lgamma(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> tuple[
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.int32]],
 ]:
     """Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value."""
-    return cr_lgammaf16_vectorised(xf16)
+    return lgamma_vectorised(xf16)
 
 
-def cr_lgammaf16_scalar(
+def lgamma_scalar(
     xf16: utils.Scalar[numpy.float16],
 ) -> tuple[utils.Scalar[numpy.float16], utils.Scalar[numpy.int32]]:
     signgam = numpy.zeros(shape=(), dtype=numpy.int32)
-    out = cr_lgammaf16_scalar_impl(xf16, signgam)
+    out = lgamma_scalar_impl(xf16, signgam)
     return out, signgam
 
 
-def cr_lgammaf16_scalar_impl(
+def lgamma_scalar_impl(
     xf16: utils.Scalar[numpy.float16], signgam: utils.Scalar[numpy.int32]
 ) -> utils.Scalar[numpy.float16]:
     xf16 = numpy.array(xf16, copy=True)
@@ -770,8 +770,8 @@ def cr_lgammaf16_scalar_impl(
     return numpy.array(r_0)
 
 
-cr_lgammaf16_vectorised = numpy.vectorize(
-    cr_lgammaf16_scalar,
+lgamma_vectorised = numpy.vectorize(
+    lgamma_scalar,
     otypes=[numpy.dtype(numpy.float16), numpy.dtype(numpy.int32)],
     signature="()->(),()",
 )

@@ -4123,14 +4123,14 @@ T2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp2f16(
+def exp2(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded 2^x function for binary16 value."""
-    return cr_exp2f16_vectorised(x)
+    return exp2_vectorised(x)
 
 
-def cr_exp2f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def exp2_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -4168,6 +4168,6 @@ def cr_exp2f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     )
 
 
-cr_exp2f16_vectorised = numpy.vectorize(
-    cr_exp2f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+exp2_vectorised = numpy.vectorize(
+    exp2_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

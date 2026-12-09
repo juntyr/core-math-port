@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_coshf(
+def cosh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded hyperbolic cosine function for binary32 value."""
-    return cr_coshf_vectorised(x)
+    return cosh_vectorised(x)
 
 
-def cr_coshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def cosh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     c: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
     c = numpy.array(
@@ -259,6 +259,6 @@ def cr_coshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     return numpy.array(ub)
 
 
-cr_coshf_vectorised = numpy.vectorize(
-    cr_coshf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+cosh_vectorised = numpy.vectorize(
+    cosh_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

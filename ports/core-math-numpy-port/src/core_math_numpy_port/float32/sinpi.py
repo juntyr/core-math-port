@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_sinpif(
+def sinpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded sine of binary32 value for angles in half-revolutions"""
-    return cr_sinpif_vectorised(x)
+    return sinpi_vectorised(x)
 
 
-def cr_sinpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     sn: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
     sn = numpy.array(
@@ -308,6 +308,6 @@ def cr_sinpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_sinpif_vectorised = numpy.vectorize(
-    cr_sinpif_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+sinpi_vectorised = numpy.vectorize(
+    sinpi_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

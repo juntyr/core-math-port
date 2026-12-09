@@ -1588,7 +1588,7 @@ fn exp10m1_accurate(x: f64) -> f64 {
 }
 /// Correctly-rounded exp10m1 function for binary64 value.
 #[must_use]
-pub fn cr_exp10m1(x: f64) -> f64 {
+pub fn exp10m1(x: f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     t = x;
     let mut ux: u64 = 0_u64;

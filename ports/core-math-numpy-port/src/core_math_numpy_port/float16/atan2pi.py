@@ -97,15 +97,15 @@ def polydd(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atan2pif16(
+def atan2pi(
     yf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half revolution arctangent function of two binary16 values."""
-    return cr_atan2pif16_vectorised(yf16, xf16)
+    return atan2pi_vectorised(yf16, xf16)
 
 
-def cr_atan2pif16_scalar(
+def atan2pi_scalar(
     yf16: utils.Scalar[numpy.float16], xf16: utils.Scalar[numpy.float16]
 ) -> utils.Scalar[numpy.float16]:
     yf16 = numpy.array(yf16, copy=True)
@@ -748,6 +748,6 @@ def cr_atan2pif16_scalar(
     return numpy.array(rf_0)
 
 
-cr_atan2pif16_vectorised = numpy.vectorize(
-    cr_atan2pif16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+atan2pi_vectorised = numpy.vectorize(
+    atan2pi_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
 )

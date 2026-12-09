@@ -1723,15 +1723,15 @@ def as_compoundf_special_f16(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_compoundf16(
+def compound(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     yf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded compound function for binary16 values."""
-    return cr_compoundf16_vectorised(xf16, yf16)
+    return compound_vectorised(xf16, yf16)
 
 
-def cr_compoundf16_scalar(
+def compound_scalar(
     xf16: utils.Scalar[numpy.float16], yf16: utils.Scalar[numpy.float16]
 ) -> utils.Scalar[numpy.float16]:
     xf16 = numpy.array(xf16, copy=True)
@@ -1853,6 +1853,6 @@ def cr_compoundf16_scalar(
     )
 
 
-cr_compoundf16_vectorised = numpy.vectorize(
-    cr_compoundf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
+compound_vectorised = numpy.vectorize(
+    compound_scalar, otypes=[numpy.dtype(numpy.float16)], signature="(),()->()"
 )

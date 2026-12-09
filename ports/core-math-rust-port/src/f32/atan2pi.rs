@@ -45,7 +45,7 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
 }
 /// Correctly-rounded half revolution arctangent function of two binary32 values.
 #[must_use]
-pub fn cr_atan2pif(y: f32, x: f32) -> f32 {
+pub fn atan2pi(y: f32, x: f32) -> f32 {
     let cn: &[f64; 7] = &[
         0.3183098861837907_f64,
         0.7979546675063276_f64,

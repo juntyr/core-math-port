@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_expm1f(
+def expm1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded exponential function biased by 1 for binary32 value."""
-    return cr_expm1f_vectorised(x)
+    return expm1_vectorised(x)
 
 
-def cr_expm1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def expm1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     c: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
     c = numpy.array(
@@ -302,6 +302,6 @@ def cr_expm1f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     return numpy.array(ub)
 
 
-cr_expm1f_vectorised = numpy.vectorize(
-    cr_expm1f_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+expm1_vectorised = numpy.vectorize(
+    expm1_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

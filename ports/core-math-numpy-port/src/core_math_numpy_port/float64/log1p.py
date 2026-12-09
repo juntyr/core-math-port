@@ -1530,14 +1530,14 @@ def as_log1p_refine(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_log1p(
+def log1p(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly rounded log(1+x) for binary64 values."""
-    return cr_log1p_vectorised(x)
+    return log1p_vectorised(x)
 
 
-def cr_log1p_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def log1p_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1899,6 +1899,6 @@ def cr_log1p_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     return numpy.array(lb)
 
 
-cr_log1p_vectorised = numpy.vectorize(
-    cr_log1p_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+log1p_vectorised = numpy.vectorize(
+    log1p_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

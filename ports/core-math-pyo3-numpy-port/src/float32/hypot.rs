@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded Euclidean distance function (hypot) for binary32 values.
-pub fn cr_hypotf<'py>(
+pub fn hypot<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, f32>,
     y: numpy::PyReadonlyArrayDyn<'py, f32>,
@@ -18,7 +18,7 @@ pub fn cr_hypotf<'py>(
         .and(y.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, y, out| {
-            (*out) = core_math_rust_port::f32::cr_hypotf(*x, *y);
+            (*out) = core_math_rust_port::f32::hypot(*x, *y);
         });
     out
 }

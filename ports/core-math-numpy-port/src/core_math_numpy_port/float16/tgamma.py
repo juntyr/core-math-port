@@ -14,16 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_tgammaf16(
+def tgamma(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded true gamma function for binary16 value."""
-    return cr_tgammaf16_vectorised(xf16)
+    return tgamma_vectorised(xf16)
 
 
-def cr_tgammaf16_scalar(
-    xf16: utils.Scalar[numpy.float16],
-) -> utils.Scalar[numpy.float16]:
+def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     xf16 = numpy.array(xf16, copy=True)
     x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -250,6 +248,6 @@ def cr_tgammaf16_scalar(
     return numpy.array(r_0)
 
 
-cr_tgammaf16_vectorised = numpy.vectorize(
-    cr_tgammaf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+tgamma_vectorised = numpy.vectorize(
+    tgamma_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

@@ -8,7 +8,7 @@
 
 /// Correctly-rounded hyperbolic cosine function for binary32 value.
 #[must_use]
-pub fn cr_coshf(x: f32) -> f32 {
+pub fn cosh(x: f32) -> f32 {
     let c: &[f64; 4] = &[
         1.0_f64,
         0.021660849391257477_f64,

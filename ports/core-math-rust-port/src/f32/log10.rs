@@ -28,7 +28,7 @@ fn as_special(x: f32) -> f32 {
 }
 /// Correctly-rounded radix-10 logarithm function for binary32 value.
 #[must_use]
-pub fn cr_log10f(x: f32) -> f32 {
+pub fn log10(x: f32) -> f32 {
     let tr: &[f64; 65] = &[
         1.0_f64,
         0.9846153855323792_f64,

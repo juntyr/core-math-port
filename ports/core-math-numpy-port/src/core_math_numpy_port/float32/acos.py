@@ -88,14 +88,14 @@ def poly12(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_acosf(
+def acos(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded arc-cosine function for binary32 value."""
-    return cr_acosf_vectorised(x)
+    return acos_vectorised(x)
 
 
-def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     pi2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -324,6 +324,6 @@ def cr_acosf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_acosf_vectorised = numpy.vectorize(
-    cr_acosf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+acos_vectorised = numpy.vectorize(
+    acos_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

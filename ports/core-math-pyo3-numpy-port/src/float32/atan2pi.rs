@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded half revolution arctangent function of two binary32 values.
-pub fn cr_atan2pif<'py>(
+pub fn atan2pi<'py>(
     py: numpy::pyo3::Python<'py>,
     y: numpy::PyReadonlyArrayDyn<'py, f32>,
     x: numpy::PyReadonlyArrayDyn<'py, f32>,
@@ -18,7 +18,7 @@ pub fn cr_atan2pif<'py>(
         .and(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|y, x, out| {
-            (*out) = core_math_rust_port::f32::cr_atan2pif(*y, *x);
+            (*out) = core_math_rust_port::f32::atan2pi(*y, *x);
         });
     out
 }

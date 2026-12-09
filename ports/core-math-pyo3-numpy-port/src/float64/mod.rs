@@ -26,43 +26,43 @@ mod tanpi;
 /// Correctly-rounded functions for binary64 values.
 pub mod float64 {
     #[pymodule_export]
-    use super::acos::cr_acos;
+    use super::acos::acos;
     #[pymodule_export]
-    use super::asin::cr_asin;
+    use super::asin::asin;
     #[pymodule_export]
-    use super::atan::cr_atan;
+    use super::atan::atan;
     #[pymodule_export]
-    use super::atanpi::cr_atanpi;
+    use super::atanpi::atanpi;
     #[pymodule_export]
-    use super::cos::cr_cos;
+    use super::cos::cos;
     #[pymodule_export]
-    use super::cosh::cr_cosh;
+    use super::cosh::cosh;
     #[pymodule_export]
-    use super::erf::cr_erf;
+    use super::erf::erf;
     #[pymodule_export]
-    use super::erfc::cr_erfc;
+    use super::erfc::erfc;
     #[pymodule_export]
-    use super::exp::cr_exp;
+    use super::exp::exp;
     #[pymodule_export]
-    use super::exp2::cr_exp2;
+    use super::exp2::exp2;
     #[pymodule_export]
-    use super::exp2m1::cr_exp2m1;
+    use super::exp2m1::exp2m1;
     #[pymodule_export]
-    use super::exp10::cr_exp10;
+    use super::exp10::exp10;
     #[pymodule_export]
-    use super::exp10m1::cr_exp10m1;
+    use super::exp10m1::exp10m1;
     #[pymodule_export]
-    use super::expm1::cr_expm1;
+    use super::expm1::expm1;
     #[pymodule_export]
-    use super::hypot::cr_hypot;
+    use super::hypot::hypot;
     #[pymodule_export]
-    use super::log1p::cr_log1p;
+    use super::log1p::log1p;
     #[pymodule_export]
-    use super::sin::cr_sin;
+    use super::sin::sin;
     #[pymodule_export]
-    use super::sinh::cr_sinh;
+    use super::sinh::sinh;
     #[pymodule_export]
-    use super::tanh::cr_tanh;
+    use super::tanh::tanh;
     #[pymodule_export]
-    use super::tanpi::cr_tanpi;
+    use super::tanpi::tanpi;
 }

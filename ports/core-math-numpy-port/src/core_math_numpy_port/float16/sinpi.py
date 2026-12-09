@@ -8231,14 +8231,14 @@ C2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_sinpif16(
+def sinpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution sine for binary16 value."""
-    return cr_sinpif16_vectorised(x)
+    return sinpi_vectorised(x)
 
 
-def cr_sinpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def sinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -8360,6 +8360,6 @@ def cr_sinpif16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.flo
     return numpy.array((res).astype(numpy.float16, casting="unsafe"))
 
 
-cr_sinpif16_vectorised = numpy.vectorize(
-    cr_sinpif16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+sinpi_vectorised = numpy.vectorize(
+    sinpi_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_acospif(
+def acospi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded half-revolution arc-cosine function for binary32 value."""
-    return cr_acospif_vectorised(x)
+    return acospi_vectorised(x)
 
 
-def cr_acospif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def acospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -354,6 +354,6 @@ def cr_acospif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.floa
         return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_acospif_vectorised = numpy.vectorize(
-    cr_acospif_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+acospi_vectorised = numpy.vectorize(
+    acospi_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

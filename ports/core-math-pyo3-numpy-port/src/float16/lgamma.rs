@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value.
-pub fn cr_lgammaf16<'py>(
+pub fn lgamma<'py>(
     py: numpy::pyo3::Python<'py>,
     xf16: numpy::PyReadonlyArrayDyn<'py, half::f16>,
 ) -> (
@@ -22,8 +22,7 @@ pub fn cr_lgammaf16<'py>(
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|xf16, signgam, out| {
             let out_f16: f16;
-            (out_f16, *signgam) =
-                core_math_rust_port::f16::cr_lgammaf16(f16::from_bits(xf16.to_bits()));
+            (out_f16, *signgam) = core_math_rust_port::f16::lgamma(f16::from_bits(xf16.to_bits()));
             *out = half::f16::from_bits(out_f16.to_bits());
         });
     (out, signgam)

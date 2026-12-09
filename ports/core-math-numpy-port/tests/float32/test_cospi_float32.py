@@ -4,11 +4,11 @@
 
 import core_math_pyo3_numpy_port as pyo3
 
-from core_math_numpy_port.float32 import cr_cospif
+from core_math_numpy_port.float32 import cospi
 
 from .utils import check_unary_float32, samples_float32
 
 
-def test_cr_cospif_sample():
+def test_cospi_sample():
     xs = samples_float32()
-    check_unary_float32(xs, cr_cospif, pyo3.float32.cr_cospif, "cr_cospif")
+    check_unary_float32(xs, cospi, pyo3.float32.cospi, "cospi")

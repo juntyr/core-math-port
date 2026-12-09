@@ -138,7 +138,7 @@ const E: &[f64; 128] = &[
 ];
 /// Correctly-rounded complementary error function for the binary16 format
 #[must_use]
-pub fn cr_erfcf16(xf16: f16) -> f16 {
+pub fn erfc(xf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
     let mut ax: f32 = 0.0_f32;

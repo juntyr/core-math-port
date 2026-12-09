@@ -33,14 +33,14 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atanhf(
+def atanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded inverse hyperbolic tangent function for binary32 value."""
-    return cr_atanhf_vectorised(x)
+    return atanh_vectorised(x)
 
 
-def cr_atanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def atanh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     tr: numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
     tr = numpy.array(
@@ -486,6 +486,6 @@ def cr_atanhf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
     return numpy.array(ub)
 
 
-cr_atanhf_vectorised = numpy.vectorize(
-    cr_atanhf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+atanh_vectorised = numpy.vectorize(
+    atanh_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

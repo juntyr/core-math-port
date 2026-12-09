@@ -32,14 +32,14 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_acoshf(
+def acosh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded inverse hyperbolic cosine function for binary32 format."""
-    return cr_acoshf_vectorised(x)
+    return acosh_vectorised(x)
 
 
-def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def acosh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[typing.Literal[129]], numpy.dtype[numpy.float64]]
     ix = numpy.array(
@@ -545,6 +545,6 @@ def cr_acoshf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float
                 return numpy.array(as_special(x))
 
 
-cr_acoshf_vectorised = numpy.vectorize(
-    cr_acoshf_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+acosh_vectorised = numpy.vectorize(
+    acosh_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

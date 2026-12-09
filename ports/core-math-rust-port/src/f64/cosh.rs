@@ -261,7 +261,7 @@ fn as_cosh_zero(x: f64) -> f64 {
 }
 /// Correctly rounded hyperbolic cosine for binary64 values.
 #[must_use]
-pub fn cr_cosh(x: f64) -> f64 {
+pub fn cosh(x: f64) -> f64 {
     let t0: &[[f64; 2]; 64] = &[
         [0.0_f64, 1.0_f64],
         [-1.523477860336858e-17_f64, 1.0108892860517005_f64],

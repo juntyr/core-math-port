@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded error function for binary16 value.
-pub fn cr_erff16<'py>(
+pub fn erf<'py>(
     py: numpy::pyo3::Python<'py>,
     xf16: numpy::PyReadonlyArrayDyn<'py, half::f16>,
 ) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<half::f16>> {
@@ -16,7 +16,7 @@ pub fn cr_erff16<'py>(
     numpy::ndarray::Zip::from(xf16.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|xf16, out| {
-            let out_f16: f16 = core_math_rust_port::f16::cr_erff16(f16::from_bits(xf16.to_bits()));
+            let out_f16: f16 = core_math_rust_port::f16::erf(f16::from_bits(xf16.to_bits()));
             *out = half::f16::from_bits(out_f16.to_bits());
         });
     out

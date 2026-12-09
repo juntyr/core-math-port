@@ -112,12 +112,12 @@ fn as_ln(x: f64) -> f64 {
 }
 /// Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value.
 #[must_use]
-pub fn cr_lgammaf16(xf16: f16) -> (f16, i32) {
+pub fn lgamma(xf16: f16) -> (f16, i32) {
     let mut signgam: i32 = 0_i32;
-    let out = cr_lgammaf16_impl(xf16, &mut signgam);
+    let out = lgamma_impl(xf16, &mut signgam);
     (out, signgam)
 }
-fn cr_lgammaf16_impl(xf16: f16, signgam: &mut i32) -> f16 {
+fn lgamma_impl(xf16: f16, signgam: &mut i32) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
     let mut fx: f32 = 0.0_f32;

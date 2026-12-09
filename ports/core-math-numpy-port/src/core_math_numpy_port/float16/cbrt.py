@@ -85,14 +85,14 @@ T1: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_cbrtf16(
+def cbrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded cubic root of binary16 value."""
-    return cr_cbrtf16_vectorised(x)
+    return cbrt_vectorised(x)
 
 
-def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -347,6 +347,6 @@ def cr_cbrtf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     )
 
 
-cr_cbrtf16_vectorised = numpy.vectorize(
-    cr_cbrtf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+cbrt_vectorised = numpy.vectorize(
+    cbrt_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

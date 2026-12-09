@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded biased argument natural logarithm function for binary32 value.
-pub fn cr_log1pf<'py>(
+pub fn log1p<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, f32>,
 ) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<f32>> {
@@ -16,7 +16,7 @@ pub fn cr_log1pf<'py>(
     numpy::ndarray::Zip::from(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, out| {
-            (*out) = core_math_rust_port::f32::cr_log1pf(*x);
+            (*out) = core_math_rust_port::f32::log1p(*x);
         });
     out
 }

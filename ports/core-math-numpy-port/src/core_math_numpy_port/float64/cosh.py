@@ -513,14 +513,14 @@ def as_cosh_zero(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_cosh(
+def cosh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly rounded hyperbolic cosine for binary64 values."""
-    return cr_cosh_vectorised(x)
+    return cosh_vectorised(x)
 
 
-def cr_cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     t0: numpy.ndarray[
         tuple[typing.Literal[64], typing.Literal[2]], numpy.dtype[numpy.float64]
@@ -1715,6 +1715,6 @@ def cr_cosh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     return numpy.array(rh)
 
 
-cr_cosh_vectorised = numpy.vectorize(
-    cr_cosh_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+cosh_vectorised = numpy.vectorize(
+    cosh_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

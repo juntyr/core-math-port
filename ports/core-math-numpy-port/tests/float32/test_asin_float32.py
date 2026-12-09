@@ -4,11 +4,11 @@
 
 import core_math_pyo3_numpy_port as pyo3
 
-from core_math_numpy_port.float32 import cr_asinf
+from core_math_numpy_port.float32 import asin
 
 from .utils import check_unary_float32, samples_float32
 
 
-def test_cr_asinf_sample():
+def test_asin_sample():
     xs = samples_float32()
-    check_unary_float32(xs, cr_asinf, pyo3.float32.cr_asinf, "cr_asinf")
+    check_unary_float32(xs, asin, pyo3.float32.asin, "asin")

@@ -74,7 +74,7 @@ const T1: &[f32; 64] = &[
 ];
 /// Correctly-rounded cubic root of binary16 value.
 #[must_use]
-pub fn cr_cbrtf16(x: f16) -> f16 {
+pub fn cbrt(x: f16) -> f16 {
     let mut t: f16 = 0.0_f16;
     t = x;
     let mut xf: f32 = 0.0_f32;

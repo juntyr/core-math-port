@@ -9,7 +9,7 @@ fn exhaustive() {
             (0..=u16::MAX).map(f16::from_bits),
             (0..=u16::MAX).map(f16::from_bits),
         ),
-        core_math_rust_port::f16::cr_atan2f16,
+        core_math_rust_port::f16::atan2,
         core_math::atan2f16,
         "atan2",
     );

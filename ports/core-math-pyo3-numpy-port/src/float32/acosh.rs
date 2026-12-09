@@ -8,7 +8,7 @@
 
 #[numpy::pyo3::pyfunction(crate = "numpy::pyo3")]
 /// Correctly-rounded inverse hyperbolic cosine function for binary32 format.
-pub fn cr_acoshf<'py>(
+pub fn acosh<'py>(
     py: numpy::pyo3::Python<'py>,
     x: numpy::PyReadonlyArrayDyn<'py, f32>,
 ) -> numpy::pyo3::Bound<'py, numpy::PyArrayDyn<f32>> {
@@ -16,7 +16,7 @@ pub fn cr_acoshf<'py>(
     numpy::ndarray::Zip::from(x.as_array())
         .and(numpy::PyArrayMethods::readwrite(&out).as_array_mut())
         .for_each(|x, out| {
-            (*out) = core_math_rust_port::f32::cr_acoshf(*x);
+            (*out) = core_math_rust_port::f32::acosh(*x);
         });
     out
 }

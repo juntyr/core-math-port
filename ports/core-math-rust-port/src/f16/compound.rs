@@ -968,7 +968,7 @@ fn as_compoundf_special_f16(x: f16, y: f16) -> f16 {
 }
 /// Correctly-rounded compound function for binary16 values.
 #[must_use]
-pub fn cr_compoundf16(xf16: f16, yf16: f16) -> f16 {
+pub fn compound(xf16: f16, yf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
     let mut y: f32 = 0.0_f32;

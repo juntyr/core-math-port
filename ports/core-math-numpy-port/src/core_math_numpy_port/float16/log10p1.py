@@ -276,14 +276,14 @@ def log10p1_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_log10p1f16(
+def log10p1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded base-10 biased logarithm function for binary16 value."""
-    return cr_log10p1f16_vectorised(x)
+    return log10p1_vectorised(x)
 
 
-def cr_log10p1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def log10p1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -364,6 +364,6 @@ def cr_log10p1f16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.f
     )
 
 
-cr_log10p1f16_vectorised = numpy.vectorize(
-    cr_log10p1f16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+log10p1_vectorised = numpy.vectorize(
+    log10p1_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

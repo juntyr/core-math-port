@@ -95,7 +95,7 @@ def check_unary_float32(
     fi = numpy.argmax(~i)
 
     assert numpy.all(i), (
-        f"{numpy.mean(~i):.2%}: {name}f({xs[fi]} @ "
+        f"{numpy.mean(~i):.2%}: float32::{name}({xs[fi]} @ "
         f"{xs.view(numpy.uint32)[fi]:#08x}) = ({ys1[fi]} @ "
         f"{ys1.view(numpy.uint32)[fi]:#08x}) vs ({ys2[fi]} @ "
         f"{ys2.view(numpy.uint32)[fi]:#08x})"
@@ -137,7 +137,7 @@ def check_binary_float32(
     fi = numpy.argmax(~i)
 
     assert numpy.all(i), (
-        f"{numpy.mean(~i):.2%}: {name}f({xs1[fi]} @ "
+        f"{numpy.mean(~i):.2%}: float32::{name}({xs1[fi]} @ "
         f"{xs1.view(numpy.uint32)[fi]:#08x}, {xs2[fi]} @ "
         f"{xs2.view(numpy.uint32)[fi]:#08x}) = ({ys1[fi]} @ "
         f"{ys1.view(numpy.uint32)[fi]:#08x}) vs ({ys2[fi]} @ "

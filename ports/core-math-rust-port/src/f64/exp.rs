@@ -415,7 +415,7 @@ fn as_exp_accurate(x: f64) -> f64 {
 }
 /// Correctly rounded exponential function for binary64 values.
 #[must_use]
-pub fn cr_exp(x: f64) -> f64 {
+pub fn exp(x: f64) -> f64 {
     let mut ix: f64 = 0.0_f64;
     ix = x;
     let mut aix: u64 = 0_u64;

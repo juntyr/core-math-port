@@ -14,14 +14,14 @@ from .. import utils
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_atanpif(
+def atanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded half-revolution arc-tangent of binary32 value."""
-    return cr_atanpif_vectorised(x)
+    return atanpi_vectorised(x)
 
 
-def cr_atanpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def atanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
         numpy.float32(0.0)
@@ -170,6 +170,6 @@ def cr_atanpif_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.floa
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))
 
 
-cr_atanpif_vectorised = numpy.vectorize(
-    cr_atanpif_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+atanpi_vectorised = numpy.vectorize(
+    atanpi_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

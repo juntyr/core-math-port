@@ -8,7 +8,7 @@
 
 /// Correctly-rounded base-10 exponent function biased by 1 for binary32 value.
 #[must_use]
-pub fn cr_exp10m1f(x: f32) -> f32 {
+pub fn exp10m1(x: f32) -> f32 {
     let c: &[f64; 6] = &[
         0.043321698784995886_f64,
         0.0009383847928200837_f64,

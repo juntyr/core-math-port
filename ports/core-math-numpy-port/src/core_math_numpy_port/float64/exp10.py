@@ -899,14 +899,14 @@ def as_exp10_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.floa
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_exp10(
+def exp10(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly rounded 10^x exponential function for binary64 values."""
-    return cr_exp10_vectorised(x)
+    return exp10_vectorised(x)
 
 
-def cr_exp10_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def exp10_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -1090,6 +1090,6 @@ def cr_exp10_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     return numpy.array(fh)
 
 
-cr_exp10_vectorised = numpy.vectorize(
-    cr_exp10_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+exp10_vectorised = numpy.vectorize(
+    exp10_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

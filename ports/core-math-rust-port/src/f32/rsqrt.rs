@@ -8,7 +8,7 @@
 
 /// Correctly-rounded reciprocal square root of binary32 value.
 #[must_use]
-pub fn cr_rsqrtf(x: f32) -> f32 {
+pub fn rsqrt(x: f32) -> f32 {
     let mut xd: f64 = 0.0_f64;
     xd = f64::from(x);
     let mut ix: f32 = 0.0_f32;

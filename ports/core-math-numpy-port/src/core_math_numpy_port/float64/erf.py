@@ -4881,14 +4881,14 @@ def cr_erf_accurate(
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_erf(
+def erf(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded error function for binary64 value."""
-    return cr_erf_vectorised(x)
+    return erf_vectorised(x)
 
 
-def cr_erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
         numpy.float64(0.0)
@@ -4997,6 +4997,6 @@ def cr_erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     )
 
 
-cr_erf_vectorised = numpy.vectorize(
-    cr_erf_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+erf_vectorised = numpy.vectorize(
+    erf_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

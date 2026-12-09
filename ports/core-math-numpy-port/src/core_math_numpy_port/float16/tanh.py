@@ -8231,14 +8231,14 @@ C2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_tanhf16(
+def tanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic tangent for binary16 value."""
-    return cr_tanhf16_vectorised(x)
+    return tanh_vectorised(x)
 
 
-def cr_tanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
+def tanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
         numpy.float16(0.0)
@@ -8350,6 +8350,6 @@ def cr_tanhf16_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.floa
     return numpy.array(((s) / (c)).astype(numpy.float16, casting="unsafe"))
 
 
-cr_tanhf16_vectorised = numpy.vectorize(
-    cr_tanhf16_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
+tanh_vectorised = numpy.vectorize(
+    tanh_scalar, otypes=[numpy.dtype(numpy.float16)], signature="()->()"
 )

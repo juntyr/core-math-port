@@ -8,7 +8,7 @@
 
 /// Correctly-rounded true gamma function for binary16 value.
 #[must_use]
-pub fn cr_tgammaf16(xf16: f16) -> f16 {
+pub fn tgamma(xf16: f16) -> f16 {
     let mut x: f32 = 0.0_f32;
     x = f32::from(xf16);
     let mut t: f32 = 0.0_f32;

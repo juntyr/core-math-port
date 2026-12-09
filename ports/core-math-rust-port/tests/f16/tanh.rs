@@ -6,7 +6,7 @@
 fn exhaustive() {
     crate::f16::utils::check_unary_f16(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::cr_tanhf16,
+        core_math_rust_port::f16::tanh,
         core_math::tanhf16,
         "tanh",
     );

@@ -95,7 +95,7 @@ def check_unary_float16(
     fi = numpy.argmax(~i)
 
     assert numpy.all(i), (
-        f"{numpy.mean(~i):.2%}: {name}f16({xs[fi]} @ "
+        f"{numpy.mean(~i):.2%}: float16::{name}({xs[fi]} @ "
         f"{xs.view(numpy.uint16)[fi]:#04x}) = ({ys1[fi]} @ "
         f"{ys1.view(numpy.uint16)[fi]:#04x}) vs ({ys2[fi]} @ "
         f"{ys2.view(numpy.uint16)[fi]:#04x})"
@@ -138,7 +138,7 @@ def check_unary_binary_float16(
     fi1 = numpy.argmax(~i1)
 
     assert numpy.all(i1), (
-        f"{numpy.mean(~i1):.2%}: {name}f16({xs[fi1]} @ "
+        f"{numpy.mean(~i1):.2%}: float16::{name}({xs[fi1]} @ "
         f"{xs.view(numpy.uint16)[fi1]:#04x})[0] = ({ys11[fi1]} @ "
         f"{ys11.view(numpy.uint16)[fi1]:#04x}) vs ({ys21[fi1]} @ "
         f"{ys21.view(numpy.uint16)[fi1]:#04x})"
@@ -150,7 +150,7 @@ def check_unary_binary_float16(
     fi2 = numpy.argmax(~i2)
 
     assert numpy.all(i2), (
-        f"{numpy.mean(~i2):.2%}: {name}f16({xs[fi2]} @ "
+        f"{numpy.mean(~i2):.2%}: float16::{name}({xs[fi2]} @ "
         f"{xs.view(numpy.uint16)[fi2]:#04x})[1] = ({ys12[fi2]} @ "
         f"{ys12.view(numpy.uint16)[fi2]:#04x}) vs ({ys22[fi2]} @ "
         f"{ys22.view(numpy.uint16)[fi2]:#04x})"
@@ -193,7 +193,7 @@ def check_unary_binary_float16_int32(
     fi1 = numpy.argmax(~i1)
 
     assert numpy.all(i1), (
-        f"{numpy.mean(~i1):.2%}: {name}f16({xs[fi1]} @ "
+        f"{numpy.mean(~i1):.2%}: float16::{name}({xs[fi1]} @ "
         f"{xs.view(numpy.uint16)[fi1]:#04x})[0] = ({ys11[fi1]} @ "
         f"{ys11.view(numpy.uint16)[fi1]:#04x}) vs ({ys21[fi1]} @ "
         f"{ys21.view(numpy.uint16)[fi1]:#04x})"
@@ -203,7 +203,7 @@ def check_unary_binary_float16_int32(
     fi2 = numpy.argmax(~i2)
 
     assert numpy.all(i2), (
-        f"{numpy.mean(~i2):.2%}: {name}f16({xs[fi2]} @ "
+        f"{numpy.mean(~i2):.2%}: float16::{name}({xs[fi2]} @ "
         f"{xs.view(numpy.uint16)[fi2]:#04x})[1] = {ys12[fi2]} vs {ys22[fi2]}"
     )
 
@@ -243,7 +243,7 @@ def check_binary_float16(
     fi = numpy.argmax(~i)
 
     assert numpy.all(i), (
-        f"{numpy.mean(~i):.2%}: {name}f16({xs1[fi]} @ "
+        f"{numpy.mean(~i):.2%}: float16::{name}({xs1[fi]} @ "
         f"{xs1.view(numpy.uint16)[fi]:#04x}, {xs2[fi]} @ "
         f"{xs2.view(numpy.uint16)[fi]:#04x}) = ({ys1[fi]} @ "
         f"{ys1.view(numpy.uint16)[fi]:#04x}) vs ({ys2[fi]} @ "

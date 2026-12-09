@@ -1002,7 +1002,7 @@ fn as_compoundf_special(x: f32, y: f32) -> f32 {
 }
 /// Correctly-rounded compound function for binary32 values.
 #[must_use]
-pub fn cr_compoundf(x: f32, y: f32) -> f32 {
+pub fn compound(x: f32, y: f32) -> f32 {
     let mut mone: f32 = 0.0_f32;
     mone = -1.0_f32;
     let mut nx: f32 = 0.0_f32;

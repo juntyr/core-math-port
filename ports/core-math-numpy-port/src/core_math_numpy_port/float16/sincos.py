@@ -8231,26 +8231,26 @@ C2: typing.Final[
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_sincosf16(
+def sincos(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> tuple[
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ]:
     """Correctly-rounded sincos of binary16 value."""
-    return cr_sincosf16_vectorised(x)
+    return sincos_vectorised(x)
 
 
-def cr_sincosf16_scalar(
+def sincos_scalar(
     x: utils.Scalar[numpy.float16],
 ) -> tuple[utils.Scalar[numpy.float16], utils.Scalar[numpy.float16]]:
     s = numpy.zeros(shape=(), dtype=numpy.float16)
     c = numpy.zeros(shape=(), dtype=numpy.float16)
-    cr_sincosf16_scalar_impl(x, s, c)
+    sincos_scalar_impl(x, s, c)
     return s, c
 
 
-def cr_sincosf16_scalar_impl(
+def sincos_scalar_impl(
     x: utils.Scalar[numpy.float16],
     s: utils.Scalar[numpy.float16],
     c: utils.Scalar[numpy.float16],
@@ -8361,8 +8361,8 @@ def cr_sincosf16_scalar_impl(
             ).astype(numpy.float16, casting="unsafe")
 
 
-cr_sincosf16_vectorised = numpy.vectorize(
-    cr_sincosf16_scalar,
+sincos_vectorised = numpy.vectorize(
+    sincos_scalar,
     otypes=[numpy.dtype(numpy.float16), numpy.dtype(numpy.float16)],
     signature="()->(),()",
 )

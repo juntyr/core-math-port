@@ -40,14 +40,14 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_log2f(
+def log2(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded binary logarithm function for binary32 value."""
-    return cr_log2f_vectorised(x)
+    return log2_vectorised(x)
 
 
-def cr_log2f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
+def log2_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     ix: numpy.ndarray[tuple[typing.Literal[65]], numpy.dtype[numpy.float64]]
     ix = numpy.array(
@@ -313,6 +313,6 @@ def cr_log2f_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float3
     return numpy.array(((el) + ((z) * (c0))).astype(numpy.float32, casting="unsafe"))
 
 
-cr_log2f_vectorised = numpy.vectorize(
-    cr_log2f_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+log2_vectorised = numpy.vectorize(
+    log2_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
 )

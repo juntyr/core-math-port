@@ -8,7 +8,7 @@
 
 /// Correctly-rounded exponential function biased by 1 for binary32 value.
 #[must_use]
-pub fn cr_expm1f(x: f32) -> f32 {
+pub fn expm1(x: f32) -> f32 {
     let c: &[f64; 4] = &[
         1.0_f64,
         0.021660849391257477_f64,

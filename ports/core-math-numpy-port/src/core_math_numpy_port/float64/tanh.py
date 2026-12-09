@@ -569,14 +569,14 @@ def as_tanh_zero(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def cr_tanh(
+def tanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly rounded hyperbolic tangent function for binary64 values."""
-    return cr_tanh_vectorised(x)
+    return tanh_vectorised(x)
 
 
-def cr_tanh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
+def tanh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     t0: numpy.ndarray[
         tuple[typing.Literal[64], typing.Literal[2]], numpy.dtype[numpy.float64]
@@ -1758,6 +1758,6 @@ def cr_tanh_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
     return numpy.array(res_0)
 
 
-cr_tanh_vectorised = numpy.vectorize(
-    cr_tanh_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
+tanh_vectorised = numpy.vectorize(
+    tanh_scalar, otypes=[numpy.dtype(numpy.float64)], signature="()->()"
 )

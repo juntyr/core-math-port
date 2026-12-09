@@ -7,7 +7,7 @@ fn sample() {
     let xs = crate::f32::utils::samples_f32();
     crate::f32::utils::check_binary_f32(
         itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
-        core_math_rust_port::f32::cr_atan2f,
+        core_math_rust_port::f32::atan2,
         core_math::atan2f,
         "atan2",
     );
@@ -20,7 +20,7 @@ fn worst_cases() {
             env!("CORE_MATH_SRC"),
             "/src/binary32/atan2/atan2f.wc"
         ))),
-        core_math_rust_port::f32::cr_atan2f,
+        core_math_rust_port::f32::atan2,
         core_math::atan2f,
         "atan2",
     );
