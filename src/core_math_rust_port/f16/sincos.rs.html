@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `ports/core-math-rust-port/src/f16/sincos.rs`."><title>sincos.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="core_math_rust_port" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (0d885462f 2026-12-07)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core_math_rust_port/f16/</div>sincos.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// Correctly-rounded sincos of binary16 value.
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `ports/core-math-rust-port/src/f16/sincos.rs`."><title>sincos.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="core_math_rust_port" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (3839a756d 2026-12-08)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core_math_rust_port/f16/</div>sincos.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-4"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// Correctly-rounded sincos of binary16 value.
 <a href=#2 id=2 data-nosnippet>2</a>//
 <a href=#3 id=3 data-nosnippet>3</a>// Automatically ported from
 <a href=#4 id=4 data-nosnippet>4</a>// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/sincos/sincosf16.c
@@ -8207,99 +8207,89 @@
 <a href=#8207 id=8207 data-nosnippet>8207</a>    <span class="number">0.0_f32</span>,
 <a href=#8208 id=8208 data-nosnippet>8208</a>];
 <a href=#8209 id=8209 data-nosnippet>8209</a><span class="doccomment">/// Correctly-rounded sincos of binary16 value.
-<a href=#8210 id=8210 data-nosnippet>8210</a></span><span class="kw">pub fn </span><a href="../../../core_math_rust_port/f16/fn.cr_sincosf16.html">cr_sincosf16</a>(x: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>, s: <span class="kw-2">&amp;mut </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>, c: <span class="kw-2">&amp;mut </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>) {
-<a href=#8211 id=8211 data-nosnippet>8211</a>    <span class="kw">let </span><span class="kw-2">mut </span>v: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a> = <span class="number">0.0_f16</span>;
-<a href=#8212 id=8212 data-nosnippet>8212</a>    <a href="#8211">v</a> = <a href="#8210">x</a>;
-<a href=#8213 id=8213 data-nosnippet>8213</a>    <span class="kw">let </span><span class="kw-2">mut </span>u: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
-<a href=#8214 id=8214 data-nosnippet>8214</a>    <a href="#8213">u</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f16.html#method.to_bits">to_bits</a>(<a href="#8211">v</a>);
-<a href=#8215 id=8215 data-nosnippet>8215</a>    <span class="kw">let </span><span class="kw-2">mut </span>m: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
-<a href=#8216 id=8216 data-nosnippet>8216</a>    <a href="#8215">m</a> = ((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8213">u</a>)) &amp; (<span class="number">32767_i32</span>)) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a>;
-<a href=#8217 id=8217 data-nosnippet>8217</a>    <span class="kw">let </span><span class="kw-2">mut </span>i1: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
-<a href=#8218 id=8218 data-nosnippet>8218</a>    <span class="kw">let </span><span class="kw-2">mut </span>i2: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
-<a href=#8219 id=8219 data-nosnippet>8219</a>    <span class="kw">match </span><a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8215">m</a>) {
-<a href=#8220 id=8220 data-nosnippet>8220</a>        <span class="number">25996_i32 </span>=&gt; {
-<a href=#8221 id=8221 data-nosnippet>8221</a>            <span class="kw-2">*</span><a href="#8210">s</a> = (<span class="kw">if </span>(<a href="#8210">x</a>) &gt; (<span class="number">0.0_f16</span>) {
-<a href=#8222 id=8222 data-nosnippet>8222</a>                <span class="number">0.00012057741_f32
-<a href=#8223 id=8223 data-nosnippet>8223</a>            </span>} <span class="kw">else </span>{
-<a href=#8224 id=8224 data-nosnippet>8224</a>                -<span class="number">0.00012057741_f32
-<a href=#8225 id=8225 data-nosnippet>8225</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8226 id=8226 data-nosnippet>8226</a>            <span class="kw-2">*</span><a href="#8210">c</a> = <span class="number">1.0_f16</span>;
-<a href=#8227 id=8227 data-nosnippet>8227</a>        }
-<a href=#8228 id=8228 data-nosnippet>8228</a>        <span class="number">25641_i32 </span>=&gt; {
-<a href=#8229 id=8229 data-nosnippet>8229</a>            <span class="kw-2">*</span><a href="#8210">s</a> = (<span class="kw">if </span>(<a href="#8210">x</a>) &gt; (<span class="number">0.0_f16</span>) {
-<a href=#8230 id=8230 data-nosnippet>8230</a>                -<span class="number">9.043306e-5_f32
-<a href=#8231 id=8231 data-nosnippet>8231</a>            </span>} <span class="kw">else </span>{
-<a href=#8232 id=8232 data-nosnippet>8232</a>                <span class="number">9.043306e-5_f32
-<a href=#8233 id=8233 data-nosnippet>8233</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8234 id=8234 data-nosnippet>8234</a>            <span class="kw-2">*</span><a href="#8210">c</a> = -<span class="number">1.0_f16</span>;
-<a href=#8235 id=8235 data-nosnippet>8235</a>        }
-<a href=#8236 id=8236 data-nosnippet>8236</a>        <span class="number">31393_i32 </span>=&gt; {
-<a href=#8237 id=8237 data-nosnippet>8237</a>            <span class="kw-2">*</span><a href="#8210">s</a> = (<span class="kw">if </span>(<a href="#8210">x</a>) &gt; (<span class="number">0.0_f16</span>) {
-<a href=#8238 id=8238 data-nosnippet>8238</a>                -<span class="number">0.99999994_f32
-<a href=#8239 id=8239 data-nosnippet>8239</a>            </span>} <span class="kw">else </span>{
-<a href=#8240 id=8240 data-nosnippet>8240</a>                <span class="number">0.99999994_f32
-<a href=#8241 id=8241 data-nosnippet>8241</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8242 id=8242 data-nosnippet>8242</a>            <span class="kw-2">*</span><a href="#8210">c</a> = <span class="number">0.0001863_f16</span>;
-<a href=#8243 id=8243 data-nosnippet>8243</a>        }
-<a href=#8244 id=8244 data-nosnippet>8244</a>        <span class="number">23948_i32 </span>=&gt; {
-<a href=#8245 id=8245 data-nosnippet>8245</a>            <span class="kw-2">*</span><a href="#8210">s</a> = (<span class="kw">if </span>(<a href="#8210">x</a>) &gt; (<span class="number">0.0_f16</span>) {
-<a href=#8246 id=8246 data-nosnippet>8246</a>                -<span class="number">3.0144354e-5_f32
-<a href=#8247 id=8247 data-nosnippet>8247</a>            </span>} <span class="kw">else </span>{
-<a href=#8248 id=8248 data-nosnippet>8248</a>                <span class="number">3.0144354e-5_f32
-<a href=#8249 id=8249 data-nosnippet>8249</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8250 id=8250 data-nosnippet>8250</a>            <span class="kw-2">*</span><a href="#8210">c</a> = -<span class="number">1.0_f16</span>;
-<a href=#8251 id=8251 data-nosnippet>8251</a>        }
-<a href=#8252 id=8252 data-nosnippet>8252</a>        <span class="number">27020_i32 </span>=&gt; {
-<a href=#8253 id=8253 data-nosnippet>8253</a>            <span class="kw-2">*</span><a href="#8210">s</a> = (<span class="kw">if </span>(<a href="#8210">x</a>) &gt; (<span class="number">0.0_f16</span>) {
-<a href=#8254 id=8254 data-nosnippet>8254</a>                <span class="number">0.00024115482_f32
-<a href=#8255 id=8255 data-nosnippet>8255</a>            </span>} <span class="kw">else </span>{
-<a href=#8256 id=8256 data-nosnippet>8256</a>                -<span class="number">0.00024115482_f32
-<a href=#8257 id=8257 data-nosnippet>8257</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8258 id=8258 data-nosnippet>8258</a>            <span class="kw-2">*</span><a href="#8210">c</a> = <span class="number">1.0_f16</span>;
-<a href=#8259 id=8259 data-nosnippet>8259</a>        }
-<a href=#8260 id=8260 data-nosnippet>8260</a>        <span class="number">24972_i32 </span>=&gt; {
-<a href=#8261 id=8261 data-nosnippet>8261</a>            <span class="kw-2">*</span><a href="#8210">s</a> = (<span class="kw">if </span>(<a href="#8210">x</a>) &gt; (<span class="number">0.0_f16</span>) {
-<a href=#8262 id=8262 data-nosnippet>8262</a>                <span class="number">6.028871e-5_f32
-<a href=#8263 id=8263 data-nosnippet>8263</a>            </span>} <span class="kw">else </span>{
-<a href=#8264 id=8264 data-nosnippet>8264</a>                -<span class="number">6.028871e-5_f32
-<a href=#8265 id=8265 data-nosnippet>8265</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8266 id=8266 data-nosnippet>8266</a>            <span class="kw-2">*</span><a href="#8210">c</a> = <span class="number">1.0_f16</span>;
-<a href=#8267 id=8267 data-nosnippet>8267</a>        }
-<a href=#8268 id=8268 data-nosnippet>8268</a>        <span class="number">0_i32 </span>=&gt; {
-<a href=#8269 id=8269 data-nosnippet>8269</a>            <span class="kw-2">*</span><a href="#8210">s</a> = <a href="#8210">x</a>;
-<a href=#8270 id=8270 data-nosnippet>8270</a>            <span class="kw-2">*</span><a href="#8210">c</a> = <span class="number">1.0_f16</span>;
-<a href=#8271 id=8271 data-nosnippet>8271</a>        }
-<a href=#8272 id=8272 data-nosnippet>8272</a>        <span class="kw">_ </span>=&gt; {
-<a href=#8273 id=8273 data-nosnippet>8273</a>            <a href="#8217">i1</a> = ((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8213">u</a>)) &gt;&gt; (<span class="number">5_i32</span>)) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a>;
-<a href=#8274 id=8274 data-nosnippet>8274</a>            <a href="#8218">i2</a> = ((((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8213">u</a>)) &gt;&gt; (<span class="number">10_i32</span>)) &lt;&lt; (<span class="number">5_i32</span>)) | ((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8213">u</a>)) &amp; (<span class="number">31_i32</span>))) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a>;
-<a href=#8275 id=8275 data-nosnippet>8275</a>            <span class="kw-2">*</span><a href="#8210">s</a> = (<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>(
-<a href=#8276 id=8276 data-nosnippet>8276</a>                (<a href="#9-2058">S1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8217">i1</a>)],
-<a href=#8277 id=8277 data-nosnippet>8277</a>                (<a href="#6159-8208">C2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8218">i2</a>)],
-<a href=#8278 id=8278 data-nosnippet>8278</a>                ((<a href="#2059-4108">C1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8217">i1</a>)]) * ((<a href="#4109-6158">S2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8218">i2</a>)]),
-<a href=#8279 id=8279 data-nosnippet>8279</a>            )) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8280 id=8280 data-nosnippet>8280</a>            <span class="kw-2">*</span><a href="#8210">c</a> = (<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>(
-<a href=#8281 id=8281 data-nosnippet>8281</a>                (<a href="#2059-4108">C1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8217">i1</a>)],
-<a href=#8282 id=8282 data-nosnippet>8282</a>                (<a href="#6159-8208">C2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8218">i2</a>)],
-<a href=#8283 id=8283 data-nosnippet>8283</a>                (-((<a href="#9-2058">S1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8217">i1</a>)])) * ((<a href="#4109-6158">S2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8218">i2</a>)]),
-<a href=#8284 id=8284 data-nosnippet>8284</a>            )) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
-<a href=#8285 id=8285 data-nosnippet>8285</a>        }
-<a href=#8286 id=8286 data-nosnippet>8286</a>    }
-<a href=#8287 id=8287 data-nosnippet>8287</a>}
-<a href=#8288 id=8288 data-nosnippet>8288</a><span class="attr">#[cfg(test)]
-<a href=#8289 id=8289 data-nosnippet>8289</a></span><span class="kw">mod </span>tests {
-<a href=#8290 id=8290 data-nosnippet>8290</a>    <span class="attr">#[test]
-<a href=#8291 id=8291 data-nosnippet>8291</a>    </span><span class="kw">fn </span>exhaustive() {
-<a href=#8292 id=8292 data-nosnippet>8292</a>        <span class="kw">crate</span>::utils::check_unary_binary_f16(
-<a href=#8293 id=8293 data-nosnippet>8293</a>            (<span class="number">0</span>..=u16::MAX).map(f16::from_bits),
-<a href=#8294 id=8294 data-nosnippet>8294</a>            |x| {
-<a href=#8295 id=8295 data-nosnippet>8295</a>                <span class="kw">let </span><span class="kw-2">mut </span>y1 = <span class="number">0.0</span>;
-<a href=#8296 id=8296 data-nosnippet>8296</a>                <span class="kw">let </span><span class="kw-2">mut </span>y2 = <span class="number">0.0</span>;
-<a href=#8297 id=8297 data-nosnippet>8297</a>                <span class="kw">let _</span>: () = <span class="kw">super</span>::cr_sincosf16(x, <span class="kw-2">&amp;mut </span>y1, <span class="kw-2">&amp;mut </span>y2);
-<a href=#8298 id=8298 data-nosnippet>8298</a>                (y1, y2)
-<a href=#8299 id=8299 data-nosnippet>8299</a>            },
-<a href=#8300 id=8300 data-nosnippet>8300</a>            core_math::sincosf16,
-<a href=#8301 id=8301 data-nosnippet>8301</a>            <span class="string">"sincos"</span>,
-<a href=#8302 id=8302 data-nosnippet>8302</a>        );
-<a href=#8303 id=8303 data-nosnippet>8303</a>    }
-<a href=#8304 id=8304 data-nosnippet>8304</a>}
+<a href=#8210 id=8210 data-nosnippet>8210</a></span><span class="attr">#[must_use]
+<a href=#8211 id=8211 data-nosnippet>8211</a></span><span class="kw">pub fn </span><a href="../../../core_math_rust_port/f16/fn.cr_sincosf16.html">cr_sincosf16</a>(x: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>) -&gt; (<a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>, <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>) {
+<a href=#8212 id=8212 data-nosnippet>8212</a>    <span class="kw">let </span><span class="kw-2">mut </span>s: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a> = <span class="number">0_f16</span>;
+<a href=#8213 id=8213 data-nosnippet>8213</a>    <span class="kw">let </span><span class="kw-2">mut </span>c: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a> = <span class="number">0_f16</span>;
+<a href=#8214 id=8214 data-nosnippet>8214</a>    <a href="#8217-8294">cr_sincosf16_impl</a>(<a href="#8211">x</a>, <span class="kw-2">&amp;mut </span><a href="#8212">s</a>, <span class="kw-2">&amp;mut </span><a href="#8213">c</a>);
+<a href=#8215 id=8215 data-nosnippet>8215</a>    (<a href="#8212">s</a>, <a href="#8213">c</a>)
+<a href=#8216 id=8216 data-nosnippet>8216</a>}
+<a href=#8217 id=8217 data-nosnippet>8217</a><span class="kw">fn </span>cr_sincosf16_impl(x: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>, s: <span class="kw-2">&amp;mut </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>, c: <span class="kw-2">&amp;mut </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>) {
+<a href=#8218 id=8218 data-nosnippet>8218</a>    <span class="kw">let </span><span class="kw-2">mut </span>v: <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a> = <span class="number">0.0_f16</span>;
+<a href=#8219 id=8219 data-nosnippet>8219</a>    <a href="#8218">v</a> = <a href="#8217">x</a>;
+<a href=#8220 id=8220 data-nosnippet>8220</a>    <span class="kw">let </span><span class="kw-2">mut </span>u: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
+<a href=#8221 id=8221 data-nosnippet>8221</a>    <a href="#8220">u</a> = <a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f16.html#method.to_bits">to_bits</a>(<a href="#8218">v</a>);
+<a href=#8222 id=8222 data-nosnippet>8222</a>    <span class="kw">let </span><span class="kw-2">mut </span>m: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
+<a href=#8223 id=8223 data-nosnippet>8223</a>    <a href="#8222">m</a> = ((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8220">u</a>)) &amp; (<span class="number">32767_i32</span>)) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a>;
+<a href=#8224 id=8224 data-nosnippet>8224</a>    <span class="kw">let </span><span class="kw-2">mut </span>i1: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
+<a href=#8225 id=8225 data-nosnippet>8225</a>    <span class="kw">let </span><span class="kw-2">mut </span>i2: <a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a> = <span class="number">0_u16</span>;
+<a href=#8226 id=8226 data-nosnippet>8226</a>    <span class="kw">match </span><a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8222">m</a>) {
+<a href=#8227 id=8227 data-nosnippet>8227</a>        <span class="number">25996_i32 </span>=&gt; {
+<a href=#8228 id=8228 data-nosnippet>8228</a>            <span class="kw-2">*</span><a href="#8217">s</a> = (<span class="kw">if </span>(<a href="#8217">x</a>) &gt; (<span class="number">0.0_f16</span>) {
+<a href=#8229 id=8229 data-nosnippet>8229</a>                <span class="number">0.00012057741_f32
+<a href=#8230 id=8230 data-nosnippet>8230</a>            </span>} <span class="kw">else </span>{
+<a href=#8231 id=8231 data-nosnippet>8231</a>                -<span class="number">0.00012057741_f32
+<a href=#8232 id=8232 data-nosnippet>8232</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8233 id=8233 data-nosnippet>8233</a>            <span class="kw-2">*</span><a href="#8217">c</a> = <span class="number">1.0_f16</span>;
+<a href=#8234 id=8234 data-nosnippet>8234</a>        }
+<a href=#8235 id=8235 data-nosnippet>8235</a>        <span class="number">25641_i32 </span>=&gt; {
+<a href=#8236 id=8236 data-nosnippet>8236</a>            <span class="kw-2">*</span><a href="#8217">s</a> = (<span class="kw">if </span>(<a href="#8217">x</a>) &gt; (<span class="number">0.0_f16</span>) {
+<a href=#8237 id=8237 data-nosnippet>8237</a>                -<span class="number">9.043306e-5_f32
+<a href=#8238 id=8238 data-nosnippet>8238</a>            </span>} <span class="kw">else </span>{
+<a href=#8239 id=8239 data-nosnippet>8239</a>                <span class="number">9.043306e-5_f32
+<a href=#8240 id=8240 data-nosnippet>8240</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8241 id=8241 data-nosnippet>8241</a>            <span class="kw-2">*</span><a href="#8217">c</a> = -<span class="number">1.0_f16</span>;
+<a href=#8242 id=8242 data-nosnippet>8242</a>        }
+<a href=#8243 id=8243 data-nosnippet>8243</a>        <span class="number">31393_i32 </span>=&gt; {
+<a href=#8244 id=8244 data-nosnippet>8244</a>            <span class="kw-2">*</span><a href="#8217">s</a> = (<span class="kw">if </span>(<a href="#8217">x</a>) &gt; (<span class="number">0.0_f16</span>) {
+<a href=#8245 id=8245 data-nosnippet>8245</a>                -<span class="number">0.99999994_f32
+<a href=#8246 id=8246 data-nosnippet>8246</a>            </span>} <span class="kw">else </span>{
+<a href=#8247 id=8247 data-nosnippet>8247</a>                <span class="number">0.99999994_f32
+<a href=#8248 id=8248 data-nosnippet>8248</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8249 id=8249 data-nosnippet>8249</a>            <span class="kw-2">*</span><a href="#8217">c</a> = <span class="number">0.0001863_f16</span>;
+<a href=#8250 id=8250 data-nosnippet>8250</a>        }
+<a href=#8251 id=8251 data-nosnippet>8251</a>        <span class="number">23948_i32 </span>=&gt; {
+<a href=#8252 id=8252 data-nosnippet>8252</a>            <span class="kw-2">*</span><a href="#8217">s</a> = (<span class="kw">if </span>(<a href="#8217">x</a>) &gt; (<span class="number">0.0_f16</span>) {
+<a href=#8253 id=8253 data-nosnippet>8253</a>                -<span class="number">3.0144354e-5_f32
+<a href=#8254 id=8254 data-nosnippet>8254</a>            </span>} <span class="kw">else </span>{
+<a href=#8255 id=8255 data-nosnippet>8255</a>                <span class="number">3.0144354e-5_f32
+<a href=#8256 id=8256 data-nosnippet>8256</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8257 id=8257 data-nosnippet>8257</a>            <span class="kw-2">*</span><a href="#8217">c</a> = -<span class="number">1.0_f16</span>;
+<a href=#8258 id=8258 data-nosnippet>8258</a>        }
+<a href=#8259 id=8259 data-nosnippet>8259</a>        <span class="number">27020_i32 </span>=&gt; {
+<a href=#8260 id=8260 data-nosnippet>8260</a>            <span class="kw-2">*</span><a href="#8217">s</a> = (<span class="kw">if </span>(<a href="#8217">x</a>) &gt; (<span class="number">0.0_f16</span>) {
+<a href=#8261 id=8261 data-nosnippet>8261</a>                <span class="number">0.00024115482_f32
+<a href=#8262 id=8262 data-nosnippet>8262</a>            </span>} <span class="kw">else </span>{
+<a href=#8263 id=8263 data-nosnippet>8263</a>                -<span class="number">0.00024115482_f32
+<a href=#8264 id=8264 data-nosnippet>8264</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8265 id=8265 data-nosnippet>8265</a>            <span class="kw-2">*</span><a href="#8217">c</a> = <span class="number">1.0_f16</span>;
+<a href=#8266 id=8266 data-nosnippet>8266</a>        }
+<a href=#8267 id=8267 data-nosnippet>8267</a>        <span class="number">24972_i32 </span>=&gt; {
+<a href=#8268 id=8268 data-nosnippet>8268</a>            <span class="kw-2">*</span><a href="#8217">s</a> = (<span class="kw">if </span>(<a href="#8217">x</a>) &gt; (<span class="number">0.0_f16</span>) {
+<a href=#8269 id=8269 data-nosnippet>8269</a>                <span class="number">6.028871e-5_f32
+<a href=#8270 id=8270 data-nosnippet>8270</a>            </span>} <span class="kw">else </span>{
+<a href=#8271 id=8271 data-nosnippet>8271</a>                -<span class="number">6.028871e-5_f32
+<a href=#8272 id=8272 data-nosnippet>8272</a>            </span>}) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8273 id=8273 data-nosnippet>8273</a>            <span class="kw-2">*</span><a href="#8217">c</a> = <span class="number">1.0_f16</span>;
+<a href=#8274 id=8274 data-nosnippet>8274</a>        }
+<a href=#8275 id=8275 data-nosnippet>8275</a>        <span class="number">0_i32 </span>=&gt; {
+<a href=#8276 id=8276 data-nosnippet>8276</a>            <span class="kw-2">*</span><a href="#8217">s</a> = <a href="#8217">x</a>;
+<a href=#8277 id=8277 data-nosnippet>8277</a>            <span class="kw-2">*</span><a href="#8217">c</a> = <span class="number">1.0_f16</span>;
+<a href=#8278 id=8278 data-nosnippet>8278</a>        }
+<a href=#8279 id=8279 data-nosnippet>8279</a>        <span class="kw">_ </span>=&gt; {
+<a href=#8280 id=8280 data-nosnippet>8280</a>            <a href="#8224">i1</a> = ((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8220">u</a>)) &gt;&gt; (<span class="number">5_i32</span>)) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a>;
+<a href=#8281 id=8281 data-nosnippet>8281</a>            <a href="#8225">i2</a> = ((((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8220">u</a>)) &gt;&gt; (<span class="number">10_i32</span>)) &lt;&lt; (<span class="number">5_i32</span>)) | ((<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8220">u</a>)) &amp; (<span class="number">31_i32</span>))) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.u16.html">u16</a>;
+<a href=#8282 id=8282 data-nosnippet>8282</a>            <span class="kw-2">*</span><a href="#8217">s</a> = (<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>(
+<a href=#8283 id=8283 data-nosnippet>8283</a>                (<a href="#9-2058">S1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8224">i1</a>)],
+<a href=#8284 id=8284 data-nosnippet>8284</a>                (<a href="#6159-8208">C2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8225">i2</a>)],
+<a href=#8285 id=8285 data-nosnippet>8285</a>                ((<a href="#2059-4108">C1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8224">i1</a>)]) * ((<a href="#4109-6158">S2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8225">i2</a>)]),
+<a href=#8286 id=8286 data-nosnippet>8286</a>            )) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8287 id=8287 data-nosnippet>8287</a>            <span class="kw-2">*</span><a href="#8217">c</a> = (<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>::<a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html#method.mul_add">mul_add</a>(
+<a href=#8288 id=8288 data-nosnippet>8288</a>                (<a href="#2059-4108">C1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8224">i1</a>)],
+<a href=#8289 id=8289 data-nosnippet>8289</a>                (<a href="#6159-8208">C2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8225">i2</a>)],
+<a href=#8290 id=8290 data-nosnippet>8290</a>                (-((<a href="#9-2058">S1</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8224">i1</a>)])) * ((<a href="#4109-6158">S2</a>)[<a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>::<a href="https://doc.rust-lang.org/nightly/core/convert/trait.From.html#tymethod.from">from</a>(<a href="#8225">i2</a>)]),
+<a href=#8291 id=8291 data-nosnippet>8291</a>            )) <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.f16.html">f16</a>;
+<a href=#8292 id=8292 data-nosnippet>8292</a>        }
+<a href=#8293 id=8293 data-nosnippet>8293</a>    }
+<a href=#8294 id=8294 data-nosnippet>8294</a>}
 </code></pre></div></section></main></body></html>

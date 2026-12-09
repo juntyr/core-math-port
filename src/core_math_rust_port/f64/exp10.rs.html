@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `ports/core-math-rust-port/src/f64/exp10.rs`."><title>exp10.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="core_math_rust_port" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (0d885462f 2026-12-07)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core_math_rust_port/f64/</div>exp10.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// Correctly rounded 10^x exponential function for binary64 values.
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `ports/core-math-rust-port/src/f64/exp10.rs`."><title>exp10.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="core_math_rust_port" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (3839a756d 2026-12-08)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core_math_rust_port/f64/</div>exp10.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">// Correctly rounded 10^x exponential function for binary64 values.
 <a href=#2 id=2 data-nosnippet>2</a>//
 <a href=#3 id=3 data-nosnippet>3</a>// Automatically ported from
 <a href=#4 id=4 data-nosnippet>4</a>// https://gitlab.inria.fr/core-math/core-math/-/blob/ffe7931e1b016bbf74cb15d982e22e84b8c7acea/src/binary64/exp10/exp10.c
@@ -353,7 +353,7 @@
 <a href=#353 id=353 data-nosnippet>353</a>    <span class="kw">let </span><span class="kw-2">mut </span>fh: <a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a> = <span class="number">0.0_f64</span>;
 <a href=#354 id=354 data-nosnippet>354</a>    <a href="#353">fh</a> = <a href="#162-184">opolydd</a>(<a href="#349">dxh</a>, <a href="#345">dxl</a>, <span class="number">6_i32</span>, <a href="#306">c</a>, <span class="kw-2">&amp;mut </span><a href="#352">fl</a>);
 <a href=#355 id=355 data-nosnippet>355</a>    <a href="#353">fh</a> = <a href="#156-161">muldd</a>(<a href="#349">dxh</a>, <a href="#345">dxl</a>, <a href="#353">fh</a>, <a href="#352">fl</a>, <span class="kw-2">&amp;mut </span><a href="#352">fl</a>);
-<a href=#356 id=356 data-nosnippet>356</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>((<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f64.html#method.to_bits">to_bits</a>(<a href="#314">ix</a>)) &lt; (<span class="number">13867491935800207938_u64</span>)) {
+<a href=#356 id=356 data-nosnippet>356</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#16-25">unlikely</a>((<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f64.html#method.to_bits">to_bits</a>(<a href="#314">ix</a>)) &lt; (<span class="number">13867491935800207938_u64</span>)) {
 <a href=#357 id=357 data-nosnippet>357</a>        <span class="kw">if </span>((<a href="#318">jt</a>) &amp; (<span class="number">4095_i64</span>)) == (<span class="number">0_i64</span>) {
 <a href=#358 id=358 data-nosnippet>358</a>            <a href="#353">fh</a> = <a href="#141-148">fasttwosum</a>(<a href="#353">fh</a>, <a href="#352">fl</a>, <span class="kw-2">&amp;mut </span><a href="#352">fl</a>);
 <a href=#359 id=359 data-nosnippet>359</a>            <a href="#335">th</a> = <a href="#141-148">fasttwosum</a>(<a href="#335">th</a>, <a href="#353">fh</a>, <span class="kw-2">&amp;mut </span><a href="#353">fh</a>);
@@ -399,7 +399,7 @@
 <a href=#399 id=399 data-nosnippet>399</a>    <a href="#398">ix</a> = <a href="#397">x</a>;
 <a href=#400 id=400 data-nosnippet>400</a>    <span class="kw">let </span><span class="kw-2">mut </span>aix: <a href="https://doc.rust-lang.org/nightly/std/primitive.u64.html">u64</a> = <span class="number">0_u64</span>;
 <a href=#401 id=401 data-nosnippet>401</a>    <a href="#400">aix</a> = (<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f64.html#method.to_bits">to_bits</a>(<a href="#398">ix</a>)) &amp; (<span class="number">9223372036854775807_u64</span>);
-<a href=#402 id=402 data-nosnippet>402</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>((<a href="#400">aix</a>) &gt; (<span class="number">4644130490496809470_u64</span>)) {
+<a href=#402 id=402 data-nosnippet>402</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#16-25">unlikely</a>((<a href="#400">aix</a>) &gt; (<span class="number">4644130490496809470_u64</span>)) {
 <a href=#403 id=403 data-nosnippet>403</a>        <span class="kw">if </span>(<a href="#400">aix</a>) &gt; (<span class="number">9218868437227405312_u64</span>) {
 <a href=#404 id=404 data-nosnippet>404</a>            <span class="kw">return </span>(<a href="#397">x</a>) + (<a href="#397">x</a>);
 <a href=#405 id=405 data-nosnippet>405</a>        }
@@ -417,7 +417,7 @@
 <a href=#417 id=417 data-nosnippet>417</a>            <span class="kw">return </span><span class="number">0.0_f64</span>;
 <a href=#418 id=418 data-nosnippet>418</a>        }
 <a href=#419 id=419 data-nosnippet>419</a>    }
-<a href=#420 id=420 data-nosnippet>420</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>(((<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f64.html#method.to_bits">to_bits</a>(<a href="#398">ix</a>)) &lt;&lt; (<span class="number">16_u64</span>)) == (<span class="number">0_u64</span>))
+<a href=#420 id=420 data-nosnippet>420</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#16-25">unlikely</a>(((<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f64.html#method.to_bits">to_bits</a>(<a href="#398">ix</a>)) &lt;&lt; (<span class="number">16_u64</span>)) == (<span class="number">0_u64</span>))
 <a href=#421 id=421 data-nosnippet>421</a>        &amp;&amp; ((<a href="#400">aix</a>) &gt;&gt; (<span class="number">48_u64</span>)) &lt;= (<span class="number">16438_u64</span>)
 <a href=#422 id=422 data-nosnippet>422</a>    {
 <a href=#423 id=423 data-nosnippet>423</a>        <span class="kw">let </span><span class="kw-2">mut </span>kx: <a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a> = <span class="number">0.0_f64</span>;
@@ -440,7 +440,7 @@
 <a href=#440 id=440 data-nosnippet>440</a>            }
 <a href=#441 id=441 data-nosnippet>441</a>        }
 <a href=#442 id=442 data-nosnippet>442</a>    }
-<a href=#443 id=443 data-nosnippet>443</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>((<a href="#400">aix</a>) &lt;= (<span class="number">4358300793907373326_u64</span>)) {
+<a href=#443 id=443 data-nosnippet>443</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#16-25">unlikely</a>((<a href="#400">aix</a>) &lt;= (<span class="number">4358300793907373326_u64</span>)) {
 <a href=#444 id=444 data-nosnippet>444</a>        <span class="kw">return </span>(<span class="number">1.0_f64</span>) + (<a href="#397">x</a>);
 <a href=#445 id=445 data-nosnippet>445</a>    }
 <a href=#446 id=446 data-nosnippet>446</a>    <span class="kw">let </span><span class="kw-2">mut </span>t: <a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a> = <span class="number">0.0_f64</span>;
@@ -489,12 +489,12 @@
 <a href=#489 id=489 data-nosnippet>489</a>    <a href="#488">fl</a> = (<a href="#464">tl</a>) + ((<a href="#486">fx</a>) * (<a href="#481">p</a>));
 <a href=#490 id=490 data-nosnippet>490</a>    <span class="kw">let </span><span class="kw-2">mut </span>eps: <a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a> = <span class="number">0.0_f64</span>;
 <a href=#491 id=491 data-nosnippet>491</a>    <a href="#490">eps</a> = <span class="number">2.17e-19_f64</span>;
-<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>((<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f64.html#method.to_bits">to_bits</a>(<a href="#398">ix</a>)) &lt; (<span class="number">13867491935800207938_u64</span>)) {
+<a href=#492 id=492 data-nosnippet>492</a>    <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#16-25">unlikely</a>((<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>::<a href="https://doc.rust-lang.org/nightly/core/primitive.f64.html#method.to_bits">to_bits</a>(<a href="#398">ix</a>)) &lt; (<span class="number">13867491935800207938_u64</span>)) {
 <a href=#493 id=493 data-nosnippet>493</a>        <span class="kw">let </span><span class="kw-2">mut </span>ub: <a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a> = <span class="number">0.0_f64</span>;
 <a href=#494 id=494 data-nosnippet>494</a>        <a href="#493">ub</a> = (<a href="#484">fh</a>) + ((<a href="#488">fl</a>) + (<a href="#490">eps</a>));
 <a href=#495 id=495 data-nosnippet>495</a>        <span class="kw">let </span><span class="kw-2">mut </span>lb: <a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a> = <span class="number">0.0_f64</span>;
 <a href=#496 id=496 data-nosnippet>496</a>        <a href="#495">lb</a> = (<a href="#484">fh</a>) + ((<a href="#488">fl</a>) - (<a href="#490">eps</a>));
-<a href=#497 id=497 data-nosnippet>497</a>        <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>((<a href="#495">lb</a>) != (<a href="#493">ub</a>)) {
+<a href=#497 id=497 data-nosnippet>497</a>        <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#16-25">unlikely</a>((<a href="#495">lb</a>) != (<a href="#493">ub</a>)) {
 <a href=#498 id=498 data-nosnippet>498</a>            <span class="kw">return </span><a href="#305-394">as_exp10_accurate</a>(<a href="#397">x</a>);
 <a href=#499 id=499 data-nosnippet>499</a>        }
 <a href=#500 id=500 data-nosnippet>500</a>        <a href="#484">fh</a> = <a href="#185-193">as_ldexp</a>((<a href="#484">fh</a>) + (<a href="#488">fl</a>), <a href="#454">ie</a>);
@@ -506,36 +506,11 @@
 <a href=#506 id=506 data-nosnippet>506</a>        <a href="#505">lb</a> = (<a href="#484">fh</a>) + ((<a href="#488">fl</a>) - (<a href="#490">eps</a>));
 <a href=#507 id=507 data-nosnippet>507</a>        <span class="kw">let </span><span class="kw-2">mut </span>ub: <a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a> = <span class="number">0.0_f64</span>;
 <a href=#508 id=508 data-nosnippet>508</a>        <a href="#507">ub</a> = (<a href="#484">fh</a>) + ((<a href="#488">fl</a>) + (<a href="#490">eps</a>));
-<a href=#509 id=509 data-nosnippet>509</a>        <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#19-28">unlikely</a>((<a href="#505">lb</a>) != (<a href="#507">ub</a>)) {
+<a href=#509 id=509 data-nosnippet>509</a>        <span class="kw">if </span><span class="kw">crate</span>::utils::<a href="../utils.rs.html#16-25">unlikely</a>((<a href="#505">lb</a>) != (<a href="#507">ub</a>)) {
 <a href=#510 id=510 data-nosnippet>510</a>            <span class="kw">return </span><a href="#305-394">as_exp10_accurate</a>(<a href="#397">x</a>);
 <a href=#511 id=511 data-nosnippet>511</a>        }
 <a href=#512 id=512 data-nosnippet>512</a>        <a href="#484">fh</a> = <a href="#194-199">as_todenormal</a>((<a href="#484">fh</a>) + (<a href="#488">fl</a>));
 <a href=#513 id=513 data-nosnippet>513</a>    }
 <a href=#514 id=514 data-nosnippet>514</a>    <span class="kw">return </span><a href="#484">fh</a>;
 <a href=#515 id=515 data-nosnippet>515</a>}
-<a href=#516 id=516 data-nosnippet>516</a><span class="attr">#[cfg(test)]
-<a href=#517 id=517 data-nosnippet>517</a></span><span class="kw">mod </span>tests {
-<a href=#518 id=518 data-nosnippet>518</a>    <span class="attr">#[test]
-<a href=#519 id=519 data-nosnippet>519</a>    </span><span class="kw">fn </span>sample() {
-<a href=#520 id=520 data-nosnippet>520</a>        <span class="kw">crate</span>::utils::check_unary_f64(
-<a href=#521 id=521 data-nosnippet>521</a>            <span class="kw">crate</span>::utils::samples_f64(),
-<a href=#522 id=522 data-nosnippet>522</a>            <span class="kw">super</span>::cr_exp10,
-<a href=#523 id=523 data-nosnippet>523</a>            core_math::exp10,
-<a href=#524 id=524 data-nosnippet>524</a>            <span class="string">"exp10"</span>,
-<a href=#525 id=525 data-nosnippet>525</a>        );
-<a href=#526 id=526 data-nosnippet>526</a>    }
-<a href=#527 id=527 data-nosnippet>527</a>
-<a href=#528 id=528 data-nosnippet>528</a>    <span class="attr">#[test]
-<a href=#529 id=529 data-nosnippet>529</a>    </span><span class="kw">fn </span>worst_cases() {
-<a href=#530 id=530 data-nosnippet>530</a>        <span class="kw">crate</span>::utils::check_unary_f64(
-<a href=#531 id=531 data-nosnippet>531</a>            <span class="kw">crate</span>::utils::parse_worst_cases_unary_f64(<span class="macro">include_str!</span>(<span class="macro">concat!</span>(
-<a href=#532 id=532 data-nosnippet>532</a>                <span class="macro">env!</span>(<span class="string">"CORE_MATH_SRC"</span>),
-<a href=#533 id=533 data-nosnippet>533</a>                <span class="string">"/src/binary64/exp10/exp10.wc"
-<a href=#534 id=534 data-nosnippet>534</a>            </span>))),
-<a href=#535 id=535 data-nosnippet>535</a>            <span class="kw">super</span>::cr_exp10,
-<a href=#536 id=536 data-nosnippet>536</a>            core_math::exp10,
-<a href=#537 id=537 data-nosnippet>537</a>            <span class="string">"exp10"</span>,
-<a href=#538 id=538 data-nosnippet>538</a>        );
-<a href=#539 id=539 data-nosnippet>539</a>    }
-<a href=#540 id=540 data-nosnippet>540</a>}
 </code></pre></div></section></main></body></html>
