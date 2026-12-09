@@ -8,7 +8,7 @@
 <a href=#8 id=8 data-nosnippet>8</a>
 <a href=#9 id=9 data-nosnippet>9</a></span><span class="doccomment">/// Correctly-rounded cubic root of binary32 value.
 <a href=#10 id=10 data-nosnippet>10</a></span><span class="attr">#[must_use]
-<a href=#11 id=11 data-nosnippet>11</a></span><span class="kw">pub fn </span><a href="../../../core_math_rust_port/f32/fn.cr_cbrtf.html">cr_cbrtf</a>(x: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>) -&gt; <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> {
+<a href=#11 id=11 data-nosnippet>11</a></span><span class="kw">pub fn </span><a href="../../../core_math_rust_port/f32/fn.cbrt.html">cbrt</a>(x: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a>) -&gt; <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> {
 <a href=#12 id=12 data-nosnippet>12</a>    <span class="kw">let </span>escale: <span class="kw-2">&amp;</span>[<a href="https://doc.rust-lang.org/nightly/std/primitive.f64.html">f64</a>; <span class="number">3</span>] = <span class="kw-2">&amp;</span>[<span class="number">1.0_f64</span>, <span class="number">1.2599210498948732_f64</span>, <span class="number">1.5874010519681996_f64</span>];
 <a href=#13 id=13 data-nosnippet>13</a>    <span class="kw">let </span><span class="kw-2">mut </span>t: <a href="https://doc.rust-lang.org/nightly/std/primitive.f32.html">f32</a> = <span class="number">0.0_f32</span>;
 <a href=#14 id=14 data-nosnippet>14</a>    <a href="#13">t</a> = <a href="#11">x</a>;

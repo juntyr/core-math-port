@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["cr_acos","cr_asin","cr_atan","cr_atanpi","cr_cos","cr_cosh","cr_erf","cr_erfc","cr_exp","cr_exp10","cr_exp10m1","cr_exp2","cr_exp2m1","cr_expm1","cr_hypot","cr_log1p","cr_sin","cr_sinh","cr_tanh","cr_tanpi"]};
+window.SIDEBAR_ITEMS = {"fn":["acos","asin","atan","atanpi","cos","cosh","erf","erfc","exp","exp10","exp10m1","exp2","exp2m1","expm1","hypot","log1p","sin","sinh","tanh","tanpi"]};
