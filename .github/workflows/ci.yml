@@ -210,10 +210,10 @@ jobs:
         uses: astral-sh/setup-uv@v7
 
       - name: Replace symlinks with file copies
-        run: find ports/core-math-numpy-port -type l -exec sh -c 'for i in "$@"; do cp --preserve --remove-destination "$(readlink -f "$i")" "$i"; done' sh {} +
+        run: find ports/core-math-numpy -type l -exec sh -c 'for i in "$@"; do cp --preserve --remove-destination "$(readlink -f "$i")" "$i"; done' sh {} +
 
-      - name: Build core-math-numpy-port
-        run: uv build ports/core-math-numpy-port -o dist
+      - name: Build core-math-numpy
+        run: uv build ports/core-math-numpy -o dist
 
       - name: List the built dist files
         run: ls -lh dist/
@@ -241,8 +241,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v7
 
-      - name: Build core-math-pyo3-numpy-port
-        run: uv build ports/core-math-pyo3-numpy-port -o dist
+      - name: Build core-math-pyo3-numpy
+        run: uv build ports/core-math-pyo3-numpy -o dist
 
       - name: List the built dist files
         run: ls -lh dist/
@@ -295,7 +295,7 @@ jobs:
             --group test \
             --resolution ${{ matrix.resolution }} \
             --no-build \
-            --project ports/core-math-numpy-port
+            --project ports/core-math-numpy
         env:
           UV_PROJECT_ENVIRONMENT: ../../.venv
 
@@ -312,7 +312,7 @@ jobs:
         run: |
           uv run --no-sync \
             pytest -v -W error \
-            ports/core-math-numpy-port
+            ports/core-math-numpy
 
   typecheck-numpy:
     name: Typecheck NumPy Port
@@ -349,7 +349,7 @@ jobs:
             --group typecheck \
             --resolution ${{ matrix.resolution }} \
             --no-build \
-            --project ports/core-math-numpy-port
+            --project ports/core-math-numpy
         env:
           UV_PROJECT_ENVIRONMENT: ../../.venv
 
@@ -359,8 +359,8 @@ jobs:
             --resolution ${{ matrix.resolution }} \
             --no-build
 
-      - name: Typecheck core-math-numpy-port
-        run: uv run --no-sync mypy -p core_math_numpy_port
+      - name: Typecheck core-math-numpy
+        run: uv run --no-sync mypy -p core_math_numpy
 
   rustfmt:
     name: Rustfmt
@@ -539,7 +539,7 @@ jobs:
         run: |
           cargo publish \
             -p core-math-src \
-            -p core-math-rust-port
+            -p core-math-rust
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 

@@ -1,0 +1,28 @@
+[package]
+name = "core-math-rust"
+version = "0.1.0"
+edition = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+license = "MIT"
+rust-version = { workspace = true }
+
+description = "Human-written automatic Rust port of CORE-MATH, providing correctly-rounded math functions"
+readme = "README.md"
+categories = ["mathematics", "science"]
+keywords = ["core-math", "floating-point", "correctly-rounded", "rust", "port"]
+
+[features]
+f16 = ["core-math/f16"]
+likely = []
+
+[dependencies]
+core-math-src = { workspace = true }
+
+[dev-dependencies]
+core-math = { workspace = true }
+itertools = { workspace = true }
+libm = { workspace = true, features = ["unstable-public-internals", "unstable-float"] }
+
+[lints]
+workspace = true

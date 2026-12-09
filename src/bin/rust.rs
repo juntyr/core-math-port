@@ -16,7 +16,7 @@ fn main() {
     let root = std::env::current_dir().unwrap();
 
     let core_math_path = Path::new(env!("CORE_MATH_SRC"));
-    let port_path = root.join("ports").join("core-math-rust-port");
+    let port_path = root.join("ports").join("core-math-rust");
 
     port_f16(core_math_path, &port_path);
     port_f32(core_math_path, &port_path);
@@ -49,7 +49,7 @@ fn run_cargo_fix_format() {
             cargo.arg("fix");
             cargo.arg("--allow-dirty");
             cargo.arg("-p");
-            cargo.arg("core-math-rust-port");
+            cargo.arg("core-math-rust");
             if let Some(features) = features {
                 cargo.arg(features);
             }
@@ -61,7 +61,7 @@ fn run_cargo_fix_format() {
             cargo.arg("--fix");
             cargo.arg("--allow-dirty");
             cargo.arg("-p");
-            cargo.arg("core-math-rust-port");
+            cargo.arg("core-math-rust");
             if let Some(features) = features {
                 cargo.arg(features);
             }
@@ -72,7 +72,7 @@ fn run_cargo_fix_format() {
     let mut cargo = Command::new("cargo");
     cargo.arg("fmt");
     cargo.arg("-p");
-    cargo.arg("core-math-rust-port");
+    cargo.arg("core-math-rust");
     cargo.status().unwrap();
 }
 
@@ -196,7 +196,7 @@ fn exhaustive() {{
             (0..=u16::MAX).map(f16::from_bits),
             (0..=u16::MAX).map(f16::from_bits),
         ),
-        core_math_rust_port::f16::{name},
+        core_math_rust::f16::{name},
         core_math::{name}f16,
         {name:?},
     );
@@ -212,7 +212,7 @@ fn exhaustive() {{
 fn exhaustive() {{
     crate::f16::utils::check_unary_binary_f16(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::{name},
+        core_math_rust::f16::{name},
         core_math::{name}f16,
         {name:?},
     );
@@ -232,7 +232,7 @@ fn exhaustive() {{
 
     crate::f16::utils::check_unary_binary_f16_i32(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::{name},
+        core_math_rust::f16::{name},
         |x| {{
             unsafe {{ signgam = 0; }}
             let y1 = core_math::{name}f16(x);
@@ -253,7 +253,7 @@ fn exhaustive() {{
 fn exhaustive() {{
     crate::f16::utils::check_unary_f16(
         (0..=u16::MAX).map(f16::from_bits),
-        core_math_rust_port::f16::{name},
+        core_math_rust::f16::{name},
         core_math::{name}f16,
         {name:?},
     );
@@ -421,7 +421,7 @@ fn sample() {{
         itertools::Itertools::cartesian_product(
             xs.iter().copied(), xs.iter().copied()
         ),
-        core_math_rust_port::f32::{name},
+        core_math_rust::f32::{name},
         core_math::{name}f,
         {name:?},
     );
@@ -433,7 +433,7 @@ fn worst_cases() {{
         crate::f32::utils::parse_worst_cases_binary_f32(include_str!(concat!(
             env!(\"CORE_MATH_SRC\"), \"/src/binary32/{name}/{name}f.wc\"
         ))),
-        core_math_rust_port::f32::{name},
+        core_math_rust::f32::{name},
         core_math::{name}f,
         {name:?},
     );
@@ -449,7 +449,7 @@ fn worst_cases() {{
 fn exhaustive() {{
     crate::f32::utils::check_unary_f32(
         (0..=u32::MAX).map(f32::from_bits),
-        core_math_rust_port::f32::{name},
+        core_math_rust::f32::{name},
         core_math::{name}f,
         {name:?},
     );
@@ -625,7 +625,7 @@ fn sample() {{
         itertools::Itertools::cartesian_product(
             xs.iter().copied(), xs.iter().copied()
         ),
-        core_math_rust_port::f64::{name},
+        core_math_rust::f64::{name},
         core_math::{name},
         {name:?},
     );
@@ -637,7 +637,7 @@ fn worst_cases() {{
         crate::f64::utils::parse_worst_cases_binary_f64(include_str!(concat!(
             env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
         ))),
-        core_math_rust_port::f64::{name},
+        core_math_rust::f64::{name},
         core_math::{name},
         {name:?},
     );
@@ -654,7 +654,7 @@ fn worst_cases() {{
 fn sample() {{
     crate::f64::utils::check_unary_f64(
         crate::f64::utils::samples_f64(),
-        core_math_rust_port::f64::{name},
+        core_math_rust::f64::{name},
         core_math::{name},
         {name:?},
     );
@@ -666,7 +666,7 @@ fn worst_cases() {{
         crate::f64::utils::parse_worst_cases_unary_f64(include_str!(concat!(
             env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
         ))),
-        core_math_rust_port::f64::{name},
+        core_math_rust::f64::{name},
         core_math::{name},
         {name:?},
     );

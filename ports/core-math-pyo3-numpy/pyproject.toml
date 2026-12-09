@@ -1,0 +1,18 @@
+[build-system]
+requires = ["maturin>=1.16,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "core-math-pyo3-numpy"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+]
+dynamic = ["version"]
+dependencies = ["numpy~=2.4"]
+
+[tool.maturin]
+config = ["env.RUSTC_BOOTSTRAP=\"1\""]
+features = ["float16", "core-math-rust/likely"]

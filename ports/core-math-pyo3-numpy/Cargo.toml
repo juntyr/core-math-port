@@ -1,0 +1,29 @@
+[package]
+name = "core-math-pyo3-numpy"
+version = "0.1.0"
+edition = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+license = "MIT"
+rust-version = { workspace = true }
+
+description = "Human-written automatic PyO3 port of CORE-MATH, providing correctly-rounded math functions"
+readme = "README.md"
+categories = ["mathematics", "science"]
+keywords = ["core-math", "floating-point", "correctly-rounded", "python", "port"]
+
+[features]
+float16 = ["dep:half", "core-math-rust/f16", "numpy/half"]
+
+[dependencies]
+core-math-rust = { workspace = true }
+half = { workspace = true, optional = true }
+numpy = { workspace = true }
+pyo3 = { workspace = true, features = ["abi3-py310"] }
+
+[lib]
+name = "core_math_pyo3_numpy"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true

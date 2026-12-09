@@ -1,0 +1,13 @@
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+#[test]
+fn exhaustive() {
+    crate::f32::utils::check_unary_f32(
+        (0..=u32::MAX).map(f32::from_bits),
+        core_math_rust::f32::log10,
+        core_math::log10f,
+        "log10",
+    );
+}

@@ -14,7 +14,7 @@ fn main() {
     let root = std::env::current_dir().unwrap();
 
     let core_math_path = Path::new(env!("CORE_MATH_SRC"));
-    let port_path = root.join("ports").join("core-math-pyo3-numpy-port");
+    let port_path = root.join("ports").join("core-math-pyo3-numpy");
 
     port_f16(core_math_path, &port_path);
     port_f32(core_math_path, &port_path);
@@ -47,7 +47,7 @@ fn run_cargo_fix_format() {
             cargo.arg("fix");
             cargo.arg("--allow-dirty");
             cargo.arg("-p");
-            cargo.arg("core-math-pyo3-numpy-port");
+            cargo.arg("core-math-pyo3-numpy");
             if let Some(features) = features {
                 cargo.arg(features);
             }
@@ -59,7 +59,7 @@ fn run_cargo_fix_format() {
             cargo.arg("--fix");
             cargo.arg("--allow-dirty");
             cargo.arg("-p");
-            cargo.arg("core-math-pyo3-numpy-port");
+            cargo.arg("core-math-pyo3-numpy");
             if let Some(features) = features {
                 cargo.arg(features);
             }
@@ -70,7 +70,7 @@ fn run_cargo_fix_format() {
     let mut cargo = Command::new("cargo");
     cargo.arg("fmt");
     cargo.arg("-p");
-    cargo.arg("core-math-pyo3-numpy-port");
+    cargo.arg("core-math-pyo3-numpy");
     cargo.status().unwrap();
 }
 
@@ -681,7 +681,7 @@ impl PyO3NumPyPort {
                         }
                     }
                     writer.write_str(") = ")?;
-                    writer.write_fmt(format_args!("core_math_rust_port::{module}::{name}("))?;
+                    writer.write_fmt(format_args!("core_math_rust::{module}::{name}("))?;
                     let mut i: usize = 0;
                     for (name, ty) in parameters {
                         match ty {

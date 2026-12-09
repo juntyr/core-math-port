@@ -17,7 +17,7 @@ fn main() {
     let root = std::env::current_dir().unwrap();
 
     let core_math_path = Path::new(env!("CORE_MATH_SRC"));
-    let port_path = root.join("ports").join("core-math-numpy-port");
+    let port_path = root.join("ports").join("core-math-numpy");
 
     port_f16(core_math_path, &port_path);
     port_f32(core_math_path, &port_path);
@@ -44,14 +44,14 @@ fn run_ruff_fix_format() {
     uv.arg("ruff");
     uv.arg("check");
     uv.arg("--fix");
-    uv.arg(Path::new("ports").join("core-math-numpy-port"));
+    uv.arg(Path::new("ports").join("core-math-numpy"));
     uv.status().unwrap();
 
     let mut uv = Command::new("uv");
     uv.arg("run");
     uv.arg("ruff");
     uv.arg("format");
-    uv.arg(Path::new("ports").join("core-math-numpy-port"));
+    uv.arg(Path::new("ports").join("core-math-numpy"));
     uv.status().unwrap();
 }
 
@@ -139,7 +139,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         fs::write(
             port_path
                 .join("src")
-                .join("core_math_numpy_port")
+                .join("core_math_numpy")
                 .join("float16")
                 .join(format!("{name}.py")),
             ported,
@@ -158,8 +158,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         writeln!(tests, "import numpy").unwrap();
-        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
-        writeln!(tests, "from core_math_numpy_port.float16 import {name}").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
+        writeln!(tests, "from core_math_numpy.float16 import {name}").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(
                 tests,
@@ -239,7 +239,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     fs::write(
         port_path
             .join("src")
-            .join("core_math_numpy_port")
+            .join("core_math_numpy")
             .join("float16")
             .join("__init__.py"),
         module,
@@ -343,7 +343,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         fs::write(
             port_path
                 .join("src")
-                .join("core_math_numpy_port")
+                .join("core_math_numpy")
                 .join("float32")
                 .join(format!("{name}.py")),
             ported,
@@ -363,8 +363,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         .unwrap();
         writeln!(tests, "from pathlib import Path").unwrap();
         writeln!(tests, "import numpy").unwrap();
-        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
-        writeln!(tests, "from core_math_numpy_port.float32 import {name}").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
+        writeln!(tests, "from core_math_numpy.float32 import {name}").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(
                 tests,
@@ -425,7 +425,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
     fs::write(
         port_path
             .join("src")
-            .join("core_math_numpy_port")
+            .join("core_math_numpy")
             .join("float32")
             .join("__init__.py"),
         module,
@@ -541,7 +541,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         fs::write(
             port_path
                 .join("src")
-                .join("core_math_numpy_port")
+                .join("core_math_numpy")
                 .join("float64")
                 .join(format!("{name}.py")),
             ported,
@@ -561,8 +561,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         .unwrap();
         writeln!(tests, "from pathlib import Path").unwrap();
         writeln!(tests, "import numpy").unwrap();
-        writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
-        writeln!(tests, "from core_math_numpy_port.float64 import {name}").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
+        writeln!(tests, "from core_math_numpy.float64 import {name}").unwrap();
         if ["hypot"].contains(&name.as_str()) {
             writeln!(
                 tests,
@@ -630,7 +630,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
     fs::write(
         port_path
             .join("src")
-            .join("core_math_numpy_port")
+            .join("core_math_numpy")
             .join("float64")
             .join("__init__.py"),
         module,

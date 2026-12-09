@@ -1,0 +1,14 @@
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+import core_math_pyo3_numpy as pyo3
+
+from core_math_numpy.float32 import atanpi
+
+from .utils import check_unary_float32, samples_float32
+
+
+def test_atanpi_sample():
+    xs = samples_float32()
+    check_unary_float32(xs, atanpi, pyo3.float32.atanpi, "atanpi")
