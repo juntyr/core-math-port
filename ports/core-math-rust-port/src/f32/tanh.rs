@@ -92,15 +92,3 @@ pub fn cr_tanhf(x: f32) -> f32 {
     r = ((z) * (n0)) / (d0);
     return (r) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_tanhf,
-            core_math::tanhf,
-            "tanh",
-        );
-    }
-}

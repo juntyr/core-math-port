@@ -1073,29 +1073,3 @@ pub fn cr_compoundf(x: f32, y: f32) -> f32 {
     let _: () = set_flag(flag);
     return (accurate_path(x, y, exact, flag)) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        let xs = crate::utils::samples_f32();
-        crate::utils::check_binary_f32(
-            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
-            super::cr_compoundf,
-            core_math::compoundf,
-            "compound",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary32/compound/compoundf.wc"
-            ))),
-            super::cr_compoundf,
-            core_math::compoundf,
-            "compound",
-        );
-    }
-}

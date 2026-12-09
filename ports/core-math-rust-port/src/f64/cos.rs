@@ -2130,28 +2130,3 @@ pub fn cr_cos(x: f64) -> f64 {
     }
     return cr_cos_large(z);
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        crate::utils::check_unary_f64(
-            crate::utils::samples_f64(),
-            super::cr_cos,
-            core_math::cos,
-            "cos",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary64/cos/cos.wc"
-            ))),
-            super::cr_cos,
-            core_math::cos,
-            "cos",
-        );
-    }
-}

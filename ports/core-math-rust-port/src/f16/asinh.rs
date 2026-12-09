@@ -258,15 +258,3 @@ pub fn cr_asinhf16(x: f16) -> f16 {
     }
     return (y) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_asinhf16,
-            core_math::asinhf16,
-            "asinh",
-        );
-    }
-}

@@ -146,15 +146,3 @@ pub fn cr_atanpif16(x: f16) -> f16 {
     }
     return ((y) * (0.31830987_f32)) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_atanpif16,
-            core_math::atanpif16,
-            "atanpi",
-        );
-    }
-}

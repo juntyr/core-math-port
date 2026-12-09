@@ -942,28 +942,3 @@ pub fn cr_atanpi(x: f64) -> f64 {
     }
     return as_atan_refine2(x, ub0);
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        crate::utils::check_unary_f64(
-            crate::utils::samples_f64(),
-            super::cr_atanpi,
-            core_math::atanpi,
-            "atanpi",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary64/atanpi/atanpi.wc"
-            ))),
-            super::cr_atanpi,
-            core_math::atanpi,
-            "atanpi",
-        );
-    }
-}

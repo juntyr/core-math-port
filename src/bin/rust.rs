@@ -109,6 +109,19 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     )
     .unwrap();
 
+    let mut tests_module = String::new();
+    write!(
+        tests_module,
+        "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+    )
+    .unwrap();
+    writeln!(tests_module, "mod utils;").unwrap();
+
     'skip: for (path, parent, name) in paths {
         if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
@@ -146,107 +159,123 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let cr_func = format!("cr_{name}f16");
         RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
+        fs::write(
+            port_path.join("src").join("f16").join(format!("{name}.rs")),
+            ported,
+        )
+        .unwrap();
+
+        writeln!(module, "mod {name};").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
+
+        let mut tests = String::new();
+        write!(
+            tests,
+            "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+        )
+        .unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn exhaustive() {{
-        crate::utils::check_binary_f16(
-            itertools::Itertools::cartesian_product(
-                (0..=u16::MAX).map(f16::from_bits),
-                (0..=u16::MAX).map(f16::from_bits),
-            ),
-            super::{cr_func},
-            core_math::{name}f16,
-            {name:?},
-        );
-    }}
+#[test]
+fn exhaustive() {{
+    crate::f16::utils::check_binary_f16(
+        itertools::Itertools::cartesian_product(
+            (0..=u16::MAX).map(f16::from_bits),
+            (0..=u16::MAX).map(f16::from_bits),
+        ),
+        core_math_rust_port::f16::{cr_func},
+        core_math::{name}f16,
+        {name:?},
+    );
 }}
 "
             )
             .unwrap();
         } else if ["sincos"].contains(&name.as_str()) {
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn exhaustive() {{
-        crate::utils::check_unary_binary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::{cr_func},
-            core_math::{name}f16,
-            {name:?},
-        );
-    }}
+#[test]
+fn exhaustive() {{
+    crate::f16::utils::check_unary_binary_f16(
+        (0..=u16::MAX).map(f16::from_bits),
+        core_math_rust_port::f16::{cr_func},
+        core_math::{name}f16,
+        {name:?},
+    );
 }}
 "
             )
             .unwrap();
         } else if ["lgamma"].contains(&name.as_str()) {
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn exhaustive() {{
-        unsafe extern \"C\" {{
-            static mut signgam: core::ffi::c_int;
-        }}
-
-        crate::utils::check_unary_binary_f16_i32(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::{cr_func},
-            |x| {{
-                unsafe {{ signgam = 0; }}
-                let y1 = core_math::{name}f16(x);
-                let y2 = unsafe {{ signgam }};
-                (y1, y2)
-            }},
-            {name:?},
-        );
+#[test]
+fn exhaustive() {{
+    unsafe extern \"C\" {{
+        static mut signgam: core::ffi::c_int;
     }}
+
+    crate::f16::utils::check_unary_binary_f16_i32(
+        (0..=u16::MAX).map(f16::from_bits),
+        core_math_rust_port::f16::{cr_func},
+        |x| {{
+            unsafe {{ signgam = 0; }}
+            let y1 = core_math::{name}f16(x);
+            let y2 = unsafe {{ signgam }};
+            (y1, y2)
+        }},
+        {name:?},
+    );
 }}
 "
             )
             .unwrap();
         } else {
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn exhaustive() {{
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::{cr_func},
-            core_math::{name}f16,
-            {name:?},
-        );
-    }}
+#[test]
+fn exhaustive() {{
+    crate::f16::utils::check_unary_f16(
+        (0..=u16::MAX).map(f16::from_bits),
+        core_math_rust_port::f16::{cr_func},
+        core_math::{name}f16,
+        {name:?},
+    );
 }}
 "
             )
             .unwrap();
         }
 
-        writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::{cr_func};").unwrap();
-
         fs::write(
-            port_path.join("src").join("f16").join(format!("{name}.rs")),
-            ported,
+            port_path
+                .join("tests")
+                .join("f16")
+                .join(format!("{name}.rs")),
+            tests,
         )
         .unwrap();
+
+        writeln!(tests_module, "mod {name};").unwrap();
     }
 
     fs::write(port_path.join("src").join("f16").join("mod.rs"), module).unwrap();
+
+    fs::write(
+        port_path.join("tests").join("f16").join("mod.rs"),
+        tests_module,
+    )
+    .unwrap();
 }
 
 fn port_f32(core_math_path: &Path, port_path: &Path) {
@@ -281,6 +310,19 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         "//! Correctly-rounded functions for binary32 values."
     )
     .unwrap();
+
+    let mut tests_module = String::new();
+    write!(
+        tests_module,
+        "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+    )
+    .unwrap();
+    writeln!(tests_module, "mod utils;").unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [
@@ -335,73 +377,95 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let cr_func = format!("cr_{name}f");
         RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
+        fs::write(
+            port_path.join("src").join("f32").join(format!("{name}.rs")),
+            ported,
+        )
+        .unwrap();
+
+        writeln!(module, "mod {name};").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
+
+        let mut tests = String::new();
+        write!(
+            tests,
+            "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+        )
+        .unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             // TODO: test also via fuzzing
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn sample() {{
-        let xs = crate::utils::samples_f32();
-        crate::utils::check_binary_f32(
-            itertools::Itertools::cartesian_product(
-                xs.iter().copied(), xs.iter().copied()
-            ),
-            super::{cr_func},
-            core_math::{name}f,
-            {name:?},
-        );
-    }}
+#[test]
+fn sample() {{
+    let xs = crate::f32::utils::samples_f32();
+    crate::f32::utils::check_binary_f32(
+        itertools::Itertools::cartesian_product(
+            xs.iter().copied(), xs.iter().copied()
+        ),
+        core_math_rust_port::f32::{cr_func},
+        core_math::{name}f,
+        {name:?},
+    );
+}}
 
-    #[test]
-    fn worst_cases() {{
-        crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
-                env!(\"CORE_MATH_SRC\"), \"/src/binary32/{name}/{name}f.wc\"
-            ))),
-            super::{cr_func},
-            core_math::{name}f,
-            {name:?},
-        );
-    }}
+#[test]
+fn worst_cases() {{
+    crate::f32::utils::check_binary_f32(
+        crate::f32::utils::parse_worst_cases_binary_f32(include_str!(concat!(
+            env!(\"CORE_MATH_SRC\"), \"/src/binary32/{name}/{name}f.wc\"
+        ))),
+        core_math_rust_port::f32::{cr_func},
+        core_math::{name}f,
+        {name:?},
+    );
 }}
 "
             )
             .unwrap();
         } else {
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn exhaustive() {{
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::{cr_func},
-            core_math::{name}f,
-            {name:?},
-        );
-    }}
+#[test]
+fn exhaustive() {{
+    crate::f32::utils::check_unary_f32(
+        (0..=u32::MAX).map(f32::from_bits),
+        core_math_rust_port::f32::{cr_func},
+        core_math::{name}f,
+        {name:?},
+    );
 }}
 "
             )
             .unwrap();
         }
 
-        writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::{cr_func};").unwrap();
-
         fs::write(
-            port_path.join("src").join("f32").join(format!("{name}.rs")),
-            ported,
+            port_path
+                .join("tests")
+                .join("f32")
+                .join(format!("{name}.rs")),
+            tests,
         )
         .unwrap();
+
+        writeln!(tests_module, "mod {name};").unwrap();
     }
 
     fs::write(port_path.join("src").join("f32").join("mod.rs"), module).unwrap();
+
+    fs::write(
+        port_path.join("tests").join("f32").join("mod.rs"),
+        tests_module,
+    )
+    .unwrap();
 }
 
 fn port_f64(core_math_path: &Path, port_path: &Path) {
@@ -436,6 +500,19 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         "//! Correctly-rounded functions for binary64 values."
     )
     .unwrap();
+
+    let mut tests_module = String::new();
+    write!(
+        tests_module,
+        "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+    )
+    .unwrap();
+    writeln!(tests_module, "mod utils;").unwrap();
 
     'skip: for (path, parent, name) in paths {
         if [
@@ -498,37 +575,54 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let cr_func = format!("cr_{name}");
         RustPort::write(&port, |func| func == cr_func, comment, &mut ported).unwrap();
 
+        fs::write(
+            port_path.join("src").join("f64").join(format!("{name}.rs")),
+            ported,
+        )
+        .unwrap();
+
+        writeln!(module, "mod {name};").unwrap();
+        writeln!(module, "pub use {name}::{cr_func};").unwrap();
+
+        let mut tests = String::new();
+        write!(
+            tests,
+            "\
+// Automatically generated using https://github.com/juntyr/core-math-port.
+//
+// DO NOT EDIT
+
+"
+        )
+        .unwrap();
         if ["hypot"].contains(&name.as_str()) {
             // TODO: test also via fuzzing
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn sample() {{
-        let xs = crate::utils::samples_f64();
-        crate::utils::check_binary_f64(
-            itertools::Itertools::cartesian_product(
-                xs.iter().copied(), xs.iter().copied()
-            ),
-            super::{cr_func},
-            core_math::{name},
-            {name:?},
-        );
-    }}
+#[test]
+fn sample() {{
+    let xs = crate::f64::utils::samples_f64();
+    crate::f64::utils::check_binary_f64(
+        itertools::Itertools::cartesian_product(
+            xs.iter().copied(), xs.iter().copied()
+        ),
+        core_math_rust_port::f64::{cr_func},
+        core_math::{name},
+        {name:?},
+    );
+}}
 
-    #[test]
-    fn worst_cases() {{
-        crate::utils::check_binary_f64(
-            crate::utils::parse_worst_cases_binary_f64(include_str!(concat!(
-                env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
-            ))),
-            super::{cr_func},
-            core_math::{name},
-            {name:?},
-        );
-    }}
+#[test]
+fn worst_cases() {{
+    crate::f64::utils::check_binary_f64(
+        crate::f64::utils::parse_worst_cases_binary_f64(include_str!(concat!(
+            env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
+        ))),
+        core_math_rust_port::f64::{cr_func},
+        core_math::{name},
+        {name:?},
+    );
 }}
 "
             )
@@ -536,48 +630,53 @@ mod tests {{
         } else {
             // TODO: test also via fuzzing
             writeln!(
-                ported,
+                tests,
                 "\
-#[cfg(test)]
-mod tests {{
-    #[test]
-    fn sample() {{
-        crate::utils::check_unary_f64(
-            crate::utils::samples_f64(),
-            super::{cr_func},
-            core_math::{name},
-            {name:?},
-        );
-    }}
+#[test]
+fn sample() {{
+    crate::f64::utils::check_unary_f64(
+        crate::f64::utils::samples_f64(),
+        core_math_rust_port::f64::{cr_func},
+        core_math::{name},
+        {name:?},
+    );
+}}
 
-    #[test]
-    fn worst_cases() {{
-        crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-                env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
-            ))),
-            super::{cr_func},
-            core_math::{name},
-            {name:?},
-        );
-    }}
+#[test]
+fn worst_cases() {{
+    crate::f64::utils::check_unary_f64(
+        crate::f64::utils::parse_worst_cases_unary_f64(include_str!(concat!(
+            env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
+        ))),
+        core_math_rust_port::f64::{cr_func},
+        core_math::{name},
+        {name:?},
+    );
 }}
 "
             )
             .unwrap();
         }
 
-        writeln!(module, "mod {name};").unwrap();
-        writeln!(module, "pub use {name}::{cr_func};").unwrap();
-
         fs::write(
-            port_path.join("src").join("f64").join(format!("{name}.rs")),
-            ported,
+            port_path
+                .join("tests")
+                .join("f64")
+                .join(format!("{name}.rs")),
+            tests,
         )
         .unwrap();
+
+        writeln!(tests_module, "mod {name};").unwrap();
     }
 
     fs::write(port_path.join("src").join("f64").join("mod.rs"), module).unwrap();
+
+    fs::write(
+        port_path.join("tests").join("f64").join("mod.rs"),
+        tests_module,
+    )
+    .unwrap();
 }
 
 trait RustPortWritable {

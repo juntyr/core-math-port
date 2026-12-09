@@ -8292,15 +8292,3 @@ fn cr_sincosf16_impl(x: f16, s: &mut f16, c: &mut f16) {
         }
     }
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_binary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_sincosf16,
-            core_math::sincosf16,
-            "sincos",
-        );
-    }
-}

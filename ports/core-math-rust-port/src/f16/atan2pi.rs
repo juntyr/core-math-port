@@ -284,18 +284,3 @@ pub fn cr_atan2pif16(yf16: f16, xf16: f16) -> f16 {
     rf = (r) as f16;
     return rf;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_binary_f16(
-            itertools::Itertools::cartesian_product(
-                (0..=u16::MAX).map(f16::from_bits),
-                (0..=u16::MAX).map(f16::from_bits),
-            ),
-            super::cr_atan2pif16,
-            core_math::atan2pif16,
-            "atan2pi",
-        );
-    }
-}

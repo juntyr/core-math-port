@@ -219,15 +219,3 @@ pub fn cr_sinpif(x: f32) -> f32 {
     r = ((ts) + (((ts) * (z2)) * (fc))) + (((tc) * (z)) * (fs));
     return (r) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_sinpif,
-            core_math::sinpif,
-            "sinpi",
-        );
-    }
-}

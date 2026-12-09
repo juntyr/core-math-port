@@ -645,15 +645,3 @@ pub fn cr_erff(x: f32) -> f32 {
     c0 += (z4) * (c4);
     return (f64::copysign(c0, s)) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_erff,
-            core_math::erff,
-            "erf",
-        );
-    }
-}

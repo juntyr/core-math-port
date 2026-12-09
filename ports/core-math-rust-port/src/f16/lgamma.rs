@@ -369,26 +369,3 @@ fn cr_lgammaf16_impl(xf16: f16, signgam: &mut i32) -> f16 {
     r = (f) as f16;
     return r;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        unsafe extern "C" {
-            static mut signgam: core::ffi::c_int;
-        }
-
-        crate::utils::check_unary_binary_f16_i32(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_lgammaf16,
-            |x| {
-                unsafe {
-                    signgam = 0;
-                }
-                let y1 = core_math::lgammaf16(x);
-                let y2 = unsafe { signgam };
-                (y1, y2)
-            },
-            "lgamma",
-        );
-    }
-}

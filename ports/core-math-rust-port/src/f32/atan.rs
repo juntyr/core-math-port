@@ -96,15 +96,3 @@ pub fn cr_atanf(x: f32) -> f32 {
     r = ((f64::copysign(0.008296326794896619_f64, z)) - (r)) + (f64::copysign(1.5625_f64, z));
     return (r) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_atanf,
-            core_math::atanf,
-            "atan",
-        );
-    }
-}

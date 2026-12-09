@@ -333,29 +333,3 @@ pub fn cr_hypot(mut x: f64, mut y: f64) -> f64 {
     }
     return thd;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        let xs = crate::utils::samples_f64();
-        crate::utils::check_binary_f64(
-            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
-            super::cr_hypot,
-            core_math::hypot,
-            "hypot",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_binary_f64(
-            crate::utils::parse_worst_cases_binary_f64(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary64/hypot/hypot.wc"
-            ))),
-            super::cr_hypot,
-            core_math::hypot,
-            "hypot",
-        );
-    }
-}

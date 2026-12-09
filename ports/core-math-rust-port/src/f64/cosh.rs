@@ -634,28 +634,3 @@ pub fn cr_cosh(x: f64) -> f64 {
     }
     return rh;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        crate::utils::check_unary_f64(
-            crate::utils::samples_f64(),
-            super::cr_cosh,
-            core_math::cosh,
-            "cosh",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary64/cosh/cosh.wc"
-            ))),
-            super::cr_cosh,
-            core_math::cosh,
-            "cosh",
-        );
-    }
-}

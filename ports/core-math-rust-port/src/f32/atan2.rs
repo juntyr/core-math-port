@@ -330,29 +330,3 @@ pub fn cr_atan2f(y: f32, x: f32) -> f32 {
     rf = (r) as f32;
     return rf;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        let xs = crate::utils::samples_f32();
-        crate::utils::check_binary_f32(
-            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
-            super::cr_atan2f,
-            core_math::atan2f,
-            "atan2",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary32/atan2/atan2f.wc"
-            ))),
-            super::cr_atan2f,
-            core_math::atan2f,
-            "atan2",
-        );
-    }
-}

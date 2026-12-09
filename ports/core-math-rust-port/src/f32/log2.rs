@@ -225,15 +225,3 @@ pub fn cr_log2f(x: f32) -> f32 {
     c0 += (z2) * ((c2) + ((z2) * (c4)));
     return ((el) + ((z) * (c0))) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_log2f,
-            core_math::log2f,
-            "log2",
-        );
-    }
-}

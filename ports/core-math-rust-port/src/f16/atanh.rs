@@ -1093,15 +1093,3 @@ pub fn cr_atanhf16(x: f16) -> f16 {
     c1 = f32::mul_add(c5, (tt) * (tt), c1);
     return ((t) * (c1)) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_atanhf16,
-            core_math::atanhf16,
-            "atanh",
-        );
-    }
-}

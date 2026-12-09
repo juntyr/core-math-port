@@ -1,3 +1,7 @@
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
 import core_math_pyo3_numpy_port as pyo3
 
 from core_math_numpy_port.float32 import cr_exp10m1f

@@ -147,15 +147,3 @@ pub fn cr_cbrtf16(x: f16) -> f16 {
     return ((((f64::from(sgn)) * ((T0)[(i) as usize])) * (f64::from((T1)[(j) as usize]))) * (r))
         as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_cbrtf16,
-            core_math::cbrtf16,
-            "cbrt",
-        );
-    }
-}

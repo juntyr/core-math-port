@@ -2124,15 +2124,3 @@ pub fn cr_logf16(x: f16) -> f16 {
     }
     return (((T1)[usize::from(i1)]) + ((T2)[usize::from(i2)])) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_logf16,
-            core_math::logf16,
-            "log",
-        );
-    }
-}

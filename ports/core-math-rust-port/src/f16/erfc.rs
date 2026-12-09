@@ -298,15 +298,3 @@ pub fn cr_erfcf16(xf16: f16) -> f16 {
     y = ((off)[(sgn) as usize]) + (r);
     return (y) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_erfcf16,
-            core_math::erfcf16,
-            "erfc",
-        );
-    }
-}

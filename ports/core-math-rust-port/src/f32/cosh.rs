@@ -150,15 +150,3 @@ pub fn cr_coshf(x: f32) -> f32 {
     }
     return ub;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_coshf,
-            core_math::coshf,
-            "cosh",
-        );
-    }
-}

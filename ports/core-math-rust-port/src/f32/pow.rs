@@ -692,29 +692,3 @@ pub fn cr_powf(mut x0: f32, y0: f32) -> f32 {
     res = (rr) as f32;
     return res;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        let xs = crate::utils::samples_f32();
-        crate::utils::check_binary_f32(
-            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
-            super::cr_powf,
-            core_math::powf,
-            "pow",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary32/pow/powf.wc"
-            ))),
-            super::cr_powf,
-            core_math::powf,
-            "pow",
-        );
-    }
-}

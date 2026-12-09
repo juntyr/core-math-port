@@ -296,15 +296,3 @@ pub fn cr_erfcf(x: f32) -> f32 {
     y = ((off)[(sgn) as usize]) + (r);
     return (y) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_erfcf,
-            core_math::erfcf,
-            "erfc",
-        );
-    }
-}

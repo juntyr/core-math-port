@@ -4184,15 +4184,3 @@ pub fn cr_exp10m1f16(x: f16) -> f16 {
     res = f32::mul_add((T1)[usize::from(i1)], (T2)[usize::from(i2)], -1.0_f32);
     return (res) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_exp10m1f16,
-            core_math::exp10m1f16,
-            "exp10m1",
-        );
-    }
-}

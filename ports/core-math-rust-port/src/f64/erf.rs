@@ -3976,28 +3976,3 @@ pub fn cr_erf(x: f64) -> f64 {
         (-(h)) + (-(l))
     };
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        crate::utils::check_unary_f64(
-            crate::utils::samples_f64(),
-            super::cr_erf,
-            core_math::erf,
-            "erf",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary64/erf/erf.wc"
-            ))),
-            super::cr_erf,
-            core_math::erf,
-            "erf",
-        );
-    }
-}

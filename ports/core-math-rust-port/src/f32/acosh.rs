@@ -391,15 +391,3 @@ pub fn cr_acoshf(x: f32) -> f32 {
         }
     }
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_acoshf,
-            core_math::acoshf,
-            "acosh",
-        );
-    }
-}

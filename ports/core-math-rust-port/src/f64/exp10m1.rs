@@ -2089,28 +2089,3 @@ pub fn cr_exp10m1(x: f64) -> f64 {
     }
     return exp10m1_accurate(x);
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        crate::utils::check_unary_f64(
-            crate::utils::samples_f64(),
-            super::cr_exp10m1,
-            core_math::exp10m1,
-            "exp10m1",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary64/exp10m1/exp10m1.wc"
-            ))),
-            super::cr_exp10m1,
-            core_math::exp10m1,
-            "exp10m1",
-        );
-    }
-}

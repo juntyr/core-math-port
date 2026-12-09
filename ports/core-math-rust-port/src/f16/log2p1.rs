@@ -303,15 +303,3 @@ pub fn cr_log2p1f16(x: f16) -> f16 {
     z = f32::mul_add((&(R)[(i) as usize])[0_usize], v, -1.0_f32);
     return (((&(R)[(i) as usize])[1_usize]) + (log2p1_small(z))) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_log2p1f16,
-            core_math::log2p1f16,
-            "log2p1",
-        );
-    }
-}

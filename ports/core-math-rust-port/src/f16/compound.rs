@@ -1042,18 +1042,3 @@ pub fn cr_compoundf16(xf16: f16, yf16: f16) -> f16 {
     }
     return (accurate_path(x, y, exact, flag)) as f16;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_binary_f16(
-            itertools::Itertools::cartesian_product(
-                (0..=u16::MAX).map(f16::from_bits),
-                (0..=u16::MAX).map(f16::from_bits),
-            ),
-            super::cr_compoundf16,
-            core_math::compoundf16,
-            "compound",
-        );
-    }
-}

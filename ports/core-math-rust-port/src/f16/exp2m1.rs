@@ -4152,15 +4152,3 @@ pub fn cr_exp2m1f16(x: f16) -> f16 {
     y = (res) as f16;
     return y;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_exp2m1f16,
-            core_math::exp2m1f16,
-            "exp2m1",
-        );
-    }
-}

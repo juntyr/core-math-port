@@ -518,28 +518,3 @@ pub fn cr_exp(x: f64) -> f64 {
     }
     return fh;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        crate::utils::check_unary_f64(
-            crate::utils::samples_f64(),
-            super::cr_exp,
-            core_math::exp,
-            "exp",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_unary_f64(
-            crate::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary64/exp/exp.wc"
-            ))),
-            super::cr_exp,
-            core_math::exp,
-            "exp",
-        );
-    }
-}

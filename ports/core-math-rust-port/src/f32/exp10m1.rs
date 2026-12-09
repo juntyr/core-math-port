@@ -256,15 +256,3 @@ pub fn cr_exp10m1f(x: f32) -> f32 {
         }
     }
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f32(
-            (0..=u32::MAX).map(f32::from_bits),
-            super::cr_exp10m1f,
-            core_math::exp10m1f,
-            "exp10m1",
-        );
-    }
-}

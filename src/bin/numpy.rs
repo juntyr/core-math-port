@@ -141,6 +141,16 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         let mut tests = String::new();
+        write!(
+            tests,
+            "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
         writeln!(tests, "from core_math_numpy_port.float16 import {cr_func}").unwrap();
@@ -329,6 +339,16 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         let mut tests = String::new();
+        write!(
+            tests,
+            "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
         writeln!(tests, "from pathlib import Path").unwrap();
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();
@@ -511,6 +531,16 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         let mut tests = String::new();
+        write!(
+            tests,
+            "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
         writeln!(tests, "from pathlib import Path").unwrap();
         writeln!(tests, "import numpy").unwrap();
         writeln!(tests, "import core_math_pyo3_numpy_port as pyo3").unwrap();

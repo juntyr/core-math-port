@@ -140,15 +140,3 @@ pub fn cr_tgammaf16(xf16: f16) -> f16 {
     r = (f) as f16;
     return r;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn exhaustive() {
-        crate::utils::check_unary_f16(
-            (0..=u16::MAX).map(f16::from_bits),
-            super::cr_tgammaf16,
-            core_math::tgammaf16,
-            "tgamma",
-        );
-    }
-}

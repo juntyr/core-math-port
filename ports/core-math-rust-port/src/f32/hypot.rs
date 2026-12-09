@@ -102,29 +102,3 @@ pub fn cr_hypotf(x: f32, y: f32) -> f32 {
     }
     return (t) as f32;
 }
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sample() {
-        let xs = crate::utils::samples_f32();
-        crate::utils::check_binary_f32(
-            itertools::Itertools::cartesian_product(xs.iter().copied(), xs.iter().copied()),
-            super::cr_hypotf,
-            core_math::hypotf,
-            "hypot",
-        );
-    }
-
-    #[test]
-    fn worst_cases() {
-        crate::utils::check_binary_f32(
-            crate::utils::parse_worst_cases_binary_f32(include_str!(concat!(
-                env!("CORE_MATH_SRC"),
-                "/src/binary32/hypot/hypotf.wc"
-            ))),
-            super::cr_hypotf,
-            core_math::hypotf,
-            "hypot",
-        );
-    }
-}
