@@ -17,7 +17,7 @@ fn sample() {
 fn worst_cases() {
     crate::f32::utils::check_binary_f32(
         crate::f32::utils::parse_worst_cases_binary_f32(include_str!(concat!(
-            env!("CORE_MATH_SRC"),
+            core_math_src::SRC!(),
             "/src/binary32/atan2pi/atan2pif.wc"
         ))),
         core_math_rust::f32::atan2pi,

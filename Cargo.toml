@@ -13,12 +13,12 @@ rust-version = "1.87"
 
 [workspace.dependencies]
 # workspace-internal core crates
-core-math-port = { version = "0.1.0", path = ".", default-features = false }
+# core-math-port = { version = "0.1.0", path = ".", default-features = false }
 core-math-src = { version = "0.1.0", path = "core-math-src", default-features = false }
 
 # workspace-internal ported crates
 core-math-rust = { version = "0.1.0", path = "ports/core-math-rust", default-features = false }
-core-math-pyo3-numpy = { version = "0.1.0", path = "ports/core-math-pyo3-numpy", default-features = false }
+# core-math-pyo3-numpy = { version = "0.1.0", path = "ports/core-math-pyo3-numpy", default-features = false }
 
 # crates.io third-party dependencies
 core-math = { version = "1.4.0", default-features = false }

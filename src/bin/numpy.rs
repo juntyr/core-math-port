@@ -16,7 +16,7 @@ use ndarray::{ArrayView, Axis, IxDyn};
 fn main() {
     let root = std::env::current_dir().unwrap();
 
-    let core_math_path = Path::new(env!("CORE_MATH_SRC"));
+    let core_math_path = core_math_src::src();
     let port_path = root.join("ports").join("core-math-numpy");
 
     port_f16(core_math_path, &port_path);

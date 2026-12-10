@@ -3,3 +3,4 @@
 /ports/core-math-numpy/uv.lock
 /ports/core-math-pyo3-numpy/uv.lock
 **/__pycache__
+**/.DS_Store

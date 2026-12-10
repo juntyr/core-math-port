@@ -15,7 +15,7 @@ use ndarray::{ArrayView, Axis, IxDyn};
 fn main() {
     let root = std::env::current_dir().unwrap();
 
-    let core_math_path = Path::new(env!("CORE_MATH_SRC"));
+    let core_math_path = core_math_src::src();
     let port_path = root.join("ports").join("core-math-rust");
 
     port_f16(core_math_path, &port_path);
@@ -431,7 +431,7 @@ fn sample() {{
 fn worst_cases() {{
     crate::f32::utils::check_binary_f32(
         crate::f32::utils::parse_worst_cases_binary_f32(include_str!(concat!(
-            env!(\"CORE_MATH_SRC\"), \"/src/binary32/{name}/{name}f.wc\"
+            core_math_src::SRC!(), \"/src/binary32/{name}/{name}f.wc\"
         ))),
         core_math_rust::f32::{name},
         core_math::{name}f,
@@ -635,7 +635,7 @@ fn sample() {{
 fn worst_cases() {{
     crate::f64::utils::check_binary_f64(
         crate::f64::utils::parse_worst_cases_binary_f64(include_str!(concat!(
-            env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
+            core_math_src::SRC!(), \"/src/binary64/{name}/{name}.wc\"
         ))),
         core_math_rust::f64::{name},
         core_math::{name},
@@ -664,7 +664,7 @@ fn sample() {{
 fn worst_cases() {{
     crate::f64::utils::check_unary_f64(
         crate::f64::utils::parse_worst_cases_unary_f64(include_str!(concat!(
-            env!(\"CORE_MATH_SRC\"), \"/src/binary64/{name}/{name}.wc\"
+            core_math_src::SRC!(), \"/src/binary64/{name}/{name}.wc\"
         ))),
         core_math_rust::f64::{name},
         core_math::{name},

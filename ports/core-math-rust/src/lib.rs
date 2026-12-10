@@ -44,6 +44,7 @@
     clippy::approx_constant,
     clippy::unreadable_literal
 )]
+
 #[cfg(feature = "f16")]
 pub mod f16;
 pub mod f32;

@@ -13,7 +13,7 @@ use core_math_port::*;
 fn main() {
     let root = std::env::current_dir().unwrap();
 
-    let core_math_path = Path::new(env!("CORE_MATH_SRC"));
+    let core_math_path = core_math_src::src();
     let port_path = root.join("ports").join("core-math-pyo3-numpy");
 
     port_f16(core_math_path, &port_path);

@@ -17,7 +17,7 @@ fn sample() {
 fn worst_cases() {
     crate::f64::utils::check_binary_f64(
         crate::f64::utils::parse_worst_cases_binary_f64(include_str!(concat!(
-            env!("CORE_MATH_SRC"),
+            core_math_src::SRC!(),
             "/src/binary64/hypot/hypot.wc"
         ))),
         core_math_rust::f64::hypot,

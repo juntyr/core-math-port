@@ -16,11 +16,9 @@ keywords = ["core-math", "floating-point", "correctly-rounded", "rust", "port"]
 f16 = ["core-math/f16"]
 likely = []
 
-[dependencies]
-core-math-src = { workspace = true }
-
 [dev-dependencies]
 core-math = { workspace = true }
+core-math-src = { workspace = true }
 itertools = { workspace = true }
 libm = { workspace = true, features = ["unstable-public-internals", "unstable-float"] }
 
