@@ -2,7 +2,8 @@ from collections.abc import Callable
 from typing import TypeVar
 
 import numpy
-from core_math_numpy_port.utils import extract_scalar, mul_add_float16
+
+from core_math_numpy.utils import extract_scalar, mul_add_float16
 
 S_co = TypeVar("S_co", bound=tuple[int, ...], covariant=True)
 

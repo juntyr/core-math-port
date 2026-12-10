@@ -18,7 +18,7 @@ mod float64;
 /// providing correctly-rounded math functions.
 ///
 /// [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
-mod core_math_pyo3_numpy_port {
+mod core_math_pyo3_numpy {
     #[cfg(feature = "float16")]
     #[pymodule_export]
     use super::float16::float16;
