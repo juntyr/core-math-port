@@ -1,6 +1,12 @@
 # core-math-port
 
-Human-written automatic ports of [CORE-MATH] for Rust and NumPy, providing correctly-rounded math functions.
+[![image](https://img.shields.io/github/actions/workflow/status/juntyr/core-math-port/ci.yml?branch=main)](https://github.com/juntyr/core-math-port/actions/workflows/ci.yml?query=branch%3Amain)
+[![image](https://zenodo.org/badge/DOI/10.5281/zenodo.25038336.svg)](https://doi.org/10.5281/zenodo.25038336)
+
+Human-written automatic ports of [CORE-MATH], providing correctly-rounded math functions:
+
+- `core-math-rust`: [![image](https://img.shields.io/crates/v/core-math-rust)](https://crates.io/crates/core-math-rust)
+- `core-math-numpy`: [![image](https://img.shields.io/pypi/v/core_math_numpy.svg)](https://pypi.python.org/pypi/core-math-numpy)
 
 All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does not achieve vectorised performance.
 
@@ -150,7 +156,11 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 
 ## Citation
 
-Please refer to the [CITATION.cff](CITATION.cff) file and refer to <https://citation-file-format.github.io> to extract the citation in a format of your choice.
+Please cite this work as follows:
+
+> Tyree, J. (2026). core-math-port [Software]. _Zenodo_. Available from: [doi:10.5281/zenodo.25038336](https://doi.org/10.5281/zenodo.25038336).
+
+Please also refer to the [CITATION.cff](CITATION.cff) file and refer to <https://citation-file-format.github.io> to extract the citation in a format of your choice.
 
 ## License
 
