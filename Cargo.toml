@@ -1,7 +1,10 @@
 [workspace]
 resolver = "2"
 members = [
-    ".", "core-math-src", "ports/core-math-pyo3-numpy", "ports/core-math-rust",
+    ".",
+    "core-math-src",
+    "ports/core-math-pyo3-numpy",
+    "ports/core-math-rust",
 ]
 
 [workspace.package]
@@ -14,10 +17,10 @@ rust-version = "1.87"
 [workspace.dependencies]
 # workspace-internal core crates
 # core-math-port = { version = "0.1.0", path = ".", default-features = false }
-core-math-src = { version = "0.1.0", path = "core-math-src", default-features = false }
+core-math-src = { version = "0.1.0-alpha.1", path = "core-math-src", default-features = false }
 
 # workspace-internal ported crates
-core-math-rust = { version = "0.1.0", path = "ports/core-math-rust", default-features = false }
+core-math-rust = { version = "0.1.0-alpha.1", path = "ports/core-math-rust", default-features = false }
 # core-math-pyo3-numpy = { version = "0.1.0", path = "ports/core-math-pyo3-numpy", default-features = false }
 
 # crates.io third-party dependencies
@@ -75,7 +78,10 @@ keywords = ["core-math", "floating-point", "correctly-rounded", "parse", "port"]
 [dependencies]
 core-math-src = { workspace = true }
 lang-c = { workspace = true }
-libm = { workspace = true, features = ["unstable-public-internals", "unstable-float"] }
+libm = { workspace = true, features = [
+    "unstable-public-internals",
+    "unstable-float",
+] }
 ndarray = { workspace = true }
 vecmap-rs = { workspace = true }
 

@@ -1,6 +1,6 @@
 [package]
 name = "core-math-src"
-version = "0.1.0+2a0cf1c8"
+version = "0.1.0-alpha.1+2a0cf1c8"
 edition = { workspace = true }
 authors = { workspace = true }
 repository = { workspace = true }
