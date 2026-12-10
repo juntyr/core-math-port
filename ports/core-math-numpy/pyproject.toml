@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "core-math-numpy"
-version = "0.1.0.a1"
+version = "0.1.0"
 dependencies = ["numpy~=2.4"]
 requires-python = ">=3.11"
 authors = [{ name = "Juniper Tyree", email = "juniper.tyree@helsinki.fi" }]
