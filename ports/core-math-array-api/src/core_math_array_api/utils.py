@@ -1,5 +1,5 @@
 import functools
-from typing import Protocol
+from typing import Any, Protocol
 
 from array_api.latest import ArrayNamespace, ShapedArray
 
@@ -10,10 +10,19 @@ class Device(Protocol): ...
 class DType(Protocol): ...
 
 
+class int32(DType, Protocol): ...
+
+
 class uint32(DType, Protocol): ...
 
 
+class int64(DType, Protocol): ...
+
+
 class uint64(DType, Protocol): ...
+
+
+class uint128(DType, Protocol): ...
 
 
 class float16(DType, Protocol): ...
@@ -356,41 +365,49 @@ def _split_float64[S: tuple[int, ...], D: Device](
     return x_hi, x_lo
 
 
-# # 2Mul / 2Prod: Dekker's product
-# # https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
-# def _mul_with_error_float64(
-#     a: numpy.float64, b: numpy.float64
-# ) -> tuple[numpy.float64, numpy.float64]:
-#     product = a * b
-#
-#     if not numpy.isfinite(product) or (product == 0.0):
-#         # Juniper Tyree: -0.0 * 0.0 = -0.0 (+ -0.0)
-#         return product, numpy.copysign(numpy.float64(0.0), product)
-#
-#     sa = a
-#     sb = b
-#
-#     # scale factors to avoid overflow in split_float64
-#     # scaling suggested by Google Search AI mode based on
-#     # https://members.loria.fr/PZimmermann/papers/split.pdf
-#     if numpy.abs(product) >= _EXP2_M969:
-#         if numpy.abs(a) >= _EXP2_996:
-#             sa *= _EXP2_M28
-#             sb *= _EXP2_28
-#         elif numpy.abs(b) >= _EXP2_996:
-#             sa *= _EXP2_28
-#             sb *= _EXP2_M28
-#
-#     ah, al = _split_float64(sa)
-#     bh, bl = _split_float64(sb)
-#
-#     # parentheses demonstrate the precise order these operations must occur in
-#     err = (((ah * bh - product) + ah * bl) + al * bh) + al * bl
-#
-#     if product == 0 and err == 0:  # Juniper Tyree: x * -0.0 = -0.0 (+ -0.0)
-#         err = numpy.copysign(err, product)
-#
-#     return product, err
+# 2Mul / 2Prod: Dekker's product
+# https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
+def _mul_with_error_float64[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, float64],
+    b: ShapedArray[S, D, float64],
+) -> tuple[ShapedArray[S, D, float64], ShapedArray[S, D, float64]]:
+    product = a * b
+
+    sa = a
+    sb = b
+
+    # scale factors to avoid overflow in split_float64
+    # scaling suggested by Google Search AI mode based on
+    # https://members.loria.fr/PZimmermann/papers/split.pdf
+    overflow_possible = xp.abs(product) >= _exp2_const_float64(xp, -969)
+    a_overflow = xp.abs(a) >= _exp2_const_float64(xp, 996)
+    b_overflow = xp.abs(b) >= _exp2_const_float64(xp, 996)
+    sa *= xp.where(
+        overflow_possible & a_overflow,
+        _exp2_const_float64(xp, -28),
+        xp.where(overflow_possible & b_overflow, _exp2_const_float64(xp, 28), 1),
+    )
+    sb *= xp.where(
+        overflow_possible & a_overflow,
+        _exp2_const_float64(xp, 28),
+        xp.where(overflow_possible & b_overflow, _exp2_const_float64(xp, -28), 1),
+    )
+
+    ah, al = _split_float64(xp, sa)
+    bh, bl = _split_float64(xp, sb)
+
+    # parentheses demonstrate the precise order these operations must occur in
+    err = (((ah * bh - product) + ah * bl) + al * bh) + al * bl
+
+    # the error for non-finite products is moot
+    # the error for zero products is zero or underflows to zero
+    err = xp.where(~xp.isfinite(product) | (product == 0), 0, err)
+
+    # Juniper Tyree: x * -0.0 = -0.0 (+ -0.0)
+    err = xp.where((product == 0) & (err == 0), xp.copysign(err, product), err)
+
+    return product, err
 
 
 # https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
@@ -423,204 +440,272 @@ def round_ties_away_from_zero_float64[S: tuple[int, ...], D: Device](
     )
 
 
-# uint128: TypeAlias = numpy.unsignedinteger
-# if not TYPE_CHECKING:
-#     uint128 = numpy.dtype([("h", numpy.uint64), ("l", numpy.uint64)], align=True)
-#
-#
-# def uint128_from_high_low(
-#     h: Scalar[numpy.uint64], l: Scalar[numpy.uint64]
-# ) -> Scalar[uint128]:
-#     return numpy.array([h, l]).view(uint128).reshape(())
-#
-#
-# def _uint128_low(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
-#     return a["l"]  # type: ignore
-#
-#
-# def _uint128_high(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
-#     return a["h"]  # type: ignore
-#
-#
-# def uint128_as_int32(a: Scalar[uint128]) -> Scalar[numpy.int32]:
-#     return _uint128_low(a).astype(numpy.int32, casting="unsafe")
-#
-#
-# def uint128_as_uint64(a: Scalar[uint128]) -> Scalar[numpy.uint64]:
-#     return _uint128_low(a)
-#
-#
-# def int32_as_uint128(a: Scalar[numpy.int32]) -> Scalar[uint128]:
-#     low = a.astype(numpy.uint64, casting="unsafe")
-#     high = numpy.int64(-1).view(numpy.uint64) if a < 0 else numpy.uint64(0)
-#     return uint128_from_high_low(numpy.array(high), low)
-#
-#
-# def int64_as_uint128(a: Scalar[numpy.int64]) -> Scalar[uint128]:
-#     low = a.view(numpy.uint64)
-#     high = numpy.int64(-1).view(numpy.uint64) if a < 0 else numpy.uint64(0)
-#     return uint128_from_high_low(numpy.array(high), low)
-#
-#
-# def uint128_zero() -> Scalar[uint128]:
-#     return uint128_from_high_low(
-#         numpy.array(numpy.uint64(0)), numpy.array(numpy.uint64(0))
-#     )
-#
-#
-# def uint128_from_uint64(a: Scalar[numpy.uint64]) -> Scalar[uint128]:
-#     return uint128_from_high_low(numpy.array(numpy.uint64(0)), a)
-#
-#
-# def uint128_bitwise_and(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     return (
-#         (a.flatten().view(numpy.uint64) & b.flatten().view(numpy.uint64))
-#         .view(uint128)
-#         .reshape(())
-#     )
-#
-#
-# def uint128_bitwise_or(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     return (
-#         (a.flatten().view(numpy.uint64) | b.flatten().view(numpy.uint64))
-#         .view(uint128)
-#         .reshape(())
-#     )
-#
-#
-# def uint128_bitwise_xor(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     return (
-#         (a.flatten().view(numpy.uint64) ^ b.flatten().view(numpy.uint64))
-#         .view(uint128)
-#         .reshape(())
-#     )
-#
-#
-# def uint128_less(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
-#     return (_uint128_high(a) < _uint128_high(b)) | (
-#         (_uint128_high(a) == _uint128_high(b)) & (_uint128_low(a) < _uint128_low(b))
-#     )
-#
-#
-# def uint128_less_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
-#     return (_uint128_high(a) < _uint128_high(b)) | (
-#         (_uint128_high(a) == _uint128_high(b)) & (_uint128_low(a) <= _uint128_low(b))
-#     )
-#
-#
-# def uint128_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
-#     return (_uint128_high(a) == _uint128_high(b)) & (_uint128_low(a) == _uint128_low(b))
-#
-#
-# # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
-# def uint128_shift_left(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     bhigh, blow = _uint128_high(b), _uint128_low(b)
-#     if bhigh > 0:
-#         return uint128_zero()
-#     shift = blow
-#
-#     ahigh, alow = _uint128_high(a), _uint128_low(a)
-#
-#     if shift == 0:
-#         return a
-#     elif shift < 64:
-#         return uint128_from_high_low(
-#             (ahigh << shift) | (alow >> (64 - shift)), alow << shift
-#         )
-#     elif shift == 64:
-#         return uint128_from_high_low(alow, numpy.array(numpy.uint64(0)))
-#     elif shift < 128:
-#         return uint128_from_high_low(alow << (shift - 64), numpy.array(numpy.uint64(0)))
-#     else:
-#         return uint128_zero()
-#
-#
-# # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
-# def uint128_shift_right(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     bhigh, blow = _uint128_high(b), _uint128_low(b)
-#     if bhigh > 0:
-#         return uint128_zero()
-#     shift = blow
-#
-#     ahigh, alow = _uint128_high(a), _uint128_low(a)
-#
-#     if shift == 0:
-#         return a
-#     elif shift < 64:
-#         return uint128_from_high_low(
-#             ahigh >> shift, (ahigh << (64 - shift)) | (alow >> shift)
-#         )
-#     elif shift == 64:
-#         return uint128_from_high_low(numpy.array(numpy.uint64(0)), ahigh)
-#     elif shift < 128:
-#         return uint128_from_high_low(
-#             numpy.array(numpy.uint64(0)), ahigh >> (shift - 64)
-#         )
-#     else:
-#         return uint128_zero()
-#
-#
-# # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
-# def uint128_add(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     low = _uint128_low(a) + _uint128_low(b)
-#     carry = numpy.uint64(low < _uint128_low(a))
-#     high = _uint128_high(a) + _uint128_high(b) + carry
-#     return uint128_from_high_low(high, low)
-#
-#
-# # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
-# def uint128_subtract(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     low = _uint128_low(a) - _uint128_low(b)
-#     borrow = numpy.uint64(low > _uint128_low(a))
-#     high = _uint128_high(a) - _uint128_high(b) - borrow
-#     return uint128_from_high_low(high, low)
-#
-#
-# # https://github.com/silk-lang/silk/issues/2470#issue-6068944730
-# def _uint64_multiply_wide(
-#     a: Scalar[numpy.uint64], b: Scalar[numpy.uint64]
-# ) -> Scalar[uint128]:
-#     a_low = a & numpy.uint64(0xFFFFFFFF)
-#     a_high = a >> numpy.uint64(32)
-#     b_low = b & numpy.uint64(0xFFFFFFFF)
-#     b_high = b >> numpy.uint64(32)
-#
-#     low_low = a_low * b_low
-#     low_high = a_low * b_high
-#     high_low = a_high * b_low
-#     high_high = a_high * b_high
-#
-#     middle = (
-#         (low_low >> numpy.uint64(32))
-#         + (low_high & numpy.uint64(0xFFFFFFFF))
-#         + (high_low & numpy.uint64(0xFFFFFFFF))
-#     )
-#
-#     high = (
-#         high_high
-#         + (low_high >> numpy.uint64(32))
-#         + (high_low >> numpy.uint64(32))
-#         + (middle >> numpy.uint64(32))
-#     )
-#     low = (middle << numpy.uint64(32)) | (low_low & numpy.uint64(0xFFFFFFFF))
-#
-#     return uint128_from_high_low(numpy.array(high), numpy.array(low))
-#
-#
-# # https://github.com/silk-lang/silk/issues/2470#issue-6068944730
-# def uint128_multiply(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
-#     a_low = _uint128_low(a)
-#     a_high = _uint128_high(a)
-#     b_low = _uint128_low(b)
-#     b_high = _uint128_high(b)
-#
-#     low_low_full = _uint64_multiply_wide(a_low, b_low)
-#     low_high_low = a_low * b_high
-#     high_low_low = a_high * b_low
-#
-#     middle_low = _uint128_high(low_low_full) + low_high_low + high_low_low
-#
-#     low_high = middle_low
-#     low_low = _uint128_low(low_low_full)
-#
-#     return uint128_from_high_low(numpy.array(low_high), low_low)
+def uint128_from_high_low[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    h: ShapedArray[S, D, uint64],
+    l: ShapedArray[S, D, uint64],
+) -> ShapedArray[S, D, uint128]:
+    return xp.stack((h, l), axis=0)
+
+
+def _uint128_low[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint64]:
+    return a[1]  # type: ignore
+
+
+def _uint128_high[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint64]:
+    return a[0]  # type: ignore
+
+
+def uint128_as_int32[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, int32]:
+    return xp.astype(_uint128_low(xp, a), xp.int32)
+
+
+def uint128_as_uint64[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint64]:
+    return _uint128_low(xp, a)
+
+
+def int32_as_uint128[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, int32],
+) -> ShapedArray[S, D, uint128]:
+    low = xp.astype(a, xp.uint64)
+    high = xp.where(
+        a < 0, xp.asarray(-1, dtype=xp.uint64), xp.asarray(0, dtype=xp.uint64)
+    )
+    return uint128_from_high_low(xp, high, low)
+
+
+def int64_as_uint128[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, int64],
+) -> ShapedArray[S, D, uint128]:
+    low = xp.astype(a, xp.uint64)
+    high = xp.where(
+        a < 0, xp.asarray(-1, dtype=xp.uint64), xp.asarray(0, dtype=xp.uint64)
+    )
+    return uint128_from_high_low(xp, high, low)
+
+
+def uint128_zero[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+) -> ShapedArray[tuple[()], D, uint128]:
+    return uint128_from_high_low(
+        xp, xp.asarray(0, dtype=xp.uint64), xp.asarray(0, dtype=xp.uint64)
+    )
+
+
+def uint128_from_uint64[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint64],
+) -> ShapedArray[S, D, uint128]:
+    return uint128_from_high_low(xp, xp.asarray(0, dtype=xp.uint64), a)
+
+
+def uint128_bitwise_and[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    return a & b
+
+
+def uint128_bitwise_or[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    return a | b
+
+
+def uint128_bitwise_xor[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    return a ^ b
+
+
+def uint128_less[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, bool]:
+    less: ShapedArray[S, D, Any] = (_uint128_high(xp, a) < _uint128_high(xp, b)) | (
+        (_uint128_high(xp, a) == _uint128_high(xp, b))
+        & (_uint128_low(xp, a) < _uint128_low(xp, b))
+    )
+    return less
+
+
+def uint128_less_equal[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, bool]:
+    less_equal: ShapedArray[S, D, Any] = (
+        _uint128_high(xp, a) < _uint128_high(xp, b)
+    ) | (
+        (_uint128_high(xp, a) == _uint128_high(xp, b))
+        & (_uint128_low(xp, a) <= _uint128_low(xp, b))
+    )
+    return less_equal
+
+
+def uint128_equal[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, bool]:
+    equal: ShapedArray[S, D, Any] = (_uint128_high(xp, a) == _uint128_high(xp, b)) & (
+        _uint128_low(xp, a) == _uint128_low(xp, b)
+    )
+    return equal
+
+
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
+def uint128_shift_left[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    bhigh, blow = _uint128_high(xp, b), _uint128_low(xp, b)
+    shift = blow
+
+    ahigh, alow = _uint128_high(xp, a), _uint128_low(xp, a)
+
+    shigh = xp.where(
+        (bhigh > 0) | (shift >= 128),
+        xp.asarray(0, dtype=xp.uint64),
+        xp.where(
+            shift >= 64,
+            alow << (shift - 64),
+            xp.where(
+                shift > 0,
+                (ahigh << shift) | (alow >> (64 - shift)),
+                ahigh,
+            ),
+        ),
+    )
+    slow = xp.where(
+        (bhigh > 0) | (shift >= 64),
+        xp.asarray(0, dtype=xp.uint64),
+        alow << shift,
+    )
+
+    return uint128_from_high_low(xp, shigh, slow)
+
+
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
+def uint128_shift_right[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    bhigh, blow = _uint128_high(xp, b), _uint128_low(xp, b)
+    shift = blow
+
+    ahigh, alow = _uint128_high(xp, a), _uint128_low(xp, a)
+
+    shigh = xp.where(
+        (bhigh > 0) | (shift >= 64),
+        xp.asarray(0, dtype=xp.uint64),
+        ahigh >> shift,
+    )
+    slow = xp.where(
+        (bhigh > 0) | (shift >= 128),
+        xp.asarray(0, dtype=xp.uint64),
+        xp.where(
+            shift >= 64,
+            ahigh >> (shift - 64),
+            xp.where(
+                shift > 0,
+                (ahigh << (64 - shift)) | (alow >> shift),
+                alow,
+            ),
+        ),
+    )
+
+    return uint128_from_high_low(xp, shigh, slow)
+
+
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
+def uint128_add[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    low = _uint128_low(xp, a) + _uint128_low(xp, b)
+    carry = xp.astype(low < _uint128_low(xp, a), xp.uint64)
+    high = _uint128_high(xp, a) + _uint128_high(xp, b) + carry
+    return uint128_from_high_low(xp, high, low)
+
+
+# https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
+def uint128_subtract[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    low = _uint128_low(xp, a) - _uint128_low(xp, b)
+    borrow = xp.astype(low > _uint128_low(xp, a), xp.uint64)
+    high = _uint128_high(xp, a) - _uint128_high(xp, b) - borrow
+    return uint128_from_high_low(xp, high, low)
+
+
+# https://github.com/silk-lang/silk/issues/2470#issue-6068944730
+def _uint64_multiply_wide[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint64],
+    b: ShapedArray[S, D, uint64],
+) -> ShapedArray[S, D, uint128]:
+    a_low = a & 0xFFFFFFFF
+    a_high = a >> 32
+    b_low = b & 0xFFFFFFFF
+    b_high = b >> 32
+
+    low_low = a_low * b_low
+    low_high = a_low * b_high
+    high_low = a_high * b_low
+    high_high = a_high * b_high
+
+    middle = (low_low >> 32) + (low_high & 0xFFFFFFFF) + (high_low & 0xFFFFFFFF)
+
+    high = high_high + (low_high >> 32) + (high_low >> 32) + (middle >> 32)
+    low = (middle << 32) | (low_low & 0xFFFFFFFF)
+
+    return uint128_from_high_low(xp, high, low)
+
+
+# https://github.com/silk-lang/silk/issues/2470#issue-6068944730
+def uint128_multiply[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    a_low = _uint128_low(xp, a)
+    a_high = _uint128_high(xp, a)
+    b_low = _uint128_low(xp, b)
+    b_high = _uint128_high(xp, b)
+
+    low_low_full = _uint64_multiply_wide(xp, a_low, b_low)
+    low_high_low = a_low * b_high
+    high_low_low = a_high * b_low
+
+    middle_low = _uint128_high(xp, low_low_full) + low_high_low + high_low_low
+
+    low_high = middle_low
+    low_low = _uint128_low(xp, low_low_full)
+
+    return uint128_from_high_low(xp, low_high, low_low)
