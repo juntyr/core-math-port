@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "core-math-array-api"
+version = "0.1.0"
+dependencies = ["array-api-compat~=1.14", "types-array-api~=1.3"]
+requires-python = ">=3.12"
+authors = [{ name = "Juniper Tyree", email = "juniper.tyree@helsinki.fi" }]
+maintainers = [{ name = "Juniper Tyree", email = "juniper.tyree@helsinki.fi" }]
+description = "Human-written automatic array API port of CORE-MATH, providing correctly-rounded math functions"
+readme = "README.md"
+license = "MIT"
+keywords = [
+    "core-math",
+    "floating-point",
+    "correctly-rounded",
+    "array-api",
+    "port",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[dependency-groups]
+dev = ["ruff~=0.17"]
+test = ["array-api-strict~=2.5", "pytest~=9.1"]
+typecheck = ["mypy~=2.3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+xfail_strict = true

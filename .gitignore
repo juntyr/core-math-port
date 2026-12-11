@@ -1,5 +1,6 @@
 /Cargo.lock
 /target
+/ports/core-math-array-api/uv.lock
 /ports/core-math-numpy/uv.lock
 /ports/core-math-pyo3-numpy/uv.lock
 **/__pycache__
