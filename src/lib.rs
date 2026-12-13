@@ -5237,6 +5237,93 @@ impl From<ExpressionU128> for AnyExpression {
     }
 }
 
+impl TypedExpression for ExpressionUsize {
+    fn parse(
+        node: &Node<Expression>,
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        match AnyExpression::parse(node, variables, functions)? {
+            AnyExpression::U16(index) => Some(Self::UsizeFromU16(Box::new(index))),
+            AnyExpression::U32(index) => Some(Self::U32AsUsize(Box::new(index))),
+            AnyExpression::I32(index) => Some(Self::I32AsUsize(Box::new(index))),
+            AnyExpression::U64(index) => Some(Self::U64AsUsize(Box::new(index))),
+            AnyExpression::I64(index) => Some(Self::I64AsUsize(Box::new(index))),
+            _ => None,
+        }
+    }
+
+    #[expect(clippy::option_if_let_else)]
+    fn constant_fold(self) -> Self {
+        match self {
+            Self::Constant(_) => self,
+            Self::UsizeFromU16(expr) => match expr.constant_fold() {
+                ExpressionU16::Constant(value) => Self::Constant(usize::from(value)),
+                expr => Self::UsizeFromU16(Box::new(expr)),
+            },
+            Self::U32AsUsize(expr) => match expr.constant_fold() {
+                ExpressionU32::Constant(value) => match value.try_into() {
+                    Ok(value) => Self::Constant(value),
+                    Err(_) => Self::U32AsUsize(Box::new(ExpressionU32::Constant(value))),
+                },
+                expr => Self::U32AsUsize(Box::new(expr)),
+            },
+            Self::I32AsUsize(expr) => match expr.constant_fold() {
+                ExpressionI32::Constant(value) => match value.try_into() {
+                    Ok(value) => Self::Constant(value),
+                    Err(_) => Self::I32AsUsize(Box::new(ExpressionI32::Constant(value))),
+                },
+                expr => Self::I32AsUsize(Box::new(expr)),
+            },
+            Self::U64AsUsize(expr) => match expr.constant_fold() {
+                ExpressionU64::Constant(value) => match value.try_into() {
+                    Ok(value) => Self::Constant(value),
+                    Err(_) => Self::U64AsUsize(Box::new(ExpressionU64::Constant(value))),
+                },
+                expr => Self::U64AsUsize(Box::new(expr)),
+            },
+            Self::I64AsUsize(expr) => match expr.constant_fold() {
+                ExpressionI64::Constant(value) => match value.try_into() {
+                    Ok(value) => Self::Constant(value),
+                    Err(_) => Self::I64AsUsize(Box::new(ExpressionI64::Constant(value))),
+                },
+                expr => Self::I64AsUsize(Box::new(expr)),
+            },
+        }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_expression_usize(self)
+    }
+
+    fn declare_variable(_name: String) -> Option<VariableDeclaration> {
+        None
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn identifier(_name: String) -> Self {
+        unimplemented!("usize variable")
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::UsizeFromU16(expr) => expr.purity(),
+            Self::U32AsUsize(expr) => expr.purity(),
+            Self::I32AsUsize(expr) => expr.purity(),
+            Self::U64AsUsize(expr) => expr.purity(),
+            Self::I64AsUsize(expr) => expr.purity(),
+        }
+    }
+}
+
+impl From<ExpressionUsize> for AnyExpression {
+    #[expect(clippy::unimplemented)]
+    fn from(_value: ExpressionUsize) -> Self {
+        unimplemented!("any usize expression")
+    }
+}
+
 impl TypedExpression for ExpressionTableF16 {
     fn parse(
         node: &Node<Expression>,
@@ -7854,31 +7941,7 @@ pub enum AnyExpression {
     FloatingException(ExpressionFloatingException),
 }
 
-impl AnyExpression {
-    fn constant_fold(self) -> Self {
-        match self {
-            Self::Bool(expr) => Self::Bool(expr.constant_fold()),
-            Self::F16(expr) => Self::F16(expr.constant_fold()),
-            Self::F32(expr) => Self::F32(expr.constant_fold()),
-            Self::F64(expr) => Self::F64(expr.constant_fold()),
-            Self::U16(expr) => Self::U16(expr.constant_fold()),
-            Self::U32(expr) => Self::U32(expr.constant_fold()),
-            Self::I32(expr) => Self::I32(expr.constant_fold()),
-            Self::U64(expr) => Self::U64(expr.constant_fold()),
-            Self::I64(expr) => Self::I64(expr.constant_fold()),
-            Self::U128(expr) => Self::U128(expr.constant_fold()),
-            Self::TableF16(expr) => Self::TableF16(expr.constant_fold()),
-            Self::TableF32(expr) => Self::TableF32(expr.constant_fold()),
-            Self::TableF64(expr) => Self::TableF64(expr.constant_fold()),
-            Self::TableU16(expr) => Self::TableU16(expr.constant_fold()),
-            Self::TableU32(expr) => Self::TableU32(expr.constant_fold()),
-            Self::TableI32(expr) => Self::TableI32(expr.constant_fold()),
-            Self::TableU64(expr) => Self::TableU64(expr.constant_fold()),
-            Self::TableU128(expr) => Self::TableU128(expr.constant_fold()),
-            Self::FloatingException(expr) => Self::FloatingException(expr.constant_fold()),
-        }
-    }
-
+impl TypedExpression for AnyExpression {
     #[expect(clippy::too_many_lines)] // FIXME
     fn parse(
         node: &Node<Expression>,
@@ -8041,6 +8104,69 @@ impl AnyExpression {
         }
     }
 
+    fn constant_fold(self) -> Self {
+        match self {
+            Self::Bool(expr) => Self::Bool(expr.constant_fold()),
+            Self::F16(expr) => Self::F16(expr.constant_fold()),
+            Self::F32(expr) => Self::F32(expr.constant_fold()),
+            Self::F64(expr) => Self::F64(expr.constant_fold()),
+            Self::U16(expr) => Self::U16(expr.constant_fold()),
+            Self::U32(expr) => Self::U32(expr.constant_fold()),
+            Self::I32(expr) => Self::I32(expr.constant_fold()),
+            Self::U64(expr) => Self::U64(expr.constant_fold()),
+            Self::I64(expr) => Self::I64(expr.constant_fold()),
+            Self::U128(expr) => Self::U128(expr.constant_fold()),
+            Self::TableF16(expr) => Self::TableF16(expr.constant_fold()),
+            Self::TableF32(expr) => Self::TableF32(expr.constant_fold()),
+            Self::TableF64(expr) => Self::TableF64(expr.constant_fold()),
+            Self::TableU16(expr) => Self::TableU16(expr.constant_fold()),
+            Self::TableU32(expr) => Self::TableU32(expr.constant_fold()),
+            Self::TableI32(expr) => Self::TableI32(expr.constant_fold()),
+            Self::TableU64(expr) => Self::TableU64(expr.constant_fold()),
+            Self::TableU128(expr) => Self::TableU128(expr.constant_fold()),
+            Self::FloatingException(expr) => Self::FloatingException(expr.constant_fold()),
+        }
+    }
+
+    fn map(self, mapper: &mut impl Mapper) -> Self {
+        mapper.map_any_expression(self)
+    }
+
+    fn declare_variable(_name: String) -> Option<VariableDeclaration> {
+        None
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn identifier(_name: String) -> Self {
+        unimplemented!("untyped variable")
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Bool(expr) => expr.purity(),
+            Self::F16(expr) => expr.purity(),
+            Self::F32(expr) => expr.purity(),
+            Self::F64(expr) => expr.purity(),
+            Self::U16(expr) => expr.purity(),
+            Self::U32(expr) => expr.purity(),
+            Self::I32(expr) => expr.purity(),
+            Self::U64(expr) => expr.purity(),
+            Self::I64(expr) => expr.purity(),
+            Self::U128(expr) => expr.purity(),
+            Self::TableF16(expr) => expr.purity(),
+            Self::TableF32(expr) => expr.purity(),
+            Self::TableF64(expr) => expr.purity(),
+            Self::TableU16(expr) => expr.purity(),
+            Self::TableU32(expr) => expr.purity(),
+            Self::TableI32(expr) => expr.purity(),
+            Self::TableU64(expr) => expr.purity(),
+            Self::TableU128(expr) => expr.purity(),
+            Self::FloatingException(expr) => expr.purity(),
+        }
+    }
+}
+
+impl AnyExpression {
     #[expect(clippy::too_many_lines)] // FIXME
     fn parse_constant(node: &Node<Constant>) -> Option<Self> {
         // adapted from https://github.com/rust-lang/compiler-builtins/blob/9eed6826fa6f47b2d4d21b4bf7fb2e91b83dbe7f/libm/src/math/support/hex_float.rs#L7-L31
@@ -10923,59 +11049,6 @@ pub enum ExpressionUsize {
     I64AsUsize(Box<ExpressionI64>),
 }
 
-impl ExpressionUsize {
-    #[expect(clippy::option_if_let_else)]
-    fn constant_fold(self) -> Self {
-        match self {
-            Self::Constant(_) => self,
-            Self::UsizeFromU16(expr) => match expr.constant_fold() {
-                ExpressionU16::Constant(value) => Self::Constant(usize::from(value)),
-                expr => Self::UsizeFromU16(Box::new(expr)),
-            },
-            Self::U32AsUsize(expr) => match expr.constant_fold() {
-                ExpressionU32::Constant(value) => match value.try_into() {
-                    Ok(value) => Self::Constant(value),
-                    Err(_) => Self::U32AsUsize(Box::new(ExpressionU32::Constant(value))),
-                },
-                expr => Self::U32AsUsize(Box::new(expr)),
-            },
-            Self::I32AsUsize(expr) => match expr.constant_fold() {
-                ExpressionI32::Constant(value) => match value.try_into() {
-                    Ok(value) => Self::Constant(value),
-                    Err(_) => Self::I32AsUsize(Box::new(ExpressionI32::Constant(value))),
-                },
-                expr => Self::I32AsUsize(Box::new(expr)),
-            },
-            Self::U64AsUsize(expr) => match expr.constant_fold() {
-                ExpressionU64::Constant(value) => match value.try_into() {
-                    Ok(value) => Self::Constant(value),
-                    Err(_) => Self::U64AsUsize(Box::new(ExpressionU64::Constant(value))),
-                },
-                expr => Self::U64AsUsize(Box::new(expr)),
-            },
-            Self::I64AsUsize(expr) => match expr.constant_fold() {
-                ExpressionI64::Constant(value) => match value.try_into() {
-                    Ok(value) => Self::Constant(value),
-                    Err(_) => Self::I64AsUsize(Box::new(ExpressionI64::Constant(value))),
-                },
-                expr => Self::I64AsUsize(Box::new(expr)),
-            },
-        }
-    }
-
-    #[must_use]
-    fn purity(&self) -> Purity {
-        match self {
-            Self::Constant(_) => Purity::Pure,
-            Self::UsizeFromU16(expr) => expr.purity(),
-            Self::U32AsUsize(expr) => expr.purity(),
-            Self::I32AsUsize(expr) => expr.purity(),
-            Self::U64AsUsize(expr) => expr.purity(),
-            Self::I64AsUsize(expr) => expr.purity(),
-        }
-    }
-}
-
 #[derive(Clone)]
 pub enum ExpressionF32 {
     Constant(f32),
@@ -12056,53 +12129,12 @@ impl TypedExpression for ExpressionBool {
             Self::Constant(_) => Purity::Pure,
             Self::Identifier(_) => Purity::MaybePure,
             Self::Not(expr) | Self::Likely(expr) | Self::Unlikely(expr) => expr.purity(),
-            Self::Greater(Greater::F16 { left, right })
-            | Self::Less(Less::F16 { left, right })
-            | Self::NotEqual(NotEqual::F16 { left, right }) => left.purity().min(right.purity()),
-            Self::Greater(Greater::F32 { left, right })
-            | Self::GreaterOrEqual(GreaterOrEqual::F32 { left, right })
-            | Self::Less(Less::F32 { left, right })
-            | Self::LessOrEqual(LessOrEqual::F32 { left, right })
-            | Self::Equals(Equals::F32 { left, right })
-            | Self::NotEqual(NotEqual::F32 { left, right }) => left.purity().min(right.purity()),
-            Self::Greater(Greater::F64 { left, right })
-            | Self::GreaterOrEqual(GreaterOrEqual::F64 { left, right })
-            | Self::Less(Less::F64 { left, right })
-            | Self::LessOrEqual(LessOrEqual::F64 { left, right })
-            | Self::Equals(Equals::F64 { left, right })
-            | Self::NotEqual(NotEqual::F64 { left, right }) => left.purity().min(right.purity()),
-            Self::Greater(Greater::U16 { left, right })
-            | Self::GreaterOrEqual(GreaterOrEqual::U16 { left, right })
-            | Self::Less(Less::U16 { left, right })
-            | Self::LessOrEqual(LessOrEqual::U16 { left, right })
-            | Self::Equals(Equals::U16 { left, right }) => left.purity().min(right.purity()),
-            Self::Greater(Greater::U32 { left, right })
-            | Self::GreaterOrEqual(GreaterOrEqual::U32 { left, right })
-            | Self::Less(Less::U32 { left, right })
-            | Self::LessOrEqual(LessOrEqual::U32 { left, right })
-            | Self::Equals(Equals::U32 { left, right })
-            | Self::NotEqual(NotEqual::U32 { left, right }) => left.purity().min(right.purity()),
-            Self::Greater(Greater::I32 { left, right })
-            | Self::GreaterOrEqual(GreaterOrEqual::I32 { left, right })
-            | Self::Less(Less::I32 { left, right })
-            | Self::LessOrEqual(LessOrEqual::I32 { left, right })
-            | Self::Equals(Equals::I32 { left, right })
-            | Self::NotEqual(NotEqual::I32 { left, right }) => left.purity().min(right.purity()),
-            Self::Greater(Greater::U64 { left, right })
-            | Self::GreaterOrEqual(GreaterOrEqual::U64 { left, right })
-            | Self::Less(Less::U64 { left, right })
-            | Self::LessOrEqual(LessOrEqual::U64 { left, right })
-            | Self::Equals(Equals::U64 { left, right })
-            | Self::NotEqual(NotEqual::U64 { left, right }) => left.purity().min(right.purity()),
-            Self::Greater(Greater::I64 { left, right })
-            | Self::GreaterOrEqual(GreaterOrEqual::I64 { left, right })
-            | Self::Less(Less::I64 { left, right })
-            | Self::LessOrEqual(LessOrEqual::I64 { left, right })
-            | Self::Equals(Equals::I64 { left, right })
-            | Self::NotEqual(NotEqual::I64 { left, right }) => left.purity().min(right.purity()),
-            Self::Less(Less::U128 { left, right })
-            | Self::LessOrEqual(LessOrEqual::U128 { left, right })
-            | Self::Equals(Equals::U128 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(expr) => expr.purity(),
+            Self::GreaterOrEqual(expr) => expr.purity(),
+            Self::Less(expr) => expr.purity(),
+            Self::LessOrEqual(expr) => expr.purity(),
+            Self::Equals(expr) => expr.purity(),
+            Self::NotEqual(expr) => expr.purity(),
             Self::LogicalAnd { lhs, rhs }
             | Self::LogicalOr { lhs, rhs }
             | Self::LogicalXor { lhs, rhs } => lhs.purity().min(rhs.purity()),
@@ -12311,6 +12343,19 @@ impl Greater {
             _ => None,
         }
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::F16 { left, right } => left.purity().min(right.purity()),
+            Self::F32 { left, right } => left.purity().min(right.purity()),
+            Self::F64 { left, right } => left.purity().min(right.purity()),
+            Self::U16 { left, right } => left.purity().min(right.purity()),
+            Self::U32 { left, right } => left.purity().min(right.purity()),
+            Self::I32 { left, right } => left.purity().min(right.purity()),
+            Self::U64 { left, right } => left.purity().min(right.purity()),
+            Self::I64 { left, right } => left.purity().min(right.purity()),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -12429,6 +12474,18 @@ impl GreaterOrEqual {
                 right: Box::new(rhs),
             }),
             _ => None,
+        }
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::F32 { left, right } => left.purity().min(right.purity()),
+            Self::F64 { left, right } => left.purity().min(right.purity()),
+            Self::U16 { left, right } => left.purity().min(right.purity()),
+            Self::U32 { left, right } => left.purity().min(right.purity()),
+            Self::I32 { left, right } => left.purity().min(right.purity()),
+            Self::U64 { left, right } => left.purity().min(right.purity()),
+            Self::I64 { left, right } => left.purity().min(right.purity()),
         }
     }
 }
@@ -12575,6 +12632,20 @@ impl Less {
             _ => None,
         }
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::F16 { left, right } => left.purity().min(right.purity()),
+            Self::F32 { left, right } => left.purity().min(right.purity()),
+            Self::F64 { left, right } => left.purity().min(right.purity()),
+            Self::U16 { left, right } => left.purity().min(right.purity()),
+            Self::U32 { left, right } => left.purity().min(right.purity()),
+            Self::I32 { left, right } => left.purity().min(right.purity()),
+            Self::U64 { left, right } => left.purity().min(right.purity()),
+            Self::I64 { left, right } => left.purity().min(right.purity()),
+            Self::U128 { left, right } => left.purity().min(right.purity()),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -12689,6 +12760,19 @@ impl LessOrEqual {
                 right: Box::new(rhs),
             }),
             _ => None,
+        }
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::F32 { left, right } => left.purity().min(right.purity()),
+            Self::F64 { left, right } => left.purity().min(right.purity()),
+            Self::U16 { left, right } => left.purity().min(right.purity()),
+            Self::U32 { left, right } => left.purity().min(right.purity()),
+            Self::I32 { left, right } => left.purity().min(right.purity()),
+            Self::U64 { left, right } => left.purity().min(right.purity()),
+            Self::I64 { left, right } => left.purity().min(right.purity()),
+            Self::U128 { left, right } => left.purity().min(right.purity()),
         }
     }
 }
@@ -12823,6 +12907,19 @@ impl Equals {
             _ => None,
         }
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::F32 { left, right } => left.purity().min(right.purity()),
+            Self::F64 { left, right } => left.purity().min(right.purity()),
+            Self::U16 { left, right } => left.purity().min(right.purity()),
+            Self::U32 { left, right } => left.purity().min(right.purity()),
+            Self::I32 { left, right } => left.purity().min(right.purity()),
+            Self::U64 { left, right } => left.purity().min(right.purity()),
+            Self::I64 { left, right } => left.purity().min(right.purity()),
+            Self::U128 { left, right } => left.purity().min(right.purity()),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -12913,6 +13010,18 @@ impl NotEqual {
                 right: Box::new(rhs),
             }),
             _ => None,
+        }
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::F16 { left, right } => left.purity().min(right.purity()),
+            Self::F32 { left, right } => left.purity().min(right.purity()),
+            Self::F64 { left, right } => left.purity().min(right.purity()),
+            Self::U32 { left, right } => left.purity().min(right.purity()),
+            Self::I32 { left, right } => left.purity().min(right.purity()),
+            Self::U64 { left, right } => left.purity().min(right.purity()),
+            Self::I64 { left, right } => left.purity().min(right.purity()),
         }
     }
 }
@@ -19569,16 +19678,16 @@ impl LiftImpureExpressions {
         T::identifier(tmp)
     }
 
-    fn prefix_if_maybe_pure<T: TypedExpression>(
-        &mut self,
+    fn prefix_subexpression_if_maybe_pure<T: TypedExpression>(
         purity: Purity,
         sub_purity: Purity,
-        expr: T,
+        sub_expr: T,
+        this: &mut Self,
     ) -> T {
         match (purity, sub_purity) {
             (Purity::Pure | Purity::MaybePure, _)
-            | (Purity::Impure, Purity::Pure | Purity::Impure) => expr,
-            (Purity::Impure, Purity::MaybePure) => self.add_to_prefix(expr),
+            | (Purity::Impure, Purity::Pure | Purity::Impure) => sub_expr,
+            (Purity::Impure, Purity::MaybePure) => this.add_to_prefix(sub_expr),
         }
     }
 }
@@ -19735,52 +19844,1232 @@ impl Mapper for LiftImpureExpressions {
         self.resolve_variable(&name)
     }
 
-    fn map_expression_bool_equals(&mut self, comparison: Equals) -> ExpressionBool {
-        let purity = todo!();
+    #[expect(clippy::too_many_lines)] // FIXME
+    fn map_expression_bool_greater(&mut self, comparison: Greater) -> ExpressionBool {
+        let purity = comparison.purity();
 
         match comparison {
-            Equals::F32 { left, right } => ExpressionBool::Equals(Equals::F32 {
-                left: Box::new(self.prefix_if_maybe_pure(
+            Greater::F16 { left, right } => ExpressionBool::Greater(Greater::F16 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f16(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f16(*right),
+                    self,
+                )),
+            }),
+            Greater::F32 { left, right } => ExpressionBool::Greater(Greater::F32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
                     purity,
                     left.purity(),
                     self.map_expression_f32(*left),
+                    self,
                 )),
-                right: Box::new(self.prefix_if_maybe_pure(
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
                     purity,
                     right.purity(),
                     self.map_expression_f32(*right),
+                    self,
                 )),
             }),
-            Equals::F64 { left, right } => ExpressionBool::Equals(Equals::F64 {
-                left: Box::new(self.map_expression_f64(*left)),
-                right: Box::new(self.map_expression_f64(*right)),
+            Greater::F64 { left, right } => ExpressionBool::Greater(Greater::F64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f64(*right),
+                    self,
+                )),
             }),
-            Equals::U16 { left, right } => ExpressionBool::Equals(Equals::U16 {
-                left: Box::new(self.map_expression_u16(*left)),
-                right: Box::new(self.map_expression_u16(*right)),
+            Greater::U16 { left, right } => ExpressionBool::Greater(Greater::U16 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u16(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u16(*right),
+                    self,
+                )),
             }),
-            Equals::U32 { left, right } => ExpressionBool::Equals(Equals::U32 {
-                left: Box::new(self.map_expression_u32(*left)),
-                right: Box::new(self.map_expression_u32(*right)),
+            Greater::U32 { left, right } => ExpressionBool::Greater(Greater::U32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u32(*right),
+                    self,
+                )),
             }),
-            Equals::I32 { left, right } => ExpressionBool::Equals(Equals::I32 {
-                left: Box::new(self.map_expression_i32(*left)),
-                right: Box::new(self.map_expression_i32(*right)),
+            Greater::I32 { left, right } => ExpressionBool::Greater(Greater::I32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i32(*right),
+                    self,
+                )),
             }),
-            Equals::U64 { left, right } => ExpressionBool::Equals(Equals::U64 {
-                left: Box::new(self.map_expression_u64(*left)),
-                right: Box::new(self.map_expression_u64(*right)),
+            Greater::U64 { left, right } => ExpressionBool::Greater(Greater::U64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u64(*right),
+                    self,
+                )),
             }),
-            Equals::I64 { left, right } => ExpressionBool::Equals(Equals::I64 {
-                left: Box::new(self.map_expression_i64(*left)),
-                right: Box::new(self.map_expression_i64(*right)),
-            }),
-            Equals::U128 { left, right } => ExpressionBool::Equals(Equals::U128 {
-                left: Box::new(self.map_expression_u128(*left)),
-                right: Box::new(self.map_expression_u128(*right)),
+            Greater::I64 { left, right } => ExpressionBool::Greater(Greater::I64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i64(*right),
+                    self,
+                )),
             }),
         }
     }
+
+    #[expect(clippy::too_many_lines)] // FIXME
+    fn map_expression_bool_greater_or_equal(
+        &mut self,
+        comparison: GreaterOrEqual,
+    ) -> ExpressionBool {
+        let purity = comparison.purity();
+
+        match comparison {
+            GreaterOrEqual::F32 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::F32 {
+                    left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        left.purity(),
+                        self.map_expression_f32(*left),
+                        self,
+                    )),
+                    right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        right.purity(),
+                        self.map_expression_f32(*right),
+                        self,
+                    )),
+                })
+            }
+            GreaterOrEqual::F64 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::F64 {
+                    left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        left.purity(),
+                        self.map_expression_f64(*left),
+                        self,
+                    )),
+                    right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        right.purity(),
+                        self.map_expression_f64(*right),
+                        self,
+                    )),
+                })
+            }
+            GreaterOrEqual::U16 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::U16 {
+                    left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        left.purity(),
+                        self.map_expression_u16(*left),
+                        self,
+                    )),
+                    right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        right.purity(),
+                        self.map_expression_u16(*right),
+                        self,
+                    )),
+                })
+            }
+            GreaterOrEqual::U32 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::U32 {
+                    left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        left.purity(),
+                        self.map_expression_u32(*left),
+                        self,
+                    )),
+                    right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        right.purity(),
+                        self.map_expression_u32(*right),
+                        self,
+                    )),
+                })
+            }
+            GreaterOrEqual::I32 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::I32 {
+                    left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        left.purity(),
+                        self.map_expression_i32(*left),
+                        self,
+                    )),
+                    right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        right.purity(),
+                        self.map_expression_i32(*right),
+                        self,
+                    )),
+                })
+            }
+            GreaterOrEqual::U64 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::U64 {
+                    left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        left.purity(),
+                        self.map_expression_u64(*left),
+                        self,
+                    )),
+                    right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        right.purity(),
+                        self.map_expression_u64(*right),
+                        self,
+                    )),
+                })
+            }
+            GreaterOrEqual::I64 { left, right } => {
+                ExpressionBool::GreaterOrEqual(GreaterOrEqual::I64 {
+                    left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        left.purity(),
+                        self.map_expression_i64(*left),
+                        self,
+                    )),
+                    right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        right.purity(),
+                        self.map_expression_i64(*right),
+                        self,
+                    )),
+                })
+            }
+        }
+    }
+
+    #[expect(clippy::too_many_lines)] // FIXME
+    fn map_expression_bool_less(&mut self, comparison: Less) -> ExpressionBool {
+        let purity = comparison.purity();
+
+        match comparison {
+            Less::F16 { left, right } => ExpressionBool::Less(Less::F16 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f16(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f16(*right),
+                    self,
+                )),
+            }),
+            Less::F32 { left, right } => ExpressionBool::Less(Less::F32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f32(*right),
+                    self,
+                )),
+            }),
+            Less::F64 { left, right } => ExpressionBool::Less(Less::F64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f64(*right),
+                    self,
+                )),
+            }),
+            Less::U16 { left, right } => ExpressionBool::Less(Less::U16 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u16(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u16(*right),
+                    self,
+                )),
+            }),
+            Less::U32 { left, right } => ExpressionBool::Less(Less::U32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u32(*right),
+                    self,
+                )),
+            }),
+            Less::I32 { left, right } => ExpressionBool::Less(Less::I32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i32(*right),
+                    self,
+                )),
+            }),
+            Less::U64 { left, right } => ExpressionBool::Less(Less::U64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u64(*right),
+                    self,
+                )),
+            }),
+            Less::I64 { left, right } => ExpressionBool::Less(Less::I64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i64(*right),
+                    self,
+                )),
+            }),
+            Less::U128 { left, right } => ExpressionBool::Less(Less::U128 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u128(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u128(*right),
+                    self,
+                )),
+            }),
+        }
+    }
+
+    #[expect(clippy::too_many_lines)] // FIXME
+    fn map_expression_bool_less_or_equal(&mut self, comparison: LessOrEqual) -> ExpressionBool {
+        let purity = comparison.purity();
+
+        match comparison {
+            LessOrEqual::F32 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::F32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f32(*right),
+                    self,
+                )),
+            }),
+            LessOrEqual::F64 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::F64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f64(*right),
+                    self,
+                )),
+            }),
+            LessOrEqual::U16 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U16 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u16(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u16(*right),
+                    self,
+                )),
+            }),
+            LessOrEqual::U32 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u32(*right),
+                    self,
+                )),
+            }),
+            LessOrEqual::I32 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::I32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i32(*right),
+                    self,
+                )),
+            }),
+            LessOrEqual::U64 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u64(*right),
+                    self,
+                )),
+            }),
+            LessOrEqual::I64 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::I64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i64(*right),
+                    self,
+                )),
+            }),
+            LessOrEqual::U128 { left, right } => ExpressionBool::LessOrEqual(LessOrEqual::U128 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u128(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u128(*right),
+                    self,
+                )),
+            }),
+        }
+    }
+
+    #[expect(clippy::too_many_lines)] // FIXME
+    fn map_expression_bool_equals(&mut self, comparison: Equals) -> ExpressionBool {
+        let purity = comparison.purity();
+
+        match comparison {
+            Equals::F32 { left, right } => ExpressionBool::Equals(Equals::F32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f32(*right),
+                    self,
+                )),
+            }),
+            Equals::F64 { left, right } => ExpressionBool::Equals(Equals::F64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f64(*right),
+                    self,
+                )),
+            }),
+            Equals::U16 { left, right } => ExpressionBool::Equals(Equals::U16 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u16(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u16(*right),
+                    self,
+                )),
+            }),
+            Equals::U32 { left, right } => ExpressionBool::Equals(Equals::U32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u32(*right),
+                    self,
+                )),
+            }),
+            Equals::I32 { left, right } => ExpressionBool::Equals(Equals::I32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i32(*right),
+                    self,
+                )),
+            }),
+            Equals::U64 { left, right } => ExpressionBool::Equals(Equals::U64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u64(*right),
+                    self,
+                )),
+            }),
+            Equals::I64 { left, right } => ExpressionBool::Equals(Equals::I64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i64(*right),
+                    self,
+                )),
+            }),
+            Equals::U128 { left, right } => ExpressionBool::Equals(Equals::U128 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u128(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u128(*right),
+                    self,
+                )),
+            }),
+        }
+    }
+
+    #[expect(clippy::too_many_lines)] // FIXME
+    fn map_expression_bool_not_equal(&mut self, comparison: NotEqual) -> ExpressionBool {
+        let purity = comparison.purity();
+
+        match comparison {
+            NotEqual::F16 { left, right } => ExpressionBool::NotEqual(NotEqual::F16 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f16(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f16(*right),
+                    self,
+                )),
+            }),
+            NotEqual::F32 { left, right } => ExpressionBool::NotEqual(NotEqual::F32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f32(*right),
+                    self,
+                )),
+            }),
+            NotEqual::F64 { left, right } => ExpressionBool::NotEqual(NotEqual::F64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f64(*right),
+                    self,
+                )),
+            }),
+            NotEqual::U32 { left, right } => ExpressionBool::NotEqual(NotEqual::U32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u32(*right),
+                    self,
+                )),
+            }),
+            NotEqual::I32 { left, right } => ExpressionBool::NotEqual(NotEqual::I32 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i32(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i32(*right),
+                    self,
+                )),
+            }),
+            NotEqual::U64 { left, right } => ExpressionBool::NotEqual(NotEqual::U64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_u64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_u64(*right),
+                    self,
+                )),
+            }),
+            NotEqual::I64 { left, right } => ExpressionBool::NotEqual(NotEqual::I64 {
+                left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_i64(*left),
+                    self,
+                )),
+                right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_i64(*right),
+                    self,
+                )),
+            }),
+        }
+    }
+
+    fn map_expression_bool_logical_and(
+        &mut self,
+        lhs: ExpressionBool,
+        rhs: ExpressionBool,
+    ) -> ExpressionBool {
+        let purity = lhs.purity().min(rhs.purity());
+
+        ExpressionBool::LogicalAnd {
+            lhs: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                lhs.purity(),
+                self.map_expression_bool(lhs),
+                self,
+            )),
+            rhs: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                rhs.purity(),
+                self.map_expression_bool(rhs),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_bool_logical_or(
+        &mut self,
+        lhs: ExpressionBool,
+        rhs: ExpressionBool,
+    ) -> ExpressionBool {
+        let purity = lhs.purity().min(rhs.purity());
+
+        ExpressionBool::LogicalOr {
+            lhs: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                lhs.purity(),
+                self.map_expression_bool(lhs),
+                self,
+            )),
+            rhs: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                rhs.purity(),
+                self.map_expression_bool(rhs),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_bool_logical_xor(
+        &mut self,
+        lhs: ExpressionBool,
+        rhs: ExpressionBool,
+    ) -> ExpressionBool {
+        let purity = lhs.purity().min(rhs.purity());
+
+        ExpressionBool::LogicalXor {
+            lhs: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                lhs.purity(),
+                self.map_expression_bool(lhs),
+                self,
+            )),
+            rhs: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                rhs.purity(),
+                self.map_expression_bool(rhs),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f16_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF16,
+        r#else: ExpressionF16,
+    ) -> ExpressionF16 {
+        let purity = condition.purity().min(then.purity()).min(r#else.purity());
+
+        ExpressionF16::Conditional {
+            condition: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                condition.purity(),
+                self.map_expression_bool(condition),
+                self,
+            )),
+            then: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                then.purity(),
+                self.map_expression_f16(then),
+                self,
+            )),
+            r#else: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                r#else.purity(),
+                self.map_expression_f16(r#else),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f16_add(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF16::Add {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f16(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f16(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f16_subtract(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF16::Subtract {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f16(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f16(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f16_multiply(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF16::Multiply {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f16(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f16(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f16_divide(
+        &mut self,
+        left: ExpressionF16,
+        right: ExpressionF16,
+    ) -> ExpressionF16 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF16::Divide {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f16(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f16(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f16_index(
+        &mut self,
+        table: ExpressionTableF16,
+        index: ExpressionUsize,
+    ) -> ExpressionF16 {
+        let purity = table.purity().min(index.purity());
+
+        ExpressionF16::Index {
+            table: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                table.purity(),
+                self.map_expression_table_f16(table),
+                self,
+            )),
+            index: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                index.purity(),
+                self.map_expression_usize(index),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f16_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionF16 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        self.add_to_prefix(ExpressionF16::FunctionCall { name, arguments })
+    }
+
+    fn map_any_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> (String, Vec<AnyExpression>) {
+        let mut purity = Purity::Pure;
+        for argument in &arguments {
+            purity = purity.min(argument.purity());
+        }
+
+        (
+            name,
+            arguments
+                .into_iter()
+                .map(|argument| {
+                    Self::prefix_subexpression_if_maybe_pure(
+                        purity,
+                        argument.purity(),
+                        self.map_any_expression(argument),
+                        self,
+                    )
+                })
+                .collect(),
+        )
+    }
+
+    fn map_expression_f32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF32,
+        r#else: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = condition.purity().min(then.purity()).min(r#else.purity());
+
+        ExpressionF32::Conditional {
+            condition: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                condition.purity(),
+                self.map_expression_bool(condition),
+                self,
+            )),
+            then: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                then.purity(),
+                self.map_expression_f32(then),
+                self,
+            )),
+            r#else: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                r#else.purity(),
+                self.map_expression_f32(r#else),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_add(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF32::Add {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f32(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f32(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_subtract(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF32::Subtract {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f32(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f32(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_multiply(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF32::Multiply {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f32(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f32(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_divide(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF32::Divide {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f32(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f32(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_fused_multiply_add(
+        &mut self,
+        a: ExpressionF32,
+        b: ExpressionF32,
+        c: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = a.purity().min(b.purity()).min(c.purity());
+
+        ExpressionF32::FusedMultiplyAdd {
+            a: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                a.purity(),
+                self.map_expression_f32(a),
+                self,
+            )),
+            b: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                b.purity(),
+                self.map_expression_f32(b),
+                self,
+            )),
+            c: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                c.purity(),
+                self.map_expression_f32(c),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_copysign(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF32::Copysign {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f32(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f32(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_fmin(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF32::FMin {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f32(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f32(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_fmax(
+        &mut self,
+        left: ExpressionF32,
+        right: ExpressionF32,
+    ) -> ExpressionF32 {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionF32::FMax {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_f32(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_f32(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_index(
+        &mut self,
+        table: ExpressionTableF32,
+        index: ExpressionUsize,
+    ) -> ExpressionF32 {
+        let purity = table.purity().min(index.purity());
+
+        ExpressionF32::Index {
+            table: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                table.purity(),
+                self.map_expression_table_f32(table),
+                self,
+            )),
+            index: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                index.purity(),
+                self.map_expression_usize(index),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_f32_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> ExpressionF32 {
+        let (name, arguments) = self.map_any_function_call(name, arguments);
+        self.add_to_prefix(ExpressionF32::FunctionCall { name, arguments })
+    }
+
+    // CONTINUE
 }
 
 // pub struct StaticSingleAssignment {
