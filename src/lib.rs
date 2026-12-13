@@ -3116,6 +3116,16 @@ pub trait TypedExpression: Sized + Into<AnyExpression> {
 
     #[must_use]
     fn identifier(name: String) -> Self;
+
+    #[must_use]
+    fn purity(&self) -> Purity;
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Purity {
+    Pure = 2,
+    MaybePure = 1,
+    Impure = 0,
 }
 
 impl TypedExpression for ExpressionUnit {
@@ -3196,6 +3206,13 @@ impl TypedExpression for ExpressionUnit {
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("unit variable")
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Unit => Purity::Pure,
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
     }
 }
 
@@ -3342,6 +3359,29 @@ impl TypedExpression for ExpressionF16 {
 
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) => Purity::MaybePure,
+            Self::F16FromBits(expr) => expr.purity(),
+            Self::F32AsF16(expr) => expr.purity(),
+            Self::F64AsF16(expr) => expr.purity(),
+            Self::I32AsF16(expr) => expr.purity(),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::Subtract { left, right }
+            | Self::Add { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right } => left.purity().min(right.purity()),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::Negate(expr) => expr.purity(),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
     }
 }
 
@@ -3566,6 +3606,40 @@ impl TypedExpression for ExpressionF32 {
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) => Purity::MaybePure,
+            Self::F32FromBits(expr) | Self::U32AsF32(expr) => expr.purity(),
+            Self::F32FromF16(expr) => expr.purity(),
+            Self::F64AsF32(expr) => expr.purity(),
+            Self::I32AsF32(expr) => expr.purity(),
+            Self::I64AsF32(expr) => expr.purity(),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::Subtract { left, right }
+            | Self::Add { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Copysign { left, right }
+            | Self::FMin { left, right }
+            | Self::FMax { left, right } => left.purity().min(right.purity()),
+            Self::FusedMultiplyAdd { a, b, c } => a.purity().min(b.purity()).min(c.purity()),
+            Self::Negate(expr)
+            | Self::Sqrt(expr)
+            | Self::Cbrt(expr)
+            | Self::Abs(expr)
+            | Self::Floor(expr)
+            | Self::RoundTiesEven(expr)
+            | Self::RoundTiesAwayFromZero(expr) => expr.purity(),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
 }
 
 impl From<ExpressionF32> for AnyExpression {
@@ -3781,6 +3855,39 @@ impl TypedExpression for ExpressionF64 {
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => Purity::MaybePure,
+            Self::F64FromBits(expr) | Self::U64AsF64(expr) => expr.purity(),
+            Self::F64FromF16(expr) => expr.purity(),
+            Self::F64FromF32(expr) => expr.purity(),
+            Self::F64FromI32(expr) => expr.purity(),
+            Self::I64AsF64(expr) => expr.purity(),
+            Self::Negate(expr)
+            | Self::Sqrt(expr)
+            | Self::Abs(expr)
+            | Self::Floor(expr)
+            | Self::RoundTiesEven(expr)
+            | Self::RoundTiesAwayFromZero(expr) => expr.purity(),
+            Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Copysign { left, right }
+            | Self::FMax { left, right } => left.purity().min(right.purity()),
+            Self::FusedMultiplyAdd { a, b, c } => a.purity().min(b.purity()).min(c.purity()),
+            Self::LoadExponent { x, exp } => x.purity().min(exp.purity()),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
 }
 
 impl From<ExpressionF64> for AnyExpression {
@@ -3921,6 +4028,24 @@ impl TypedExpression for ExpressionU16 {
 
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) => Purity::MaybePure,
+            Self::U32AsU16(expr) => expr.purity(),
+            Self::I32AsU16(expr) => expr.purity(),
+            Self::F16ToBits(expr) => expr.purity(),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Modulo { left, right } => left.purity().min(right.purity()),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
     }
 }
 
@@ -4155,6 +4280,43 @@ impl TypedExpression for ExpressionU32 {
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) => Purity::MaybePure,
+            Self::U32FromBool(expr) => expr.purity(),
+            Self::U32FromU16(expr) => expr.purity(),
+            Self::I32AsU32(expr) => expr.purity(),
+            Self::F32ToBits(expr) | Self::F32AsU32(expr) => expr.purity(),
+            Self::F64AsU32(expr) => expr.purity(),
+            Self::U64AsU32(expr)
+            | Self::CountLeadingZerosU64(expr)
+            | Self::CountTrailingZerosU64(expr) => expr.purity(),
+            Self::BinaryNot(expr)
+            | Self::WrappingNegate(expr)
+            | Self::CountLeadingZerosU32(expr)
+            | Self::CountTrailingZerosU32(expr)
+            | Self::CountOnesU32(expr) => expr.purity(),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Modulo { left, right } => left.purity().min(right.purity()),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::PostDecrement(_) | Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
 }
 
 impl From<ExpressionU32> for AnyExpression {
@@ -4387,6 +4549,42 @@ impl TypedExpression for ExpressionI32 {
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => Purity::MaybePure,
+            Self::I32FromBool(expr) => expr.purity(),
+            Self::I32FromU16(expr) => expr.purity(),
+            Self::U32AsI32(expr) => expr.purity(),
+            Self::U64AsI32(expr) => expr.purity(),
+            Self::I64AsI32(expr) => expr.purity(),
+            Self::U128AsI32(expr) => expr.purity(),
+            Self::F32AsI32(expr) => expr.purity(),
+            Self::F64AsI32(expr) => expr.purity(),
+            Self::BinaryNot(expr) | Self::Negate(expr) => expr.purity(),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Modulo { left, right } => left.purity().min(right.purity()),
+            Self::PreDecrement(_) | Self::PostIncrement(_) | Self::PostDecrement(_) => {
+                Purity::Impure
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
 }
 
 impl From<ExpressionI32> for AnyExpression {
@@ -4600,6 +4798,37 @@ impl TypedExpression for ExpressionU64 {
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => Purity::MaybePure,
+            Self::U64FromBool(expr) => expr.purity(),
+            Self::U64FromU16(expr) => expr.purity(),
+            Self::U64FromU32(expr) => expr.purity(),
+            Self::I32AsU64(expr) => expr.purity(),
+            Self::I64AsU64(expr) => expr.purity(),
+            Self::U128AsU64(expr) => expr.purity(),
+            Self::F64ToBits(expr) | Self::F64AsU64(expr) => expr.purity(),
+            Self::BinaryNot(expr) => expr.purity(),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right } => left.purity().min(right.purity()),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
 }
 
 impl From<ExpressionU64> for AnyExpression {
@@ -4772,6 +5001,34 @@ impl TypedExpression for ExpressionI64 {
 
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => Purity::MaybePure,
+            Self::I64FromBool(expr) => expr.purity(),
+            Self::I64FromU16(expr) => expr.purity(),
+            Self::I64FromU32(expr) => expr.purity(),
+            Self::I64FromI32(expr) => expr.purity(),
+            Self::U64AsI64(expr) => expr.purity(),
+            Self::F64AsI64(expr) => expr.purity(),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right } => left.purity().min(right.purity()),
+            Self::Negate(expr) => expr.purity(),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
     }
 }
 
@@ -4947,6 +5204,31 @@ impl TypedExpression for ExpressionU128 {
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) | Self::AsMut(_) | Self::Deref(_) => Purity::MaybePure,
+            Self::I32AsU128(expr) => expr.purity(),
+            Self::I64AsU128(expr) => expr.purity(),
+            Self::U128FromU64(expr) => expr.purity(),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right } => left.purity().min(right.purity()),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
 }
 
 impl From<ExpressionU128> for AnyExpression {
@@ -5012,6 +5294,19 @@ impl TypedExpression for ExpressionTableF16 {
     fn identifier(_name: String) -> Self {
         unimplemented!("TableF16 identifier without shape")
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+        }
+    }
 }
 
 impl From<ExpressionTableF16> for AnyExpression {
@@ -5076,6 +5371,19 @@ impl TypedExpression for ExpressionTableF32 {
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableF32 identifier without shape")
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
+        }
     }
 }
 
@@ -5160,6 +5468,20 @@ impl TypedExpression for ExpressionTableF64 {
     fn identifier(_name: String) -> Self {
         unimplemented!("TableF64 identifier without shape")
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::Dynamic(expr) => expr
+                .iter()
+                .map(TypedExpression::purity)
+                .min()
+                .unwrap_or(Purity::Pure),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+            Self::SliceFrom { table, start } => table.purity().min(start.purity()),
+        }
+    }
 }
 
 impl From<ExpressionTableF64> for AnyExpression {
@@ -5206,6 +5528,14 @@ impl TypedExpression for ExpressionTableU16 {
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU16 identifier without shape")
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::Index { table, index } => table.purity().min(index.purity()),
+        }
     }
 }
 
@@ -5254,6 +5584,14 @@ impl TypedExpression for ExpressionTableU32 {
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU32 identifier without shape")
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::Index { table, index } => table.purity().min(index.purity()),
+        }
+    }
 }
 
 impl From<ExpressionTableU32> for AnyExpression {
@@ -5300,6 +5638,14 @@ impl TypedExpression for ExpressionTableI32 {
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableI32 identifier without shape")
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::Index { table, index } => table.purity().min(index.purity()),
+        }
     }
 }
 
@@ -5360,6 +5706,15 @@ impl TypedExpression for ExpressionTableU64 {
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU64 identifier without shape")
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::TableF64ToBits(expr) => expr.purity(),
+            Self::Index { table, index } => table.purity().min(index.purity()),
+        }
+    }
 }
 
 impl From<ExpressionTableU64> for AnyExpression {
@@ -5406,6 +5761,14 @@ impl TypedExpression for ExpressionTableU128 {
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU128 identifier without shape")
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier { .. } => Purity::MaybePure,
+            Self::Index { table, index } => table.purity().min(index.purity()),
+        }
     }
 }
 
@@ -10599,6 +10962,18 @@ impl ExpressionUsize {
             },
         }
     }
+
+    #[must_use]
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::UsizeFromU16(expr) => expr.purity(),
+            Self::U32AsUsize(expr) => expr.purity(),
+            Self::I32AsUsize(expr) => expr.purity(),
+            Self::U64AsUsize(expr) => expr.purity(),
+            Self::I64AsUsize(expr) => expr.purity(),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -11675,6 +12050,64 @@ impl TypedExpression for ExpressionBool {
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
     }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) => Purity::MaybePure,
+            Self::Not(expr) | Self::Likely(expr) | Self::Unlikely(expr) => expr.purity(),
+            Self::Greater(Greater::F16 { left, right })
+            | Self::Less(Less::F16 { left, right })
+            | Self::NotEqual(NotEqual::F16 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(Greater::F32 { left, right })
+            | Self::GreaterOrEqual(GreaterOrEqual::F32 { left, right })
+            | Self::Less(Less::F32 { left, right })
+            | Self::LessOrEqual(LessOrEqual::F32 { left, right })
+            | Self::Equals(Equals::F32 { left, right })
+            | Self::NotEqual(NotEqual::F32 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(Greater::F64 { left, right })
+            | Self::GreaterOrEqual(GreaterOrEqual::F64 { left, right })
+            | Self::Less(Less::F64 { left, right })
+            | Self::LessOrEqual(LessOrEqual::F64 { left, right })
+            | Self::Equals(Equals::F64 { left, right })
+            | Self::NotEqual(NotEqual::F64 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(Greater::U16 { left, right })
+            | Self::GreaterOrEqual(GreaterOrEqual::U16 { left, right })
+            | Self::Less(Less::U16 { left, right })
+            | Self::LessOrEqual(LessOrEqual::U16 { left, right })
+            | Self::Equals(Equals::U16 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(Greater::U32 { left, right })
+            | Self::GreaterOrEqual(GreaterOrEqual::U32 { left, right })
+            | Self::Less(Less::U32 { left, right })
+            | Self::LessOrEqual(LessOrEqual::U32 { left, right })
+            | Self::Equals(Equals::U32 { left, right })
+            | Self::NotEqual(NotEqual::U32 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(Greater::I32 { left, right })
+            | Self::GreaterOrEqual(GreaterOrEqual::I32 { left, right })
+            | Self::Less(Less::I32 { left, right })
+            | Self::LessOrEqual(LessOrEqual::I32 { left, right })
+            | Self::Equals(Equals::I32 { left, right })
+            | Self::NotEqual(NotEqual::I32 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(Greater::U64 { left, right })
+            | Self::GreaterOrEqual(GreaterOrEqual::U64 { left, right })
+            | Self::Less(Less::U64 { left, right })
+            | Self::LessOrEqual(LessOrEqual::U64 { left, right })
+            | Self::Equals(Equals::U64 { left, right })
+            | Self::NotEqual(NotEqual::U64 { left, right }) => left.purity().min(right.purity()),
+            Self::Greater(Greater::I64 { left, right })
+            | Self::GreaterOrEqual(GreaterOrEqual::I64 { left, right })
+            | Self::Less(Less::I64 { left, right })
+            | Self::LessOrEqual(LessOrEqual::I64 { left, right })
+            | Self::Equals(Equals::I64 { left, right })
+            | Self::NotEqual(NotEqual::I64 { left, right }) => left.purity().min(right.purity()),
+            Self::Less(Less::U128 { left, right })
+            | Self::LessOrEqual(LessOrEqual::U128 { left, right })
+            | Self::Equals(Equals::U128 { left, right }) => left.purity().min(right.purity()),
+            Self::LogicalAnd { lhs, rhs }
+            | Self::LogicalOr { lhs, rhs }
+            | Self::LogicalXor { lhs, rhs } => lhs.purity().min(rhs.purity()),
+        }
+    }
 }
 
 impl From<ExpressionBool> for AnyExpression {
@@ -11744,6 +12177,13 @@ impl TypedExpression for ExpressionFloatingException {
 
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn purity(&self) -> Purity {
+        match self {
+            Self::Identifier(_) => Purity::MaybePure,
+            Self::FunctionCall { .. } => Purity::Impure,
+        }
     }
 }
 
@@ -19067,6 +19507,279 @@ impl Mapper for ExplicitBorrowOutReadWrite {
         statements.push(r#return);
 
         PortedStatement::Scope(statements)
+    }
+}
+
+// lift impure expressions, e.g. function calls, to the top-level of variable
+// assignments, so that nested expressions are always pure
+pub struct LiftImpureExpressions {
+    frames: Vec<VecMap<String, String>>,
+    prefix: Vec<VariableAssignment>,
+}
+
+impl LiftImpureExpressions {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            frames: Vec::new(),
+            prefix: Vec::new(),
+        }
+        .map_port(port)
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable(&self, name: &str) -> String {
+        for frame in self.frames.iter().rev() {
+            if let Some(new) = frame.get(name) {
+                return String::from(new);
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+
+    fn add_to_prefix<T: TypedExpression>(&mut self, expr: T) -> T {
+        let tmp = self.define_variable(String::from("tmp"));
+        self.prefix.push(VariableAssignment::Normal {
+            name: tmp.clone(),
+            expr: Box::new(expr.into()),
+        });
+        T::identifier(tmp)
+    }
+
+    fn prefix_if_maybe_pure<T: TypedExpression>(
+        &mut self,
+        purity: Purity,
+        sub_purity: Purity,
+        expr: T,
+    ) -> T {
+        match (purity, sub_purity) {
+            (Purity::Pure | Purity::MaybePure, _)
+            | (Purity::Impure, Purity::Pure | Purity::Impure) => expr,
+            (Purity::Impure, Purity::MaybePure) => self.add_to_prefix(expr),
+        }
+    }
+}
+
+impl Mapper for LiftImpureExpressions {
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.frames.push(
+            constants
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(VecMap::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (self.define_variable(name), self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        let statements = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        PortedStatement::VariableDeclaration(match declaration {
+            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::FloatingException { name } => {
+                VariableDeclaration::FloatingException {
+                    name: self.define_variable(name),
+                }
+            }
+        })
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name)
+    }
+
+    fn map_expression_bool_equals(&mut self, comparison: Equals) -> ExpressionBool {
+        let purity = todo!();
+
+        match comparison {
+            Equals::F32 { left, right } => ExpressionBool::Equals(Equals::F32 {
+                left: Box::new(self.prefix_if_maybe_pure(
+                    purity,
+                    left.purity(),
+                    self.map_expression_f32(*left),
+                )),
+                right: Box::new(self.prefix_if_maybe_pure(
+                    purity,
+                    right.purity(),
+                    self.map_expression_f32(*right),
+                )),
+            }),
+            Equals::F64 { left, right } => ExpressionBool::Equals(Equals::F64 {
+                left: Box::new(self.map_expression_f64(*left)),
+                right: Box::new(self.map_expression_f64(*right)),
+            }),
+            Equals::U16 { left, right } => ExpressionBool::Equals(Equals::U16 {
+                left: Box::new(self.map_expression_u16(*left)),
+                right: Box::new(self.map_expression_u16(*right)),
+            }),
+            Equals::U32 { left, right } => ExpressionBool::Equals(Equals::U32 {
+                left: Box::new(self.map_expression_u32(*left)),
+                right: Box::new(self.map_expression_u32(*right)),
+            }),
+            Equals::I32 { left, right } => ExpressionBool::Equals(Equals::I32 {
+                left: Box::new(self.map_expression_i32(*left)),
+                right: Box::new(self.map_expression_i32(*right)),
+            }),
+            Equals::U64 { left, right } => ExpressionBool::Equals(Equals::U64 {
+                left: Box::new(self.map_expression_u64(*left)),
+                right: Box::new(self.map_expression_u64(*right)),
+            }),
+            Equals::I64 { left, right } => ExpressionBool::Equals(Equals::I64 {
+                left: Box::new(self.map_expression_i64(*left)),
+                right: Box::new(self.map_expression_i64(*right)),
+            }),
+            Equals::U128 { left, right } => ExpressionBool::Equals(Equals::U128 {
+                left: Box::new(self.map_expression_u128(*left)),
+                right: Box::new(self.map_expression_u128(*right)),
+            }),
+        }
     }
 }
 
