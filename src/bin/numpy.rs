@@ -953,7 +953,8 @@ impl NumPyPort {
                                 unimplemented!("out parameter name is reserved");
                             }
                             match ty {
-                                ty @ (Type::F16
+                                ty @ (Type::Bool
+                                | Type::F16
                                 | Type::F32
                                 | Type::F64
                                 | Type::U16
@@ -1000,7 +1001,8 @@ impl NumPyPort {
                         writer.write_str(", ")?;
                     }
                     match *ty {
-                        ty @ (Type::F16
+                        ty @ (Type::Bool
+                        | Type::F16
                         | Type::F32
                         | Type::F64
                         | Type::U16
@@ -1055,7 +1057,8 @@ impl NumPyPort {
                         let mut i: usize = 0;
                         for (name, ty) in parameters {
                             match ty {
-                                Type::F16
+                                Type::Bool
+                                | Type::F16
                                 | Type::F32
                                 | Type::F64
                                 | Type::U16
@@ -1111,7 +1114,8 @@ impl NumPyPort {
                             let mut i: usize = 0;
                             for (name, ty) in parameters {
                                 match ty {
-                                    ty @ (Type::F16
+                                    ty @ (Type::Bool
+                                    | Type::F16
                                     | Type::F32
                                     | Type::F64
                                     | Type::U16
@@ -1163,7 +1167,8 @@ impl NumPyPort {
                             signature.push(',');
                         }
                         match *ty {
-                            ty @ (Type::F16
+                            ty @ (Type::Bool
+                            | Type::F16
                             | Type::F32
                             | Type::F64
                             | Type::U16
@@ -1828,6 +1833,7 @@ impl NumPyPort {
     #[expect(clippy::too_many_lines)] // FIXME
     fn write_type(ty: &Type, writer: &mut impl fmt::Write) -> fmt::Result {
         match ty {
+            Type::Bool => writer.write_str("bool"),
             Type::F16 => writer.write_str("numpy.float16"),
             Type::F32 => writer.write_str("numpy.float32"),
             Type::F64 => writer.write_str("numpy.float64"),
@@ -2399,6 +2405,14 @@ impl NumPyPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match declaration {
+            VariableDeclaration::Bool { name } => {
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
+                Self::write_type(&Type::Bool, writer)?;
+                writer.write_str("]] = numpy.array(")?;
+                Self::write_bool(false, writer)?;
+                writer.write_char(')')
+            }
             VariableDeclaration::F16 { name } => {
                 Self::write_identifier(name, writer)?;
                 writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
@@ -4080,6 +4094,7 @@ impl NumPyPort {
     fn write_expression_bool(expr: &ExpressionBool, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionBool::Constant(value) => Self::write_bool(*value, writer),
+            ExpressionBool::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionBool::Not(expr) => {
                 writer.write_str("not (")?;
                 Self::write_expression_bool(expr, writer)?;

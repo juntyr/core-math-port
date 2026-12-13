@@ -1050,7 +1050,8 @@ impl RustPort {
                             let mut i: usize = 0;
                             for (name, ty) in parameters {
                                 match ty {
-                                    ty @ (Type::F16
+                                    ty @ (Type::Bool
+                                    | Type::F16
                                     | Type::F32
                                     | Type::F64
                                     | Type::U16
@@ -1095,7 +1096,8 @@ impl RustPort {
                             writer.write_str(", ")?;
                         }
                         match *ty {
-                            ty @ (Type::F16
+                            ty @ (Type::Bool
+                            | Type::F16
                             | Type::F32
                             | Type::F64
                             | Type::U16
@@ -1130,13 +1132,36 @@ impl RustPort {
                         if *name == "out" {
                             continue;
                         }
-                        writer.write_str("let mut ")?;
-                        Self::write_identifier(name, writer)?;
-                        writer.write_str(": ")?;
-                        Self::write_type(ty, writer)?;
-                        writer.write_str(" = 0_")?;
-                        Self::write_type(ty, writer)?;
-                        writer.write_str(";\n")?;
+                        let name = String::from(*name);
+                        Self::write_variable_declaration(
+                            &match *ty {
+                                Type::Bool => VariableDeclaration::Bool { name },
+                                Type::F16 => VariableDeclaration::F16 { name },
+                                Type::F32 => VariableDeclaration::F32 { name },
+                                Type::F64 => VariableDeclaration::F64 { name },
+                                Type::U16 => VariableDeclaration::U16 { name },
+                                Type::U32 => VariableDeclaration::U32 { name },
+                                Type::I32 => VariableDeclaration::I32 { name },
+                                Type::U64 => VariableDeclaration::U64 { name },
+                                Type::I64 => VariableDeclaration::I64 { name },
+                                Type::U128 => VariableDeclaration::U128 { name },
+                                #[expect(clippy::unimplemented)]
+                                Type::ArrayU16 { .. }
+                                | Type::ArrayU32 { .. }
+                                | Type::ArrayI32 { .. }
+                                | Type::ArrayU64 { .. }
+                                | Type::ArrayU128 { .. }
+                                | Type::ArrayF16 { .. }
+                                | Type::ArrayF32 { .. }
+                                | Type::ArrayF64 { .. }
+                                | Type::FloatingException
+                                | Type::Out(_) => {
+                                    unimplemented!("unsupported exported function parameter type")
+                                }
+                            },
+                            writer,
+                        )?;
+                        writer.write_char('\n')?;
                     }
                     writer.write_str("let out = ")?;
                     Self::write_identifier(name, writer)?;
@@ -1411,6 +1436,7 @@ impl RustPort {
     #[expect(clippy::too_many_lines)] // FIXME
     fn write_type(ty: &Type, writer: &mut impl fmt::Write) -> fmt::Result {
         match ty {
+            Type::Bool => writer.write_str("bool"),
             Type::F16 => writer.write_str("f16"),
             Type::F32 => writer.write_str("f32"),
             Type::F64 => writer.write_str("f64"),
@@ -1971,6 +1997,15 @@ impl RustPort {
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
         match declaration {
+            VariableDeclaration::Bool { name } => {
+                writer.write_str("let mut ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(": ")?;
+                Self::write_type(&Type::Bool, writer)?;
+                writer.write_str(" = ")?;
+                Self::write_bool(false, writer)?;
+                writer.write_char(';')
+            }
             VariableDeclaration::F16 { name } => {
                 writer.write_str("let mut ")?;
                 Self::write_identifier(name, writer)?;
@@ -3545,6 +3580,7 @@ impl RustPort {
     fn write_expression_bool(expr: &ExpressionBool, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionBool::Constant(value) => Self::write_bool(*value, writer),
+            ExpressionBool::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionBool::Not(expr) => {
                 writer.write_str("!(")?;
                 Self::write_expression_bool(expr, writer)?;
