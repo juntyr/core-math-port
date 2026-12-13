@@ -14,14 +14,15 @@ All ports are currently scalar, the NumPy port uses `numpy.vectorize` but does n
 
 - [`core-math`]: safe Rust bindings to the [CORE-MATH] C library, via the [`core-math-sys`] crate, which we use to test these ports
 - [`metallic-rs`]: AI-generated correctly-rounded math functions in Rust
-- [`core-math-rs`]: AI-generated port of the [CORE-MATH] C library to Rust
+- [`core_math_rs`]: AI-generated port of the [CORE-MATH] C library to Rust
 - [`core_math_wasm`]: Zig-built WebAssembly library based on [CORE-MATH]
 
 [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
 [`core-math`]: https://github.com/jdh8/core-math
 [`core-math-sys`]: https://github.com/jdh8/core-math-sys
 [`metallic-rs`]: https://github.com/jdh8/metallic-rs
-[`core-math-rs`]: https://github.com/pmarreck/core_math_rs
+[`core_math_rs`]: https://github.com/pmarreck/core_math_rs
+[`core_math_wasm`]: https://github.com/pmarreck/core_math_wasm
 
 ## Porting Progress
 
