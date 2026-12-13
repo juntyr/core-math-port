@@ -2336,11 +2336,9 @@ impl NumPyPort {
                 }
                 Ok(())
             }
-            PortedStatement::Loop { condition, body } => {
+            PortedStatement::Loop(body) => {
                 writer.write_fmt(format_args!("{:indent$}", ""))?;
-                writer.write_str("while (")?;
-                Self::write_expression_bool(condition, writer)?;
-                writer.write_str("):\n")?;
+                writer.write_str("while True:\n")?;
                 for statement in body {
                     Self::write_statement(statement, writer, indent + 4)?;
                     writer.write_char('\n')?;

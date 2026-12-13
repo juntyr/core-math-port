@@ -1944,10 +1944,8 @@ impl RustPort {
                 }
                 writer.write_str("\n}")
             }
-            PortedStatement::Loop { condition, body } => {
-                writer.write_str("while ")?;
-                Self::write_expression_bool(condition, writer)?;
-                writer.write_str(" {\n")?;
+            PortedStatement::Loop(body) => {
+                writer.write_str("loop {\n")?;
                 for statement in body {
                     Self::write_statement(statement, writer)?;
                     writer.write_char('\n')?;
