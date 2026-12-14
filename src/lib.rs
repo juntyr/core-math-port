@@ -18122,6 +18122,7 @@ impl Mapper for NoVariableShadowingWithoutScopes {
 //    - should be guarded by a new if statement that restates the current cached
 //      control flow condition, which vector output can translate into if all
 // 2. transform to ssa and add phi expressions (if the expression result is used)
+// 3. transform match into if sequence with pre-computed condition
 
 // replace `f(&mut x)` with `let mut xb = x; f(&mut xb); x = xb;`
 //  also handles `let mut xb = *x; f(&mut xb); *x = xb;` for out x

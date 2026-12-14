@@ -23,7 +23,7 @@ fn main() {
     port_f32(core_math_path, &port_path);
     port_f64(core_math_path, &port_path);
 
-    run_ruff_fix_format();
+    run_ruff_fix_format(&port_path);
 }
 
 fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
@@ -38,20 +38,20 @@ fn compute_core_math_commit(core_math_path: &Path, path: &Path) -> String {
     String::from(commit.trim())
 }
 
-fn run_ruff_fix_format() {
+fn run_ruff_fix_format(port_path: &Path) {
     let mut uv = Command::new("uv");
     uv.arg("run");
     uv.arg("ruff");
     uv.arg("check");
     uv.arg("--fix");
-    uv.arg(Path::new("ports").join("core-math-numpy"));
+    uv.arg(port_path);
     uv.status().unwrap();
 
     let mut uv = Command::new("uv");
     uv.arg("run");
     uv.arg("ruff");
     uv.arg("format");
-    uv.arg(Path::new("ports").join("core-math-numpy"));
+    uv.arg(port_path);
     uv.status().unwrap();
 }
 

@@ -1,13 +1,20 @@
 import functools
-from typing import Any, Protocol
+from collections.abc import Callable
+from typing import Any, Protocol, runtime_checkable
 
-from array_api.latest import ArrayNamespace, ShapedArray
+from array_api.latest import Array, ArrayNamespace
 
 
 class Device(Protocol): ...
 
 
 class DType(Protocol): ...
+
+
+class bool(DType, Protocol): ...
+
+
+class uint16(DType, Protocol): ...
 
 
 class int32(DType, Protocol): ...
@@ -32,6 +39,29 @@ class float32(DType, Protocol): ...
 
 
 class float64(DType, Protocol): ...
+
+
+# FIXME: https://github.com/34j/types-array-api/issues/504
+@runtime_checkable
+class ShapedArray[*T, TDevice, TDtype](Array[TDtype, TDevice], Protocol):
+    @property
+    def shape(self) -> tuple[*T]: ...  # type: ignore[override]
+
+
+class Constant[T]:
+    __slots__ = ("_make",)
+    _make: Callable[[ArrayNamespace[ShapedArray, DType, Device], Device], T]
+
+    def __init__(
+        self, make: Callable[[ArrayNamespace[ShapedArray, DType, Device], Device], T]
+    ) -> None:
+        self._make = make
+
+    @functools.cache  # noqa: B019
+    def __call__(
+        self, xp: ArrayNamespace[ShapedArray, DType, Device], device: Device
+    ) -> T:
+        return self._make(xp, device)
 
 
 def _frexp_exp_uint32[S: tuple[int, ...], D: Device](
@@ -96,6 +126,13 @@ def count_trailing_zeros_uint64[S: tuple[int, ...], D: Device](
 
 def _float16(xp: ArrayNamespace) -> float16:
     return xp.float16  # type: ignore
+
+
+def _view_uint16_as_float16[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, uint16]
+) -> ShapedArray[S, D, float16]:
+    view = xp.view  # type: ignore
+    return view(x, _float16(xp))
 
 
 def _view_float32_as_uint32[S: tuple[int, ...], D: Device](
@@ -177,9 +214,10 @@ def _exp2_float64[S: tuple[int, ...], D: Device](
 @functools.cache
 def _exp2_const_float64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
+    device: D,
     e: int,
 ) -> ShapedArray[tuple[()], D, float64]:
-    return _exp2_float64(xp, xp.asarray(e, dtype=xp.float64))
+    return _exp2_float64(xp, xp.asarray(e, dtype=xp.float64, device=device))
 
 
 # https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
@@ -189,20 +227,23 @@ def mul_add_float64[S: tuple[int, ...], D: Device](
     b: ShapedArray[S, D, float64],
     c: ShapedArray[S, D, float64],
 ) -> ShapedArray[S, D, float64]:
-    avoid_subnormal_bias = _exp2_const_float64(xp, 110)
-
     # (a-e): calculate the final result as if done normally
     test_result = xp.abs(a * b + c)
 
+    avoid_subnormal_bias = _exp2_const_float64(xp, test_result.device, 110)
+
     # (a-e): bias if the result goes too low or too high
     bias = xp.where(
-        (test_result < _exp2_const_float64(-500))
-        & (xp.maximum(xp.maximum(a, b), c) < _exp2_const_float64(800)),
+        (test_result < _exp2_const_float64(xp, test_result.device, -500))
+        & (
+            xp.maximum(xp.maximum(a, b), c)
+            < _exp2_const_float64(xp, test_result.device, 800)
+        ),
         avoid_subnormal_bias,
         xp.where(
             xp.isinf(test_result),
-            _exp2_const_float64(-55),
-            xp.asarray(1, dtype=xp.float64),
+            _exp2_const_float64(xp, test_result.device, -55),
+            xp.asarray(1, dtype=xp.float64, device=test_result.device),
         ),
     )
 
@@ -215,7 +256,9 @@ def mul_add_float64[S: tuple[int, ...], D: Device](
 
     # (c-e): multiply the smallest-representable normalised value by our avoid-
     # subnormal bias; any (biased) value below this will go subnormal
-    subnorm_threshold = _exp2_const_float64(-1022) * avoid_subnormal_bias
+    subnorm_threshold = (
+        _exp2_const_float64(xp, test_result.device, -1022) * avoid_subnormal_bias
+    )
 
     # (c-d): half of subnorm_threshold; any value between subnorm_threshold and
     # one_bit_subnormal_threshold will only lose a single bit of precision
@@ -392,18 +435,26 @@ def _mul_with_error_float64[S: tuple[int, ...], D: Device](
     # scale factors to avoid overflow in split_float64
     # scaling suggested by Google Search AI mode based on
     # https://members.loria.fr/PZimmermann/papers/split.pdf
-    overflow_possible = xp.abs(product) >= _exp2_const_float64(xp, -969)
-    a_overflow = xp.abs(a) >= _exp2_const_float64(xp, 996)
-    b_overflow = xp.abs(b) >= _exp2_const_float64(xp, 996)
+    overflow_possible = xp.abs(product) >= _exp2_const_float64(xp, product.device, -969)
+    a_overflow = xp.abs(a) >= _exp2_const_float64(xp, product.device, 996)
+    b_overflow = xp.abs(b) >= _exp2_const_float64(xp, product.device, 996)
     sa *= xp.where(
         overflow_possible & a_overflow,
-        _exp2_const_float64(xp, -28),
-        xp.where(overflow_possible & b_overflow, _exp2_const_float64(xp, 28), 1),
+        _exp2_const_float64(xp, product.device, -28),
+        xp.where(
+            overflow_possible & b_overflow,
+            _exp2_const_float64(xp, product.device, 28),
+            1,
+        ),
     )
     sb *= xp.where(
         overflow_possible & a_overflow,
         _exp2_const_float64(xp, 28),
-        xp.where(overflow_possible & b_overflow, _exp2_const_float64(xp, -28), 1),
+        xp.where(
+            overflow_possible & b_overflow,
+            _exp2_const_float64(xp, product.device, -28),
+            1,
+        ),
     )
 
     ah, al = _split_float64(xp, sa)
@@ -494,7 +545,9 @@ def int32_as_uint128[S: tuple[int, ...], D: Device](
 ) -> ShapedArray[S, D, uint128]:
     low = xp.astype(a, xp.uint64)
     high = xp.where(
-        a < 0, xp.asarray(-1, dtype=xp.uint64), xp.asarray(0, dtype=xp.uint64)
+        a < 0,
+        xp.asarray(-1, dtype=xp.uint64, device=a.device),
+        xp.asarray(0, dtype=xp.uint64, device=a.device),
     )
     return uint128_from_high_low(xp, high, low)
 
@@ -505,16 +558,21 @@ def int64_as_uint128[S: tuple[int, ...], D: Device](
 ) -> ShapedArray[S, D, uint128]:
     low = xp.astype(a, xp.uint64)
     high = xp.where(
-        a < 0, xp.asarray(-1, dtype=xp.uint64), xp.asarray(0, dtype=xp.uint64)
+        a < 0,
+        xp.asarray(-1, dtype=xp.uint64, device=a.device),
+        xp.asarray(0, dtype=xp.uint64, device=a.device),
     )
     return uint128_from_high_low(xp, high, low)
 
 
 def uint128_zero[D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
+    device: D,
 ) -> ShapedArray[tuple[()], D, uint128]:
     return uint128_from_high_low(
-        xp, xp.asarray(0, dtype=xp.uint64), xp.asarray(0, dtype=xp.uint64)
+        xp,
+        xp.asarray(0, dtype=xp.uint64, device=device),
+        xp.asarray(0, dtype=xp.uint64, device=device),
     )
 
 
@@ -522,7 +580,7 @@ def uint128_from_uint64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, uint64],
 ) -> ShapedArray[S, D, uint128]:
-    return uint128_from_high_low(xp, xp.asarray(0, dtype=xp.uint64), a)
+    return uint128_from_high_low(xp, xp.asarray(0, dtype=xp.uint64, device=a.device), a)
 
 
 def uint128_bitwise_and[S: tuple[int, ...], D: Device](
@@ -599,7 +657,7 @@ def uint128_shift_left[S: tuple[int, ...], D: Device](
 
     shigh = xp.where(
         (bhigh > 0) | (shift >= 128),
-        xp.asarray(0, dtype=xp.uint64),
+        xp.asarray(0, dtype=xp.uint64, device=a.device),
         xp.where(
             shift >= 64,
             alow << (shift - 64),
@@ -612,7 +670,7 @@ def uint128_shift_left[S: tuple[int, ...], D: Device](
     )
     slow = xp.where(
         (bhigh > 0) | (shift >= 64),
-        xp.asarray(0, dtype=xp.uint64),
+        xp.asarray(0, dtype=xp.uint64, device=a.device),
         alow << shift,
     )
 
@@ -632,12 +690,12 @@ def uint128_shift_right[S: tuple[int, ...], D: Device](
 
     shigh = xp.where(
         (bhigh > 0) | (shift >= 64),
-        xp.asarray(0, dtype=xp.uint64),
+        xp.asarray(0, dtype=xp.uint64, device=a.device),
         ahigh >> shift,
     )
     slow = xp.where(
         (bhigh > 0) | (shift >= 128),
-        xp.asarray(0, dtype=xp.uint64),
+        xp.asarray(0, dtype=xp.uint64, device=a.device),
         xp.where(
             shift >= 64,
             ahigh >> (shift - 64),
