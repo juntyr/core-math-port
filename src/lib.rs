@@ -18113,9 +18113,7 @@ impl Mapper for NoVariableShadowingWithoutScopes {
 }
 
 // TODOs:
-// 1. replace deref, asmut, and pass-through-out function arguments in out variable
-//    read write
-// 2. somehow track control flow return and break so that execution afterwards is
+// 1. somehow track control flow return and break so that execution afterwards is
 //    guarded by them not having happened, e.g. by adding global and loop-local
 //    control variables that are read after every return or break to condition
 //    future code
@@ -18123,7 +18121,7 @@ impl Mapper for NoVariableShadowingWithoutScopes {
 //    - should add if around any further statements
 //    - should be guarded by a new if statement that restates the current cached
 //      control flow condition, which vector output can translate into if all
-// 3. transform to ssa and add phi expressions (if the expression result is used)
+// 2. transform to ssa and add phi expressions (if the expression result is used)
 
 // replace `f(&mut x)` with `let mut xb = x; f(&mut xb); x = xb;`
 //  also handles `let mut xb = *x; f(&mut xb); *x = xb;` for out x
@@ -19252,16 +19250,18 @@ impl Mapper for ExplicitReturnVariable {
 // replace `fn foo(x: &mut: ...) { ... return; }` with
 // `fn foo(&mut x: ...) { let mut xb = *x; ...; *x = xb; return; }`
 pub struct ExplicitBorrowOutReadWrite {
+    functions: VecMap<String, VecMap<String, Type>>,
     frames: Vec<VecMap<String, String>>,
-    postfix: Vec<(String, String, VariableAssignment)>,
+    postfix: VecMap<String, (String, VariableAssignment)>,
 }
 
 impl ExplicitBorrowOutReadWrite {
     #[must_use]
     pub fn apply(port: Port) -> Port {
         Self {
+            functions: VecMap::new(),
             frames: Vec::new(),
-            postfix: Vec::new(),
+            postfix: VecMap::new(),
         }
         .map_port(port)
     }
@@ -19326,6 +19326,24 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                 .collect(),
         );
 
+        for (name, function) in &functions {
+            match function {
+                Function::Unit { parameters, .. }
+                | Function::F16 { parameters, .. }
+                | Function::F32 { parameters, .. }
+                | Function::F64 { parameters, .. }
+                | Function::U16 { parameters, .. }
+                | Function::U32 { parameters, .. }
+                | Function::I32 { parameters, .. }
+                | Function::U64 { parameters, .. }
+                | Function::I64 { parameters, .. }
+                | Function::U128 { parameters, .. }
+                | Function::FloatingException { parameters, .. } => {
+                    self.functions.insert(name.clone(), parameters.clone());
+                }
+            }
+        }
+
         functions
             .into_iter()
             .map(|(name, function)| {
@@ -19366,16 +19384,18 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                                 ))),
                             },
                         ));
-                        self.postfix.push((
+                        self.postfix.insert(
                             old_name.clone(),
-                            new_name.clone(),
-                            VariableAssignment::Out {
-                                name: old_name,
-                                expr: Box::new(AnyExpression::F64(ExpressionF64::Identifier(
-                                    new_name,
-                                ))),
-                            },
-                        ));
+                            (
+                                new_name.clone(),
+                                VariableAssignment::Out {
+                                    name: old_name,
+                                    expr: Box::new(AnyExpression::F64(ExpressionF64::Identifier(
+                                        new_name,
+                                    ))),
+                                },
+                            ),
+                        );
                     }
                     Type::I32 => {
                         prefix.push(PortedStatement::VariableDeclaration(
@@ -19391,16 +19411,18 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                                 ))),
                             },
                         ));
-                        self.postfix.push((
+                        self.postfix.insert(
                             old_name.clone(),
-                            new_name.clone(),
-                            VariableAssignment::Out {
-                                name: old_name,
-                                expr: Box::new(AnyExpression::I32(ExpressionI32::Identifier(
-                                    new_name,
-                                ))),
-                            },
-                        ));
+                            (
+                                new_name.clone(),
+                                VariableAssignment::Out {
+                                    name: old_name,
+                                    expr: Box::new(AnyExpression::I32(ExpressionI32::Identifier(
+                                        new_name,
+                                    ))),
+                                },
+                            ),
+                        );
                     }
                     Type::U64 => {
                         prefix.push(PortedStatement::VariableDeclaration(
@@ -19416,16 +19438,18 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                                 ))),
                             },
                         ));
-                        self.postfix.push((
+                        self.postfix.insert(
                             old_name.clone(),
-                            new_name.clone(),
-                            VariableAssignment::Out {
-                                name: old_name,
-                                expr: Box::new(AnyExpression::U64(ExpressionU64::Identifier(
-                                    new_name,
-                                ))),
-                            },
-                        ));
+                            (
+                                new_name.clone(),
+                                VariableAssignment::Out {
+                                    name: old_name,
+                                    expr: Box::new(AnyExpression::U64(ExpressionU64::Identifier(
+                                        new_name,
+                                    ))),
+                                },
+                            ),
+                        );
                     }
                     Type::I64 => {
                         prefix.push(PortedStatement::VariableDeclaration(
@@ -19441,16 +19465,18 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                                 ))),
                             },
                         ));
-                        self.postfix.push((
+                        self.postfix.insert(
                             old_name.clone(),
-                            new_name.clone(),
-                            VariableAssignment::Out {
-                                name: old_name,
-                                expr: Box::new(AnyExpression::I64(ExpressionI64::Identifier(
-                                    new_name,
-                                ))),
-                            },
-                        ));
+                            (
+                                new_name.clone(),
+                                VariableAssignment::Out {
+                                    name: old_name,
+                                    expr: Box::new(AnyExpression::I64(ExpressionI64::Identifier(
+                                        new_name,
+                                    ))),
+                                },
+                            ),
+                        );
                     }
                     Type::U128 => {
                         prefix.push(PortedStatement::VariableDeclaration(
@@ -19466,16 +19492,18 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                                 ))),
                             },
                         ));
-                        self.postfix.push((
+                        self.postfix.insert(
                             old_name.clone(),
-                            new_name.clone(),
-                            VariableAssignment::Out {
-                                name: old_name,
-                                expr: Box::new(AnyExpression::U128(ExpressionU128::Identifier(
-                                    new_name,
-                                ))),
-                            },
-                        ));
+                            (
+                                new_name.clone(),
+                                VariableAssignment::Out {
+                                    name: old_name,
+                                    expr: Box::new(AnyExpression::U128(
+                                        ExpressionU128::Identifier(new_name),
+                                    )),
+                                },
+                            ),
+                        );
                     }
                     #[expect(clippy::unimplemented)]
                     _ => unimplemented!("unsupported out variable type"),
@@ -19604,7 +19632,7 @@ impl Mapper for ExplicitBorrowOutReadWrite {
         }
 
         let mut statements = Vec::with_capacity(self.postfix.len() + 1);
-        for (old_name, new_name, assignment) in &self.postfix {
+        for (old_name, (new_name, assignment)) in &self.postfix {
             assert_eq!(&self.resolve_variable(old_name), old_name);
             assert_eq!(&self.resolve_variable(new_name), new_name);
             statements.push(PortedStatement::VariableAssignment(assignment.clone()));
@@ -19612,6 +19640,144 @@ impl Mapper for ExplicitBorrowOutReadWrite {
         statements.push(r#return);
 
         PortedStatement::Scope(statements)
+    }
+
+    fn map_expression_f64_deref(&mut self, name: String) -> ExpressionF64 {
+        if let Some((new, _)) = self.postfix.get(&name) {
+            assert_eq!(&self.resolve_variable(&name), new);
+            ExpressionF64::Identifier(self.map_any_identifier(name))
+        } else {
+            ExpressionF64::Deref(self.map_any_identifier(name))
+        }
+    }
+
+    fn map_expression_i32_deref(&mut self, name: String) -> ExpressionI32 {
+        if let Some((new, _)) = self.postfix.get(&name) {
+            assert_eq!(&self.resolve_variable(&name), new);
+            ExpressionI32::Identifier(self.map_any_identifier(name))
+        } else {
+            ExpressionI32::Deref(self.map_any_identifier(name))
+        }
+    }
+
+    fn map_expression_u64_deref(&mut self, name: String) -> ExpressionU64 {
+        if let Some((new, _)) = self.postfix.get(&name) {
+            assert_eq!(&self.resolve_variable(&name), new);
+            ExpressionU64::Identifier(self.map_any_identifier(name))
+        } else {
+            ExpressionU64::Deref(self.map_any_identifier(name))
+        }
+    }
+
+    fn map_expression_i64_deref(&mut self, name: String) -> ExpressionI64 {
+        if let Some((new, _)) = self.postfix.get(&name) {
+            assert_eq!(&self.resolve_variable(&name), new);
+            ExpressionI64::Identifier(self.map_any_identifier(name))
+        } else {
+            ExpressionI64::Deref(self.map_any_identifier(name))
+        }
+    }
+
+    fn map_expression_u128_deref(&mut self, name: String) -> ExpressionU128 {
+        if let Some((new, _)) = self.postfix.get(&name) {
+            assert_eq!(&self.resolve_variable(&name), new);
+            ExpressionU128::Identifier(self.map_any_identifier(name))
+        } else {
+            ExpressionU128::Deref(self.map_any_identifier(name))
+        }
+    }
+
+    fn map_variable_assignment<T: TypedExpression>(
+        &mut self,
+        assignment: VariableAssignment,
+    ) -> PortedStatement<T> {
+        let (name, expr, out) = match assignment {
+            VariableAssignment::Normal { name, expr } => (name, expr, false),
+            VariableAssignment::Out { name, expr } => (name, expr, true),
+        };
+
+        let (new, expr) = self.map_any_assignment(name.clone(), *expr);
+
+        if let Some((my_new, _)) = self.postfix.get(&name) {
+            assert_eq!(&new, my_new);
+            assert!(out);
+            return PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: new,
+                expr: Box::new(expr),
+            });
+        }
+
+        if out {
+            PortedStatement::VariableAssignment(VariableAssignment::Out {
+                name: new,
+                expr: Box::new(expr),
+            })
+        } else {
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: new,
+                expr: Box::new(expr),
+            })
+        }
+    }
+
+    fn map_any_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> (String, Vec<AnyExpression>) {
+        #[expect(clippy::indexing_slicing)]
+        let paramters = self.functions[&name].clone();
+
+        let arguments = arguments
+            .into_iter()
+            .zip(paramters.values())
+            .map(|(arg, ty)| {
+                let Type::Out(_) = ty else {
+                    return self.map_any_expression(arg);
+                };
+
+                match arg {
+                    AnyExpression::F64(ExpressionF64::Identifier(name))
+                        if let Some((my_new, _)) = self.postfix.get(&name) =>
+                    {
+                        let new = self.resolve_variable(&name);
+                        assert_eq!(&new, my_new);
+                        AnyExpression::F64(ExpressionF64::AsMut(new))
+                    }
+                    AnyExpression::I32(ExpressionI32::Identifier(name))
+                        if let Some((my_new, _)) = self.postfix.get(&name) =>
+                    {
+                        let new = self.resolve_variable(&name);
+                        assert_eq!(&new, my_new);
+                        AnyExpression::I32(ExpressionI32::AsMut(new))
+                    }
+                    AnyExpression::U64(ExpressionU64::Identifier(name))
+                        if let Some((my_new, _)) = self.postfix.get(&name) =>
+                    {
+                        let new = self.resolve_variable(&name);
+                        assert_eq!(&new, my_new);
+                        AnyExpression::U64(ExpressionU64::AsMut(new))
+                    }
+                    AnyExpression::I64(ExpressionI64::Identifier(name))
+                        if let Some((my_new, _)) = self.postfix.get(&name) =>
+                    {
+                        let new = self.resolve_variable(&name);
+                        assert_eq!(&new, my_new);
+                        AnyExpression::I64(ExpressionI64::AsMut(new))
+                    }
+                    AnyExpression::U128(ExpressionU128::Identifier(name))
+                        if let Some((my_new, _)) = self.postfix.get(&name) =>
+                    {
+                        let new = self.resolve_variable(&name);
+                        assert_eq!(&new, my_new);
+                        AnyExpression::U128(ExpressionU128::AsMut(new))
+                    }
+                    arg => self.map_any_expression(arg),
+                }
+            })
+            .collect();
+
+        (name, arguments)
     }
 }
 
