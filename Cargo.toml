@@ -86,6 +86,9 @@ ndarray = { workspace = true }
 vecmap-rs = { workspace = true }
 
 [[bin]]
+name = "array-api"
+
+[[bin]]
 name = "numpy"
 
 [[bin]]
