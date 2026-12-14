@@ -18122,7 +18122,6 @@ impl Mapper for NoVariableShadowingWithoutScopes {
 //    - should be guarded by a new if statement that restates the current cached
 //      control flow condition, which vector output can translate into if all
 // 2. transform to ssa and add phi expressions (if the expression result is used)
-// 3. transform match into if sequence with pre-computed condition
 
 // replace `f(&mut x)` with `let mut xb = x; f(&mut xb); x = xb;`
 //  also handles `let mut xb = *x; f(&mut xb); *x = xb;` for out x
@@ -23391,6 +23390,262 @@ impl Mapper for LiftImpureExpressions {
     ) -> ExpressionFloatingException {
         let (name, arguments) = self.map_any_function_call(name, arguments);
         self.add_to_prefix(ExpressionFloatingException::FunctionCall { name, arguments })
+    }
+}
+
+pub struct MatchIntoIfs {
+    frames: Vec<VecMap<String, String>>,
+}
+
+impl MatchIntoIfs {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self { frames: Vec::new() }.map_port(port)
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable(&self, name: &str) -> String {
+        for frame in self.frames.iter().rev() {
+            if let Some(new) = frame.get(name) {
+                return String::from(new);
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+}
+
+impl Mapper for MatchIntoIfs {
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.frames.push(
+            constants
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(VecMap::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (self.define_variable(name), self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        let statements = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        PortedStatement::VariableDeclaration(match declaration {
+            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::FloatingException { name } => {
+                VariableDeclaration::FloatingException {
+                    name: self.define_variable(name),
+                }
+            }
+        })
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name)
+    }
+
+    fn map_match_i32<T: TypedExpression>(
+        &mut self,
+        expression: ExpressionI32,
+        cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        let expr = self.define_variable(String::from("expr"));
+
+        let mut statements = Vec::with_capacity(2 + cases.len());
+        statements.push(PortedStatement::VariableDeclaration(
+            VariableDeclaration::I32 { name: expr.clone() },
+        ));
+        statements.push(PortedStatement::VariableAssignment(
+            VariableAssignment::Normal {
+                name: expr.clone(),
+                expr: Box::new(AnyExpression::I32(expression)),
+            },
+        ));
+
+        let mut all_cases = Vec::with_capacity(cases.len());
+        let mut only_one_final_else = true;
+        for (case, body) in cases {
+            assert!(only_one_final_else);
+            if let Some(case) = case {
+                statements.push(PortedStatement::If {
+                    condition: Box::new(ExpressionBool::Equals(Equals::I32 {
+                        left: Box::new(ExpressionI32::Identifier(expr.clone())),
+                        right: Box::new(ExpressionI32::Constant(case)),
+                    })),
+                    then: body,
+                    r#else: None,
+                });
+                all_cases.push(case);
+            } else {
+                only_one_final_else = false;
+                statements.push(PortedStatement::If {
+                    condition: Box::new(
+                        all_cases
+                            .iter()
+                            .map(|case| {
+                                ExpressionBool::NotEqual(NotEqual::I32 {
+                                    left: Box::new(ExpressionI32::Identifier(expr.clone())),
+                                    right: Box::new(ExpressionI32::Constant(*case)),
+                                })
+                            })
+                            .reduce(|lhs, rhs| ExpressionBool::LogicalAnd {
+                                lhs: Box::new(lhs),
+                                rhs: Box::new(rhs),
+                            })
+                            .unwrap_or(ExpressionBool::Constant(true)),
+                    ),
+                    then: body,
+                    r#else: None,
+                });
+            }
+        }
+
+        PortedStatement::Scope(statements)
     }
 }
 
