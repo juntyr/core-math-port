@@ -2899,11 +2899,6 @@ impl NumPyPort {
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_char(')')
             }
-            ExpressionF32::Cbrt(expr) => {
-                writer.write_str("numpy.cbrt(")?;
-                Self::write_expression_f32(expr, writer)?;
-                writer.write_char(')')
-            }
             ExpressionF32::Abs(expr) => {
                 writer.write_str("numpy.abs(")?;
                 Self::write_expression_f32(expr, writer)?;

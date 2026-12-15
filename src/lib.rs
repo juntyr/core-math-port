@@ -3547,11 +3547,6 @@ impl TypedExpression for ExpressionF32 {
                 Self::Constant(value) => Self::Constant(value.sqrt()),
                 expr => Self::Sqrt(Box::new(expr)),
             },
-            Self::Cbrt(expr) => match expr.constant_fold() {
-                // FIXME: what precision should this evaluate with?
-                Self::Constant(value) => Self::Constant(value.cbrt()),
-                expr => Self::Cbrt(Box::new(expr)),
-            },
             Self::Abs(expr) => match expr.constant_fold() {
                 Self::Constant(value) => Self::Constant(value.abs()),
                 expr => Self::Abs(Box::new(expr)),
@@ -3631,7 +3626,6 @@ impl TypedExpression for ExpressionF32 {
             Self::FusedMultiplyAdd { a, b, c } => a.purity().min(b.purity()).min(c.purity()),
             Self::Negate(expr)
             | Self::Sqrt(expr)
-            | Self::Cbrt(expr)
             | Self::Abs(expr)
             | Self::Floor(expr)
             | Self::RoundTiesEven(expr)
@@ -9978,7 +9972,6 @@ impl AnyExpression {
             "__builtin_fma" => Self::parse_fused_multiply_add_f64(arguments, variables, functions),
             "sqrtf" | "__builtin_sqrtf" => Self::parse_sqrt_f32(arguments, variables, functions),
             "__builtin_sqrt" => Self::parse_sqrt_f64(arguments, variables, functions),
-            "cbrtf" => Self::parse_cbrt_f32(arguments, variables, functions),
             "__builtin_fabsf" => Self::parse_abs_f32(arguments, variables, functions),
             "__builtin_fabs" => Self::parse_abs_f64(arguments, variables, functions),
             "__builtin_copysignf" => Self::parse_copysign_f32(arguments, variables, functions),
@@ -10129,18 +10122,6 @@ impl AnyExpression {
         };
         let x = ExpressionF64::parse(x, variables, functions)?;
         Some(Self::F64(ExpressionF64::Sqrt(Box::new(x))))
-    }
-
-    fn parse_cbrt_f32(
-        args: &[Node<Expression>],
-        variables: &VecMap<String, Type>,
-        functions: &VecMap<String, Function>,
-    ) -> Option<Self> {
-        let [x] = args else {
-            return None;
-        };
-        let x = ExpressionF32::parse(x, variables, functions)?;
-        Some(Self::F32(ExpressionF32::Cbrt(Box::new(x))))
     }
 
     fn parse_abs_f32(
@@ -11101,7 +11082,6 @@ pub enum ExpressionF32 {
     },
     Negate(Box<Self>),
     Sqrt(Box<Self>),
-    Cbrt(Box<Self>),
     Abs(Box<Self>),
     Floor(Box<Self>),
     RoundTiesEven(Box<Self>),
@@ -15395,7 +15375,6 @@ pub trait Mapper: Sized {
             ExpressionF32::FMax { left, right } => self.map_expression_f32_fmax(*left, *right),
             ExpressionF32::Negate(expr) => self.map_expression_f32_negate(*expr),
             ExpressionF32::Sqrt(expr) => self.map_expression_f32_sqrt(*expr),
-            ExpressionF32::Cbrt(expr) => self.map_expression_f32_cbrt(*expr),
             ExpressionF32::Abs(expr) => self.map_expression_f32_abs(*expr),
             ExpressionF32::Floor(expr) => self.map_expression_f32_floor(*expr),
             ExpressionF32::RoundTiesEven(expr) => self.map_expression_f32_round_ties_even(*expr),
@@ -15550,10 +15529,6 @@ pub trait Mapper: Sized {
 
     fn map_expression_f32_sqrt(&mut self, expr: ExpressionF32) -> ExpressionF32 {
         ExpressionF32::Sqrt(Box::new(self.map_expression_f32(expr)))
-    }
-
-    fn map_expression_f32_cbrt(&mut self, expr: ExpressionF32) -> ExpressionF32 {
-        ExpressionF32::Cbrt(Box::new(self.map_expression_f32(expr)))
     }
 
     fn map_expression_f32_abs(&mut self, expr: ExpressionF32) -> ExpressionF32 {

@@ -2471,11 +2471,6 @@ impl RustPort {
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_char(')')
             }
-            ExpressionF32::Cbrt(expr) => {
-                writer.write_str("f32::cbrt(")?;
-                Self::write_expression_f32(expr, writer)?;
-                writer.write_char(')')
-            }
             ExpressionF32::Abs(expr) => {
                 writer.write_str("f32::abs(")?;
                 Self::write_expression_f32(expr, writer)?;

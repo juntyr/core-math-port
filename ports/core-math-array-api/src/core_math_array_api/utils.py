@@ -3,6 +3,7 @@ from collections.abc import Callable
 from typing import Any, Protocol, runtime_checkable
 
 from array_api.latest import Array, ArrayNamespace
+from array_api_compat import array_namespace
 
 
 class Device(Protocol): ...
@@ -161,6 +162,22 @@ def _view_uint64_as_float64[S: tuple[int, ...], D: Device](
 ) -> ShapedArray[S, D, float64]:
     view = xp.view  # type: ignore
     return view(x, xp.float64)
+
+
+def fmin[S: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, T],
+    b: ShapedArray[S, D, T],
+) -> ShapedArray[S, D, T]:
+    return xp.where(xp.isnan(a), b, xp.where(xp.isnan(b), a, xp.minimum(a, b)))
+
+
+def fmax[S: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, T],
+    b: ShapedArray[S, D, T],
+) -> ShapedArray[S, D, T]:
+    return xp.where(xp.isnan(a), b, xp.where(xp.isnan(b), a, xp.maximum(a, b)))
 
 
 # https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
