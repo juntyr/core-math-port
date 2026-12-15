@@ -75,11 +75,17 @@ def as_hypot_denorm(
             - (((tm).view(numpy.uint64)) * ((tm).view(numpy.uint64)))
         ).view(numpy.int64)
     )
-    while (D) > ((numpy.int64(2)) * (tm)):
+    while True:
+        if (D) <= ((numpy.int64(2)) * (tm)):
+            break
+
         D = numpy.array((D) - (((numpy.int64(2)) * (tm)) + (numpy.int64(1))))
         tm = numpy.array((tm) + (numpy.int64(1)))
 
-    while (D) < (numpy.int64(0)):
+    while True:
+        if (D) >= (numpy.int64(0)):
+            break
+
         D = numpy.array((D) + (((numpy.int64(2)) * (tm)) - (numpy.int64(1))))
         tm = numpy.array((tm) - (numpy.int64(1)))
 
@@ -203,7 +209,10 @@ def as_hypot_hard(
             numpy.int32(0)
         )
         i = numpy.array(numpy.int32(0))
-        while (i) < (numpy.int32(3)):
+        while True:
+            if (i) >= (numpy.int32(3)):
+                break
+
             if True:  # scope
                 if (rm) == (numpy.uint64(4503599627370496)):
                     rm = numpy.array(numpy.uint64(9007199254740991))
@@ -253,25 +262,23 @@ def as_hypot_hard(
             (m2)
             | (
                 numpy.uint64(
-                    not (
-                        utils.uint128_equal(
-                            numpy.array(
-                                utils.uint128_shift_left(
-                                    numpy.array(lm2),
-                                    numpy.array(
-                                        utils.int32_as_uint128(
-                                            numpy.array((numpy.int32(128)) + (ls))
-                                        )
-                                    ),
-                                )
-                            ),
-                            numpy.array(
-                                utils.uint128_from_high_low(
-                                    numpy.array(numpy.uint64(0x00000000000000)),
-                                    numpy.array(numpy.uint64(0x00000000000000)),
-                                )
-                            ),
-                        )
+                    utils.uint128_not_equal(
+                        numpy.array(
+                            utils.uint128_shift_left(
+                                numpy.array(lm2),
+                                numpy.array(
+                                    utils.int32_as_uint128(
+                                        numpy.array((numpy.int32(128)) + (ls))
+                                    )
+                                ),
+                            )
+                        ),
+                        numpy.array(
+                            utils.uint128_from_high_low(
+                                numpy.array(numpy.uint64(0x00000000000000)),
+                                numpy.array(numpy.uint64(0x00000000000000)),
+                            )
+                        ),
                     )
                 )
             )
@@ -299,7 +306,7 @@ def as_hypot_hard(
         )
         rm2 = numpy.array((tm) * (tm))
         D = numpy.array(((m2) - (rm2)).view(numpy.int64))
-        if not ((D) > (numpy.int64(0))):
+        if (D) <= (numpy.int64(0)):
             break
 
     if (D) == (numpy.int64(0)):

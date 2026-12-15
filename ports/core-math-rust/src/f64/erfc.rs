@@ -3489,7 +3489,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 19_i32;
-        while (j) > (11_i32) {
+        loop {
+            if (j) <= (11_i32) {
+                break;
+            }
             *h = f64::mul_add(*h, z2, (p)[(((j) / (2_i32)) + (4_i32)) as usize]);
             j -= 2_i32;
         }
@@ -3498,7 +3501,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 11_i32;
-        while (j) > (7_i32) {
+        loop {
+            if (j) <= (7_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);
@@ -3513,7 +3519,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 7_i32;
-        while (j) >= (1_i32) {
+        loop {
+            if (j) < (1_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);
@@ -3545,7 +3554,10 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 17_i32;
-        while (j) > (10_i32) {
+        loop {
+            if (j) <= (10_i32) {
+                break;
+            }
             *h = f64::mul_add(*h, z, (p)[((8_i32) + (j)) as usize]);
             j -= 1_i32;
         }
@@ -3554,7 +3566,10 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 10_i32;
-        while (j) > (7_i32) {
+        loop {
+            if (j) <= (7_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);
@@ -3567,7 +3582,10 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 7_i32;
-        while (j) >= (0_i32) {
+        loop {
+            if (j) < (0_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);
@@ -3663,7 +3681,10 @@ fn exp_accurate(xh: f64, xl: f64, h: &mut f64, l: &mut f64, e: &mut i32) {
     {
         let mut i: i32 = 0_i32;
         i = 18_i32;
-        while (i) >= (16_i32) {
+        loop {
+            if (i) < (16_i32) {
+                break;
+            }
             *h = f64::mul_add(*h, yh, (E2)[((i) + (8_i32)) as usize]);
             i -= 1_i32;
         }
@@ -3675,7 +3696,10 @@ fn exp_accurate(xh: f64, xl: f64, h: &mut f64, l: &mut f64, e: &mut i32) {
     {
         let mut i: i32 = 0_i32;
         i = 14_i32;
-        while (i) >= (8_i32) {
+        loop {
+            if (i) < (8_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, yh, &mut th, &mut tl);
                 tl = f64::mul_add(*h, yl, tl);
@@ -3689,7 +3713,10 @@ fn exp_accurate(xh: f64, xl: f64, h: &mut f64, l: &mut f64, e: &mut i32) {
     {
         let mut i: i32 = 0_i32;
         i = 7_i32;
-        while (i) >= (0_i32) {
+        loop {
+            if (i) < (0_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, yh, &mut th, &mut tl);
                 tl = f64::mul_add(*h, yl, tl);
@@ -3731,7 +3758,10 @@ fn erfc_asympt_fast(x: f64, h: &mut f64, l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     {
         i = 0_i32;
-        while (yh) > ((threshold)[(i) as usize]) {
+        loop {
+            if (yh) <= ((threshold)[(i) as usize]) {
+                break;
+            }
             i += 1_i32;
         }
     }
@@ -3749,7 +3779,10 @@ fn erfc_asympt_fast(x: f64, h: &mut f64, l: &mut f64) -> f64 {
     {
         let mut j: i32 = 0_i32;
         j = 15_i32;
-        while (j) >= (3_i32) {
+        loop {
+            if (j) < (3_i32) {
+                break;
+            }
             {
                 let _: () = d_mul(zh, zl, uh, ul, h, l);
                 let _: () = fast_two_sum(
@@ -3915,7 +3948,10 @@ fn erfc_asympt_accurate(x: f64) -> f64 {
     {
         let mut i: i32 = 0_i32;
         i = 0_i32;
-        while (i) < (22_i32) {
+        loop {
+            if (i) >= (22_i32) {
+                break;
+            }
             if (x) == ((&(exceptions)[(i) as usize])[0_usize]) {
                 return ((&(exceptions)[(i) as usize])[1_usize])
                     + ((&(exceptions)[(i) as usize])[2_usize]);
@@ -3954,7 +3990,10 @@ fn erfc_asympt_accurate(x: f64) -> f64 {
     let mut i: i32 = 0_i32;
     {
         i = 0_i32;
-        while (yh) > ((threshold)[(i) as usize]) {
+        loop {
+            if (yh) <= ((threshold)[(i) as usize]) {
+                break;
+            }
             i += 1_i32;
         }
     }
@@ -3968,7 +4007,10 @@ fn erfc_asympt_accurate(x: f64) -> f64 {
     {
         let mut j: i32 = 0_i32;
         j = (27_i32) + ((2_i32) * (i));
-        while (j) >= (13_i32) {
+        loop {
+            if (j) < (13_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(zh, uh, &mut h, &mut l);
                 l = f64::mul_add(zh, ul, l);
@@ -3987,7 +4029,10 @@ fn erfc_asympt_accurate(x: f64) -> f64 {
     {
         let mut j: i32 = 0_i32;
         j = 11_i32;
-        while (j) >= (1_i32) {
+        loop {
+            if (j) < (1_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(zh, uh, &mut h, &mut l);
                 l = f64::mul_add(zh, ul, l);
@@ -4110,7 +4155,10 @@ fn cr_erfc_accurate(x: f64) -> f64 {
         {
             let mut i: i32 = 0_i32;
             i = 0_i32;
-            while (i) < (17_i32) {
+            loop {
+                if (i) >= (17_i32) {
+                    break;
+                }
                 if (x) == ((&(exceptions)[(i) as usize])[0_usize]) {
                     return ((&(exceptions)[(i) as usize])[1_usize])
                         + ((&(exceptions)[(i) as usize])[2_usize]);
@@ -4274,7 +4322,10 @@ fn cr_erfc_accurate(x: f64) -> f64 {
             {
                 let mut i: i32 = 0_i32;
                 i = 0_i32;
-                while (i) < (29_i32) {
+                loop {
+                    if (i) >= (29_i32) {
+                        break;
+                    }
                     if (x) == ((&(exceptions)[(i) as usize])[0_usize]) {
                         return ((&(exceptions)[(i) as usize])[1_usize])
                             + ((&(exceptions)[(i) as usize])[2_usize]);

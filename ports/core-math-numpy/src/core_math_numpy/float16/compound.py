@@ -596,7 +596,10 @@ def p2(
             numpy.int32(0)
         )
         i = numpy.array(numpy.int32(12))
-        while (i) >= (numpy.int32(7)):
+        while True:
+            if (i) < (numpy.int32(7)):
+                break
+
             h[()] = utils.mul_add_float64(
                 numpy.array(h),
                 numpy.array(zh),
@@ -982,7 +985,10 @@ def is_exact_or_midpoint(
                 numpy.int32(0)
             )
             i = numpy.array(numpy.int32(1))
-            while (i) < (y_int):
+            while True:
+                if (i) >= (y_int):
+                    break
+
                 my = numpy.array((my) * ((m).astype(numpy.uint64, casting="safe")))
                 i = numpy.array((i) + (numpy.int32(1)))
 
@@ -1092,7 +1098,10 @@ def is_exact_or_midpoint(
             numpy.uint32((numpy.int32(-24)) <= (ez_0) < (numpy.int32(16)))
         )
 
-    while ((f := f + 1) - 1) != (numpy.int32(0)):
+    while True:
+        if ((f := f + 1) - 1) == (numpy.int32(0)):
+            break
+
         if ((e) & (numpy.int32(1))) != (numpy.int32(0)):
             return numpy.array(numpy.int32(0))
 
@@ -1127,7 +1136,10 @@ def is_exact_or_midpoint(
         numpy.uint32(0)
     )
     n0 = numpy.array(n)
-    while ((n0 := n0 - 1) + 1) > (numpy.uint32(1)):
+    while True:
+        if ((n0 := n0 - 1) + 1) <= (numpy.uint32(1)):
+            break
+
         my_0 = numpy.array((my_0) * (m_0))
 
     t_0 = numpy.array(

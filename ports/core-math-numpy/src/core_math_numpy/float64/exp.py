@@ -690,7 +690,10 @@ def opolydd(
         numpy.float64(0.0)
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(
             FastFMA_DW(
                 xh,
@@ -751,7 +754,10 @@ def as_exp_database(
     a = numpy.array(numpy.int32(0))
     b: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     b = numpy.array(numpy.int32(21))
-    while ((a) + (numpy.int32(1))) < (b):
+    while True:
+        if ((a) + (numpy.int32(1))) >= (b):
+            break
+
         m: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
             numpy.int32(0)
         )

@@ -34,11 +34,14 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = fasttwosum((&(c)[(i) as usize])[0_usize], *l, l);
     let mut cl: f64 = 0.0_f64;
     cl = ((&(c)[(i) as usize])[1_usize]) + (*l);
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = muldd(xh, xl, ch, cl, &mut cl);
         ch = fastsum(
             (&(c)[(i) as usize])[0_usize],
@@ -353,7 +356,10 @@ fn as_asin_database(x: f64, f: f64) -> f64 {
     a = 0_i32;
     let mut b: i32 = 0_i32;
     b = 29_i32;
-    while ((a) + (1_i32)) < (b) {
+    loop {
+        if ((a) + (1_i32)) >= (b) {
+            break;
+        }
         let mut m: i32 = 0_i32;
         m = ((a) + (b)) / (2_i32);
         if ((&(db)[(m) as usize])[0_usize]) <= (ax) {

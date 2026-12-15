@@ -3746,7 +3746,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
     {
         i = 0_u64;
         j = 171_u64;
-        while (u64::wrapping_add(i, 1_u64)) < (j) {
+        loop {
+            if (u64::wrapping_add(i, 1_u64)) >= (j) {
+                break;
+            }
             {
                 k = (u64::wrapping_add(i, j)) / (2_u64);
                 if ((&(exceptions)[(k) as usize])[0_usize]) <= (z) {
@@ -3787,7 +3790,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut a: i32 = 0_i32;
         a = 19_i32;
-        while (a) > (11_i32) {
+        loop {
+            if (a) <= (11_i32) {
+                break;
+            }
             *h = f64::mul_add(*h, z2, (p)[(((a) / (2_i32)) + (4_i32)) as usize]);
             a -= 2_i32;
         }
@@ -3796,7 +3802,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut a: i32 = 0_i32;
         a = 11_i32;
-        while (a) > (7_i32) {
+        loop {
+            if (a) <= (7_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);
@@ -3811,7 +3820,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut a: i32 = 0_i32;
         a = 7_i32;
-        while (a) >= (1_i32) {
+        loop {
+            if (a) < (1_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);
@@ -3858,7 +3870,10 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut i: i32 = 0_i32;
         i = 0_i32;
-        while (i) < (5_i32) {
+        loop {
+            if (i) >= (5_i32) {
+                break;
+            }
             if (z) == ((&(exceptions)[(i) as usize])[0_usize]) {
                 *h = (&(exceptions)[(i) as usize])[1_usize];
                 *l = (&(exceptions)[(i) as usize])[2_usize];
@@ -3883,7 +3898,10 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 17_i32;
-        while (j) > (10_i32) {
+        loop {
+            if (j) <= (10_i32) {
+                break;
+            }
             *h = f64::mul_add(*h, z, (p)[((8_i32) + (j)) as usize]);
             j -= 1_i32;
         }
@@ -3892,7 +3910,10 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 10_i32;
-        while (j) > (7_i32) {
+        loop {
+            if (j) <= (7_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);
@@ -3905,7 +3926,10 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
     {
         let mut j: i32 = 0_i32;
         j = 7_i32;
-        while (j) >= (0_i32) {
+        loop {
+            if (j) < (0_i32) {
+                break;
+            }
             {
                 let _: () = a_mul(*h, z, &mut th, &mut tl);
                 tl = f64::mul_add(*l, z, tl);

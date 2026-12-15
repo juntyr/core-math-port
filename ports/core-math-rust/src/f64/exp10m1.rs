@@ -1132,7 +1132,10 @@ fn exp10m1_accurate_tiny(x: f64) -> f64 {
     {
         a = 0_i32;
         b = 145_i32;
-        while ((a) + (1_i32)) != (b) {
+        loop {
+            if ((a) + (1_i32)) == (b) {
+                break;
+            }
             {
                 c = ((a) + (b)) / (2_i32);
                 if ((&(exceptions)[(c) as usize])[0_usize]) <= (x) {
@@ -1560,7 +1563,10 @@ fn exp10m1_accurate(x: f64) -> f64 {
     {
         a = 0_i32;
         b = 81_i32;
-        while ((a) + (1_i32)) != (b) {
+        loop {
+            if ((a) + (1_i32)) == (b) {
+                break;
+            }
             {
                 c = ((a) + (b)) / (2_i32);
                 if ((&(exceptions)[(c) as usize])[0_usize]) <= (x) {
@@ -2021,7 +2027,10 @@ pub fn exp10m1(x: f64) -> f64 {
                     {
                         a = 0_i32;
                         b = 74_i32;
-                        while ((a) + (1_i32)) != (b) {
+                        loop {
+                            if ((a) + (1_i32)) == (b) {
+                                break;
+                            }
                             {
                                 c = ((a) + (b)) / (2_i32);
                                 if ((&(exceptions)[(c) as usize])[0_usize]) <= (x) {

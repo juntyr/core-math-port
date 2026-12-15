@@ -172,11 +172,14 @@ fn polydd(xh: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = (&(c)[(i) as usize])[0_usize];
     let mut cl: f64 = 0.0_f64;
     cl = (&(c)[(i) as usize])[1_usize];
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = mulddd(xh, ch, cl, &mut cl);
         let mut th: f64 = 0.0_f64;
         th = (ch) + ((&(c)[(i) as usize])[0_usize]);
@@ -258,7 +261,10 @@ fn as_exp2_database(x: f64, f: f64) -> f64 {
     b = 42_i32;
     let mut m: i32 = 0_i32;
     m = ((a) + (b)) / (2_i32);
-    while (a) <= (b) {
+    loop {
+        if (a) > (b) {
+            break;
+        }
         let mut t: u64 = 0_u64;
         t = f64::to_bits((idb)[(m) as usize]);
         if (t) < (f64::to_bits(ix)) {
@@ -281,7 +287,10 @@ fn as_exp2_database(x: f64, f: f64) -> f64 {
                 {
                     let mut i: i64 = 0_i64;
                     i = -1_i64;
-                    while (i) <= (1_i64) {
+                    loop {
+                        if (i) > (1_i64) {
+                            break;
+                        }
                         {
                             let mut y: f64 = 0.0_f64;
                             y = f64::from_bits(u64::wrapping_add(

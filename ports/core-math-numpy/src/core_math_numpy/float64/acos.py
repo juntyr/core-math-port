@@ -158,7 +158,10 @@ def polydd(
     cl = numpy.array(
         (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]) + (l)
     )
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         ch = numpy.array(
             fastsum(

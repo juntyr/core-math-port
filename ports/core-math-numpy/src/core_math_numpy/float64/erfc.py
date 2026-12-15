@@ -4269,7 +4269,10 @@ def cr_erf_accurate_tiny(
             numpy.int32(0)
         )
         j = numpy.array(numpy.int32(19))
-        while (j) > (numpy.int32(11)):
+        while True:
+            if (j) <= (numpy.int32(11)):
+                break
+
             h[()] = utils.mul_add_float64(
                 numpy.array(h),
                 numpy.array(z2),
@@ -4289,7 +4292,10 @@ def cr_erf_accurate_tiny(
             numpy.int32(0)
         )
         j_0 = numpy.array(numpy.int32(11))
-        while (j_0) > (numpy.int32(7)):
+        while True:
+            if (j_0) <= (numpy.int32(7)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(
@@ -4322,7 +4328,10 @@ def cr_erf_accurate_tiny(
             numpy.int32(0)
         )
         j_0_1 = numpy.array(numpy.int32(7))
-        while (j_0_1) >= (numpy.int32(1)):
+        while True:
+            if (j_0_1) < (numpy.int32(1)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(
@@ -4388,7 +4397,10 @@ def cr_erf_accurate(
             numpy.int32(0)
         )
         j = numpy.array(numpy.int32(17))
-        while (j) > (numpy.int32(10)):
+        while True:
+            if (j) <= (numpy.int32(10)):
+                break
+
             h[()] = utils.mul_add_float64(
                 numpy.array(h),
                 numpy.array(z),
@@ -4404,7 +4416,10 @@ def cr_erf_accurate(
             numpy.int32(0)
         )
         j_0 = numpy.array(numpy.int32(10))
-        while (j_0) > (numpy.int32(7)):
+        while True:
+            if (j_0) <= (numpy.int32(7)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(
@@ -4433,7 +4448,10 @@ def cr_erf_accurate(
             numpy.int32(0)
         )
         j_0_1 = numpy.array(numpy.int32(7))
-        while (j_0_1) >= (numpy.int32(0)):
+        while True:
+            if (j_0_1) < (numpy.int32(0)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(
@@ -4687,7 +4705,10 @@ def exp_accurate(
             numpy.int32(0)
         )
         i = numpy.array(numpy.int32(18))
-        while (i) >= (numpy.int32(16)):
+        while True:
+            if (i) < (numpy.int32(16)):
+                break
+
             h[()] = utils.mul_add_float64(
                 numpy.array(h),
                 numpy.array(yh),
@@ -4708,7 +4729,10 @@ def exp_accurate(
             numpy.int32(0)
         )
         i_0 = numpy.array(numpy.int32(14))
-        while (i_0) >= (numpy.int32(8)):
+        while True:
+            if (i_0) < (numpy.int32(8)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), yh)
                 tl = numpy.array(
@@ -4742,7 +4766,10 @@ def exp_accurate(
             numpy.int32(0)
         )
         i_0_1 = numpy.array(numpy.int32(7))
-        while (i_0_1) >= (numpy.int32(0)):
+        while True:
+            if (i_0_1) < (numpy.int32(0)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), yh)
                 tl = numpy.array(
@@ -4841,7 +4868,10 @@ def erfc_asympt_fast(
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     if True:  # scope
         i = numpy.array(numpy.int32(0))
-        while (yh) > ((threshold)[(i).astype(numpy.uintp, casting="unsafe")]):
+        while True:
+            if (yh) <= ((threshold)[(i).astype(numpy.uintp, casting="unsafe")]):
+                break
+
             i = numpy.array((i) + (numpy.int32(1)))
 
     p: numpy.ndarray[tuple[typing.Literal[13]], numpy.dtype[numpy.float64]]
@@ -4877,7 +4907,10 @@ def erfc_asympt_fast(
             numpy.int32(0)
         )
         j = numpy.array(numpy.int32(15))
-        while (j) >= (numpy.int32(3)):
+        while True:
+            if (j) < (numpy.int32(3)):
+                break
+
             if True:  # scope
                 d_mul(h, l, zh, zl, uh, ul)
                 fast_two_sum(
@@ -5118,7 +5151,10 @@ def erfc_asympt_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.f
             numpy.int32(0)
         )
         i = numpy.array(numpy.int32(0))
-        while (i) < (numpy.int32(22)):
+        while True:
+            if (i) >= (numpy.int32(22)):
+                break
+
             if (x) == (
                 ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
                     numpy.uintp(0)
@@ -5198,7 +5234,10 @@ def erfc_asympt_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.f
     )
     if True:  # scope
         i_0 = numpy.array(numpy.int32(0))
-        while (yh) > ((threshold)[(i_0).astype(numpy.uintp, casting="unsafe")]):
+        while True:
+            if (yh) <= ((threshold)[(i_0).astype(numpy.uintp, casting="unsafe")]):
+                break
+
             i_0 = numpy.array((i_0) + (numpy.int32(1)))
 
     p: numpy.ndarray[tuple[typing.Literal[30]], numpy.dtype[numpy.float64]]
@@ -5224,7 +5263,10 @@ def erfc_asympt_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.f
             numpy.int32(0)
         )
         j = numpy.array((numpy.int32(27)) + ((numpy.int32(2)) * (i_0)))
-        while (j) >= (numpy.int32(13)):
+        while True:
+            if (j) < (numpy.int32(13)):
+                break
+
             if True:  # scope
                 a_mul(h, l, zh, uh)
                 l = numpy.array(
@@ -5259,7 +5301,10 @@ def erfc_asympt_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.f
             numpy.int32(0)
         )
         j_0 = numpy.array(numpy.int32(11))
-        while (j_0) >= (numpy.int32(1)):
+        while True:
+            if (j_0) < (numpy.int32(1)):
+                break
+
             if True:  # scope
                 a_mul(h, l, zh, uh)
                 l = numpy.array(
@@ -5463,7 +5508,10 @@ def cr_erfc_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
                 numpy.int32(0)
             )
             i = numpy.array(numpy.int32(0))
-            while (i) < (numpy.int32(17)):
+            while True:
+                if (i) >= (numpy.int32(17)):
+                    break
+
                 if (x) == (
                     ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
                         numpy.uintp(0)
@@ -5705,7 +5753,10 @@ def cr_erfc_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
                     numpy.int32(0)
                 )
                 i_0 = numpy.array(numpy.int32(0))
-                while (i_0) < (numpy.int32(29)):
+                while True:
+                    if (i_0) >= (numpy.int32(29)):
+                        break
+
                     if (x) == (
                         ((exceptions_0)[(i_0).astype(numpy.uintp, casting="unsafe")])[
                             numpy.uintp(0)

@@ -1351,7 +1351,10 @@ def exp2m1_accurate_tiny(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.f
     if True:  # scope
         a = numpy.array(numpy.int32(0))
         b = numpy.array(numpy.int32(59))
-        while ((a) + (numpy.int32(1))) != (b):
+        while True:
+            if ((a) + (numpy.int32(1))) == (b):
+                break
+
             if True:  # scope
                 c = numpy.array(((a) + (b)) // (numpy.int32(2)))
                 if (
@@ -2132,7 +2135,10 @@ def exp2m1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     if True:  # scope
         a = numpy.array(numpy.int32(0))
         b = numpy.array(numpy.int32(93))
-        while ((a) + (numpy.int32(1))) != (b):
+        while True:
+            if ((a) + (numpy.int32(1))) == (b):
+                break
+
             if True:  # scope
                 c = numpy.array(((a) + (b)) // (numpy.int32(2)))
                 if (
@@ -2681,7 +2687,10 @@ def exp2m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                     if True:  # scope
                         a = numpy.array(numpy.int32(0))
                         b = numpy.array(numpy.int32(56))
-                        while ((a) + (numpy.int32(1))) != (b):
+                        while True:
+                            if ((a) + (numpy.int32(1))) == (b):
+                                break
+
                             if True:  # scope
                                 c = numpy.array(((a) + (b)) // (numpy.int32(2)))
                                 if (

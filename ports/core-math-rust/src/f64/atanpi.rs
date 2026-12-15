@@ -205,11 +205,14 @@ fn polydd(xh: f64, xl: f64, n: i32, c_0: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = ((&(c_0)[(i) as usize])[0_usize]) + (*l);
     let mut cl: f64 = 0.0_f64;
     cl = ((((&(c_0)[(i) as usize])[0_usize]) - (ch)) + (*l)) + ((&(c_0)[(i) as usize])[1_usize]);
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = muldd_acc(xh, xl, ch, cl, &mut cl);
         let mut th: f64 = 0.0_f64;
         th = (ch) + ((&(c_0)[(i) as usize])[0_usize]);
@@ -362,7 +365,10 @@ fn atanpi_tiny(x: f64) -> f64 {
     {
         let mut i: i32 = 0_i32;
         i = 0_i32;
-        while (i) < (20_i32) {
+        loop {
+            if (i) >= (20_i32) {
+                break;
+            }
             if (f64::abs(x)) == ((&(exceptions)[(i) as usize])[0_usize]) {
                 h = ((&(exceptions)[(i) as usize])[1_usize]) * (f64::copysign(1.0_f64, x));
                 l = ((&(exceptions)[(i) as usize])[2_usize]) * (f64::copysign(1.0_f64, x));
@@ -665,7 +671,10 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
     {
         let mut i: i32 = 0_i32;
         i = 0_i32;
-        while (i) < (56_i32) {
+        loop {
+            if (i) >= (56_i32) {
+                break;
+            }
             if (f64::abs(x)) == ((&(exceptions)[(i) as usize])[0_usize]) {
                 let mut h: f64 = 0.0_f64;
                 h = ((&(exceptions)[(i) as usize])[1_usize]) * (f64::copysign(1.0_f64, x));

@@ -105,7 +105,10 @@ def polydd(
     cl = numpy.array(
         (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]) + (l)
     )
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         ch = numpy.array(
             fastsum(
@@ -821,7 +824,10 @@ def as_asin_database(
     a = numpy.array(numpy.int32(0))
     b: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     b = numpy.array(numpy.int32(29))
-    while ((a) + (numpy.int32(1))) < (b):
+    while True:
+        if ((a) + (numpy.int32(1))) >= (b):
+            break
+
         m: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
             numpy.int32(0)
         )

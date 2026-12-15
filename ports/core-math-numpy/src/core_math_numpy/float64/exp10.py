@@ -492,7 +492,10 @@ def opolydd(
         numpy.float64(0.0)
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
@@ -622,7 +625,10 @@ def as_exp10_database(
     b = numpy.array(numpy.int32(48))
     m: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     m = numpy.array(((a) + (b)) // (numpy.int32(2)))
-    while (a) <= (b):
+    while True:
+        if (a) > (b):
+            break
+
         t: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
             numpy.uint64(0)
         )
@@ -685,7 +691,10 @@ def as_exp10_database(
                         numpy.int64(0)
                     )
                     k = numpy.array(numpy.int64(-1))
-                    while (k) <= (numpy.int64(1)):
+                    while True:
+                        if (k) > (numpy.int64(1)):
+                            break
+
                         if True:  # scope
                             r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                                 numpy.array(numpy.float64(0.0))
@@ -953,7 +962,10 @@ def exp10_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                             numpy.array(numpy.int64(0))
                         )
                         i = numpy.array(numpy.int64(0))
-                        while (i) < (k):
+                        while True:
+                            if (i) >= (k):
+                                break
+
                             r = numpy.array((r) * (numpy.float64(10.0)))
                             i = numpy.array((i) + (numpy.int64(1)))
 

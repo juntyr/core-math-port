@@ -45,11 +45,14 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = (&(c)[(i) as usize])[0_usize];
     let mut cl: f64 = 0.0_f64;
     cl = (&(c)[(i) as usize])[1_usize];
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = muldd(xh, xl, ch, cl, &mut cl);
         let mut th: f64 = 0.0_f64;
         th = (ch) + ((&(c)[(i) as usize])[0_usize]);
@@ -288,7 +291,10 @@ fn is_exact(x: f32, y: f32) -> i32 {
         {
             let mut i: i32 = 0_i32;
             i = 2_i32;
-            while (i) < (y_int) {
+            loop {
+                if (i) >= (y_int) {
+                    break;
+                }
                 my = u64::wrapping_mul(my, u64::from(m));
                 i += 1_i32;
             }
@@ -355,11 +361,14 @@ fn is_exact(x: f32, y: f32) -> i32 {
         }
         return i32::from(((-149_i32)..128_i32).contains(&(ez)));
     }
-    while ({
-        f += 1;
-        f - 1
-    }) != (0_i32)
-    {
+    loop {
+        if ({
+            f += 1;
+            f - 1
+        }) == (0_i32)
+        {
+            break;
+        }
         if ((e) & (1_i32)) != (0_i32) {
             return 0_i32;
         }
@@ -385,11 +394,14 @@ fn is_exact(x: f32, y: f32) -> i32 {
     my = m;
     let mut n0: u32 = 0_u32;
     n0 = n;
-    while ({
-        n0 -= 1;
-        n0 + 1
-    }) > (1_u32)
-    {
+    loop {
+        if ({
+            n0 -= 1;
+            n0 + 1
+        }) <= (1_u32)
+        {
+            break;
+        }
         my = u32::wrapping_mul(my, m);
     }
     t = (32_i32) - (u32::cast_signed(u32::leading_zeros(my)));

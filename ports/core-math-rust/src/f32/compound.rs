@@ -277,7 +277,10 @@ fn p2(zh: f64, zl: f64, h: &mut f64, l: &mut f64) {
     {
         let mut i: i32 = 0_i32;
         i = 12_i32;
-        while (i) >= (7_i32) {
+        loop {
+            if (i) < (7_i32) {
+                break;
+            }
             *h = f64::mul_add(*h, zh, (P2)[((4_i32) + (i)) as usize]);
             i -= 1_i32;
         }
@@ -496,7 +499,10 @@ fn is_exact_or_midpoint(x: f32, y: f32, midpoint: &mut i32) -> i32 {
         {
             let mut i: i32 = 0_i32;
             i = 2_i32;
-            while (i) < (y_int) {
+            loop {
+                if (i) >= (y_int) {
+                    break;
+                }
                 my = u64::wrapping_mul(my, m);
                 i += 1_i32;
             }
@@ -566,11 +572,14 @@ fn is_exact_or_midpoint(x: f32, y: f32, midpoint: &mut i32) -> i32 {
         }
         return i32::from(((-149_i32)..128_i32).contains(&(ez)));
     }
-    while ({
-        f += 1;
-        f - 1
-    }) != (0_i32)
-    {
+    loop {
+        if ({
+            f += 1;
+            f - 1
+        }) == (0_i32)
+        {
+            break;
+        }
         if ((e) & (1_i32)) != (0_i32) {
             return 0_i32;
         }
@@ -596,11 +605,14 @@ fn is_exact_or_midpoint(x: f32, y: f32, midpoint: &mut i32) -> i32 {
     my = (m) as u32;
     let mut n0: u32 = 0_u32;
     n0 = n;
-    while ({
-        n0 -= 1;
-        n0 + 1
-    }) > (1_u32)
-    {
+    loop {
+        if ({
+            n0 -= 1;
+            n0 + 1
+        }) <= (1_u32)
+        {
+            break;
+        }
         my = (u64::wrapping_mul(u64::from(my), m)) as u32;
     }
     t = (32_i32) - (u32::cast_signed(u32::leading_zeros(my)));

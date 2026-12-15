@@ -4556,7 +4556,10 @@ def cr_erf_accurate_tiny(
     if True:  # scope
         i = numpy.array(numpy.uint64(0))
         j = numpy.array(numpy.uint64(171))
-        while ((i) + (numpy.uint64(1))) < (j):
+        while True:
+            if ((i) + (numpy.uint64(1))) >= (j):
+                break
+
             if True:  # scope
                 k = numpy.array(((i) + (j)) // (numpy.uint64(2)))
                 if (
@@ -4615,7 +4618,10 @@ def cr_erf_accurate_tiny(
             numpy.int32(0)
         )
         a = numpy.array(numpy.int32(19))
-        while (a) > (numpy.int32(11)):
+        while True:
+            if (a) <= (numpy.int32(11)):
+                break
+
             h[()] = utils.mul_add_float64(
                 numpy.array(h),
                 numpy.array(z2),
@@ -4635,7 +4641,10 @@ def cr_erf_accurate_tiny(
             numpy.int32(0)
         )
         a_0 = numpy.array(numpy.int32(11))
-        while (a_0) > (numpy.int32(7)):
+        while True:
+            if (a_0) <= (numpy.int32(7)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(
@@ -4668,7 +4677,10 @@ def cr_erf_accurate_tiny(
             numpy.int32(0)
         )
         a_0_1 = numpy.array(numpy.int32(7))
-        while (a_0_1) >= (numpy.int32(1)):
+        while True:
+            if (a_0_1) < (numpy.int32(1)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(
@@ -4756,7 +4768,10 @@ def cr_erf_accurate(
             numpy.int32(0)
         )
         i = numpy.array(numpy.int32(0))
-        while (i) < (numpy.int32(5)):
+        while True:
+            if (i) >= (numpy.int32(5)):
+                break
+
             if (z) == (
                 ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
                     numpy.uintp(0)
@@ -4801,7 +4816,10 @@ def cr_erf_accurate(
             numpy.int32(0)
         )
         j = numpy.array(numpy.int32(17))
-        while (j) > (numpy.int32(10)):
+        while True:
+            if (j) <= (numpy.int32(10)):
+                break
+
             h[()] = utils.mul_add_float64(
                 numpy.array(h),
                 numpy.array(z),
@@ -4817,7 +4835,10 @@ def cr_erf_accurate(
             numpy.int32(0)
         )
         j_0 = numpy.array(numpy.int32(10))
-        while (j_0) > (numpy.int32(7)):
+        while True:
+            if (j_0) <= (numpy.int32(7)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(
@@ -4846,7 +4867,10 @@ def cr_erf_accurate(
             numpy.int32(0)
         )
         j_0_1 = numpy.array(numpy.int32(7))
-        while (j_0_1) >= (numpy.int32(0)):
+        while True:
+            if (j_0_1) < (numpy.int32(0)):
+                break
+
             if True:  # scope
                 a_mul(th, tl, numpy.array(h), z)
                 tl = numpy.array(

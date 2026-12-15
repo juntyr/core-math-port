@@ -103,7 +103,10 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
                 numpy.int32(0)
             )
             i = numpy.array(numpy.int32(1))
-            while (i) < (k):
+            while True:
+                if (i) >= (k):
+                    break
+
                 t0 = numpy.array((t0) * (x0))
                 i = numpy.array((i) + (numpy.int32(1)))
                 x0 = numpy.array((x0) + (numpy.float64(1.0)))
@@ -230,7 +233,10 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
                 numpy.int32(0)
             )
             j = numpy.array((jm) - (numpy.int32(1)))
-            while (j) != (numpy.int32(0)):
+            while True:
+                if (j) == (numpy.int32(0)):
+                    break
+
                 if True:  # scope
                     z = numpy.array((z) - (step))
                     w = numpy.array((w) * (z))

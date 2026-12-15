@@ -279,11 +279,14 @@ fn opolydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = (&(c)[(i) as usize])[0_usize];
     let mut cl: f64 = 0.0_f64;
     cl = (&(c)[(i) as usize])[1_usize];
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = muldd(xh, xl, ch, cl, &mut cl);
         ch = fastsum(
             (&(c)[(i) as usize])[0_usize],
@@ -303,11 +306,14 @@ fn opolyddd(x: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = fasttwosum((&(c)[(i) as usize])[0_usize], *l, l);
     let mut cl: f64 = 0.0_f64;
     cl = ((&(c)[(i) as usize])[1_usize]) + (*l);
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = mulddd(ch, cl, x, &mut cl);
         ch = fastsum(
             (&(c)[(i) as usize])[0_usize],
@@ -339,7 +345,10 @@ fn as_expm1_database(x: f64, f: f64) -> f64 {
     let mut m: i32 = 0_i32;
     m = ((a) + (b)) / (2_i32);
     let c: &[f64; 38] = DB;
-    while (a) <= (b) {
+    loop {
+        if (a) > (b) {
+            break;
+        }
         if (f64::to_bits((c)[(m) as usize])) < (f64::to_bits(ix)) {
             a = (m) + (1_i32);
         } else {
@@ -363,7 +372,10 @@ fn as_expm1_database(x: f64, f: f64) -> f64 {
                 {
                     let mut k: i64 = 0_i64;
                     k = -1_i64;
-                    while (k) <= (1_i64) {
+                    loop {
+                        if (k) > (1_i64) {
+                            break;
+                        }
                         {
                             let mut r: f64 = 0.0_f64;
                             r = f64::from_bits(u64::wrapping_add(

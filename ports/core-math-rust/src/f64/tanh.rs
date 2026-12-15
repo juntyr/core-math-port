@@ -77,7 +77,10 @@ fn as_tanh_database(x: f64, mut f: f64) -> f64 {
     m = ((a) + (b)) / (2_i32);
     let mut ax: f64 = 0.0_f64;
     ax = f64::abs(x);
-    while (a) <= (b) {
+    loop {
+        if (a) > (b) {
+            break;
+        }
         if ((&(db)[(m) as usize])[0_usize]) < (ax) {
             a = (m) + (1_i32);
         } else {
@@ -139,11 +142,14 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut t: f64 = 0.0_f64;
     ch = fasttwosum((&(c)[(i) as usize])[0_usize], *l, &mut t);
     cl = (t) + ((&(c)[(i) as usize])[1_usize]);
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = muldd_acc(xh, xl, ch, cl, &mut cl);
         let mut th: f64 = 0.0_f64;
         let mut tl: f64 = 0.0_f64;

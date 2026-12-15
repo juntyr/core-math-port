@@ -509,7 +509,10 @@ def polydd(
         numpy.float64(0.0)
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(mulddd(xh, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
@@ -639,7 +642,10 @@ def as_exp2_database(
     b = numpy.array(numpy.int32(42))
     m: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
     m = numpy.array(((a) + (b)) // (numpy.int32(2)))
-    while (a) <= (b):
+    while True:
+        if (a) > (b):
+            break
+
         t: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
             numpy.uint64(0)
         )
@@ -704,7 +710,10 @@ def as_exp2_database(
                         numpy.int64(0)
                     )
                     i = numpy.array(numpy.int64(-1))
-                    while (i) <= (numpy.int64(1)):
+                    while True:
+                        if (i) > (numpy.int64(1)):
+                            break
+
                         if True:  # scope
                             y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                                 numpy.array(numpy.float64(0.0))

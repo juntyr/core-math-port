@@ -114,7 +114,10 @@ def polydd(
         numpy.float64(0.0)
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
@@ -686,7 +689,10 @@ def is_exact(
                 numpy.int32(0)
             )
             i = numpy.array(numpy.int32(2))
-            while (i) < (y_int):
+            while True:
+                if (i) >= (y_int):
+                    break
+
                 my = numpy.array((my) * ((m).astype(numpy.uint64, casting="safe")))
                 i = numpy.array((i) + (numpy.int32(1)))
 
@@ -789,7 +795,10 @@ def is_exact(
             numpy.uint32((numpy.int32(-149)) <= (ez_0) < (numpy.int32(128)))
         )
 
-    while ((f := f + 1) - 1) != (numpy.int32(0)):
+    while True:
+        if ((f := f + 1) - 1) == (numpy.int32(0)):
+            break
+
         if ((e_0) & (numpy.int32(1))) != (numpy.int32(0)):
             return numpy.array(numpy.int32(0))
 
@@ -824,7 +833,10 @@ def is_exact(
         numpy.uint32(0)
     )
     n0 = numpy.array(n)
-    while ((n0 := n0 - 1) + 1) > (numpy.uint32(1)):
+    while True:
+        if ((n0 := n0 - 1) + 1) <= (numpy.uint32(1)):
+            break
+
         my_0 = numpy.array((my_0) * (m_0))
 
     t_0 = numpy.array(

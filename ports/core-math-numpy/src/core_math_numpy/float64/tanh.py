@@ -119,7 +119,10 @@ def as_tanh_database(
         numpy.float64(0.0)
     )
     ax = numpy.array(numpy.abs(x))
-    while (a) <= (b):
+    while True:
+        if (a) > (b):
+            break
+
         if (((db)[(m).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) < (ax):
             a = numpy.array((m) + (numpy.int32(1)))
         else:
@@ -284,7 +287,10 @@ def polydd(
     cl = numpy.array(
         (t) + (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     )
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(muldd_acc(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)

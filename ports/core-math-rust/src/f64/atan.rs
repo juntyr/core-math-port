@@ -205,11 +205,14 @@ fn polydd(xh: f64, xl: f64, n: i32, c_0: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = ((&(c_0)[(i) as usize])[0_usize]) + (*l);
     let mut cl: f64 = 0.0_f64;
     cl = ((((&(c_0)[(i) as usize])[0_usize]) - (ch)) + (*l)) + ((&(c_0)[(i) as usize])[1_usize]);
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = muldd_acc(xh, xl, ch, cl, &mut cl);
         let mut th: f64 = 0.0_f64;
         th = (ch) + ((&(c_0)[(i) as usize])[0_usize]);
@@ -384,7 +387,10 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
         {
             let mut j: u32 = 0_u32;
             j = 0_u32;
-            while (j) < (12_u32) {
+            loop {
+                if (j) >= (12_u32) {
+                    break;
+                }
                 if (ax) == ((&(db)[(j) as usize])[0_usize]) {
                     return (f64::copysign((&(db)[(j) as usize])[1_usize], x))
                         + ((f64::copysign(1.0_f64, x)) * ((&(db)[(j) as usize])[2_usize]));

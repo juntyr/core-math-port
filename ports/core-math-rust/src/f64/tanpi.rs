@@ -60,11 +60,14 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     ch = ((&(c)[(i) as usize])[0_usize]) + (*l);
     let mut cl: f64 = 0.0_f64;
     cl = ((((&(c)[(i) as usize])[0_usize]) - (ch)) + (*l)) + ((&(c)[(i) as usize])[1_usize]);
-    while ({
-        i -= 1;
-        i
-    }) >= (0_i32)
-    {
+    loop {
+        if ({
+            i -= 1;
+            i
+        }) < (0_i32)
+        {
+            break;
+        }
         ch = muldd_acc(xh, xl, ch, cl, &mut cl);
         let mut th: f64 = 0.0_f64;
         th = (ch) + ((&(c)[(i) as usize])[0_usize]);
@@ -354,7 +357,10 @@ fn as_tanpi_database(x: f64, mut f: f64) -> f64 {
     b = 48_i32;
     let mut m: i32 = 0_i32;
     m = ((a) + (b)) / (2_i32);
-    while (a) <= (b) {
+    loop {
+        if (a) > (b) {
+            break;
+        }
         if ((&(db)[(m) as usize])[0_usize]) < (ax) {
             a = (m) + (1_i32);
         } else {

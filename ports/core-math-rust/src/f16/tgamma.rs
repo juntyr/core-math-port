@@ -57,7 +57,10 @@ pub fn tgamma(xf16: f16) -> f16 {
         {
             let mut i: i32 = 0_i32;
             i = 1_i32;
-            while (i) < (k) {
+            loop {
+                if (i) >= (k) {
+                    break;
+                }
                 t0 *= x0;
                 i += 1_i32;
                 x0 += 1.0_f64;
@@ -123,7 +126,10 @@ pub fn tgamma(xf16: f16) -> f16 {
         {
             let mut j: i32 = 0_i32;
             j = (jm) - (1_i32);
-            while (j) != (0_i32) {
+            loop {
+                if (j) == (0_i32) {
+                    break;
+                }
                 {
                     z -= step;
                     w *= z;

@@ -780,7 +780,10 @@ def opolydd(
         numpy.float64(0.0)
     )
     cl = numpy.array(((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(muldd(xh, xl, ch, cl, cl))
         ch = numpy.array(
             fastsum(
@@ -828,7 +831,10 @@ def opolyddd(
     cl = numpy.array(
         (((c)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]) + (l)
     )
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(mulddd(ch, cl, x, cl))
         ch = numpy.array(
             fastsum(
@@ -882,7 +888,10 @@ def as_expm1_database(
     m = numpy.array(((a) + (b)) // (numpy.int32(2)))
     c: numpy.ndarray[tuple[typing.Literal[38]], numpy.dtype[numpy.float64]]
     c = db
-    while (a) <= (b):
+    while True:
+        if (a) > (b):
+            break
+
         if (((c)[(m).astype(numpy.uintp, casting="unsafe")]).view(numpy.uint64)) < (
             (ix).view(numpy.uint64)
         ):
@@ -949,7 +958,10 @@ def as_expm1_database(
                         numpy.int64(0)
                     )
                     k = numpy.array(numpy.int64(-1))
-                    while (k) <= (numpy.int64(1)):
+                    while True:
+                        if (k) > (numpy.int64(1)):
+                            break
+
                         if True:  # scope
                             r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
                                 numpy.array(numpy.float64(0.0))

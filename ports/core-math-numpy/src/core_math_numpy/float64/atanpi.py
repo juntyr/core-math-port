@@ -548,7 +548,10 @@ def polydd(
         )
         + (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
     )
-    while (i := i - 1) >= (numpy.int32(0)):
+    while True:
+        if (i := i - 1) < (numpy.int32(0)):
+            break
+
         ch = numpy.array(muldd_acc(xh, xl, ch, cl, cl))
         th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
             numpy.float64(0.0)
@@ -817,7 +820,10 @@ def atanpi_tiny(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.int32(0)
         )
         i = numpy.array(numpy.int32(0))
-        while (i) < (numpy.int32(20)):
+        while True:
+            if (i) >= (numpy.int32(20)):
+                break
+
             if (numpy.abs(x)) == (
                 ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
                     numpy.uintp(0)
@@ -1261,7 +1267,10 @@ def as_atan_refine2(
             numpy.int32(0)
         )
         i = numpy.array(numpy.int32(0))
-        while (i) < (numpy.int32(56)):
+        while True:
+            if (i) >= (numpy.int32(56)):
+                break
+
             if (numpy.abs(x)) == (
                 ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
                     numpy.uintp(0)

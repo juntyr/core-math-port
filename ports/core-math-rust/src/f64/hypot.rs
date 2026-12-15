@@ -37,11 +37,17 @@ fn as_hypot_denorm(mut a: u64, mut b: u64, flag: ()) -> f64 {
         u64::wrapping_add(u64::wrapping_mul(a, a), u64::wrapping_mul(b, b)),
         u64::wrapping_mul(i64::cast_unsigned(tm), i64::cast_unsigned(tm)),
     ));
-    while (D) > ((2_i64) * (tm)) {
+    loop {
+        if (D) <= ((2_i64) * (tm)) {
+            break;
+        }
         D -= ((2_i64) * (tm)) + (1_i64);
         tm += 1_i64;
     }
-    while (D) < (0_i64) {
+    loop {
+        if (D) >= (0_i64) {
+            break;
+        }
         D += ((2_i64) * (tm)) - (1_i64);
         tm -= 1_i64;
     }
@@ -113,7 +119,10 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
     {
         let mut i: i32 = 0_i32;
         i = 0_i32;
-        while (i) < (3_i32) {
+        loop {
+            if (i) >= (3_i32) {
+                break;
+            }
             {
                 if crate::utils::likely((rm) == (4503599627370496_u64)) {
                     rm = 9007199254740991_u64;
