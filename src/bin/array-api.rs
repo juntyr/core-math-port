@@ -107,8 +107,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
         let port = MatchIntoIfs::apply(port);
-        let port = ExplicitSeparateElse::apply(port);
         let port = LiftImpureExpressions::apply(port);
+        let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitBorrowOutReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
@@ -234,8 +234,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
         let port = MatchIntoIfs::apply(port);
-        let port = ExplicitSeparateElse::apply(port);
         let port = LiftImpureExpressions::apply(port);
+        let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitBorrowOutReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
@@ -373,8 +373,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
         let port = MatchIntoIfs::apply(port);
-        let port = ExplicitSeparateElse::apply(port);
         let port = LiftImpureExpressions::apply(port);
+        let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitBorrowOutReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
@@ -526,8 +526,9 @@ impl ArrayApiPort {
             match constant {
                 ConstantExpression::F16(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::F16, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_f16(*x, writer)?;
@@ -535,8 +536,9 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::F32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::F32, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_f32(*x, writer)?;
@@ -544,8 +546,9 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::F64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::F64, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_f64(*x, writer)?;
@@ -553,8 +556,9 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::U16(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::U16, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_u16(*x, writer)?;
@@ -562,8 +566,9 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::U32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::U32, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_u32(*x, writer)?;
@@ -571,8 +576,9 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::I32(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::I32, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_i32(*x, writer)?;
@@ -580,8 +586,9 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::U64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::U64, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_u64(*x, writer)?;
@@ -589,8 +596,9 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::I64(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::I64, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_i64(*x, writer)?;
@@ -598,13 +606,15 @@ impl ArrayApiPort {
                 }
                 ConstantExpression::U128(x) => {
                     Self::write_identifier(name, writer)?;
-                    writer
-                        .write_str(": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], ")?;
+                    writer.write_str(
+                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
+                    )?;
                     Self::write_type(&Type::U128, writer)?;
                     writer.write_str("]]] = utils.Constant(lambda xp, device: ")?;
                     Self::write_u128(*x, writer)?;
                     writer.write_str(")\n")?;
                 }
+                // FIXME: Device needs to be utils.Device in table constants
                 ConstantExpression::TableU16(array) => {
                     Self::write_identifier(name, writer)?;
                     writer.write_str(": typing.Final[utils.Constant[")?;
@@ -874,6 +884,7 @@ impl ArrayApiPort {
                     unimplemented!("there must be at least one non-out parameter");
                 };
 
+                writer.write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                 writer.write_str("device = ")?;
                 Self::write_identifier(reference_param, writer)?;
                 writer.write_str(".device\n")?;
@@ -947,6 +958,7 @@ impl ArrayApiPort {
                 | Function::U128 { parameters, .. }
                 | Function::FloatingException { parameters, .. } => {
                     for (name, ty) in parameters {
+                        writer.write_str(", ")?;
                         Self::write_identifier(name, writer)?;
                         writer.write_str(": ")?;
                         if matches!(
@@ -1096,7 +1108,7 @@ impl ArrayApiPort {
                     ..
                 } => {
                     writer.write_str(") -> ")?;
-                    writer.write_str("utils.ShapedArray[Shape, DType, ")?;
+                    writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                     Self::write_type(&Type::F64, writer)?;
                     writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
@@ -1131,7 +1143,7 @@ impl ArrayApiPort {
                     ..
                 } => {
                     writer.write_str(") -> ")?;
-                    writer.write_str("utils.ShapedArray[Shape, DType, ")?;
+                    writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                     Self::write_type(&Type::U16, writer)?;
                     writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
@@ -1166,7 +1178,7 @@ impl ArrayApiPort {
                     ..
                 } => {
                     writer.write_str(") -> ")?;
-                    writer.write_str("utils.ShapedArray[Shape, DType, ")?;
+                    writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                     Self::write_type(&Type::U32, writer)?;
                     writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
@@ -1201,7 +1213,7 @@ impl ArrayApiPort {
                     ..
                 } => {
                     writer.write_str(") -> ")?;
-                    writer.write_str("utils.ShapedArray[Shape, DType, ")?;
+                    writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                     Self::write_type(&Type::I32, writer)?;
                     writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
@@ -1236,7 +1248,7 @@ impl ArrayApiPort {
                     ..
                 } => {
                     writer.write_str(") -> ")?;
-                    writer.write_str("utils.ShapedArray[Shape, DType, ")?;
+                    writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                     Self::write_type(&Type::U64, writer)?;
                     writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
@@ -1271,7 +1283,7 @@ impl ArrayApiPort {
                     ..
                 } => {
                     writer.write_str(") -> ")?;
-                    writer.write_str("utils.ShapedArray[Shape, DType, ")?;
+                    writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                     Self::write_type(&Type::I64, writer)?;
                     writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
@@ -1306,7 +1318,7 @@ impl ArrayApiPort {
                     ..
                 } => {
                     writer.write_str(") -> ")?;
-                    writer.write_str("utils.ShapedArray[Shape, DType, ")?;
+                    writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                     Self::write_type(&Type::U128, writer)?;
                     writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
@@ -1383,11 +1395,11 @@ impl ArrayApiPort {
     fn write_f16(x: f16, writer: &mut impl fmt::Write) -> fmt::Result {
         writer.write_str("xp.full((), ")?;
         if x.is_nan() {
-            writer.write_str("xp.nan")?;
+            writer.write_str("float(\"nan\")")?;
         } else if x == f16::INFINITY {
-            writer.write_str("xp.inf")?;
+            writer.write_str("float(\"inf\")")?;
         } else if x == f16::NEG_INFINITY {
-            writer.write_str("-xp.inf")?;
+            writer.write_str("float(\"-inf\")")?;
         } else {
             writer.write_fmt(format_args!("{x}"))?;
         }
@@ -1399,11 +1411,11 @@ impl ArrayApiPort {
     fn write_f32(x: f32, writer: &mut impl fmt::Write) -> fmt::Result {
         writer.write_str("xp.full((), ")?;
         if x.is_nan() {
-            writer.write_str("xp.nan")?;
+            writer.write_str("float(\"nan\")")?;
         } else if x == f32::INFINITY {
-            writer.write_str("xp.inf")?;
+            writer.write_str("float(\"inf\")")?;
         } else if x == f32::NEG_INFINITY {
-            writer.write_str("-xp.inf")?;
+            writer.write_str("float(\"-inf\")")?;
         } else {
             writer.write_fmt(format_args!("{x}"))?;
         }
@@ -1415,11 +1427,11 @@ impl ArrayApiPort {
     fn write_f64(x: f64, writer: &mut impl fmt::Write) -> fmt::Result {
         writer.write_str("xp.full((), ")?;
         if x.is_nan() {
-            writer.write_str("xp.nan")?;
+            writer.write_str("float(\"nan\")")?;
         } else if x == f64::INFINITY {
-            writer.write_str("xp.inf")?;
+            writer.write_str("float(\"inf\")")?;
         } else if x == f64::NEG_INFINITY {
-            writer.write_str("-xp.inf")?;
+            writer.write_str("float(\"-inf\")")?;
         } else {
             writer.write_fmt(format_args!("{x}"))?;
         }
@@ -1459,7 +1471,7 @@ impl ArrayApiPort {
     }
 
     fn write_u128(x: u128, writer: &mut impl fmt::Write) -> fmt::Result {
-        writer.write_str("utils.uint128_from_high_low(")?;
+        writer.write_str("utils.uint128_from_high_low(xp, ")?;
         writer.write_fmt(format_args!(
             "xp.full((), {h:#016X}, dtype=",
             h = x >> u64::BITS
@@ -1520,7 +1532,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::U16, writer)?;
                 writer.write_char(']')
             }
@@ -1541,7 +1553,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::U32, writer)?;
                 writer.write_char(']')
             }
@@ -1562,7 +1574,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::I32, writer)?;
                 writer.write_char(']')
             }
@@ -1583,7 +1595,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::U64, writer)?;
                 writer.write_char(']')
             }
@@ -1604,7 +1616,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::U128, writer)?;
                 writer.write_char(']')
             }
@@ -1625,7 +1637,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::F16, writer)?;
                 writer.write_char(']')
             }
@@ -1646,7 +1658,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::F32, writer)?;
                 writer.write_char(']')
             }
@@ -1667,7 +1679,7 @@ impl ArrayApiPort {
                         writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                writer.write_str("], ")?;
+                writer.write_str("], Device, ")?;
                 Self::write_type(&Type::F64, writer)?;
                 writer.write_char(']')
             }
@@ -2079,7 +2091,7 @@ impl ArrayApiPort {
         match declaration {
             VariableDeclaration::Bool { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::Bool, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::Bool, writer)?;
@@ -2087,7 +2099,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::F16 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::F16, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::F16, writer)?;
@@ -2095,7 +2107,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::F32 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::F32, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::F32, writer)?;
@@ -2103,7 +2115,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::F64 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::F64, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::F64, writer)?;
@@ -2111,7 +2123,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::U16 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::U16, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::U16, writer)?;
@@ -2119,7 +2131,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::U32 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::U32, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::U32, writer)?;
@@ -2127,7 +2139,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::I32 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::I32, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::I32, writer)?;
@@ -2135,7 +2147,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::U64 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::U64, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::U64, writer)?;
@@ -2143,7 +2155,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::I64 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::I64, writer)?;
                 writer.write_str("] = xp.zeros((), dtype=")?;
                 Self::write_dtype(&Type::I64, writer)?;
@@ -2151,7 +2163,7 @@ impl ArrayApiPort {
             }
             VariableDeclaration::U128 { name } => {
                 Self::write_identifier(name, writer)?;
-                writer.write_str(": utils.ShapedArray[Shape, ")?;
+                writer.write_str(": utils.ShapedArray[Shape, Device, ")?;
                 Self::write_type(&Type::U128, writer)?;
                 writer.write_str("] = utils.uint128_zero(xp, device)")
             }
@@ -2314,7 +2326,7 @@ impl ArrayApiPort {
             ExpressionF16::Constant(value) => Self::write_f16(*value, writer),
             ExpressionF16::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionF16::F16FromBits(expr) => {
-                writer.write_str("utils._view_uint16_as_float16(")?;
+                writer.write_str("utils._view_uint16_as_float16(xp, ")?;
                 Self::write_expression_u16(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2412,7 +2424,7 @@ impl ArrayApiPort {
             ExpressionF32::Constant(value) => Self::write_f32(*value, writer),
             ExpressionF32::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionF32::F32FromBits(expr) => {
-                writer.write_str("utils._view_uint32_as_float32(")?;
+                writer.write_str("utils._view_uint32_as_float32(xp, ")?;
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2493,7 +2505,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionF32::FusedMultiplyAdd { a, b, c } => {
-                writer.write_str("utils.mul_add_float32(")?;
+                writer.write_str("utils.mul_add_float32(xp, ")?;
                 Self::write_expression_f32(a, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f32(b, writer)?;
@@ -2510,7 +2522,7 @@ impl ArrayApiPort {
             }
             ExpressionF32::FMin { left, right } => {
                 // fmin ignores NaNs
-                writer.write_str("utils.fmin(")?;
+                writer.write_str("utils.fmin(xp, ")?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f32(right, writer)?;
@@ -2518,7 +2530,7 @@ impl ArrayApiPort {
             }
             ExpressionF32::FMax { left, right } => {
                 // fmax ignores NaNs
-                writer.write_str("utils.fmax(")?;
+                writer.write_str("utils.fmax(xp, ")?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f32(right, writer)?;
@@ -2550,7 +2562,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionF32::RoundTiesAwayFromZero(expr) => {
-                writer.write_str("utils.round_ties_away_from_zero_float32(")?;
+                writer.write_str("utils.round_ties_away_from_zero_float32(xp, ")?;
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2584,7 +2596,7 @@ impl ArrayApiPort {
             | ExpressionF64::AsMut(name)
             | ExpressionF64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionF64::F64FromBits(expr) => {
-                writer.write_str("utils._view_uint64_as_float64(")?;
+                writer.write_str("utils._view_uint64_as_float64(xp, ")?;
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2649,7 +2661,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionF64::RoundTiesAwayFromZero(expr) => {
-                writer.write_str("utils.round_ties_away_from_zero_float64(")?;
+                writer.write_str("utils.round_ties_away_from_zero_float64(xp, ")?;
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2682,7 +2694,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionF64::FusedMultiplyAdd { a, b, c } => {
-                writer.write_str("utils.mul_add_float64(")?;
+                writer.write_str("utils.mul_add_float64(xp, ")?;
                 Self::write_expression_f64(a, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f64(b, writer)?;
@@ -2699,14 +2711,14 @@ impl ArrayApiPort {
             }
             ExpressionF64::FMax { left, right } => {
                 // fmax ignores NaNs
-                writer.write_str("utils.fmax(")?;
+                writer.write_str("utils.fmax(xp, ")?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionF64::LoadExponent { x, exp } => {
-                writer.write_str("utils._ldexp_float64(")?;
+                writer.write_str("utils._ldexp_float64(xp, ")?;
                 Self::write_expression_f64(x, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_i32(exp, writer)?;
@@ -2765,7 +2777,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionU16::F16ToBits(expr) => {
-                writer.write_str("utils._view_float16_as_uint16(")?;
+                writer.write_str("utils._view_float16_as_uint16(xp, ")?;
                 Self::write_expression_f16(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2859,7 +2871,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionU32::F32ToBits(expr) => {
-                writer.write_str("utils._view_float32_as_uint32(")?;
+                writer.write_str("utils._view_float32_as_uint32(xp, ")?;
                 Self::write_expression_f32(expr, writer)?;
                 writer.write_char(')')
             }
@@ -2998,27 +3010,27 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionU32::CountLeadingZerosU32(expr) => {
-                writer.write_str("utils.count_leading_zeros_uint32(")?;
+                writer.write_str("utils.count_leading_zeros_uint32(xp, ")?;
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountLeadingZerosU64(expr) => {
-                writer.write_str("utils.count_leading_zeros_uint64(")?;
+                writer.write_str("utils.count_leading_zeros_uint64(xp, ")?;
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountTrailingZerosU32(expr) => {
-                writer.write_str("utils.count_trailing_zeros_uint32(")?;
+                writer.write_str("utils.count_trailing_zeros_uint32(xp, ")?;
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountTrailingZerosU64(expr) => {
-                writer.write_str("utils.count_trailing_zeros_uint64(")?;
+                writer.write_str("utils.count_trailing_zeros_uint64(xp, ")?;
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU32::CountOnesU32(expr) => {
-                writer.write_str("utils._bitwise_count(")?;
+                writer.write_str("utils._bitwise_count(xp, ")?;
                 Self::write_expression_u32(expr, writer)?;
                 writer.write_char(')')
             }
@@ -3054,7 +3066,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionI32::U128AsI32(expr) => {
-                writer.write_str("utils.uint128_as_int32(")?;
+                writer.write_str("utils.uint128_as_int32(xp, ")?;
                 Self::write_expression_u128(expr, writer)?;
                 writer.write_char(')')
             }
@@ -3212,7 +3224,7 @@ impl ArrayApiPort {
             | ExpressionU64::AsMut(name)
             | ExpressionU64::Deref(name) => Self::write_identifier(name, writer),
             ExpressionU64::F64ToBits(expr) => {
-                writer.write_str("utils._view_float64_as_uint64(")?;
+                writer.write_str("utils._view_float64_as_uint64(xp, ")?;
                 Self::write_expression_f64(expr, writer)?;
                 writer.write_char(')')
             }
@@ -3259,7 +3271,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionU64::U128AsU64(expr) => {
-                writer.write_str("utils.uint128_as_uint64(")?;
+                writer.write_str("utils.uint128_as_uint64(xp, ")?;
                 Self::write_expression_u128(expr, writer)?;
                 writer.write_char(')')
             }
@@ -3510,71 +3522,71 @@ impl ArrayApiPort {
             | ExpressionU128::AsMut(name)
             | ExpressionU128::Deref(name) => Self::write_identifier(name, writer),
             ExpressionU128::I32AsU128(expr) => {
-                writer.write_str("utils.int32_as_uint128(")?;
+                writer.write_str("utils.int32_as_uint128(xp, ")?;
                 Self::write_expression_i32(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::I64AsU128(expr) => {
-                writer.write_str("utils.int64_as_uint128(")?;
+                writer.write_str("utils.int64_as_uint128(xp, ")?;
                 Self::write_expression_i64(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::U128FromU64(expr) => {
-                writer.write_str("utils.uint128_from_uint64(")?;
+                writer.write_str("utils.uint128_from_uint64(xp, ")?;
                 Self::write_expression_u64(expr, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::BinaryAnd { left, right } => {
-                writer.write_str("utils.uint128_bitwise_and(")?;
+                writer.write_str("utils.uint128_bitwise_and(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::BinaryOr { left, right } => {
-                writer.write_str("utils.uint128_bitwise_or(")?;
+                writer.write_str("utils.uint128_bitwise_or(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::BinaryXor { left, right } => {
-                writer.write_str("utils.uint128_bitwise_xor(")?;
+                writer.write_str("utils.uint128_bitwise_xor(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::ShiftLeft { left, right } => {
-                writer.write_str("utils.uint128_shift_left(")?;
+                writer.write_str("utils.uint128_shift_left(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::ShiftRight { left, right } => {
-                writer.write_str("utils.uint128_shift_right(")?;
+                writer.write_str("utils.uint128_shift_right(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::Add { left, right } => {
-                writer.write_str("utils.uint128_add(")?;
+                writer.write_str("utils.uint128_add(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::Subtract { left, right } => {
-                writer.write_str("utils.uint128_subtract(")?;
+                writer.write_str("utils.uint128_subtract(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionU128::Multiply { left, right } => {
-                writer.write_str("utils.uint128_multiply(")?;
+                writer.write_str("utils.uint128_multiply(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
@@ -3592,7 +3604,7 @@ impl ArrayApiPort {
                 then,
                 r#else,
             } => {
-                writer.write_str("utils.uint128_where(")?;
+                writer.write_str("utils.uint128_where(xp, ")?;
                 Self::write_expression_bool(condition, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(then, writer)?;
@@ -3708,7 +3720,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionBool::Greater(Comparison::U128 { left, right }) => {
-                writer.write_str("utils.uint128_greater(")?;
+                writer.write_str("utils.uint128_greater(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
@@ -3771,7 +3783,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionBool::GreaterOrEqual(Comparison::U128 { left, right }) => {
-                writer.write_str("utils.uint128_greater_equal(")?;
+                writer.write_str("utils.uint128_greater_equal(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
@@ -3834,7 +3846,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionBool::Less(Comparison::U128 { left, right }) => {
-                writer.write_str("utils.uint128_less(")?;
+                writer.write_str("utils.uint128_less(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
@@ -3897,7 +3909,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionBool::LessOrEqual(Comparison::U128 { left, right }) => {
-                writer.write_str("utils.uint128_less_equal(")?;
+                writer.write_str("utils.uint128_less_equal(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
@@ -3960,7 +3972,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionBool::Equals(Comparison::U128 { left, right }) => {
-                writer.write_str("utils.uint128_equal(")?;
+                writer.write_str("utils.uint128_equal(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;
@@ -4023,7 +4035,7 @@ impl ArrayApiPort {
                 writer.write_char(')')
             }
             ExpressionBool::NotEqual(Comparison::U128 { left, right }) => {
-                writer.write_str("utils.uint128_not_equal(")?;
+                writer.write_str("utils.uint128_not_equal(xp, ")?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_u128(right, writer)?;

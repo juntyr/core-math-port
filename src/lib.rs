@@ -18452,6 +18452,7 @@ impl Mapper for ExplicitSeparateElse {
                 r#else: None,
             };
         };
+        let r#else = self.map_scoped_statements(r#else);
 
         self.frames.push(VecMap::new());
         let name = self.define_variable(String::from("cond"));
