@@ -69,11 +69,22 @@ def _frexp_exp_uint32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[S, D, uint32],
 ) -> ShapedArray[S, D, uint32]:
+    frexp = xp.frexp  # type: ignore
+
     # safe cast from integer type to a larger integer type,
-    exp = xp.floor(xp.log2(xp.astype(xp.maximum(x, 1), xp.float64)))
+    _, exp = frexp(xp.astype(x, xp.float64))
 
     # then lossless truncation of the exponent
-    return xp.astype(xp.where(x == 0, 0, exp + 1), xp.uint32)
+    return xp.astype(exp, xp.uint32)
+
+
+def _ldexp_float64[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    x: ShapedArray[S, D, float64],
+    exp: ShapedArray[S, D, int32],
+) -> ShapedArray[S, D, float64]:
+    ldexp = xp.ldexp  # type: ignore
+    return ldexp(x, exp)
 
 
 # https://stackoverflow.com/a/79189999
@@ -125,6 +136,14 @@ def count_trailing_zeros_uint64[S: tuple[int, ...], D: Device](
     return xp.where(x == 0, 0, exp - 1)
 
 
+def _bitwise_count[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    x: ShapedArray[S, D, DType],
+) -> ShapedArray[S, D, uint32]:
+    bitwise_count = xp.bitwise_count  # type: ignore
+    return xp.astype(bitwise_count(x), xp.uint32)
+
+
 def _float16(xp: ArrayNamespace) -> float16:
     return xp.float16  # type: ignore
 
@@ -134,6 +153,13 @@ def _view_uint16_as_float16[S: tuple[int, ...], D: Device](
 ) -> ShapedArray[S, D, float16]:
     view = xp.view  # type: ignore
     return view(x, _float16(xp))
+
+
+def _view_float16_as_uint16[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float16]
+) -> ShapedArray[S, D, uint16]:
+    view = xp.view  # type: ignore
+    return view(x, xp.uint16)
 
 
 def _view_float32_as_uint32[S: tuple[int, ...], D: Device](
@@ -624,6 +650,45 @@ def uint128_bitwise_xor[S: tuple[int, ...], D: Device](
     return a ^ b
 
 
+def uint128_where[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    condition: ShapedArray[S, D, bool],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    return uint128_from_high_low(
+        xp,
+        xp.where(condition, _uint128_high(xp, a), _uint128_high(xp, b)),
+        xp.where(condition, _uint128_low(xp, a), _uint128_low(xp, b)),
+    )
+
+
+def uint128_greater[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, bool]:
+    greater: ShapedArray[S, D, Any] = (_uint128_high(xp, a) > _uint128_high(xp, b)) | (
+        (_uint128_high(xp, a) == _uint128_high(xp, b))
+        & (_uint128_low(xp, a) > _uint128_low(xp, b))
+    )
+    return greater
+
+
+def uint128_greater_equal[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, bool]:
+    greater_equal: ShapedArray[S, D, Any] = (
+        _uint128_high(xp, a) > _uint128_high(xp, b)
+    ) | (
+        (_uint128_high(xp, a) == _uint128_high(xp, b))
+        & (_uint128_low(xp, a) >= _uint128_low(xp, b))
+    )
+    return greater_equal
+
+
 def uint128_less[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, uint128],
@@ -657,6 +722,17 @@ def uint128_equal[S: tuple[int, ...], D: Device](
 ) -> ShapedArray[S, D, bool]:
     equal: ShapedArray[S, D, Any] = (_uint128_high(xp, a) == _uint128_high(xp, b)) & (
         _uint128_low(xp, a) == _uint128_low(xp, b)
+    )
+    return equal
+
+
+def uint128_not_equal[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+    b: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, bool]:
+    equal: ShapedArray[S, D, Any] = (_uint128_high(xp, a) != _uint128_high(xp, b)) | (
+        _uint128_low(xp, a) != _uint128_low(xp, b)
     )
     return equal
 

@@ -422,6 +422,18 @@ def uint128_bitwise_xor(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint12
     )
 
 
+def uint128_greater(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (_uint128_high(a) > _uint128_high(b)) | (
+        (_uint128_high(a) == _uint128_high(b)) & (_uint128_low(a) > _uint128_low(b))
+    )
+
+
+def uint128_greater_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (_uint128_high(a) > _uint128_high(b)) | (
+        (_uint128_high(a) == _uint128_high(b)) & (_uint128_low(a) >= _uint128_low(b))
+    )
+
+
 def uint128_less(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
     return (_uint128_high(a) < _uint128_high(b)) | (
         (_uint128_high(a) == _uint128_high(b)) & (_uint128_low(a) < _uint128_low(b))
@@ -436,6 +448,10 @@ def uint128_less_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.b
 
 def uint128_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
     return (_uint128_high(a) == _uint128_high(b)) & (_uint128_low(a) == _uint128_low(b))
+
+
+def uint128_not_equal(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[numpy.bool]:
+    return (_uint128_high(a) != _uint128_high(b)) | (_uint128_low(a) != _uint128_low(b))
 
 
 # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h

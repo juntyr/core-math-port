@@ -3579,333 +3579,382 @@ impl RustPort {
                 Self::write_expression_bool(expr, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::F16 { left, right }) => {
+            ExpressionBool::Greater(Comparison::F16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_f16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::F32 { left, right }) => {
+            ExpressionBool::Greater(Comparison::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::F64 { left, right }) => {
+            ExpressionBool::Greater(Comparison::F64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::U16 { left, right }) => {
+            ExpressionBool::Greater(Comparison::U16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_u16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::U32 { left, right }) => {
+            ExpressionBool::Greater(Comparison::U32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::I32 { left, right }) => {
+            ExpressionBool::Greater(Comparison::I32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::U64 { left, right }) => {
+            ExpressionBool::Greater(Comparison::U64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Greater(Greater::I64 { left, right }) => {
+            ExpressionBool::Greater(Comparison::I64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") > (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::GreaterOrEqual(GreaterOrEqual::F32 { left, right }) => {
+            ExpressionBool::Greater(Comparison::U128 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") > (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(Comparison::F16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::GreaterOrEqual(Comparison::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::GreaterOrEqual(GreaterOrEqual::F64 { left, right }) => {
+            ExpressionBool::GreaterOrEqual(Comparison::F64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::GreaterOrEqual(GreaterOrEqual::U16 { left, right }) => {
+            ExpressionBool::GreaterOrEqual(Comparison::U16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_u16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::GreaterOrEqual(GreaterOrEqual::U32 { left, right }) => {
+            ExpressionBool::GreaterOrEqual(Comparison::U32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::GreaterOrEqual(GreaterOrEqual::I32 { left, right }) => {
+            ExpressionBool::GreaterOrEqual(Comparison::I32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::GreaterOrEqual(GreaterOrEqual::U64 { left, right }) => {
+            ExpressionBool::GreaterOrEqual(Comparison::U64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::GreaterOrEqual(GreaterOrEqual::I64 { left, right }) => {
+            ExpressionBool::GreaterOrEqual(Comparison::I64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") >= (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::F16 { left, right }) => {
+            ExpressionBool::GreaterOrEqual(Comparison::U128 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") >= (")?;
+                Self::write_expression_u128(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Less(Comparison::F16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_f16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::F32 { left, right }) => {
+            ExpressionBool::Less(Comparison::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::F64 { left, right }) => {
+            ExpressionBool::Less(Comparison::F64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::U16 { left, right }) => {
+            ExpressionBool::Less(Comparison::U16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_u16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::U32 { left, right }) => {
+            ExpressionBool::Less(Comparison::U32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::I32 { left, right }) => {
+            ExpressionBool::Less(Comparison::I32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::U64 { left, right }) => {
+            ExpressionBool::Less(Comparison::U64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::I64 { left, right }) => {
+            ExpressionBool::Less(Comparison::I64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Less(Less::U128 { left, right }) => {
+            ExpressionBool::Less(Comparison::U128 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(") < (")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::F32 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::F16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") <= (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::LessOrEqual(Comparison::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::F64 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::F64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::U16 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::U16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_u16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::U32 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::U32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::I32 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::I32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::U64 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::U64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::I64 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::I64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::LessOrEqual(LessOrEqual::U128 { left, right }) => {
+            ExpressionBool::LessOrEqual(Comparison::U128 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(") <= (")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::F32 { left, right }) => {
+            ExpressionBool::Equals(Comparison::F16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_f16(left, writer)?;
+                writer.write_str(") == (")?;
+                Self::write_expression_f16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::Equals(Comparison::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::F64 { left, right }) => {
+            ExpressionBool::Equals(Comparison::F64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::U16 { left, right }) => {
+            ExpressionBool::Equals(Comparison::U16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_u16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::U32 { left, right }) => {
+            ExpressionBool::Equals(Comparison::U32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::I32 { left, right }) => {
+            ExpressionBool::Equals(Comparison::I32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::U64 { left, right }) => {
+            ExpressionBool::Equals(Comparison::U64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::I64 { left, right }) => {
+            ExpressionBool::Equals(Comparison::I64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_i64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::Equals(Equals::U128 { left, right }) => {
+            ExpressionBool::Equals(Comparison::U128 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u128(left, writer)?;
                 writer.write_str(") == (")?;
                 Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::NotEqual(NotEqual::F16 { left, right }) => {
+            ExpressionBool::NotEqual(Comparison::F16 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f16(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_f16(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::NotEqual(NotEqual::F32 { left, right }) => {
+            ExpressionBool::NotEqual(Comparison::F32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_f32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::NotEqual(NotEqual::F64 { left, right }) => {
+            ExpressionBool::NotEqual(Comparison::F64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_f64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::NotEqual(NotEqual::U32 { left, right }) => {
+            ExpressionBool::NotEqual(Comparison::U16 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u16(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_u16(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::NotEqual(Comparison::U32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::NotEqual(NotEqual::I32 { left, right }) => {
+            ExpressionBool::NotEqual(Comparison::I32 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_i32(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::NotEqual(NotEqual::U64 { left, right }) => {
+            ExpressionBool::NotEqual(Comparison::U64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_u64(right, writer)?;
                 writer.write_char(')')
             }
-            ExpressionBool::NotEqual(NotEqual::I64 { left, right }) => {
+            ExpressionBool::NotEqual(Comparison::I64 { left, right }) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(left, writer)?;
                 writer.write_str(") != (")?;
                 Self::write_expression_i64(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionBool::NotEqual(Comparison::U128 { left, right }) => {
+                writer.write_char('(')?;
+                Self::write_expression_u128(left, writer)?;
+                writer.write_str(") != (")?;
+                Self::write_expression_u128(right, writer)?;
                 writer.write_char(')')
             }
             ExpressionBool::LogicalAnd { lhs, rhs } => {
