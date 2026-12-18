@@ -336,7 +336,7 @@ def round_ties_away_from_zero_float32(
 ) -> Scalar[numpy.float32]:
     frac, _int = numpy.modf(a)
     return numpy.rint(
-        a if frac == 0.5 else numpy.nextafter(a, numpy.copysign(numpy.inf, frac))
+        numpy.nextafter(a, numpy.copysign(numpy.inf, a)) if frac == 0.5 else a
     )
 
 
@@ -345,7 +345,7 @@ def round_ties_away_from_zero_float64(
 ) -> Scalar[numpy.float64]:
     frac, _int = numpy.modf(a)
     return numpy.rint(
-        a if frac == 0.5 else numpy.nextafter(a, numpy.copysign(numpy.inf, frac))
+        numpy.nextafter(a, numpy.copysign(numpy.inf, a)) if frac == 0.5 else a
     )
 
 

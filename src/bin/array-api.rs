@@ -2522,7 +2522,7 @@ impl ArrayApiPort {
             }
             ExpressionF32::FMin { left, right } => {
                 // fmin ignores NaNs
-                writer.write_str("utils.fmin(xp, ")?;
+                writer.write_str("utils._fmin(xp, ")?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f32(right, writer)?;
@@ -2530,7 +2530,7 @@ impl ArrayApiPort {
             }
             ExpressionF32::FMax { left, right } => {
                 // fmax ignores NaNs
-                writer.write_str("utils.fmax(xp, ")?;
+                writer.write_str("utils._fmax(xp, ")?;
                 Self::write_expression_f32(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f32(right, writer)?;
@@ -2711,7 +2711,7 @@ impl ArrayApiPort {
             }
             ExpressionF64::FMax { left, right } => {
                 // fmax ignores NaNs
-                writer.write_str("utils.fmax(xp, ")?;
+                writer.write_str("utils._fmax(xp, ")?;
                 Self::write_expression_f64(left, writer)?;
                 writer.write_str(", ")?;
                 Self::write_expression_f64(right, writer)?;

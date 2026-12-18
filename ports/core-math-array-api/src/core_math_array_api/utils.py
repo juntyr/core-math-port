@@ -1,9 +1,11 @@
 import functools
 from collections.abc import Callable
+from types import EllipsisType
 from typing import Any, Protocol, runtime_checkable
 
 from array_api.latest import Array, ArrayNamespace
 from array_api_compat import array_namespace
+from array_api_extra import apply_where
 
 
 class Device(Protocol): ...
@@ -65,6 +67,32 @@ class Constant[T]:
         return self._make(xp, device)
 
 
+# FIXME: bound param spec
+def _apply_where[S: tuple[int, ...], D: Device, T: DType, **P](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    cond: ShapedArray[S, D, bool],
+    then: Callable[P, ShapedArray[S, D, T]],
+    else_: ShapedArray[S, D, T],
+    _ellipsis: EllipsisType,
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> ShapedArray[S, D, T]:
+    return apply_where(cond, args, then, **kwargs, fill_value=else_, xp=xp)  # type: ignore
+
+
+# FIXME: bound param spec
+def _apply_where_else[S: tuple[int, ...], D: Device, T: DType, **P](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    cond: ShapedArray[S, D, bool],
+    then: Callable[P, ShapedArray[S, D, T]],
+    else_: Callable[P, ShapedArray[S, D, T]],
+    _ellipsis: EllipsisType,
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> ShapedArray[S, D, T]:
+    return apply_where(cond, args, then, else_, **kwargs, xp=xp)  # type: ignore
+
+
 def _frexp_exp_uint32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[S, D, uint32],
@@ -76,6 +104,18 @@ def _frexp_exp_uint32[S: tuple[int, ...], D: Device](
 
     # then lossless truncation of the exponent
     return xp.astype(exp, xp.uint32)
+
+
+def _frexp_exp_uint64[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    x: ShapedArray[S, D, uint64],
+) -> ShapedArray[S, D, uint32]:
+    high_exp = _frexp_exp_uint32(xp, xp.astype(x >> 32, xp.uint32))
+    low_exp = _frexp_exp_uint32(xp, xp.astype(x & 0xFFFFFFFF, xp.uint32))
+
+    high_exp += 32
+
+    return xp.where(high_exp > 32, high_exp, low_exp)
 
 
 def _ldexp_float64[S: tuple[int, ...], D: Device](
@@ -101,12 +141,7 @@ def count_leading_zeros_uint64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[S, D, uint64],
 ) -> ShapedArray[S, D, uint32]:
-    high_exp = _frexp_exp_uint32(xp, xp.astype(x >> 32, xp.uint32))
-    low_exp = _frexp_exp_uint32(xp, xp.astype(x & 0xFFFFFFFF, xp.uint32))
-
-    high_exp += 32
-    exp = xp.where(high_exp > 32, high_exp, low_exp)
-
+    exp = _frexp_exp_uint64(xp, x)
     return 64 - exp
 
 
@@ -116,7 +151,7 @@ def count_trailing_zeros_uint32[S: tuple[int, ...], D: Device](
     x: ShapedArray[S, D, uint32],
 ) -> ShapedArray[S, D, uint32]:
     x_lowest_bit = x & -x
-    exp = _frexp_exp_uint32(xp, xp.astype(x_lowest_bit, xp.float64))
+    exp = _frexp_exp_uint32(xp, x_lowest_bit)
     return xp.where(x == 0, 0, exp - 1)
 
 
@@ -126,13 +161,7 @@ def count_trailing_zeros_uint64[S: tuple[int, ...], D: Device](
     x: ShapedArray[S, D, uint64],
 ) -> ShapedArray[S, D, uint32]:
     x_lowest_bit = x & -x
-
-    high_exp = _frexp_exp_uint32(xp, xp.astype(x_lowest_bit >> 32, xp.uint32))
-    low_exp = _frexp_exp_uint32(xp, xp.astype(x_lowest_bit & 0xFFFFFFFF, xp.uint32))
-
-    high_exp += 32
-    exp = xp.where(high_exp > 32, high_exp, low_exp)
-
+    exp = _frexp_exp_uint64(xp, x_lowest_bit)
     return xp.where(x == 0, 0, exp - 1)
 
 
@@ -190,20 +219,22 @@ def _view_uint64_as_float64[S: tuple[int, ...], D: Device](
     return view(x, xp.float64)
 
 
-def fmin[S: tuple[int, ...], D: Device, T: DType](
+def _fmin[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, T],
     b: ShapedArray[S, D, T],
 ) -> ShapedArray[S, D, T]:
-    return xp.where(xp.isnan(a), b, xp.where(xp.isnan(b), a, xp.minimum(a, b)))
+    fmin = xp.fmin  # type: ignore
+    return fmin(a, b)
 
 
-def fmax[S: tuple[int, ...], D: Device, T: DType](
+def _fmax[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, T],
     b: ShapedArray[S, D, T],
 ) -> ShapedArray[S, D, T]:
-    return xp.where(xp.isnan(a), b, xp.where(xp.isnan(b), a, xp.maximum(a, b)))
+    fmax = xp.fmax  # type: ignore
+    return fmax(a, b)
 
 
 # https://drilian.com/posts/2024.12.31-emulating-the-fmadd-instruction-part-1-32-bit-floats/
@@ -368,7 +399,8 @@ def _add_with_error_float32[S: tuple[int, ...], D: Device](
     err_b = b - b_
     err = err_a + err_b
     # Juniper Tyree: -0.0 + -0.0 = -0.0 (+ -0.0)
-    err = xp.where((sum == 0) & (err == 0), xp.copysign(err, sum), err)
+    zero: ShapedArray[S, D, Any] = (sum == 0) & (err == 0)
+    err = _apply_where(xp, zero, xp.copysign, err, ..., err, sum)
     return sum, err
 
 
@@ -415,7 +447,8 @@ def _add_with_error_float64[S: tuple[int, ...], D: Device](
     err_b = b - b_
     err = err_a + err_b
     # Juniper Tyree: -0.0 + -0.0 = -0.0 (+ -0.0)
-    err = xp.where((sum == 0) & (err == 0), xp.copysign(err, sum), err)
+    zero: ShapedArray[S, D, Any] = (sum == 0) & (err == 0)
+    err = _apply_where(xp, zero, xp.copysign, err, ..., err, sum)
     return sum, err
 
 
@@ -511,7 +544,8 @@ def _mul_with_error_float64[S: tuple[int, ...], D: Device](
     err = xp.where(~xp.isfinite(product) | (product == 0), 0, err)
 
     # Juniper Tyree: x * -0.0 = -0.0 (+ -0.0)
-    err = xp.where((product == 0) & (err == 0), xp.copysign(err, product), err)
+    zero: ShapedArray[S, D, Any] = (product == 0) & (err == 0)
+    err = _apply_where(xp, zero, xp.copysign, err, ..., err, product)
 
     return product, err
 
@@ -530,9 +564,11 @@ def round_ties_away_from_zero_float32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, float32],
 ) -> ShapedArray[S, D, float32]:
-    frac = a % 1
+    halfway: ShapedArray[S, D, Any] = (a % 1) == 0.5
     return xp.round(
-        xp.where(frac == 0.5, a, xp.nextafter(a, xp.copysign(xp.inf, frac)))
+        _apply_where(
+            xp, halfway, lambda a: xp.nextafter(a, xp.copysign(xp.inf, a)), a, ..., a
+        )
     )
 
 
@@ -540,9 +576,11 @@ def round_ties_away_from_zero_float64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, float64],
 ) -> ShapedArray[S, D, float64]:
-    frac = a % 1
+    halfway: ShapedArray[S, D, Any] = (a % 1) == 0.5
     return xp.round(
-        xp.where((a % 1) == 0.5, a, xp.nextafter(a, xp.copysign(xp.inf, frac)))
+        _apply_where(
+            xp, halfway, lambda a: xp.nextafter(a, xp.copysign(xp.inf, a)), a, ..., a
+        )
     )
 
 
