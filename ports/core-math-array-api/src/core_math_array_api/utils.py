@@ -1,11 +1,11 @@
 import functools
 from collections.abc import Callable
 from types import EllipsisType
-from typing import Any, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from array_api.latest import Array, ArrayNamespace
 from array_api_compat import array_namespace
-from array_api_extra import apply_where
+from array_api_extra import apply_where, at
 
 
 class Device(Protocol): ...
@@ -93,6 +93,43 @@ def _apply_where_else[S: tuple[int, ...], D: Device, T: DType, **P](
     return apply_where(cond, args, then, else_, **kwargs, xp=xp)  # type: ignore
 
 
+def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    cond: ShapedArray[S, D, bool],
+    then: Callable[P, ShapedArray[S, D, T]],
+    fill: ShapedArray[tuple[()], D, T] | complex,
+    _ellipsis: EllipsisType,
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> ShapedArray[S, D, T]:
+    return apply_where(cond, args, then, **kwargs, fill_value=fill, xp=xp)  # type: ignore
+
+
+def _assign_where[S: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, T],
+    cond: ShapedArray[S, D, bool],
+    b: ShapedArray[tuple[int, ...], D, T],
+) -> ShapedArray[S, D, T]:
+    return at(a, cond).set(b, xp=xp)  # type: ignore
+
+
+def _assign_multiply_where[S: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, T],
+    cond: ShapedArray[S, D, bool],
+    b: ShapedArray[tuple[int, ...], D, T],
+) -> ShapedArray[S, D, T]:
+    return at(a, cond).multiply(b, xp=xp)  # type: ignore
+
+
+def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, T]
+) -> ShapedArray[S, D, bool]:
+    assert xp.isdtype(x, xp.bool)
+    return x  # type: ignore
+
+
 def _frexp_exp_uint32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[S, D, uint32],
@@ -115,7 +152,7 @@ def _frexp_exp_uint64[S: tuple[int, ...], D: Device](
 
     high_exp += 32
 
-    return xp.where(high_exp > 32, high_exp, low_exp)
+    return _assign_where(xp, high_exp, _cast_bool(xp, high_exp <= 32), low_exp)
 
 
 def _ldexp_float64[S: tuple[int, ...], D: Device](
@@ -152,7 +189,9 @@ def count_trailing_zeros_uint32[S: tuple[int, ...], D: Device](
 ) -> ShapedArray[S, D, uint32]:
     x_lowest_bit = x & -x
     exp = _frexp_exp_uint32(xp, x_lowest_bit)
-    return xp.where(x == 0, 0, exp - 1)
+    return _apply_where_else_fill(
+        xp, _cast_bool(xp, x > 0), lambda exp: exp - 1, 0, ..., exp=exp
+    )
 
 
 # https://stackoverflow.com/a/79189999
@@ -162,7 +201,9 @@ def count_trailing_zeros_uint64[S: tuple[int, ...], D: Device](
 ) -> ShapedArray[S, D, uint32]:
     x_lowest_bit = x & -x
     exp = _frexp_exp_uint64(xp, x_lowest_bit)
-    return xp.where(x == 0, 0, exp - 1)
+    return _apply_where_else_fill(
+        xp, _cast_bool(xp, x > 0), lambda exp: exp - 1, 0, ..., exp=exp
+    )
 
 
 def _bitwise_count[S: tuple[int, ...], D: Device](
@@ -399,8 +440,9 @@ def _add_with_error_float32[S: tuple[int, ...], D: Device](
     err_b = b - b_
     err = err_a + err_b
     # Juniper Tyree: -0.0 + -0.0 = -0.0 (+ -0.0)
-    zero: ShapedArray[S, D, Any] = (sum == 0) & (err == 0)
-    err = _apply_where(xp, zero, xp.copysign, err, ..., err, sum)
+    err = _apply_where(
+        xp, _cast_bool(xp, (sum == 0) & (err == 0)), xp.copysign, err, ..., err, sum
+    )
     return sum, err
 
 
@@ -418,18 +460,25 @@ def _round_to_odd_float32[S: tuple[int, ...], D: Device](
     # the mantissa is already odd
     is_odd = (xu & 1) != 0
 
-    return xp.where(
-        is_exact | is_odd,
-        x,
-        # choose the rounding direction depending on the signs of x and e
-        _view_uint32_as_float32(
+    return _apply_where(
+        xp,
+        _cast_bool(xp, ~(is_exact | is_odd)),
+        lambda xu, e: _view_uint32_as_float32(
             xp,
-            xp.where(
-                (e > 0) ^ (x < 0),
-                xu + 1,
-                xu - 1,
+            _apply_where_else(
+                xp,
+                # choose the rounding direction depending on the signs of x and e
+                _cast_bool(xp, (e > 0) ^ (x < 0)),
+                lambda xu: xu + 1,
+                lambda xu: xu - 1,
+                ...,
+                xu=xu,
             ),
         ),
+        x,
+        ...,
+        xu=xu,
+        e=e,
     )
 
 
@@ -447,8 +496,9 @@ def _add_with_error_float64[S: tuple[int, ...], D: Device](
     err_b = b - b_
     err = err_a + err_b
     # Juniper Tyree: -0.0 + -0.0 = -0.0 (+ -0.0)
-    zero: ShapedArray[S, D, Any] = (sum == 0) & (err == 0)
-    err = _apply_where(xp, zero, xp.copysign, err, ..., err, sum)
+    err = _apply_where(
+        xp, _cast_bool(xp, (sum == 0) & (err == 0)), xp.copysign, err, ..., err, sum
+    )
     return sum, err
 
 
@@ -466,18 +516,25 @@ def _round_to_odd_float64[S: tuple[int, ...], D: Device](
     # the mantissa is already odd
     is_odd = (xu & 1) != 0
 
-    return xp.where(
-        is_exact | is_odd,
-        x,
-        # choose the rounding direction depending on the signs of x and e
-        _view_uint64_as_float64(
+    return _apply_where(
+        xp,
+        _cast_bool(xp, ~(is_exact | is_odd)),
+        lambda xu, e: _view_uint32_as_float32(
             xp,
-            xp.where(
-                (e > 0) ^ (x < 0),
-                xu + 1,
-                xu - 1,
+            _apply_where_else(
+                xp,
+                # choose the rounding direction depending on the signs of x and e
+                _cast_bool(xp, (e > 0) ^ (x < 0)),
+                lambda xu: xu + 1,
+                lambda xu: xu - 1,
+                ...,
+                xu=xu,
             ),
         ),
+        x,
+        ...,
+        xu=xu,
+        e=e,
     )
 
 
@@ -514,23 +571,29 @@ def _mul_with_error_float64[S: tuple[int, ...], D: Device](
     overflow_possible = xp.abs(product) >= _exp2_const_float64(xp, product.device, -969)
     a_overflow = xp.abs(a) >= _exp2_const_float64(xp, product.device, 996)
     b_overflow = xp.abs(b) >= _exp2_const_float64(xp, product.device, 996)
-    sa *= xp.where(
+    sa = _assign_multiply_where(
+        xp,
+        sa,
         overflow_possible & a_overflow,
         _exp2_const_float64(xp, product.device, -28),
-        xp.where(
-            overflow_possible & b_overflow,
-            _exp2_const_float64(xp, product.device, 28),
-            1,
-        ),
     )
-    sb *= xp.where(
+    sa = _assign_multiply_where(
+        xp,
+        sa,
+        overflow_possible & b_overflow,
+        _exp2_const_float64(xp, product.device, 28),
+    )
+    sb = _assign_multiply_where(
+        xp,
+        sb,
         overflow_possible & a_overflow,
-        _exp2_const_float64(xp, 28),
-        xp.where(
-            overflow_possible & b_overflow,
-            _exp2_const_float64(xp, product.device, -28),
-            1,
-        ),
+        _exp2_const_float64(xp, product.device, 28),
+    )
+    sb = _assign_multiply_where(
+        xp,
+        sb,
+        overflow_possible & b_overflow,
+        _exp2_const_float64(xp, product.device, -28),
     )
 
     ah, al = _split_float64(xp, sa)
@@ -541,11 +604,23 @@ def _mul_with_error_float64[S: tuple[int, ...], D: Device](
 
     # the error for non-finite products is moot
     # the error for zero products is zero or underflows to zero
-    err = xp.where(~xp.isfinite(product) | (product == 0), 0, err)
+    err = _assign_where(
+        xp,
+        err,
+        ~xp.isfinite(product) | (product == 0),
+        xp.zeros((), dtype=xp.float64, device=err.device),
+    )
 
     # Juniper Tyree: x * -0.0 = -0.0 (+ -0.0)
-    zero: ShapedArray[S, D, Any] = (product == 0) & (err == 0)
-    err = _apply_where(xp, zero, xp.copysign, err, ..., err, product)
+    err = _apply_where(
+        xp,
+        _cast_bool(xp, (product == 0) & (err == 0)),
+        xp.copysign,
+        err,
+        ...,
+        err,
+        product,
+    )
 
     return product, err
 
@@ -564,10 +639,14 @@ def round_ties_away_from_zero_float32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, float32],
 ) -> ShapedArray[S, D, float32]:
-    halfway: ShapedArray[S, D, Any] = (a % 1) == 0.5
     return xp.round(
         _apply_where(
-            xp, halfway, lambda a: xp.nextafter(a, xp.copysign(xp.inf, a)), a, ..., a
+            xp,
+            _cast_bool(xp, (a % 1) == 0.5),
+            lambda a: xp.nextafter(a, xp.copysign(xp.inf, a)),
+            a,
+            ...,
+            a=a,
         )
     )
 
@@ -576,10 +655,14 @@ def round_ties_away_from_zero_float64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, float64],
 ) -> ShapedArray[S, D, float64]:
-    halfway: ShapedArray[S, D, Any] = (a % 1) == 0.5
     return xp.round(
         _apply_where(
-            xp, halfway, lambda a: xp.nextafter(a, xp.copysign(xp.inf, a)), a, ..., a
+            xp,
+            _cast_bool(xp, (a % 1) == 0.5),
+            lambda a: xp.nextafter(a, xp.copysign(xp.inf, a)),
+            a,
+            ...,
+            a=a,
         )
     )
 
@@ -706,11 +789,14 @@ def uint128_greater[S: tuple[int, ...], D: Device](
     a: ShapedArray[S, D, uint128],
     b: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, bool]:
-    greater: ShapedArray[S, D, Any] = (_uint128_high(xp, a) > _uint128_high(xp, b)) | (
-        (_uint128_high(xp, a) == _uint128_high(xp, b))
-        & (_uint128_low(xp, a) > _uint128_low(xp, b))
+    return _cast_bool(
+        xp,
+        (_uint128_high(xp, a) > _uint128_high(xp, b))
+        | (
+            (_uint128_high(xp, a) == _uint128_high(xp, b))
+            & (_uint128_low(xp, a) > _uint128_low(xp, b))
+        ),
     )
-    return greater
 
 
 def uint128_greater_equal[S: tuple[int, ...], D: Device](
@@ -718,13 +804,14 @@ def uint128_greater_equal[S: tuple[int, ...], D: Device](
     a: ShapedArray[S, D, uint128],
     b: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, bool]:
-    greater_equal: ShapedArray[S, D, Any] = (
-        _uint128_high(xp, a) > _uint128_high(xp, b)
-    ) | (
-        (_uint128_high(xp, a) == _uint128_high(xp, b))
-        & (_uint128_low(xp, a) >= _uint128_low(xp, b))
+    return _cast_bool(
+        xp,
+        (_uint128_high(xp, a) > _uint128_high(xp, b))
+        | (
+            (_uint128_high(xp, a) == _uint128_high(xp, b))
+            & (_uint128_low(xp, a) >= _uint128_low(xp, b))
+        ),
     )
-    return greater_equal
 
 
 def uint128_less[S: tuple[int, ...], D: Device](
@@ -732,11 +819,14 @@ def uint128_less[S: tuple[int, ...], D: Device](
     a: ShapedArray[S, D, uint128],
     b: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, bool]:
-    less: ShapedArray[S, D, Any] = (_uint128_high(xp, a) < _uint128_high(xp, b)) | (
-        (_uint128_high(xp, a) == _uint128_high(xp, b))
-        & (_uint128_low(xp, a) < _uint128_low(xp, b))
+    return _cast_bool(
+        xp,
+        (_uint128_high(xp, a) < _uint128_high(xp, b))
+        | (
+            (_uint128_high(xp, a) == _uint128_high(xp, b))
+            & (_uint128_low(xp, a) < _uint128_low(xp, b))
+        ),
     )
-    return less
 
 
 def uint128_less_equal[S: tuple[int, ...], D: Device](
@@ -744,13 +834,14 @@ def uint128_less_equal[S: tuple[int, ...], D: Device](
     a: ShapedArray[S, D, uint128],
     b: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, bool]:
-    less_equal: ShapedArray[S, D, Any] = (
-        _uint128_high(xp, a) < _uint128_high(xp, b)
-    ) | (
-        (_uint128_high(xp, a) == _uint128_high(xp, b))
-        & (_uint128_low(xp, a) <= _uint128_low(xp, b))
+    return _cast_bool(
+        xp,
+        (_uint128_high(xp, a) < _uint128_high(xp, b))
+        | (
+            (_uint128_high(xp, a) == _uint128_high(xp, b))
+            & (_uint128_low(xp, a) <= _uint128_low(xp, b))
+        ),
     )
-    return less_equal
 
 
 def uint128_equal[S: tuple[int, ...], D: Device](
@@ -758,10 +849,11 @@ def uint128_equal[S: tuple[int, ...], D: Device](
     a: ShapedArray[S, D, uint128],
     b: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, bool]:
-    equal: ShapedArray[S, D, Any] = (_uint128_high(xp, a) == _uint128_high(xp, b)) & (
-        _uint128_low(xp, a) == _uint128_low(xp, b)
+    return _cast_bool(
+        xp,
+        (_uint128_high(xp, a) == _uint128_high(xp, b))
+        & (_uint128_low(xp, a) == _uint128_low(xp, b)),
     )
-    return equal
 
 
 def uint128_not_equal[S: tuple[int, ...], D: Device](
@@ -769,10 +861,11 @@ def uint128_not_equal[S: tuple[int, ...], D: Device](
     a: ShapedArray[S, D, uint128],
     b: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, bool]:
-    equal: ShapedArray[S, D, Any] = (_uint128_high(xp, a) != _uint128_high(xp, b)) | (
-        _uint128_low(xp, a) != _uint128_low(xp, b)
+    return _cast_bool(
+        xp,
+        (_uint128_high(xp, a) != _uint128_high(xp, b))
+        | (_uint128_low(xp, a) != _uint128_low(xp, b)),
     )
-    return equal
 
 
 # https://github.com/krxecs/u128_c/blob/3df4364abc56f51990fb3af5949cf37783cbc25c/u128.h
@@ -786,23 +879,42 @@ def uint128_shift_left[S: tuple[int, ...], D: Device](
 
     ahigh, alow = _uint128_high(xp, a), _uint128_low(xp, a)
 
-    shigh = xp.where(
-        (bhigh > 0) | (shift >= 128),
-        xp.asarray(0, dtype=xp.uint64, device=a.device),
-        xp.where(
-            shift >= 64,
-            alow << (shift - 64),
-            xp.where(
-                shift > 0,
-                (ahigh << shift) | (alow >> (64 - shift)),
+    shigh = _apply_where_else_fill(
+        xp,
+        _cast_bool(xp, (shift < 128) & (bhigh == 0)),
+        lambda alow, ahigh, shift: _apply_where_else(
+            xp,
+            _cast_bool(xp, shift >= 64),
+            lambda alow, ahigh, shift: alow << (shift - 64),
+            lambda alow, ahigh, shift: _apply_where(
+                xp,
+                _cast_bool(xp, shift > 0),
+                lambda alow, ahigh, shift: (ahigh << shift) | (alow >> (64 - shift)),
                 ahigh,
+                ...,
+                alow=alow,
+                ahigh=ahigh,
+                shift=shift,
             ),
+            ...,
+            alow=alow,
+            ahigh=ahigh,
+            shift=shift,
         ),
+        0,
+        ...,
+        alow=alow,
+        ahigh=ahigh,
+        shift=shift,
     )
-    slow = xp.where(
-        (bhigh > 0) | (shift >= 64),
-        xp.asarray(0, dtype=xp.uint64, device=a.device),
-        alow << shift,
+    slow = _apply_where_else_fill(
+        xp,
+        _cast_bool(xp, (shift < 64) & (bhigh == 0)),
+        lambda alow, shift: alow << shift,
+        0,
+        ...,
+        alow=alow,
+        shift=shift,
     )
 
     return uint128_from_high_low(xp, shigh, slow)
@@ -819,23 +931,42 @@ def uint128_shift_right[S: tuple[int, ...], D: Device](
 
     ahigh, alow = _uint128_high(xp, a), _uint128_low(xp, a)
 
-    shigh = xp.where(
-        (bhigh > 0) | (shift >= 64),
-        xp.asarray(0, dtype=xp.uint64, device=a.device),
-        ahigh >> shift,
+    shigh = _apply_where_else_fill(
+        xp,
+        _cast_bool(xp, (shift < 64) & (bhigh == 0)),
+        lambda ahigh, shift: ahigh >> shift,
+        0,
+        ...,
+        ahigh=ahigh,
+        shift=shift,
     )
-    slow = xp.where(
-        (bhigh > 0) | (shift >= 128),
-        xp.asarray(0, dtype=xp.uint64, device=a.device),
-        xp.where(
-            shift >= 64,
-            ahigh >> (shift - 64),
-            xp.where(
-                shift > 0,
-                (ahigh << (64 - shift)) | (alow >> shift),
+    slow = _apply_where_else_fill(
+        xp,
+        _cast_bool(xp, (shift < 128) & (bhigh == 0)),
+        lambda alow, ahigh, shift: _apply_where_else(
+            xp,
+            _cast_bool(xp, shift >= 64),
+            lambda alow, ahigh, shift: ahigh >> (shift - 64),
+            lambda alow, ahigh, shift: _apply_where(
+                xp,
+                _cast_bool(xp, shift > 0),
+                lambda alow, ahigh, shift: (ahigh << (64 - shift)) | (alow >> shift),
                 alow,
+                ...,
+                alow=alow,
+                ahigh=ahigh,
+                shift=shift,
             ),
+            ...,
+            alow=alow,
+            ahigh=ahigh,
+            shift=shift,
         ),
+        0,
+        ...,
+        alow=alow,
+        ahigh=ahigh,
+        shift=shift,
     )
 
     return uint128_from_high_low(xp, shigh, slow)
