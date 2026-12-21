@@ -36,7 +36,7 @@ const P3: &[f32; 5] = &[
 /// Correctly-rounded arc-tangent for binary16 value.
 #[must_use]
 pub fn atan(x: f16) -> f16 {
-    let mut v: f32 = 0.0_f32;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -52,12 +52,12 @@ pub fn atan(x: f16) -> f16 {
         }
         return (x) + (x);
     }
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = v;
     let mut neg: i32 = 0_i32;
     neg = u32::cast_signed((u) >> (31_u32));
     let Neg: &[f32; 2] = &[1.0_f32, -1.0_f32];
-    let mut s: f32 = 0.0_f32;
+    let mut s: f32 = 0_f32;
     s = (Neg)[(neg) as usize];
     t *= s;
     let mut reduce: i32 = 0_i32;
@@ -66,12 +66,12 @@ pub fn atan(x: f16) -> f16 {
         t = (1.0_f32) / (t);
     }
     let p: &[f32];
-    let mut y: f32 = 0.0_f32;
-    let mut c1: f32 = 0.0_f32;
-    let mut c2: f32 = 0.0_f32;
-    let mut c3: f32 = 0.0_f32;
-    let mut c5: f32 = 0.0_f32;
-    let mut tt: f32 = 0.0_f32;
+    let mut y: f32 = 0_f32;
+    let mut c1: f32 = 0_f32;
+    let mut c2: f32 = 0_f32;
+    let mut c3: f32 = 0_f32;
+    let mut c5: f32 = 0_f32;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
     if (t) <= (0.25_f32) {
         if ((reduce) == (0_i32)) && ((t) <= (0.028396606_f32)) {

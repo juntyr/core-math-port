@@ -3367,7 +3367,10 @@ impl TypedExpression for ExpressionF16 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::F16 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::F16,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -3647,7 +3650,10 @@ impl TypedExpression for ExpressionF32 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::F32 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::F32,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -3948,7 +3954,10 @@ impl TypedExpression for ExpressionF64 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::F64 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::F64,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -4178,7 +4187,10 @@ impl TypedExpression for ExpressionU16 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::U16 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::U16,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -4459,7 +4471,10 @@ impl TypedExpression for ExpressionU32 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::U32 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::U32,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -4783,7 +4798,10 @@ impl TypedExpression for ExpressionI32 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::I32 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::I32,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -5086,7 +5104,10 @@ impl TypedExpression for ExpressionU64 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::U64 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::U64,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -5337,7 +5358,10 @@ impl TypedExpression for ExpressionI64 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::I64 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::I64,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -5580,7 +5604,10 @@ impl TypedExpression for ExpressionU128 {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::U128 { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::U128,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -8094,26 +8121,9 @@ impl<T: TypedExpression> PortedStatement<T> {
     }
 }
 
-pub enum VariableDeclaration {
-    Bool { name: String },
-    F16 { name: String },
-    F32 { name: String },
-    F64 { name: String },
-    U16 { name: String },
-    U32 { name: String },
-    I32 { name: String },
-    U64 { name: String },
-    I64 { name: String },
-    U128 { name: String },
-    TableU16 { name: String, shape: TableShapeVec },
-    TableU32 { name: String, shape: TableShapeVec },
-    TableI32 { name: String, shape: TableShapeVec },
-    TableU64 { name: String, shape: TableShapeVec },
-    TableU128 { name: String, shape: TableShapeVec },
-    TableF16 { name: String, shape: TableShapeVec },
-    TableF32 { name: String, shape: TableShapeVec },
-    TableF64 { name: String, shape: TableShapeVec },
-    FloatingException { name: String },
+pub struct VariableDeclaration {
+    pub name: String,
+    pub ty: Type,
 }
 
 #[derive(Clone)]
@@ -12785,7 +12795,10 @@ impl TypedExpression for ExpressionBool {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::Bool { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::Bool,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -12894,7 +12907,10 @@ impl TypedExpression for ExpressionFloatingException {
     }
 
     fn declare_variable(name: String) -> Option<VariableDeclaration> {
-        Some(VariableDeclaration::FloatingException { name })
+        Some(VariableDeclaration {
+            name,
+            ty: Type::FloatingException,
+        })
     }
 
     fn identifier(name: String) -> Self {
@@ -13175,8 +13191,9 @@ impl VariableDeclaration {
                 match constant {
                     ConstantExpression::F16(value) => {
                         variables.insert(varname.clone(), Type::F16);
-                        statements.push(PortedStatement::VariableDeclaration(Self::F16 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::F16,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13187,8 +13204,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::F32(value) => {
                         variables.insert(varname.clone(), Type::F32);
-                        statements.push(PortedStatement::VariableDeclaration(Self::F32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::F32,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13199,8 +13217,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::F64(value) => {
                         variables.insert(varname.clone(), Type::F64);
-                        statements.push(PortedStatement::VariableDeclaration(Self::F64 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::F64,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13211,8 +13230,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::U16(value) => {
                         variables.insert(varname.clone(), Type::U16);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U16 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U16,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13223,8 +13243,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::U32(value) => {
                         variables.insert(varname.clone(), Type::U32);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U32,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13235,8 +13256,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::I32(value) => {
                         variables.insert(varname.clone(), Type::I32);
-                        statements.push(PortedStatement::VariableDeclaration(Self::I32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::I32,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13247,8 +13269,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::U64(value) => {
                         variables.insert(varname.clone(), Type::U64);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U64 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U64,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13259,8 +13282,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::I64(value) => {
                         variables.insert(varname.clone(), Type::I64);
-                        statements.push(PortedStatement::VariableDeclaration(Self::I64 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::I64,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13271,8 +13295,9 @@ impl VariableDeclaration {
                     }
                     ConstantExpression::U128(value) => {
                         variables.insert(varname.clone(), Type::U128);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U128 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U128,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13290,9 +13315,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableU16 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayU16 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13310,9 +13337,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableU32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayU32 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13330,9 +13359,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableI32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayI32 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13350,9 +13381,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableU64 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayU64 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13370,9 +13403,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableU128 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayU128 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13390,9 +13425,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableF16 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayF16 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13410,9 +13447,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableF32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayF32 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13430,9 +13469,11 @@ impl VariableDeclaration {
                                 shape: TableShapeVec::Array(Vec::from(array.shape())),
                             },
                         );
-                        statements.push(PortedStatement::VariableDeclaration(Self::TableF64 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            ty: Type::ArrayF64 {
+                                shape: TableShapeVec::Array(Vec::from(array.shape())),
+                            },
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -13637,12 +13678,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableU16 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayU16 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13667,12 +13708,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableU32 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayU32 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13697,12 +13738,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableI32 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayI32 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13727,12 +13768,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableU64 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayU64 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13757,12 +13798,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableU128 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayU128 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13787,12 +13828,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableF16 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayF16 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13817,12 +13858,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableF32 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayF32 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13847,12 +13888,12 @@ impl VariableDeclaration {
                                         shape: expr.shape().into_vec(),
                                     },
                                 );
-                                statements.push(PortedStatement::VariableDeclaration(
-                                    Self::TableF64 {
-                                        name: varname.clone(),
+                                statements.push(PortedStatement::VariableDeclaration(Self {
+                                    name: varname.clone(),
+                                    ty: Type::ArrayF64 {
                                         shape: expr.shape().into_vec(),
                                     },
-                                ));
+                                }));
                                 statements.push(PortedStatement::VariableAssignment(
                                     VariableAssignment::Normal {
                                         name: varname,
@@ -13872,9 +13913,11 @@ impl VariableDeclaration {
                                     shape: TableShapeVec::Slice(Vec::new()),
                                 },
                             );
-                            statements.push(PortedStatement::VariableDeclaration(Self::TableF16 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname,
-                                shape: TableShapeVec::Slice(Vec::new()),
+                                ty: Type::ArrayF16 {
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
                             }));
                         }
                         Type::F32 => {
@@ -13884,9 +13927,11 @@ impl VariableDeclaration {
                                     shape: TableShapeVec::Slice(Vec::new()),
                                 },
                             );
-                            statements.push(PortedStatement::VariableDeclaration(Self::TableF32 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname,
-                                shape: TableShapeVec::Slice(Vec::new()),
+                                ty: Type::ArrayF32 {
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
                             }));
                         }
                         Type::F64 => {
@@ -13896,9 +13941,11 @@ impl VariableDeclaration {
                                     shape: TableShapeVec::Slice(Vec::new()),
                                 },
                             );
-                            statements.push(PortedStatement::VariableDeclaration(Self::TableF64 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname,
-                                shape: TableShapeVec::Slice(Vec::new()),
+                                ty: Type::ArrayF64 {
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
                             }));
                         }
                         Type::U16 => {
@@ -13908,9 +13955,11 @@ impl VariableDeclaration {
                                     shape: TableShapeVec::Slice(Vec::new()),
                                 },
                             );
-                            statements.push(PortedStatement::VariableDeclaration(Self::TableU16 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname,
-                                shape: TableShapeVec::Slice(Vec::new()),
+                                ty: Type::ArrayU16 {
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
                             }));
                         }
                         Type::U32 => {
@@ -13920,9 +13969,11 @@ impl VariableDeclaration {
                                     shape: TableShapeVec::Slice(Vec::new()),
                                 },
                             );
-                            statements.push(PortedStatement::VariableDeclaration(Self::TableU32 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname,
-                                shape: TableShapeVec::Slice(Vec::new()),
+                                ty: Type::ArrayU32 {
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
                             }));
                         }
                         Type::I32 => {
@@ -13932,9 +13983,11 @@ impl VariableDeclaration {
                                     shape: TableShapeVec::Slice(Vec::new()),
                                 },
                             );
-                            statements.push(PortedStatement::VariableDeclaration(Self::TableI32 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname,
-                                shape: TableShapeVec::Slice(Vec::new()),
+                                ty: Type::ArrayI32 {
+                                    shape: TableShapeVec::Slice(Vec::new()),
+                                },
                             }));
                         }
                         _ => return None,
@@ -13982,9 +14035,11 @@ impl VariableDeclaration {
                         shape: TableShapeVec::Array(shape.clone()),
                     },
                 );
-                statements.push(PortedStatement::VariableDeclaration(Self::TableF64 {
+                statements.push(PortedStatement::VariableDeclaration(Self {
                     name: varname.clone(),
-                    shape: TableShapeVec::Array(shape),
+                    ty: Type::ArrayF64 {
+                        shape: TableShapeVec::Array(shape),
+                    },
                 }));
                 statements.push(PortedStatement::VariableAssignment(
                     VariableAssignment::Normal {
@@ -14013,8 +14068,9 @@ impl VariableDeclaration {
                         };
                         let expr = ExpressionBool::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::Bool);
-                        statements.push(PortedStatement::VariableDeclaration(Self::Bool {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::Bool,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -14030,8 +14086,9 @@ impl VariableDeclaration {
                         } => {
                             let expr = ExpressionF16::parse(initializer, variables, functions)?;
                             variables.insert(varname.clone(), Type::F16);
-                            statements.push(PortedStatement::VariableDeclaration(Self::F16 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname.clone(),
+                                ty: Type::F16,
                             }));
                             statements.push(PortedStatement::VariableAssignment(
                                 VariableAssignment::Normal {
@@ -14082,11 +14139,10 @@ impl VariableDeclaration {
                                     let expr =
                                         ExpressionF16::parse(initializer, variables, functions)?;
                                     variables.insert(varname.clone(), Type::F16);
-                                    statements.push(PortedStatement::VariableDeclaration(
-                                        Self::F16 {
-                                            name: varname.clone(),
-                                        },
-                                    ));
+                                    statements.push(PortedStatement::VariableDeclaration(Self {
+                                        name: varname.clone(),
+                                        ty: Type::F16,
+                                    }));
                                     statements.push(PortedStatement::VariableAssignment(
                                         VariableAssignment::Normal {
                                             name: varname,
@@ -14100,11 +14156,10 @@ impl VariableDeclaration {
                                     let expr =
                                         ExpressionU16::parse(initializer, variables, functions)?;
                                     variables.insert(varname.clone(), Type::F16);
-                                    statements.push(PortedStatement::VariableDeclaration(
-                                        Self::F16 {
-                                            name: varname.clone(),
-                                        },
-                                    ));
+                                    statements.push(PortedStatement::VariableDeclaration(Self {
+                                        name: varname.clone(),
+                                        ty: Type::F16,
+                                    }));
                                     statements.push(PortedStatement::VariableAssignment(
                                         VariableAssignment::Normal {
                                             name: varname,
@@ -14126,8 +14181,9 @@ impl VariableDeclaration {
                         } => {
                             let expr = ExpressionF32::parse(initializer, variables, functions)?;
                             variables.insert(varname.clone(), Type::F32);
-                            statements.push(PortedStatement::VariableDeclaration(Self::F32 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname.clone(),
+                                ty: Type::F32,
                             }));
                             statements.push(PortedStatement::VariableAssignment(
                                 VariableAssignment::Normal {
@@ -14178,11 +14234,10 @@ impl VariableDeclaration {
                                     let expr =
                                         ExpressionF32::parse(initializer, variables, functions)?;
                                     variables.insert(varname.clone(), Type::F32);
-                                    statements.push(PortedStatement::VariableDeclaration(
-                                        Self::F32 {
-                                            name: varname.clone(),
-                                        },
-                                    ));
+                                    statements.push(PortedStatement::VariableDeclaration(Self {
+                                        name: varname.clone(),
+                                        ty: Type::F32,
+                                    }));
                                     statements.push(PortedStatement::VariableAssignment(
                                         VariableAssignment::Normal {
                                             name: varname,
@@ -14196,11 +14251,10 @@ impl VariableDeclaration {
                                     let expr =
                                         ExpressionU32::parse(initializer, variables, functions)?;
                                     variables.insert(varname.clone(), Type::F32);
-                                    statements.push(PortedStatement::VariableDeclaration(
-                                        Self::F32 {
-                                            name: varname.clone(),
-                                        },
-                                    ));
+                                    statements.push(PortedStatement::VariableDeclaration(Self {
+                                        name: varname.clone(),
+                                        ty: Type::F32,
+                                    }));
                                     statements.push(PortedStatement::VariableAssignment(
                                         VariableAssignment::Normal {
                                             name: varname,
@@ -14222,8 +14276,9 @@ impl VariableDeclaration {
                         } => {
                             let expr = ExpressionF64::parse(initializer, variables, functions)?;
                             variables.insert(varname.clone(), Type::F64);
-                            statements.push(PortedStatement::VariableDeclaration(Self::F64 {
+                            statements.push(PortedStatement::VariableDeclaration(Self {
                                 name: varname.clone(),
+                                ty: Type::F64,
                             }));
                             statements.push(PortedStatement::VariableAssignment(
                                 VariableAssignment::Normal {
@@ -14274,11 +14329,10 @@ impl VariableDeclaration {
                                     let expr =
                                         ExpressionF64::parse(initializer, variables, functions)?;
                                     variables.insert(varname.clone(), Type::F64);
-                                    statements.push(PortedStatement::VariableDeclaration(
-                                        Self::F64 {
-                                            name: varname.clone(),
-                                        },
-                                    ));
+                                    statements.push(PortedStatement::VariableDeclaration(Self {
+                                        name: varname.clone(),
+                                        ty: Type::F64,
+                                    }));
                                     statements.push(PortedStatement::VariableAssignment(
                                         VariableAssignment::Normal {
                                             name: varname,
@@ -14292,11 +14346,10 @@ impl VariableDeclaration {
                                     let expr =
                                         ExpressionU64::parse(initializer, variables, functions)?;
                                     variables.insert(varname.clone(), Type::F64);
-                                    statements.push(PortedStatement::VariableDeclaration(
-                                        Self::F64 {
-                                            name: varname.clone(),
-                                        },
-                                    ));
+                                    statements.push(PortedStatement::VariableDeclaration(Self {
+                                        name: varname.clone(),
+                                        ty: Type::F64,
+                                    }));
                                     statements.push(PortedStatement::VariableAssignment(
                                         VariableAssignment::Normal {
                                             name: varname,
@@ -14321,8 +14374,9 @@ impl VariableDeclaration {
                         };
                         let expr = ExpressionU16::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::U16);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U16 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U16,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -14341,8 +14395,9 @@ impl VariableDeclaration {
                         };
                         let expr = ExpressionU32::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::U32);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U32,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -14361,8 +14416,9 @@ impl VariableDeclaration {
                         };
                         let expr = ExpressionI32::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::I32);
-                        statements.push(PortedStatement::VariableDeclaration(Self::I32 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::I32,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -14381,8 +14437,9 @@ impl VariableDeclaration {
                         };
                         let expr = ExpressionU64::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::U64);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U64 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U64,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -14401,8 +14458,9 @@ impl VariableDeclaration {
                         };
                         let expr = ExpressionI64::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::I64);
-                        statements.push(PortedStatement::VariableDeclaration(Self::I64 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::I64,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -14421,8 +14479,9 @@ impl VariableDeclaration {
                         };
                         let expr = ExpressionU128::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::U128);
-                        statements.push(PortedStatement::VariableDeclaration(Self::U128 {
+                        statements.push(PortedStatement::VariableDeclaration(Self {
                             name: varname.clone(),
+                            ty: Type::U128,
                         }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
@@ -14442,11 +14501,10 @@ impl VariableDeclaration {
                         let expr =
                             ExpressionFloatingException::parse(initializer, variables, functions)?;
                         variables.insert(varname.clone(), Type::FloatingException);
-                        statements.push(PortedStatement::VariableDeclaration(
-                            Self::FloatingException {
-                                name: varname.clone(),
-                            },
-                        ));
+                        statements.push(PortedStatement::VariableDeclaration(Self {
+                            name: varname.clone(),
+                            ty: Type::FloatingException,
+                        }));
                         statements.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: varname,
@@ -14470,27 +14528,9 @@ impl VariableDeclaration {
                 }
             } else {
                 variables.insert(varname.clone(), ty.clone());
-                statements.push(PortedStatement::VariableDeclaration(match ty {
-                    Type::Bool => Self::Bool { name: varname },
-                    Type::F16 => Self::F16 { name: varname },
-                    Type::F32 => Self::F32 { name: varname },
-                    Type::F64 => Self::F64 { name: varname },
-                    Type::U16 => Self::U16 { name: varname },
-                    Type::U32 => Self::U32 { name: varname },
-                    Type::I32 => Self::I32 { name: varname },
-                    Type::U64 => Self::U64 { name: varname },
-                    Type::I64 => Self::I64 { name: varname },
-                    Type::U128 => Self::U128 { name: varname },
-                    Type::FloatingException => Self::FloatingException { name: varname },
-                    Type::ArrayU16 { .. }
-                    | Type::ArrayU32 { .. }
-                    | Type::ArrayI32 { .. }
-                    | Type::ArrayU64 { .. }
-                    | Type::ArrayU128 { .. }
-                    | Type::ArrayF16 { .. }
-                    | Type::ArrayF32 { .. }
-                    | Type::ArrayF64 { .. }
-                    | Type::Out(_) => return None,
+                statements.push(PortedStatement::VariableDeclaration(Self {
+                    name: varname,
+                    ty: ty.clone(),
                 }));
             }
         }
@@ -17970,75 +18010,9 @@ impl Mapper for NoVariableShadowing {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -18170,75 +18144,9 @@ impl Mapper for NoVariableShadowingWithoutScopes {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -18257,8 +18165,8 @@ impl Mapper for NoVariableShadowingWithoutScopes {
 //      control flow condition, which vector output can translate into if all
 // 2. transform to ssa and add phi expressions (if the expression result is used)
 
-// replace `f(&mut x)` with `let mut xb = x; f(&mut xb); x = xb;`
-//  also handles `let mut xb = *x; f(&mut xb); *x = xb;` for out x
+// replace `f(&mut x)` with `let xb = &mut x; f(xb); x = *xb;`
+// does *not* handle `f(x)` for out x
 // only transforms function call statements and assignments,
 //  so nested function calls need to be lifted by another mapper first
 pub struct ExplicitBorrowInReadWrite {
@@ -18334,38 +18242,16 @@ impl ExplicitBorrowInReadWrite {
                 };
 
                 match arg {
-                    AnyExpression::F64(ExpressionF64::Identifier(id)) => {
-                        let name = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::F64 { name: name.clone() },
-                        ));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: name.clone(),
-                                expr: Box::new(AnyExpression::F64(ExpressionF64::Deref(
-                                    id.clone(),
-                                ))),
-                            },
-                        ));
-                        suffix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Out {
-                                name: id,
-                                expr: Box::new(AnyExpression::F64(ExpressionF64::Identifier(
-                                    name.clone(),
-                                ))),
-                            },
-                        ));
-                        AnyExpression::F64(ExpressionF64::AsMut(name))
-                    }
                     AnyExpression::F64(ExpressionF64::AsMut(id)) => {
                         let name = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::F64 { name: name.clone() },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: name.clone(),
+                            ty: Type::Out(Box::new(Type::F64)),
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: name.clone(),
-                                expr: Box::new(AnyExpression::F64(ExpressionF64::Identifier(
+                                expr: Box::new(AnyExpression::F64(ExpressionF64::AsMut(
                                     id.clone(),
                                 ))),
                             },
@@ -18373,45 +18259,23 @@ impl ExplicitBorrowInReadWrite {
                         suffix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: id,
-                                expr: Box::new(AnyExpression::F64(ExpressionF64::Identifier(
+                                expr: Box::new(AnyExpression::F64(ExpressionF64::Deref(
                                     name.clone(),
                                 ))),
                             },
                         ));
-                        AnyExpression::F64(ExpressionF64::AsMut(name))
-                    }
-                    AnyExpression::I32(ExpressionI32::Identifier(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::I32 { name: name.clone() },
-                        ));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: name.clone(),
-                                expr: Box::new(AnyExpression::I32(ExpressionI32::Deref(
-                                    id.clone(),
-                                ))),
-                            },
-                        ));
-                        suffix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Out {
-                                name: id,
-                                expr: Box::new(AnyExpression::I32(ExpressionI32::Identifier(
-                                    name.clone(),
-                                ))),
-                            },
-                        ));
-                        AnyExpression::I32(ExpressionI32::AsMut(name))
+                        AnyExpression::F64(ExpressionF64::Identifier(name))
                     }
                     AnyExpression::I32(ExpressionI32::AsMut(id)) => {
                         let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::I32 { name: name.clone() },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: name.clone(),
+                            ty: Type::Out(Box::new(Type::I32)),
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: name.clone(),
-                                expr: Box::new(AnyExpression::I32(ExpressionI32::Identifier(
+                                expr: Box::new(AnyExpression::I32(ExpressionI32::AsMut(
                                     id.clone(),
                                 ))),
                             },
@@ -18419,45 +18283,23 @@ impl ExplicitBorrowInReadWrite {
                         suffix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: id,
-                                expr: Box::new(AnyExpression::I32(ExpressionI32::Identifier(
+                                expr: Box::new(AnyExpression::I32(ExpressionI32::Deref(
                                     name.clone(),
                                 ))),
                             },
                         ));
-                        AnyExpression::I32(ExpressionI32::AsMut(name))
-                    }
-                    AnyExpression::U64(ExpressionU64::Identifier(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::U64 { name: name.clone() },
-                        ));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: name.clone(),
-                                expr: Box::new(AnyExpression::U64(ExpressionU64::Deref(
-                                    id.clone(),
-                                ))),
-                            },
-                        ));
-                        suffix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Out {
-                                name: id,
-                                expr: Box::new(AnyExpression::U64(ExpressionU64::Identifier(
-                                    name.clone(),
-                                ))),
-                            },
-                        ));
-                        AnyExpression::U64(ExpressionU64::AsMut(name))
+                        AnyExpression::I32(ExpressionI32::Identifier(name))
                     }
                     AnyExpression::U64(ExpressionU64::AsMut(id)) => {
                         let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::U64 { name: name.clone() },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: name.clone(),
+                            ty: Type::Out(Box::new(Type::U64)),
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: name.clone(),
-                                expr: Box::new(AnyExpression::U64(ExpressionU64::Identifier(
+                                expr: Box::new(AnyExpression::U64(ExpressionU64::AsMut(
                                     id.clone(),
                                 ))),
                             },
@@ -18465,45 +18307,23 @@ impl ExplicitBorrowInReadWrite {
                         suffix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: id,
-                                expr: Box::new(AnyExpression::U64(ExpressionU64::Identifier(
+                                expr: Box::new(AnyExpression::U64(ExpressionU64::Deref(
                                     name.clone(),
                                 ))),
                             },
                         ));
-                        AnyExpression::U64(ExpressionU64::AsMut(name))
-                    }
-                    AnyExpression::I64(ExpressionI64::Identifier(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::I64 { name: name.clone() },
-                        ));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: name.clone(),
-                                expr: Box::new(AnyExpression::I64(ExpressionI64::Deref(
-                                    id.clone(),
-                                ))),
-                            },
-                        ));
-                        suffix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Out {
-                                name: id,
-                                expr: Box::new(AnyExpression::I64(ExpressionI64::Identifier(
-                                    name.clone(),
-                                ))),
-                            },
-                        ));
-                        AnyExpression::I64(ExpressionI64::AsMut(name))
+                        AnyExpression::U64(ExpressionU64::Identifier(name))
                     }
                     AnyExpression::I64(ExpressionI64::AsMut(id)) => {
                         let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::I64 { name: name.clone() },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: name.clone(),
+                            ty: Type::Out(Box::new(Type::I64)),
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: name.clone(),
-                                expr: Box::new(AnyExpression::I64(ExpressionI64::Identifier(
+                                expr: Box::new(AnyExpression::I64(ExpressionI64::AsMut(
                                     id.clone(),
                                 ))),
                             },
@@ -18511,45 +18331,23 @@ impl ExplicitBorrowInReadWrite {
                         suffix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: id,
-                                expr: Box::new(AnyExpression::I64(ExpressionI64::Identifier(
+                                expr: Box::new(AnyExpression::I64(ExpressionI64::Deref(
                                     name.clone(),
                                 ))),
                             },
                         ));
-                        AnyExpression::I64(ExpressionI64::AsMut(name))
-                    }
-                    AnyExpression::U128(ExpressionU128::Identifier(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::U128 { name: name.clone() },
-                        ));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: name.clone(),
-                                expr: Box::new(AnyExpression::U128(ExpressionU128::Deref(
-                                    id.clone(),
-                                ))),
-                            },
-                        ));
-                        suffix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Out {
-                                name: id,
-                                expr: Box::new(AnyExpression::U128(ExpressionU128::Identifier(
-                                    name.clone(),
-                                ))),
-                            },
-                        ));
-                        AnyExpression::U128(ExpressionU128::AsMut(name))
+                        AnyExpression::I64(ExpressionI64::Identifier(name))
                     }
                     AnyExpression::U128(ExpressionU128::AsMut(id)) => {
                         let name: String = self.define_variable(format!("{name}_{id}"));
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::U128 { name: name.clone() },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: name.clone(),
+                            ty: Type::Out(Box::new(Type::U128)),
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: name.clone(),
-                                expr: Box::new(AnyExpression::U128(ExpressionU128::Identifier(
+                                expr: Box::new(AnyExpression::U128(ExpressionU128::AsMut(
                                     id.clone(),
                                 ))),
                             },
@@ -18557,13 +18355,18 @@ impl ExplicitBorrowInReadWrite {
                         suffix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: id,
-                                expr: Box::new(AnyExpression::U128(ExpressionU128::Identifier(
+                                expr: Box::new(AnyExpression::U128(ExpressionU128::Deref(
                                     name.clone(),
                                 ))),
                             },
                         ));
-                        AnyExpression::U128(ExpressionU128::AsMut(name))
+                        AnyExpression::U128(ExpressionU128::Identifier(name))
                     }
+                    AnyExpression::F64(ExpressionF64::Identifier(_))
+                    | AnyExpression::I32(ExpressionI32::Identifier(_))
+                    | AnyExpression::U64(ExpressionU64::Identifier(_))
+                    | AnyExpression::I64(ExpressionI64::Identifier(_))
+                    | AnyExpression::U128(ExpressionU128::Identifier(_)) => arg,
                     #[expect(clippy::unimplemented)]
                     _ => unimplemented!("unsupported borrow expression"),
                 }
@@ -18669,75 +18472,9 @@ impl Mapper for ExplicitBorrowInReadWrite {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     #[expect(clippy::too_many_lines)] // FIXME
@@ -19027,75 +18764,9 @@ impl Mapper for ExplicitSeparateElse {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -19125,7 +18796,10 @@ impl Mapper for ExplicitSeparateElse {
         self.frames.pop();
 
         PortedStatement::Scope(vec![
-            PortedStatement::VariableDeclaration(VariableDeclaration::Bool { name: name.clone() }),
+            PortedStatement::VariableDeclaration(VariableDeclaration {
+                name: name.clone(),
+                ty: Type::Bool,
+            }),
             PortedStatement::VariableAssignment(VariableAssignment::Normal {
                 name: name.clone(),
                 expr: Box::new(AnyExpression::Bool(condition)),
@@ -19274,75 +18948,9 @@ impl Mapper for ExplicitNestedCondition {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -19370,7 +18978,10 @@ impl Mapper for ExplicitNestedCondition {
         self.frames.pop();
 
         PortedStatement::Scope(vec![
-            PortedStatement::VariableDeclaration(VariableDeclaration::Bool { name: name.clone() }),
+            PortedStatement::VariableDeclaration(VariableDeclaration {
+                name: name.clone(),
+                ty: Type::Bool,
+            }),
             PortedStatement::VariableAssignment(VariableAssignment::Normal {
                 name: name.clone(),
                 expr: Box::new(AnyExpression::Bool(condition)),
@@ -19528,75 +19139,9 @@ impl Mapper for ExplicitReturnVariable {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -19744,11 +19289,10 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                 let new_name = self.define_variable(name.clone());
                 match &**ty {
                     Type::F64 => {
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::F64 {
-                                name: new_name.clone(),
-                            },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: new_name.clone(),
+                            ty: Type::F64,
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: new_name.clone(),
@@ -19771,11 +19315,10 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                         );
                     }
                     Type::I32 => {
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::I32 {
-                                name: new_name.clone(),
-                            },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: new_name.clone(),
+                            ty: Type::I32,
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: new_name.clone(),
@@ -19798,11 +19341,10 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                         );
                     }
                     Type::U64 => {
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::U64 {
-                                name: new_name.clone(),
-                            },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: new_name.clone(),
+                            ty: Type::U64,
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: new_name.clone(),
@@ -19825,11 +19367,10 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                         );
                     }
                     Type::I64 => {
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::I64 {
-                                name: new_name.clone(),
-                            },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: new_name.clone(),
+                            ty: Type::I64,
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: new_name.clone(),
@@ -19852,11 +19393,10 @@ impl Mapper for ExplicitBorrowOutReadWrite {
                         );
                     }
                     Type::U128 => {
-                        prefix.push(PortedStatement::VariableDeclaration(
-                            VariableDeclaration::U128 {
-                                name: new_name.clone(),
-                            },
-                        ));
+                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                            name: new_name.clone(),
+                            ty: Type::U128,
+                        }));
                         prefix.push(PortedStatement::VariableAssignment(
                             VariableAssignment::Normal {
                                 name: new_name.clone(),
@@ -19922,75 +19462,9 @@ impl Mapper for ExplicitBorrowOutReadWrite {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -20400,75 +19874,9 @@ impl Mapper for LiftImpureExpressions {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_variable_assignment<T: TypedExpression>(
@@ -23968,75 +23376,9 @@ impl Mapper for MatchIntoIfs {
         &mut self,
         declaration: VariableDeclaration,
     ) -> PortedStatement<T> {
-        PortedStatement::VariableDeclaration(match declaration {
-            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
-                name: self.define_variable(name),
-            },
-            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
-                name: self.define_variable(name),
-                shape,
-            },
-            VariableDeclaration::FloatingException { name } => {
-                VariableDeclaration::FloatingException {
-                    name: self.define_variable(name),
-                }
-            }
-        })
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -24051,9 +23393,10 @@ impl Mapper for MatchIntoIfs {
         let expr = self.define_variable(String::from("expr"));
 
         let mut statements = Vec::with_capacity(2 + cases.len());
-        statements.push(PortedStatement::VariableDeclaration(
-            VariableDeclaration::I32 { name: expr.clone() },
-        ));
+        statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+            name: expr.clone(),
+            ty: Type::I32,
+        }));
         statements.push(PortedStatement::VariableAssignment(
             VariableAssignment::Normal {
                 name: expr.clone(),

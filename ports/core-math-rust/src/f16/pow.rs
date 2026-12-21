@@ -129,7 +129,7 @@ const fn get_flag() {
 }
 const fn set_flag(flag: ()) {}
 fn fast_pow(x: f64, y: u64) -> f64 {
-    let mut ret: f64 = 0.0_f64;
+    let mut ret: f64 = 0_f64;
     ret = 1.0_f64;
     if ((y) & (4_u64)) != (0_u64) {
         ret *= x;
@@ -145,9 +145,9 @@ fn fast_pow(x: f64, y: u64) -> f64 {
     return ret;
 }
 fn log_in_pow(x: f64) -> f64 {
-    let mut xd: f64 = 0.0_f64;
+    let mut xd: f64 = 0_f64;
     xd = x;
-    let mut log2: f64 = 0.0_f64;
+    let mut log2: f64 = 0_f64;
     log2 = 0.6931471805599453_f64;
     let tb: &[f64; 64] = &[
         0.0_f64,
@@ -303,11 +303,11 @@ fn log_in_pow(x: f64) -> f64 {
     return f64::mul_add(log2, f64::from(expo), ((tb)[(i) as usize]) + (xd));
 }
 fn exp_in_pow(x: f64) -> f64 {
-    let mut xd: f64 = 0.0_f64;
+    let mut xd: f64 = 0_f64;
     xd = x;
-    let mut x0: f64 = 0.0_f64;
+    let mut x0: f64 = 0_f64;
     x0 = -17.328679513998637_f64;
-    let mut x1: f64 = 0.0_f64;
+    let mut x1: f64 = 0_f64;
     x1 = 11.090354888959125_f64;
     let tb: &[f64; 64] = &[
         1.0_f64,
@@ -390,17 +390,17 @@ fn exp_in_pow(x: f64) -> f64 {
             }
         }
     }
-    let mut sixtyfour_over_log2: f64 = 0.0_f64;
+    let mut sixtyfour_over_log2: f64 = 0_f64;
     sixtyfour_over_log2 = 92.33248261689366_f64;
-    let mut minus_log2_over_sixtyfour: f64 = 0.0_f64;
+    let mut minus_log2_over_sixtyfour: f64 = 0_f64;
     minus_log2_over_sixtyfour = -0.010830424696249145_f64;
-    let mut j: f64 = 0.0_f64;
+    let mut j: f64 = 0_f64;
     j = f64::round_ties_even((sixtyfour_over_log2) * (xd));
     let mut jint: i64 = 0_i64;
     jint = (j) as i64;
     let mut i: i32 = 0_i32;
     i = ((jint) & (63_i64)) as i32;
-    let mut xp: f64 = 0.0_f64;
+    let mut xp: f64 = 0_f64;
     xp = f64::mul_add(minus_log2_over_sixtyfour, j, xd);
     xp = f64::mul_add(
         f64::mul_add(
@@ -411,7 +411,7 @@ fn exp_in_pow(x: f64) -> f64 {
         xp,
         1.0_f64,
     );
-    let mut ret: f64 = 0.0_f64;
+    let mut ret: f64 = 0_f64;
     ret = (xp) * ((tb)[(i) as usize]);
     ret = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ret),
@@ -424,9 +424,9 @@ fn exp_in_pow(x: f64) -> f64 {
 pub fn pow(x: f16, y: f16) -> f16 {
     let mut flag: () = ();
     flag = get_flag();
-    let mut vx: f16 = 0.0_f16;
+    let mut vx: f16 = 0_f16;
     vx = x;
-    let mut vy: f16 = 0.0_f16;
+    let mut vy: f16 = 0_f16;
     vy = y;
     let mut sign: u64 = 0_u64;
     sign = 0_u64;
@@ -582,15 +582,15 @@ pub fn pow(x: f16, y: f16) -> f16 {
     }
     let mut isex: u64 = 0_u64;
     isex = is_exact(vx, vy);
-    let mut ret: f64 = 0.0_f64;
+    let mut ret: f64 = 0_f64;
     if (isex) > (255_u64) {
         ret = f64::from_bits(isex);
     } else {
         if (isex) != (0_u64) {
             ret = exp_in_pow((log_in_pow(f64::from(vx))) * (f64::from(vy)));
-            let mut test_exact1: f64 = 0.0_f64;
+            let mut test_exact1: f64 = 0_f64;
             test_exact1 = fast_pow(f64::from(vx), (isex) >> (4_u64));
-            let mut test_exact2: f64 = 0.0_f64;
+            let mut test_exact2: f64 = 0_f64;
             test_exact2 = f64::from_bits(
                 (u64::wrapping_add(f64::to_bits(ret), 1099511627776_u64))
                     & (18446741874686296064_u64),

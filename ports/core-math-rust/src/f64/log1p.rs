@@ -527,43 +527,43 @@ const LF: &[[f64; 2]; 64] = &[
     [1.391337365710706e-13_f64, 0.34092658371082507_f64],
 ];
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn twosum(xh: f64, ch: f64, l: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (xh) + (ch);
-    let mut d: f64 = 0.0_f64;
+    let mut d: f64 = 0_f64;
     d = (s) - (xh);
     *l = ((ch) - (d)) + ((xh) + ((d) - (s)));
     return s;
 }
 fn fastsum(xh: f64, xl: f64, yh: f64, yl: f64, e: &mut f64) -> f64 {
-    let mut sl: f64 = 0.0_f64;
-    let mut sh: f64 = 0.0_f64;
+    let mut sl: f64 = 0_f64;
+    let mut sh: f64 = 0_f64;
     sh = fasttwosum(xh, yh, &mut sl);
     *e = ((xl) + (yl)) + (sl);
     return sh;
 }
 fn sum(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut sl: f64 = 0.0_f64;
-    let mut sh: f64 = 0.0_f64;
+    let mut sl: f64 = 0_f64;
+    let mut sh: f64 = 0_f64;
     sh = twosum(xh, ch, &mut sl);
     *l = ((xl) + (cl)) + (sl);
     return sh;
 }
 fn muldd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (xh);
     *l = (((cl) * (xh)) + ((ch) * (xl))) + (f64::mul_add(ch, xh, -(ahhh)));
     return ahhh;
 }
 fn mulddd(x: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (x);
     *l = ((cl) * (x)) + (f64::mul_add(ch, x, -(ahhh)));
     return ahhh;
@@ -571,9 +571,9 @@ fn mulddd(x: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = fasttwosum((&(c)[(i) as usize])[0_usize], *l, l);
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = ((&(c)[(i) as usize])[1_usize]) + (*l);
     loop {
         if ({
@@ -598,9 +598,9 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
 fn polyddd(x: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = fasttwosum((&(c)[(i) as usize])[0_usize], *l, l);
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = ((&(c)[(i) as usize])[1_usize]) + (*l);
     loop {
         if ({
@@ -649,11 +649,11 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
         -0.12500000001309675_f64,
         0.11111111112421457_f64,
     ];
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
-    let mut ln22: f64 = 0.0_f64;
-    let mut ln21: f64 = 0.0_f64;
-    let mut ln20: f64 = 0.0_f64;
+    let mut ln22: f64 = 0_f64;
+    let mut ln21: f64 = 0_f64;
+    let mut ln20: f64 = 0_f64;
     let mut ax: u64 = 0_u64;
     ax = (f64::to_bits(ix)) << (1_u64);
     if (ax) < (9124292845052624896_u64) {
@@ -663,18 +663,18 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
             }
             return f64::mul_add(f64::abs(x), -5.551115123125783e-17_f64, x);
         }
-        let mut x2h: f64 = 0.0_f64;
+        let mut x2h: f64 = 0_f64;
         x2h = (x) * (x);
-        let mut x2l: f64 = 0.0_f64;
+        let mut x2l: f64 = 0_f64;
         x2l = f64::mul_add(x, x, -(x2h));
-        let mut x3l: f64 = 0.0_f64;
-        let mut x3h: f64 = 0.0_f64;
+        let mut x3l: f64 = 0_f64;
+        let mut x3h: f64 = 0_f64;
         x3h = mulddd(x, x2h, x2l, &mut x3l);
-        let mut sl: f64 = 0.0_f64;
+        let mut sl: f64 = 0_f64;
         sl = (x)
             * ((((czl)[0_usize]) + ((x) * ((czl)[1_usize])))
                 + ((x2h) * (((czl)[2_usize]) + ((x) * ((czl)[3_usize])))));
-        let mut sh: f64 = 0.0_f64;
+        let mut sh: f64 = 0_f64;
         sh = polyddd(x, 5_i32, cz, &mut sl);
         sh = muldd(sh, sl, x3h, x3l, &mut sl);
         x2h *= -0.5_f64;
@@ -714,8 +714,8 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
             ];
             &my_rust_port_array_scratch
         };
-        let mut t: f64 = 0.0_f64;
-        let mut dt: f64 = 0.0_f64;
+        let mut t: f64 = 0_f64;
+        let mut dt: f64 = 0_f64;
         if ((u64::cast_signed(f64::to_bits(ix))) < (5084563979301289984_i64))
             && ((f64::to_bits(ix)) < (13826050856027422720_u64))
         {
@@ -737,24 +737,24 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
             f64::to_bits(t),
             ((je) as u64) << (52_u64),
         ));
-        let mut t12: f64 = 0.0_f64;
+        let mut t12: f64 = 0_f64;
         t12 = ((&(RT)[0_usize])[(j1) as usize]) * ((&(RT)[1_usize])[(j2) as usize]);
-        let mut t34: f64 = 0.0_f64;
+        let mut t34: f64 = 0_f64;
         t34 = ((&(RT)[2_usize])[(j3) as usize]) * ((&(RT)[3_usize])[(j4) as usize]);
-        let mut th: f64 = 0.0_f64;
+        let mut th: f64 = 0_f64;
         th = (t12) * (t34);
-        let mut tl: f64 = 0.0_f64;
+        let mut tl: f64 = 0_f64;
         tl = f64::mul_add(t12, t34, -(th));
-        let mut dh: f64 = 0.0_f64;
+        let mut dh: f64 = 0_f64;
         dh = (th) * (t);
-        let mut dl: f64 = 0.0_f64;
+        let mut dl: f64 = 0_f64;
         dl = f64::mul_add(th, t, -(dh));
-        let mut sh: f64 = 0.0_f64;
+        let mut sh: f64 = 0_f64;
         sh = (tl) * (t);
-        let mut sl: f64 = 0.0_f64;
+        let mut sl: f64 = 0_f64;
         sl = f64::mul_add(tl, t, -(sh));
-        let mut xl: f64 = 0.0_f64;
-        let mut xh: f64 = 0.0_f64;
+        let mut xl: f64 = 0_f64;
+        let mut xh: f64 = 0_f64;
         xh = fasttwosum((dh) - (1.0_f64), dl, &mut xl);
         xh = fastsum(xh, xl, sh, sl, &mut xl);
         if (f64::to_bits(dt)) != (0_u64) {
@@ -762,9 +762,9 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
                 f64::to_bits(dt),
                 ((je) as u64) << (52_u64),
             ));
-            let mut ddh: f64 = 0.0_f64;
+            let mut ddh: f64 = 0_f64;
             ddh = (th) * (dt);
-            let mut ddl: f64 = 0.0_f64;
+            let mut ddl: f64 = 0_f64;
             ddl = (f64::mul_add(th, dt, -(ddh))) + ((tl) * (dt));
             xh = fastsum(xh, xl, ddh, ddl, &mut xl);
         }
@@ -788,10 +788,10 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
     }
     ln22 = fasttwosum(ln22, ln21, &mut ln21);
     ln21 = fasttwosum(ln21, ln20, &mut ln20);
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = ln21;
     if crate::utils::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (0_u64)) {
-        let mut w: f64 = 0.0_f64;
+        let mut w: f64 = 0_f64;
         w = ln20;
         if (((f64::to_bits(w)) ^ (f64::to_bits(t))) >> (63_u64)) != (0_u64) {
             t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), 1_u64));
@@ -805,23 +805,23 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
 /// Correctly rounded log(1+x) for binary64 values.
 #[must_use]
 pub fn log1p(x: f64) -> f64 {
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
     let mut ax: u64 = 0_u64;
     ax = (f64::to_bits(ix)) << (1_u64);
-    let mut ln1: f64 = 0.0_f64;
-    let mut ln0: f64 = 0.0_f64;
-    let mut eps: f64 = 0.0_f64;
+    let mut ln1: f64 = 0_f64;
+    let mut ln0: f64 = 0_f64;
+    let mut eps: f64 = 0_f64;
     if crate::utils::likely((ax) < (9178336040581070848_u64)) {
         if crate::utils::unlikely((ax) < (8736983277098762240_u64)) {
             if (ax) == (0_u64) {
                 return x;
             }
-            let mut res: f64 = 0.0_f64;
+            let mut res: f64 = 0_f64;
             res = f64::mul_add(f64::abs(x), -5.551115123125783e-17_f64, x);
             return res;
         }
-        let mut x2: f64 = 0.0_f64;
+        let mut x2: f64 = 0_f64;
         x2 = (x) * (x);
         if crate::utils::likely((ax) < (9106278446543142912_u64)) {
             ln1 = x;
@@ -855,15 +855,15 @@ pub fn log1p(x: f64) -> f64 {
                 0.07784130897129093_f64,
                 -0.07234720451604476_f64,
             ];
-            let mut x3: f64 = 0.0_f64;
+            let mut x3: f64 = 0_f64;
             x3 = (x2) * (x);
-            let mut x4: f64 = 0.0_f64;
+            let mut x4: f64 = 0_f64;
             x4 = (x2) * (x2);
-            let mut hx: f64 = 0.0_f64;
+            let mut hx: f64 = 0_f64;
             hx = (-0.5_f64) * (x);
             ln1 = f64::mul_add(hx, x, x);
             ln0 = f64::mul_add(hx, x, (x) - (ln1));
-            let mut f: f64 = 0.0_f64;
+            let mut f: f64 = 0_f64;
             f = ((((c)[0_usize]) + ((x) * ((c)[1_usize])))
                 + ((x2) * (((c)[2_usize]) + ((x) * ((c)[3_usize])))))
                 + ((x4)
@@ -884,8 +884,8 @@ pub fn log1p(x: f64) -> f64 {
             -0.16668167978041729_f64,
             0.1428137457240121_f64,
         ];
-        let mut t: f64 = 0.0_f64;
-        let mut dt: f64 = 0.0_f64;
+        let mut t: f64 = 0_f64;
+        let mut dt: f64 = 0_f64;
         if crate::utils::likely(
             ((u64::cast_signed(f64::to_bits(ix))) < (4845873199050653696_i64))
                 && ((f64::to_bits(ix)) < (13830554455654793216_u64)),
@@ -921,7 +921,7 @@ pub fn log1p(x: f64) -> f64 {
         je = (j) >> (52_i64);
         let mut eoff: i64 = 0_i64;
         eoff = u64::cast_signed((i64::cast_unsigned(je)) << (52_u64));
-        let mut rs: f64 = 0.0_f64;
+        let mut rs: f64 = 0_f64;
         rs = (RF)[(j1) as usize];
         if crate::utils::likely((je) < (1022_i64)) {
             rs = f64::from_bits(u64::wrapping_sub(
@@ -934,32 +934,32 @@ pub fn log1p(x: f64) -> f64 {
             t *= (sc)[((je) - (1022_i64)) as usize];
             dt *= (sc)[((je) - (1022_i64)) as usize];
         }
-        let mut dh: f64 = 0.0_f64;
+        let mut dh: f64 = 0_f64;
         dh = (rs) * (t);
-        let mut dl: f64 = 0.0_f64;
+        let mut dl: f64 = 0_f64;
         dl = (f64::mul_add(rs, t, -(dh))) + ((rs) * (dt));
-        let mut xl: f64 = 0.0_f64;
-        let mut xh: f64 = 0.0_f64;
+        let mut xl: f64 = 0_f64;
+        let mut xh: f64 = 0_f64;
         xh = fasttwosum((dh) - (1.0_f64), dl, &mut xl);
-        let mut x2: f64 = 0.0_f64;
+        let mut x2: f64 = 0_f64;
         x2 = (xh) * (xh);
         xl += (x2)
             * ((((c)[0_usize]) + ((xh) * ((c)[1_usize])))
                 + ((x2)
                     * ((((c)[2_usize]) + ((xh) * ((c)[3_usize])))
                         + ((x2) * (((c)[4_usize]) + ((xh) * ((c)[5_usize])))))));
-        let mut L1: f64 = 0.0_f64;
+        let mut L1: f64 = 0_f64;
         L1 = (0.6931471805601177_f64) * ((je) as f64);
-        let mut L0: f64 = 0.0_f64;
+        let mut L0: f64 = 0_f64;
         L0 = (-1.7239444525614835e-13_f64) * ((je) as f64);
         ln1 = ((&(LF)[(j1) as usize])[1_usize]) + (L1);
         ln0 = ((&(LF)[(j1) as usize])[0_usize]) + (L0);
         ln1 = fastsum(ln1, ln0, xh, xl, &mut ln0);
         eps = 4.404571325722362e-20_f64;
     }
-    let mut lb: f64 = 0.0_f64;
+    let mut lb: f64 = 0_f64;
     lb = (ln1) + ((ln0) - (eps));
-    let mut ub: f64 = 0.0_f64;
+    let mut ub: f64 = 0_f64;
     ub = (ln1) + ((ln0) + (eps));
     if crate::utils::unlikely((lb) != (ub)) {
         return as_log1p_refine(x, lb);

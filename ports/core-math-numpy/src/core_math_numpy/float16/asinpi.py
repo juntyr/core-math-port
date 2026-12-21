@@ -44,16 +44,16 @@ def asinpi(
 
 def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     u = numpy.array((v).view(numpy.uint32))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (au) >= (numpy.uint32(1065353216)):
@@ -73,27 +73,27 @@ def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
 
         return numpy.array(numpy.uint16(32256).view(numpy.float16))
 
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(v)
-    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
-    c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
-    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
-    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
-    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
-    reduce: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-        numpy.int32(0)
+    reduce: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
     )
     reduce = numpy.array(numpy.uint32((au) >= (numpy.uint32(1056964608))))
     if (reduce) != (numpy.int32(0)):
@@ -128,8 +128,8 @@ def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
             t = numpy.array(-(t))
 
         t = numpy.array(numpy.sqrt(((numpy.float32(1.0)) - (t)) * (numpy.float32(0.5))))
-        w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         w = numpy.array(t)
         au = numpy.array(((w).view(numpy.uint32)) & (numpy.uint32(2147483647)))

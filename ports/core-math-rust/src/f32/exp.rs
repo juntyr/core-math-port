@@ -89,17 +89,17 @@ pub fn exp(x: f32) -> f32 {
         4611493012720993600_u64,
         4611588992995856600_u64,
     ];
-    let mut iln2: f64 = 0.0_f64;
+    let mut iln2: f64 = 0_f64;
     iln2 = 1.4426950408889634_f64;
-    let mut big: f64 = 0.0_f64;
+    let mut big: f64 = 0_f64;
     big = 105553116266496.0_f64;
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = f64::from(x);
-    let mut a: f64 = 0.0_f64;
+    let mut a: f64 = 0_f64;
     a = (iln2) * (z);
-    let mut u: f64 = 0.0_f64;
+    let mut u: f64 = 0_f64;
     u = (a) + (big);
     let mut ux: u32 = 0_u32;
     ux = (f32::to_bits(t)) << (1_u32);
@@ -115,49 +115,49 @@ pub fn exp(x: f32) -> f32 {
             return (ir)[((f32::to_bits(t)) >> (31_u32)) as usize];
         }
         if (f32::to_bits(t)) > (3268316864_u32) {
-            let mut y: f64 = 0.0_f64;
+            let mut y: f64 = 0_f64;
             y = (1.401298464324817e-45_f64)
                 + (((z) + (103.27892990343184_f64)) * (1.0108231726433641e-45_f64));
             y = f64::max(y, 3.503246160812043e-46_f64);
-            let mut r: f32 = 0.0_f32;
+            let mut r: f32 = 0_f32;
             r = (y) as f32;
             return r;
         }
         if (((f32::to_bits(t)) >> (31_u32)) == (0_u32)) && ((f32::to_bits(t)) > (1118925335_u32)) {
-            let mut r: f32 = 0.0_f32;
+            let mut r: f32 = 0_f32;
             r = f32::INFINITY;
             return r;
         }
     }
-    let mut ia: f64 = 0.0_f64;
+    let mut ia: f64 = 0_f64;
     ia = (big) - (u);
-    let mut h: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
     h = (a) + (ia);
-    let mut sv: f64 = 0.0_f64;
+    let mut sv: f64 = 0_f64;
     sv = f64::from_bits(u64::wrapping_add(
         (tb)[((f64::to_bits(u)) & (63_u64)) as usize],
         ((f64::to_bits(u)) >> (6_u64)) << (52_u64),
     ));
-    let mut h2: f64 = 0.0_f64;
+    let mut h2: f64 = 0_f64;
     h2 = (h) * (h);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = ((((b)[0_usize]) + ((h) * ((b)[1_usize])))
         + ((h2) * (((b)[2_usize]) + ((h) * ((b)[3_usize])))))
         * (sv);
-    let mut ub: f32 = 0.0_f32;
+    let mut ub: f32 = 0_f32;
     ub = (r) as f32;
-    let mut lb: f32 = 0.0_f32;
+    let mut lb: f32 = 0_f32;
     lb = ((r) - ((r) * (1.45e-10_f64))) as f32;
     if crate::utils::unlikely((ub) != (lb)) {
-        let mut iln2h: f64 = 0.0_f64;
+        let mut iln2h: f64 = 0_f64;
         iln2h = 1.442695040255785_f64;
-        let mut iln2l: f64 = 0.0_f64;
+        let mut iln2l: f64 = 0_f64;
         iln2l = 6.331784189566044e-10_f64;
         h = (((iln2h) * (z)) + (ia)) + ((iln2l) * (z));
-        let mut s: f64 = 0.0_f64;
+        let mut s: f64 = 0_f64;
         s = sv;
         h2 = (h) * (h);
-        let mut w: f64 = 0.0_f64;
+        let mut w: f64 = 0_f64;
         w = (s) * (h);
         r = (s)
             + ((w)

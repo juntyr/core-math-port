@@ -7,39 +7,39 @@
 // DO NOT EDIT
 
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn fasttwosub(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) - (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (x) - (s);
     *e = (z) - (y);
     return s;
 }
 fn muldd_acc(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahlh: f64 = 0.0_f64;
+    let mut ahlh: f64 = 0_f64;
     ahlh = (ch) * (xl);
-    let mut alhh: f64 = 0.0_f64;
+    let mut alhh: f64 = 0_f64;
     alhh = (cl) * (xh);
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (xh);
-    let mut ahhl: f64 = 0.0_f64;
+    let mut ahhl: f64 = 0_f64;
     ahhl = f64::mul_add(ch, xh, -(ahhh));
     ahhl += (alhh) + (ahlh);
     return fasttwosum(ahhh, ahhl, l);
 }
 fn mulddd(xh: f64, xl: f64, mut ch: f64, l: &mut f64) -> f64 {
-    let mut ahlh: f64 = 0.0_f64;
+    let mut ahlh: f64 = 0_f64;
     ahlh = (ch) * (xl);
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (xh);
-    let mut ahhl: f64 = 0.0_f64;
+    let mut ahhl: f64 = 0_f64;
     ahhl = f64::mul_add(ch, xh, -(ahhh));
     ahhl += ahlh;
     ch = (ahhh) + (ahhl);
@@ -47,8 +47,8 @@ fn mulddd(xh: f64, xl: f64, mut ch: f64, l: &mut f64) -> f64 {
     return ch;
 }
 fn fastsumddd(xh: f64, xl: f64, ch: f64, l: &mut f64) -> f64 {
-    let mut tl: f64 = 0.0_f64;
-    let mut th: f64 = 0.0_f64;
+    let mut tl: f64 = 0_f64;
+    let mut th: f64 = 0_f64;
     th = fasttwosum(xh, ch, &mut tl);
     *l = (xl) + (tl);
     return th;
@@ -56,9 +56,9 @@ fn fastsumddd(xh: f64, xl: f64, ch: f64, l: &mut f64) -> f64 {
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = ((&(c)[(i) as usize])[0_usize]) + (*l);
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = ((((&(c)[(i) as usize])[0_usize]) - (ch)) + (*l)) + ((&(c)[(i) as usize])[1_usize]);
     loop {
         if ({
@@ -69,9 +69,9 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
             break;
         }
         ch = muldd_acc(xh, xl, ch, cl, &mut cl);
-        let mut th: f64 = 0.0_f64;
+        let mut th: f64 = 0_f64;
         th = (ch) + ((&(c)[(i) as usize])[0_usize]);
-        let mut tl: f64 = 0.0_f64;
+        let mut tl: f64 = 0_f64;
         tl = (((&(c)[(i) as usize])[0_usize]) - (th)) + (ch);
         ch = th;
         cl += (tl) + ((&(c)[(i) as usize])[1_usize]);
@@ -327,18 +327,18 @@ fn as_tanpi_database(x: f64, mut f: f64) -> f64 {
             8.881784197001252e-16_f64,
         ],
     ];
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
     let mut aix: u64 = 0_u64;
     aix = (f64::to_bits(ix)) & (9223372036854775807_u64);
     let mut p: u64 = 0_u64;
     p = 0_u64;
-    let mut ax: f64 = 0.0_f64;
+    let mut ax: f64 = 0_f64;
     ax = f64::abs(x);
     let mut e: i32 = 0_i32;
     e = (u64::wrapping_sub((aix) >> (52_u64), 1022_u64)) as i32;
     if (e) >= (0_i32) {
-        let mut t: f64 = 0.0_f64;
+        let mut t: f64 = 0_f64;
         t = f64::from_bits((aix) & (!((18446744073709551615_u64) >> (((12_i32) + (e)) as u64))));
         ax -= t;
         p = (((aix) | (4503599627370496_u64)) >> (((52_i32) - (e)) as u64)) & (1_u64);
@@ -346,7 +346,7 @@ fn as_tanpi_database(x: f64, mut f: f64) -> f64 {
             ax = (0.5_f64) - (ax);
         }
     }
-    let mut sgn: f64 = 0.0_f64;
+    let mut sgn: f64 = 0_f64;
     sgn = 1.0_f64;
     if ((p) ^ ((f64::to_bits(ix)) >> (63_u64))) != (0_u64) {
         sgn = -1.0_f64;
@@ -377,9 +377,9 @@ fn as_tanpi_database(x: f64, mut f: f64) -> f64 {
     return f;
 }
 fn divdd(nh: f64, nl: f64, mh: f64, ml: f64, tl: &mut f64) -> f64 {
-    let mut imh: f64 = 0.0_f64;
+    let mut imh: f64 = 0_f64;
     imh = (1.0_f64) / (mh);
-    let mut th: f64 = 0.0_f64;
+    let mut th: f64 = 0_f64;
     th = (nh) * (imh);
     *tl = (f64::mul_add(nh, imh, -(th)))
         + (((nl) + ((nh) * ((f64::mul_add(-(mh), imh, 1.0_f64)) - ((ml) * (imh))))) * (imh));
@@ -428,14 +428,14 @@ pub fn tanpi(x: f64) -> f64 {
         5.099053215602634e-146_f64,
         1.4640479742404237e-187_f64,
     ];
-    let mut ph: f64 = 0.0_f64;
+    let mut ph: f64 = 0_f64;
     ph = 2.6610324844426207e-21_f64;
-    let mut pl: f64 = 0.0_f64;
+    let mut pl: f64 = 0_f64;
     pl = 1.0373161876273278e-37_f64;
-    let mut th: f64 = 0.0_f64;
-    let mut tl: f64 = 0.0_f64;
-    let mut res: f64 = 0.0_f64;
-    let mut ix: f64 = 0.0_f64;
+    let mut th: f64 = 0_f64;
+    let mut tl: f64 = 0_f64;
+    let mut res: f64 = 0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
     let mut ax: u64 = 0_u64;
     ax = (f64::to_bits(ix)) & (9223372036854775807_u64);
@@ -477,8 +477,8 @@ pub fn tanpi(x: f64) -> f64 {
                     }
                 }
             } else {
-                let mut nl: f64 = 0.0_f64;
-                let mut nh: f64 = 0.0_f64;
+                let mut nl: f64 = 0_f64;
+                let mut nh: f64 = 0_f64;
                 if ((iq) & (32_u64)) != (0_u64) {
                     nl = -((&(T)[(u64::wrapping_sub(32_u64, (iq) & (31_u64))) as usize])[0_usize]);
                     nh = -((&(T)[(u64::wrapping_sub(32_u64, (iq) & (31_u64))) as usize])[1_usize]);
@@ -509,7 +509,7 @@ pub fn tanpi(x: f64) -> f64 {
         sm = ((m) ^ (sgn)) - (sgn);
         let mut k: i64 = 0_i64;
         k = u64::cast_signed((i64::cast_unsigned(sm)) << (((e) - (1005_i32)) as u64));
-        let mut z: f64 = 0.0_f64;
+        let mut z: f64 = 0_f64;
         z = (k) as f64;
         if crate::utils::unlikely(((i64::cast_unsigned(k)) << (1_u64)) == (0_u64)) {
             if crate::utils::unlikely((k) == (0_i64)) {
@@ -541,43 +541,43 @@ pub fn tanpi(x: f64) -> f64 {
             }
             z *= f64::copysign(1.0_f64, x);
         }
-        let mut z2: f64 = 0.0_f64;
+        let mut z2: f64 = 0_f64;
         z2 = (z) * (z);
-        let mut z4: f64 = 0.0_f64;
+        let mut z4: f64 = 0_f64;
         z4 = (z2) * (z2);
-        let mut z3: f64 = 0.0_f64;
+        let mut z3: f64 = 0_f64;
         z3 = (z) * (z2);
-        let mut f: f64 = 0.0_f64;
+        let mut f: f64 = 0_f64;
         f = (z3)
             * ((((c)[0_usize]) + ((z2) * ((c)[1_usize])))
                 + ((z4) * (((c)[2_usize]) + ((z2) * ((c)[3_usize])))));
-        let mut eps: f64 = 0.0_f64;
+        let mut eps: f64 = 0_f64;
         eps = ((z3) * (8.636168555094445e-78_f64)) + (f64::copysign(4.930380657631324e-32_f64, z));
         th = mulddd(ph, pl, z, &mut tl);
         th = fastsumddd(th, tl, f, &mut tl);
         if crate::utils::unlikely((iq) == (32_u64)) {
-            let mut ith: f64 = 0.0_f64;
+            let mut ith: f64 = 0_f64;
             ith = (-1.0_f64) / (th);
             tl = ((f64::mul_add(ith, th, 1.0_f64)) + ((tl) * (ith))) * (ith);
             th = ith;
         } else {
-            let mut nl: f64 = 0.0_f64;
+            let mut nl: f64 = 0_f64;
             nl = (&(T)[(iq) as usize])[0_usize];
-            let mut nh: f64 = 0.0_f64;
+            let mut nh: f64 = 0_f64;
             nh = (&(T)[(iq) as usize])[1_usize];
             let s2: &[f64; 2] = &[-1.0_f64, 1.0_f64];
             nh *= (s2)[((ms) + (1_i64)) as usize];
             nl *= (s2)[((ms) + (1_i64)) as usize];
-            let mut ml: f64 = 0.0_f64;
-            let mut mh: f64 = 0.0_f64;
+            let mut ml: f64 = 0_f64;
+            let mut mh: f64 = 0_f64;
             mh = muldd_acc(th, tl, nh, nl, &mut ml);
-            let mut dm: f64 = 0.0_f64;
-            let mut dn: f64 = 0.0_f64;
+            let mut dm: f64 = 0_f64;
+            let mut dn: f64 = 0_f64;
             mh = fasttwosub(1.0_f64, mh, &mut dm);
             ml = (dm) - (ml);
             nh = fasttwosum(nh, th, &mut dn);
             nl += (dn) + (tl);
-            let mut imh: f64 = 0.0_f64;
+            let mut imh: f64 = 0_f64;
             imh = (1.0_f64) / (mh);
             th = (nh) * (imh);
             tl = (f64::mul_add(nh, imh, -(th)))
@@ -585,9 +585,9 @@ pub fn tanpi(x: f64) -> f64 {
                     * (imh));
         }
         eps = (eps) + ((eps) * ((th) * (th)));
-        let mut lb: f64 = 0.0_f64;
+        let mut lb: f64 = 0_f64;
         lb = (th) + ((tl) - (eps));
-        let mut ub: f64 = 0.0_f64;
+        let mut ub: f64 = 0_f64;
         ub = (th) + ((tl) + (eps));
         if (lb) == (ub) {
             return lb;
@@ -606,29 +606,29 @@ pub fn tanpi(x: f64) -> f64 {
             1.0295197365311714e-27_f64,
         ];
         z2 = (z) * (z);
-        let mut dz2: f64 = 0.0_f64;
+        let mut dz2: f64 = 0_f64;
         dz2 = f64::mul_add(z, z, -(z2));
         tl = (z2) * (((cl)[0_usize]) + ((z2) * (((cl)[1_usize]) + ((z2) * ((cl)[2_usize])))));
         th = polydd(z2, dz2, 5_i32, ch, &mut tl);
         th = mulddd(th, tl, z, &mut tl);
         if crate::utils::unlikely((iq) == (32_u64)) {
-            let mut ith: f64 = 0.0_f64;
+            let mut ith: f64 = 0_f64;
             ith = (-1.0_f64) / (th);
             tl = ((f64::mul_add(ith, th, 1.0_f64)) + ((tl) * (ith))) * (ith);
             th = ith;
         } else {
-            let mut nl: f64 = 0.0_f64;
+            let mut nl: f64 = 0_f64;
             nl = (&(T)[(iq) as usize])[0_usize];
-            let mut nh: f64 = 0.0_f64;
+            let mut nh: f64 = 0_f64;
             nh = (&(T)[(iq) as usize])[1_usize];
             let s2: &[f64; 2] = &[-1.0_f64, 1.0_f64];
             nh *= (s2)[((ms) + (1_i64)) as usize];
             nl *= (s2)[((ms) + (1_i64)) as usize];
-            let mut ml: f64 = 0.0_f64;
-            let mut mh: f64 = 0.0_f64;
+            let mut ml: f64 = 0_f64;
+            let mut mh: f64 = 0_f64;
             mh = muldd_acc(th, tl, nh, nl, &mut ml);
-            let mut dm: f64 = 0.0_f64;
-            let mut dn: f64 = 0.0_f64;
+            let mut dm: f64 = 0_f64;
+            let mut dn: f64 = 0_f64;
             mh = fasttwosub(1.0_f64, mh, &mut dm);
             ml = (dm) - (ml);
             nh = fasttwosum(nh, th, &mut dn);
@@ -641,30 +641,30 @@ pub fn tanpi(x: f64) -> f64 {
         if crate::utils::unlikely((ax) == (0_u64)) {
             return x;
         }
-        let mut pi0: f64 = 0.0_f64;
+        let mut pi0: f64 = 0_f64;
         pi0 = 3.141592653589793_f64;
-        let mut pi1: f64 = 0.0_f64;
+        let mut pi1: f64 = 0_f64;
         pi1 = 1.2246467991473532e-16_f64;
         if crate::utils::unlikely((ax) < (4368491638549381120_u64)) {
             if crate::utils::unlikely((ax) < (481885160128643072_u64)) {
                 let mut e: i32 = 0_i32;
                 e = ((ax) >> (52_u64)) as i32;
-                let mut sc: f64 = 0.0_f64;
+                let mut sc: f64 = 0_f64;
                 sc = f64::from_bits((i64::cast_unsigned((2045_i64) - (i64::from(e)))) << (52_u64));
-                let mut isc: f64 = 0.0_f64;
+                let mut isc: f64 = 0_f64;
                 isc = f64::from_bits((i64::cast_unsigned((1_i64) + (i64::from(e)))) << (52_u64));
-                let mut z: f64 = 0.0_f64;
+                let mut z: f64 = 0_f64;
                 z = (x) * (sc);
                 th = mulddd(pi0, pi1, z, &mut tl);
                 res = (th) * (isc);
                 if (f64::abs(res)) < (2.2250738585072014e-308_f64) {
-                    let mut dummy: f64 = 0.0_f64;
+                    let mut dummy: f64 = 0_f64;
                     dummy = (x) * (x);
-                    let mut o: f64 = 0.0_f64;
+                    let mut o: f64 = 0_f64;
                     o = f64::copysign(2.2250738585072014e-308_f64, x);
-                    let mut v0b: f64 = 0.0_f64;
+                    let mut v0b: f64 = 0_f64;
                     v0b = ((o) + (res)) * (sc);
-                    let mut v0h: f64 = 0.0_f64;
+                    let mut v0h: f64 = 0_f64;
                     v0h = (res) * (sc);
                     tl += (th) - (v0h);
                     v0b += tl;
@@ -680,21 +680,21 @@ pub fn tanpi(x: f64) -> f64 {
                 40.80262463803622_f64,
                 163.0000102605464_f64,
             ];
-            let mut x2: f64 = 0.0_f64;
+            let mut x2: f64 = 0_f64;
             x2 = (x) * (x);
-            let mut x3: f64 = 0.0_f64;
+            let mut x3: f64 = 0_f64;
             x3 = (x) * (x2);
-            let mut f: f64 = 0.0_f64;
+            let mut f: f64 = 0_f64;
             f = (x3) * (((c2)[0_usize]) + ((x2) * (((c2)[1_usize]) + ((x2) * ((c2)[2_usize])))));
-            let mut px1: f64 = 0.0_f64;
-            let mut px0: f64 = 0.0_f64;
+            let mut px1: f64 = 0_f64;
+            let mut px0: f64 = 0_f64;
             px0 = mulddd(pi0, pi1, x, &mut px1);
             th = fastsumddd(px0, px1, f, &mut tl);
-            let mut eps: f64 = 0.0_f64;
+            let mut eps: f64 = 0_f64;
             eps = (x) * (((x2) * (7.549516567451064e-15_f64)) + (3.944304526105059e-31_f64));
-            let mut lb: f64 = 0.0_f64;
+            let mut lb: f64 = 0_f64;
             lb = (th) + ((tl) - (eps));
-            let mut ub: f64 = 0.0_f64;
+            let mut ub: f64 = 0_f64;
             ub = (th) + ((tl) + (eps));
             if (lb) == (ub) {
                 return lb;
@@ -705,11 +705,11 @@ pub fn tanpi(x: f64) -> f64 {
                 [162.99995197525544_f64, 2.9213955720341702e-15_f64],
             ];
             let cl: &[f64; 2] = &[651.9097561458326_f64, 2607.6010593946085_f64];
-            let mut dx2: f64 = 0.0_f64;
+            let mut dx2: f64 = 0_f64;
             dx2 = f64::mul_add(x, x, -(x2));
-            let mut dx3: f64 = 0.0_f64;
+            let mut dx3: f64 = 0_f64;
             dx3 = (f64::mul_add(x2, x, -(x3))) + ((dx2) * (x));
-            let mut dv: f64 = 0.0_f64;
+            let mut dv: f64 = 0_f64;
             tl = (x2) * (((cl)[0_usize]) + ((x2) * ((cl)[1_usize])));
             th = polydd(x2, dx2, 3_i32, ch, &mut tl);
             th = muldd_acc(x3, dx3, th, tl, &mut tl);
@@ -719,9 +719,9 @@ pub fn tanpi(x: f64) -> f64 {
             res = th;
         }
     }
-    let mut ul: f64 = 0.0_f64;
+    let mut ul: f64 = 0_f64;
     ul = tl;
-    let mut uh: f64 = 0.0_f64;
+    let mut uh: f64 = 0_f64;
     uh = th;
     let mut er: u64 = 0_u64;
     er = (u64::wrapping_add(f64::to_bits(ul), 6_u64)) & (4503599627370495_u64);

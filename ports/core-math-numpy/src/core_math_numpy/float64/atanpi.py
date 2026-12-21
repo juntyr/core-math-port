@@ -449,12 +449,12 @@ def fasttwosum(
 ) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     s = numpy.array((x) + (y))
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array((s) - (x))
     e[()] = (y) - (z)
@@ -472,12 +472,12 @@ def adddd(
     xl = numpy.array(xl, copy=True)
     ch = numpy.array(ch, copy=True)
     cl = numpy.array(cl, copy=True)
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     s = numpy.array((xh) + (ch))
-    d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     d = numpy.array((s) - (xh))
     l[()] = (((ch) - (d)) + ((xh) + ((d) - (s)))) + ((xl) + (cl))
@@ -495,20 +495,20 @@ def muldd_acc(
     xl = numpy.array(xl, copy=True)
     ch = numpy.array(ch, copy=True)
     cl = numpy.array(cl, copy=True)
-    ahlh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ahlh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ahlh = numpy.array((ch) * (xl))
-    alhh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    alhh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     alhh = numpy.array((cl) * (xh))
-    ahhh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ahhh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ahhh = numpy.array((ch) * (xh))
-    ahhl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ahhl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ahhl = numpy.array(
         utils.mul_add_float64(numpy.array(ch), numpy.array(xh), numpy.array(-(ahhh)))
@@ -527,16 +527,18 @@ def polydd(
     xh = numpy.array(xh, copy=True)
     xl = numpy.array(xl, copy=True)
     n = numpy.array(n, copy=True)
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array((n) - (numpy.int32(1)))
-    ch: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ch: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ch = numpy.array(
         (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) + (l)
     )
-    cl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    cl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     cl = numpy.array(
         (
@@ -553,14 +555,14 @@ def polydd(
             break
 
         ch = numpy.array(muldd_acc(xh, xl, ch, cl, cl))
-        th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         th = numpy.array(
             (ch) + (((c_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
         )
-        tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         tl = numpy.array(
             (
@@ -584,21 +586,21 @@ def polydd(
 
 def atanpi_asympt(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h = numpy.array(numpy.copysign(numpy.float64(0.5), x))
-    yh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    yh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    yl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    yl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     yh = numpy.array((numpy.float64(1.0)) / (x))
     yl = numpy.array(
@@ -640,11 +642,11 @@ def atanpi_asympt(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
 
 def atanpi_tiny(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h = numpy.array((x) * (numpy.float64(0.3183098861837907)))
     l = numpy.array(
@@ -816,8 +818,8 @@ def atanpi_tiny(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         ]
     )
     if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         i = numpy.array(numpy.int32(0))
         while True:
@@ -1263,8 +1265,8 @@ def as_atan_refine2(
         ]
     )
     if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         i = numpy.array(numpy.int32(0))
         while True:
@@ -1276,8 +1278,8 @@ def as_atan_refine2(
                     numpy.uintp(0)
                 ]
             ):
-                h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                    numpy.float64(0.0)
+                h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
                 )
                 h = numpy.array(
                     (
@@ -1287,8 +1289,8 @@ def as_atan_refine2(
                     )
                     * (numpy.copysign(numpy.float64(1.0), x))
                 )
-                l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                    numpy.float64(0.0)
+                l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
                 )
                 l = numpy.array(
                     (
@@ -1331,25 +1333,25 @@ def as_atan_refine2(
             numpy.float64(-0.06665779689246536),
         ]
     )
-    phi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    phi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     phi = numpy.array(
         ((numpy.abs(a)) * (numpy.float64(81.48733086305042))) + (numpy.float64(256.5))
     )
-    i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(
-        numpy.int64(0)
+    i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
     )
     i_0 = numpy.array(
         ((((phi).view(numpy.uint64)) >> (numpy.uint64(44))) & (numpy.uint64(255))).view(
             numpy.int64
         )
     )
-    h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    hl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    hl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (i_0) == (numpy.int64(128)):
         h_0 = numpy.array((numpy.float64(-1.0)) / (x))
@@ -1362,48 +1364,48 @@ def as_atan_refine2(
             * (h_0)
         )
     else:
-        ta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        ta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         ta = numpy.array(
             numpy.copysign(
                 ((A)[(i_0).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)], x
             )
         )
-        zta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        zta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         zta = numpy.array((x) * (ta))
-        ztal: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        ztal: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         ztal = numpy.array(
             utils.mul_add_float64(numpy.array(x), numpy.array(ta), numpy.array(-(zta)))
         )
-        zmta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        zmta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         zmta = numpy.array((x) - (ta))
-        v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         v = numpy.array((numpy.float64(1.0)) + (zta))
-        d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         d = numpy.array((numpy.float64(1.0)) - (v))
-        ev: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        ev: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         ev = numpy.array(
             (((d) + (zta)) - (((d) + (v)) - (numpy.float64(1.0)))) + (ztal)
         )
-        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         r = numpy.array((numpy.float64(1.0)) / (v))
-        rl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        rl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         rl = numpy.array(
             (
@@ -1428,26 +1430,26 @@ def as_atan_refine2(
             + ((rl) * (zmta))
         )
 
-    h2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h2 = numpy.array(muldd_acc(h_0, hl, h_0, hl, h2l))
-    h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h4 = numpy.array((h2) * (h2))
-    h3l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h3l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    h3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h3 = numpy.array(muldd_acc(h_0, hl, h2, h2l, h3l))
-    fl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    fl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     fl = numpy.array(
         (h2)
@@ -1456,27 +1458,27 @@ def as_atan_refine2(
             + ((h4) * (((cl)[numpy.uintp(2)]) + ((h2) * ((cl)[numpy.uintp(3)]))))
         )
     )
-    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     f = numpy.array(polydd(h2, h2l, numpy.array(numpy.int32(3)), ch, fl))
     f = numpy.array(muldd_acc(h3, h3l, f, fl, fl))
-    ah: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ah: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    al: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    al: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    at: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    at: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (i_0) == (numpy.int64(0)):
         ah = numpy.array(h_0)
         al = numpy.array(f)
         at = numpy.array(fl)
     else:
-        df: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        df: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         df = numpy.array(numpy.float64(0.0))
         if (i_0) < (numpy.int64(128)):
@@ -1485,8 +1487,8 @@ def as_atan_refine2(
                 * (((A)[(i_0).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
             )
 
-        id: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        id: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         id = numpy.array(
             numpy.copysign((i_0).astype(numpy.float64, casting="unsafe"), x)
@@ -1498,15 +1500,15 @@ def as_atan_refine2(
         al = numpy.array(adddd(al, at, h_0, hl, at))
         al = numpy.array(adddd(al, at, f, fl, at))
 
-    v2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    v0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v0 = numpy.array(fasttwosum(ah, al, v2))
-    v1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v1 = numpy.array(fasttwosum(v2, at, v2))
     v0 = numpy.array(
@@ -1523,8 +1525,8 @@ def as_atan_refine2(
 
 def atanpi_small(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (x) == (numpy.float64(0.0)):
         return numpy.array(x)
@@ -1536,15 +1538,15 @@ def atanpi_small(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             else (numpy.float64(-9.64810982968418e-309))
         )
 
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array(x)
     if (((v).view(numpy.uint64)) & (numpy.uint64(4503599627370495))) == (
         numpy.uint64(1577771823877886)
     ):
-        e: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-            numpy.uint64(0)
+        e: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
         )
         e = numpy.array(((v).view(numpy.uint64)) >> (numpy.uint64(52)))
         if ((e) & (numpy.uint64(2047))) > (numpy.uint64(2)):
@@ -1573,8 +1575,8 @@ def atanpi_small(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             )
 
     h = numpy.array((x) * (numpy.float64(0.3183098861837907)))
-    corr: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    corr: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     corr = numpy.array(
         utils.mul_add_float64(
@@ -1590,8 +1592,8 @@ def atanpi_small(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array(corr),
         )
     )
-    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     res = numpy.array(
         utils.mul_add_float64(
@@ -1622,15 +1624,17 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
             numpy.float64(-0.1428473928322857),
         ]
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     t = numpy.array(x)
-    at: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    at: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     at = numpy.array(((t).view(numpy.uint64)) & (numpy.uint64(9223372036854775807)))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
+    )
     i = numpy.array(
         (((at) >> (numpy.uint64(51))) - (numpy.uint64(2030))).view(numpy.int64)
     )
@@ -1647,20 +1651,20 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                 numpy.float64(0.11110113960028833),
             ]
         )
-        x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         x2 = numpy.array((x) * (x))
-        x3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        x3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         x3 = numpy.array((x) * (x2))
-        x4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        x4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         x4 = numpy.array((x2) * (x2))
-        f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         f = numpy.array(
             (x3)
@@ -1669,11 +1673,11 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                 + ((x4) * (((ch2)[numpy.uintp(2)]) + ((x2) * ((ch2)[numpy.uintp(3)]))))
             )
         )
-        h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
-        l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         h = numpy.array(
             muldd_acc(
@@ -1684,8 +1688,8 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                 l,
             )
         )
-        ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         ub = numpy.array(
             (h)
@@ -1697,8 +1701,8 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                 )
             )
         )
-        lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         lb = numpy.array(
             (h)
@@ -1716,14 +1720,14 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
         ub = numpy.array(((f) + ((f) * (numpy.float64(9.992007221626409e-16)))) + (x))
         return numpy.array(as_atan_refine2(x, ub))
 
-    h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    ah: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ah: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    al: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    al: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (at) > (numpy.uint64(4639515589252649013)):
         if (at) >= (numpy.uint64(4847103760562505859)):
@@ -1745,16 +1749,16 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
         if (at) == (numpy.uint64(4607182418800017408)):
             return numpy.array(numpy.copysign(numpy.float64(0.25), x))
 
-        u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-            numpy.uint64(0)
+        u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
         )
         u = numpy.array(((t).view(numpy.uint64)) & (numpy.uint64(2251799813685247)))
-        ut: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-            numpy.uint64(0)
+        ut: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
         )
         ut = numpy.array((u) >> (numpy.uint64(35)))
-        ut2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-            numpy.uint64(0)
+        ut2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
         )
         ut2 = numpy.array(((ut) * (ut)) >> (numpy.uint64(16)))
         i = numpy.array(
@@ -1796,15 +1800,15 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                 >> (numpy.uint64(25))
             ).view(numpy.int64)
         )
-        ta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        ta: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         ta = numpy.array(
             (numpy.copysign(numpy.float64(1.0), x))
             * (((A)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
         )
-        id: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        id: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         id = numpy.array(
             (numpy.copysign(numpy.float64(1.0), x))
@@ -1820,16 +1824,16 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
         h_0 = numpy.array(((x) - (ta)) / ((numpy.float64(1.0)) + ((x) * (ta))))
         ah = numpy.array((numpy.float64(0.012271846303085088)) * (id))
 
-    h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h2 = numpy.array((h_0) * (h_0))
-    h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h4 = numpy.array((h2) * (h2))
-    f_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    f_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     f_0 = numpy.array(
         (((ch)[numpy.uintp(0)]) + ((h2) * ((ch)[numpy.uintp(1)])))
@@ -1838,12 +1842,12 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
     al = numpy.array(
         utils.mul_add_float64(numpy.array(h_0), numpy.array(f_0), numpy.array(al))
     )
-    e0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    e0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     e0 = numpy.array((h_0) * (numpy.float64(8.743006318923108e-16)))
-    ub0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ub0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ub0 = numpy.array(((al) + (e0)) + (ah))
     ah = numpy.array(fasttwosum(ah, al, al))
@@ -1856,16 +1860,16 @@ def atanpi_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
             al,
         )
     )
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     e = numpy.array((h_0) * (numpy.float64(2.7842311789427754e-16)))
-    ub_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ub_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ub_0 = numpy.array(((al) + (e)) + (ah))
-    lb_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    lb_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     lb_0 = numpy.array(((al) - (e)) + (ah))
     if (ub_0) == (lb_0):

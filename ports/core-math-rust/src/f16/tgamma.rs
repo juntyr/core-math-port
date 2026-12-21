@@ -9,9 +9,9 @@
 /// Correctly-rounded true gamma function for binary16 value.
 #[must_use]
 pub fn tgamma(xf16: f16) -> f16 {
-    let mut x: f32 = 0.0_f32;
+    let mut x: f32 = 0_f32;
     x = f32::from(xf16);
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
@@ -24,19 +24,19 @@ pub fn tgamma(xf16: f16) -> f16 {
         }
         return ((x) + (x)) as f16;
     }
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = f64::from(x);
     if crate::utils::unlikely((ax) <= (1862270976_u32)) {
-        let mut d: f64 = 0.0_f64;
+        let mut d: f64 = 0_f64;
         d = (((0.9890559953279725_f64) - ((0.9074790760808863_f64) * (z))) * (z))
             - (0.5772156649015329_f64);
-        let mut f: f64 = 0.0_f64;
+        let mut f: f64 = 0_f64;
         f = ((1.0_f64) / (z)) + (d);
-        let mut r: f16 = 0.0_f16;
+        let mut r: f16 = 0_f16;
         r = (f) as f16;
         return r;
     }
-    let mut fx: f32 = 0.0_f32;
+    let mut fx: f32 = 0_f32;
     fx = f32::floor(x);
     if crate::utils::unlikely((x) >= (9.2265625_f32)) {
         return f16::INFINITY;
@@ -50,9 +50,9 @@ pub fn tgamma(xf16: f16) -> f16 {
         if (x) < (0.0_f32) {
             return f16::NAN;
         }
-        let mut t0: f64 = 0.0_f64;
+        let mut t0: f64 = 0_f64;
         t0 = 1.0_f64;
-        let mut x0: f64 = 0.0_f64;
+        let mut x0: f64 = 0_f64;
         x0 = 1.0_f64;
         {
             let mut i: i32 = 0_i32;
@@ -90,21 +90,21 @@ pub fn tgamma(xf16: f16) -> f16 {
         1.8260131876052383e-7_f64,
         -4.919948895618967e-8_f64,
     ];
-    let mut m: f64 = 0.0_f64;
+    let mut m: f64 = 0_f64;
     m = (z) - (2.875_f64);
-    let mut i: f64 = 0.0_f64;
+    let mut i: f64 = 0_f64;
     i = f64::round_ties_even(m);
-    let mut step: f64 = 0.0_f64;
+    let mut step: f64 = 0_f64;
     step = f64::copysign(1.0_f64, i);
-    let mut d: f64 = 0.0_f64;
+    let mut d: f64 = 0_f64;
     d = (m) - (i);
-    let mut d2: f64 = 0.0_f64;
+    let mut d2: f64 = 0_f64;
     d2 = (d) * (d);
-    let mut d4: f64 = 0.0_f64;
+    let mut d4: f64 = 0_f64;
     d4 = (d2) * (d2);
-    let mut d8: f64 = 0.0_f64;
+    let mut d8: f64 = 0_f64;
     d8 = (d4) * (d4);
-    let mut f: f64 = 0.0_f64;
+    let mut f: f64 = 0_f64;
     f = (((((c)[0_usize]) + ((d) * ((c)[1_usize])))
         + ((d2) * (((c)[2_usize]) + ((d) * ((c)[3_usize])))))
         + ((d4)
@@ -118,7 +118,7 @@ pub fn tgamma(xf16: f16) -> f16 {
                         + ((d2) * (((c)[14_usize]) + ((d) * ((c)[15_usize]))))))));
     let mut jm: i32 = 0_i32;
     jm = (f64::abs(i)) as i32;
-    let mut w: f64 = 0.0_f64;
+    let mut w: f64 = 0_f64;
     w = 1.0_f64;
     if (jm) != (0_i32) {
         z -= (0.5_f64) + ((step) * (0.5_f64));
@@ -142,7 +142,7 @@ pub fn tgamma(xf16: f16) -> f16 {
         w = (1.0_f64) / (w);
     }
     f *= w;
-    let mut r: f16 = 0.0_f16;
+    let mut r: f16 = 0_f16;
     r = (f) as f16;
     return r;
 }

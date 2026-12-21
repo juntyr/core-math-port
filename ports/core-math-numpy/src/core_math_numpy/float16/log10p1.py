@@ -248,8 +248,8 @@ R: typing.Final[
 
 def log10p1_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c3 = numpy.array(
         utils.mul_add_float32(
@@ -258,16 +258,16 @@ def log10p1_small(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
             numpy.array(numpy.float32(0.33333334)),
         )
     )
-    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c2 = numpy.array(
         utils.mul_add_float32(
             numpy.array(x), numpy.array(c3), numpy.array(numpy.float32(-0.5))
         )
     )
-    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     res = numpy.array(
         utils.mul_add_float32(numpy.array(x), numpy.array((x) * (c2)), numpy.array(x))
@@ -285,16 +285,16 @@ def log10p1(
 
 def log10p1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     u = numpy.array((v).view(numpy.uint32))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (u) >= (numpy.uint32(3212836864)):
@@ -307,8 +307,8 @@ def log10p1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
         return numpy.array((x) + (x))
 
     if (au) < (numpy.uint32(1023410176)):
-        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         res = numpy.array(log10p1_small(v))
         if (u) == (numpy.uint32(3147890688)):
@@ -341,11 +341,13 @@ def log10p1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
         return numpy.array(numpy.float16(3.0))
 
     v = numpy.array((v) + (numpy.float32(1.0)))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array((((v).view(numpy.uint32)) >> (numpy.uint32(20))).view(numpy.int32))
     i = numpy.array((i) - (numpy.int32(928)))
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     z = numpy.array(
         utils.mul_add_float32(

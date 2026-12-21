@@ -149,7 +149,7 @@ pub fn sinpi(x: f32) -> f32 {
         -0.0980171403295606_f64,
         -0.049067674327418015_f64,
     ];
-    let mut ix: f32 = 0.0_f32;
+    let mut ix: f32 = 0_f32;
     ix = x;
     let mut e: i32 = 0_i32;
     e = u32::cast_signed(((f32::to_bits(ix)) >> (23_u32)) & (255_u32));
@@ -180,9 +180,9 @@ pub fn sinpi(x: f32) -> f32 {
         return ((S)[(iq) as usize]) as f32;
     } else {
         if crate::utils::unlikely((s) > (30_i32)) {
-            let mut z: f64 = 0.0_f64;
+            let mut z: f64 = 0_f64;
             z = f64::from(x);
-            let mut z2: f64 = 0.0_f64;
+            let mut z2: f64 = 0_f64;
             z2 = (z) * (z);
             return ((z) * ((3.141592653589793_f64) + ((z2) * (-5.16771278004997_f64)))) as f32;
         }
@@ -196,13 +196,13 @@ pub fn sinpi(x: f32) -> f32 {
     }
     let mut k: i32 = 0_i32;
     k = u32::cast_signed((i32::cast_unsigned(m)) << (i32::cast_unsigned((31_i32) - (s))));
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = f64::from(k);
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut fs: f64 = 0.0_f64;
+    let mut fs: f64 = 0_f64;
     fs = ((sn)[0_usize]) + ((z2) * (((sn)[1_usize]) + ((z2) * ((sn)[2_usize]))));
-    let mut fc: f64 = 0.0_f64;
+    let mut fc: f64 = 0_f64;
     fc = ((cn)[0_usize]) + ((z2) * (((cn)[1_usize]) + ((z2) * ((cn)[2_usize]))));
     let mut iq: u32 = 0_u32;
     iq = i32::cast_unsigned((m) >> (s));
@@ -211,11 +211,11 @@ pub fn sinpi(x: f32) -> f32 {
     is = (iq) & (127_u32);
     let mut ic: u32 = 0_u32;
     ic = (u32::wrapping_add(iq, 32_u32)) & (127_u32);
-    let mut ts: f64 = 0.0_f64;
+    let mut ts: f64 = 0_f64;
     ts = (S)[(is) as usize];
-    let mut tc: f64 = 0.0_f64;
+    let mut tc: f64 = 0_f64;
     tc = (S)[(ic) as usize];
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = ((ts) + (((ts) * (z2)) * (fc))) + (((tc) * (z)) * (fs));
     return (r) as f32;
 }

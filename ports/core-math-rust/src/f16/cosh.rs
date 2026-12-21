@@ -8209,7 +8209,7 @@ const C2: &[f32; 2048] = &[
 /// Correctly-rounded hyperbolic cosine for binary16 value.
 #[must_use]
 pub fn cosh(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = ((i32::from(f16::to_bits(v))) & (32767_i32)) as u16;
@@ -8220,7 +8220,7 @@ pub fn cosh(x: f16) -> f16 {
     if (i32::from(u)) == (0_i32) {
         return 1.0_f16;
     }
-    let mut res: f32 = 0.0_f32;
+    let mut res: f32 = 0_f32;
     res = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],

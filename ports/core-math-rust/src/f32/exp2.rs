@@ -7,7 +7,7 @@
 // DO NOT EDIT
 
 fn as_special(x: f32) -> f32 {
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ux: u32 = 0_u32;
     ux = (f32::to_bits(t)) << (1_u32);
@@ -19,16 +19,16 @@ fn as_special(x: f32) -> f32 {
         return (ir)[((f32::to_bits(t)) >> (31_u32)) as usize];
     }
     if (f32::to_bits(t)) >= (3272933376_u32) {
-        let mut z: f64 = 0.0_f64;
+        let mut z: f64 = 0_f64;
         z = f64::from(x);
-        let mut y: f64 = 0.0_f64;
+        let mut y: f64 = 0_f64;
         y = (1.401298464324817e-45_f64) + (((z) + (149.0_f64)) * (7.006492321624085e-46_f64));
         y = f64::max(y, 3.503246160812043e-46_f64);
-        let mut r: f32 = 0.0_f32;
+        let mut r: f32 = 0_f32;
         r = (y) as f32;
         return r;
     }
-    let mut r: f32 = 0.0_f32;
+    let mut r: f32 = 0_f32;
     r = f32::INFINITY;
     return r;
 }
@@ -101,7 +101,7 @@ pub fn exp2(x: f32) -> f32 {
         1.9571441241754002_f64,
         1.978456026387951_f64,
     ];
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     if crate::utils::unlikely(((f32::to_bits(t)) & (65535_u32)) == (0_u32)) {
         let mut k: i32 = 0_i32;
@@ -142,17 +142,17 @@ pub fn exp2(x: f32) -> f32 {
             return as_special(x);
         }
     }
-    let mut offd: f64 = 0.0_f64;
+    let mut offd: f64 = 0_f64;
     offd = 105553116266496.0_f64;
-    let mut xd: f64 = 0.0_f64;
+    let mut xd: f64 = 0_f64;
     xd = f64::from(x);
-    let mut h: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
     h = (xd) - (((xd) + (offd)) - (offd));
-    let mut h2: f64 = 0.0_f64;
+    let mut h2: f64 = 0_f64;
     h2 = (h) * (h);
-    let mut u: f32 = 0.0_f32;
+    let mut u: f32 = 0_f32;
     u = (x) + (196608.0_f32);
-    let mut sv: f64 = 0.0_f64;
+    let mut sv: f64 = 0_f64;
     sv = (tb)[((f32::to_bits(u)) & (63_u32)) as usize];
     sv = f64::from_bits(u64::wrapping_add(
         f64::to_bits(sv),
@@ -164,15 +164,15 @@ pub fn exp2(x: f32) -> f32 {
         0.2402288551437867_f64,
         0.05550459682799693_f64,
     ];
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = (sv)
         * ((((b)[0_usize]) + ((h) * ((b)[1_usize])))
             + ((h2) * (((b)[2_usize]) + ((h) * ((b)[3_usize])))));
-    let mut eps: f64 = 0.0_f64;
+    let mut eps: f64 = 0_f64;
     eps = 1.4438228390645236e-10_f64;
-    let mut ub: f32 = 0.0_f32;
+    let mut ub: f32 = 0_f32;
     ub = (r) as f32;
-    let mut lb: f32 = 0.0_f32;
+    let mut lb: f32 = 0_f32;
     lb = ((r) - ((r) * (eps))) as f32;
     if crate::utils::likely((ub) != (lb)) {
         if crate::utils::unlikely((ux) <= (2045203054_u32)) {

@@ -112,8 +112,8 @@ def is_exact(
         (((x).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
         & (numpy.int32(1023))
     ) == (numpy.int32(0)):
-        E: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        E: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         E = numpy.array(
             (
@@ -122,8 +122,8 @@ def is_exact(
             )
             - (numpy.int32(15))
         )
-        yE: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        yE: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         yE = numpy.array(
             (
@@ -205,8 +205,8 @@ def is_exact(
                 ).view(numpy.int32)
             )
         ) == (numpy.int32(31)):
-            E_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            E_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             E_0 = numpy.array(
                 (numpy.int32(-24))
@@ -222,8 +222,8 @@ def is_exact(
                     ).view(numpy.int32)
                 )
             )
-            yE_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            yE_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             yE_0 = numpy.array(
                 (
@@ -379,8 +379,8 @@ def fast_pow(
 ) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
-    ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ret = numpy.array(numpy.float64(1.0))
     if ((y) & (numpy.uint64(4))) != (numpy.uint64(0)):
@@ -399,12 +399,12 @@ def fast_pow(
 
 def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     xd = numpy.array(x)
-    log2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    log2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     log2 = numpy.array(numpy.float64(0.6931471805599453))
     tb: numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
@@ -545,15 +545,17 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.float64(1.1189649382048822e-16),
         ]
     )
-    expo: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-        numpy.int32(0)
+    expo: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
     )
     expo = numpy.array(
         (
             (((xd).view(numpy.uint64)) >> (numpy.uint64(52))) - (numpy.uint64(1023))
         ).astype(numpy.int32, casting="unsafe")
     )
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         (
             (((xd).view(numpy.uint64)) & (numpy.uint64(4433230883192832)))
@@ -607,16 +609,16 @@ def log_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     xd = numpy.array(x)
-    x0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    x0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     x0 = numpy.array(numpy.float64(-17.328679513998637))
-    x1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    x1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     x1 = numpy.array(numpy.float64(11.090354888959125))
     tb: numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
@@ -704,25 +706,27 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                 return numpy.array(numpy.float64(65536.0))
 
     sixtyfour_over_log2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-        numpy.array(numpy.float64(0.0))
+        numpy.zeros((), dtype=numpy.float64)
     )
     sixtyfour_over_log2 = numpy.array(numpy.float64(92.33248261689366))
     minus_log2_over_sixtyfour: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-        numpy.array(numpy.float64(0.0))
+        numpy.zeros((), dtype=numpy.float64)
     )
     minus_log2_over_sixtyfour = numpy.array(numpy.float64(-0.010830424696249145))
-    j: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    j: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     j = numpy.array(numpy.rint((sixtyfour_over_log2) * (xd)))
-    jint: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(
-        numpy.int64(0)
+    jint: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
     )
     jint = numpy.array((j).astype(numpy.int64, casting="unsafe"))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(((jint) & (numpy.int64(63))).astype(numpy.int32, casting="unsafe"))
-    xp: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    xp: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     xp = numpy.array(
         utils.mul_add_float64(
@@ -748,8 +752,8 @@ def exp_in_pow(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array(numpy.float64(1.0)),
         )
     )
-    ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ret = numpy.array((xp) * ((tb)[(i).astype(numpy.uintp, casting="unsafe")]))
     ret = numpy.array(
@@ -780,16 +784,16 @@ def pow_scalar(
     y = numpy.array(y, copy=True)
     flag: None = None
     flag = get_flag()  # type: ignore[func-returns-value]
-    vx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    vx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     vx = numpy.array(x)
-    vy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    vy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     vy = numpy.array(y)
-    sign: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    sign: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     sign = numpy.array(numpy.uint64(0))
     if (
@@ -1097,12 +1101,12 @@ def pow_scalar(
     ):
         return numpy.array(numpy.float16(0.9946))
 
-    isex: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    isex: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     isex = numpy.array(is_exact(vx, vy))
-    ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (isex) > (numpy.uint64(255)):
         ret = numpy.array((isex).view(numpy.float64))
@@ -1121,7 +1125,7 @@ def pow_scalar(
                 )
             )
             test_exact1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                numpy.array(numpy.float64(0.0))
+                numpy.zeros((), dtype=numpy.float64)
             )
             test_exact1 = numpy.array(
                 fast_pow(
@@ -1130,7 +1134,7 @@ def pow_scalar(
                 )
             )
             test_exact2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                numpy.array(numpy.float64(0.0))
+                numpy.zeros((), dtype=numpy.float64)
             )
             test_exact2 = numpy.array(
                 (

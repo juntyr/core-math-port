@@ -75,9 +75,9 @@ const T1: &[f32; 64] = &[
 /// Correctly-rounded cubic root of binary16 value.
 #[must_use]
 pub fn cbrt(x: f16) -> f16 {
-    let mut t: f16 = 0.0_f16;
+    let mut t: f16 = 0_f16;
     t = x;
-    let mut xf: f32 = 0.0_f32;
+    let mut xf: f32 = 0_f32;
     xf = f32::from(x);
     let mut e: i32 = 0_i32;
     e = u32::cast_signed((f32::to_bits(xf)) >> (23_u32));
@@ -124,7 +124,7 @@ pub fn cbrt(x: f16) -> f16 {
         }
     }
     let S: &[f32; 2] = &[1.0_f32, -1.0_f32];
-    let mut sgn: f32 = 0.0_f32;
+    let mut sgn: f32 = 0_f32;
     sgn = (S)[((f32::to_bits(xf)) >> (31_u32)) as usize];
     xf = f32::from_bits((f32::to_bits(xf)) & (2147483647_u32));
     e = ((e) & (255_i32)) + (2_i32);
@@ -136,12 +136,12 @@ pub fn cbrt(x: f16) -> f16 {
     i = (e) % (3_i32);
     let mut j: i32 = 0_i32;
     j = u32::cast_signed(((f32::to_bits(xf)) >> (17_u32)) & (63_u32));
-    let mut x1: f32 = 0.0_f32;
+    let mut x1: f32 = 0_f32;
     x1 = f32::from_bits((1065353216_u32) | ((f32::to_bits(xf)) & (16646144_u32)));
     xf = f32::from_bits((1065353216_u32) | ((f32::to_bits(xf)) & (131071_u32)));
-    let mut x2: f32 = 0.0_f32;
+    let mut x2: f32 = 0_f32;
     x2 = (xf) - (1.0_f32);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = f64::from((x2) / (x1));
     r = (1.0_f64) + ((r) * ((0.3333268463611603_f64) - ((0.1097768023610115_f64) * (r))));
     return ((((f64::from(sgn)) * ((T0)[(i) as usize])) * (f64::from((T1)[(j) as usize]))) * (r))

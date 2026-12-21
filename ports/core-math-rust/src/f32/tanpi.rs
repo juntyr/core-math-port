@@ -9,7 +9,7 @@
 /// Correctly-rounded tangent of binary32 value for angles in half-revolutions
 #[must_use]
 pub fn tanpi(x: f32) -> f32 {
-    let mut ix: f32 = 0.0_f32;
+    let mut ix: f32 = 0_f32;
     ix = x;
     let mut e: u32 = 0_u32;
     e = (f32::to_bits(ix)) & (2139095040_u32);
@@ -22,15 +22,15 @@ pub fn tanpi(x: f32) -> f32 {
         }
         return (f64::copysign(0.0_f64, f64::from(x))) as f32;
     }
-    let mut x4: f32 = 0.0_f32;
+    let mut x4: f32 = 0_f32;
     x4 = (4.0_f32) * (x);
-    let mut nx4: f32 = 0.0_f32;
+    let mut nx4: f32 = 0_f32;
     nx4 = f32::round_ties_even(x4);
-    let mut dx4: f32 = 0.0_f32;
+    let mut dx4: f32 = 0_f32;
     dx4 = (x4) - (nx4);
-    let mut ni: f32 = 0.0_f32;
+    let mut ni: f32 = 0_f32;
     ni = f32::round_ties_even(x);
-    let mut zf: f32 = 0.0_f32;
+    let mut zf: f32 = 0_f32;
     zf = (x) - (ni);
     if crate::utils::unlikely((dx4) == (0.0_f32)) {
         let mut k: i32 = 0_i32;
@@ -59,9 +59,9 @@ pub fn tanpi(x: f32) -> f32 {
     if crate::utils::unlikely((a) == (955410053_u32)) {
         return (f32::copysign(0.00036312273_f32, zf)) + (f32::copysign(7.275958e-12_f32, zf));
     }
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = f64::from(zf);
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
     let cn: &[f64; 4] = &[
         0.7853981633974484_f64,
@@ -75,9 +75,9 @@ pub fn tanpi(x: f32) -> f32 {
         0.0973140255480054_f64,
         -0.0032269805489163333_f64,
     ];
-    let mut z4: f64 = 0.0_f64;
+    let mut z4: f64 = 0_f64;
     z4 = (z2) * (z2);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = (((z) - ((z) * (z2)))
         * ((((cn)[0_usize]) + ((z2) * ((cn)[1_usize])))
             + ((z4) * (((cn)[2_usize]) + ((z2) * ((cn)[3_usize]))))))

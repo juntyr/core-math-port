@@ -372,8 +372,8 @@ def set_flag(flag: None) -> None:
 
 def is_signalingf(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.int32]:
     x = numpy.array(x, copy=True)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     u = numpy.array(x)
     u = numpy.array(
@@ -389,18 +389,22 @@ def is_signalingf(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.int32]:
 
 def isint(y: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.int32]:
     y = numpy.array(y, copy=True)
-    wy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    wy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     wy = numpy.array(y)
-    ey: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    ey: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     ey = numpy.array(
         (
             ((((wy).view(numpy.uint32)) >> (numpy.uint32(23))) & (numpy.uint32(255)))
             - (numpy.uint32(127))
         ).view(numpy.int32)
     )
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     s = numpy.array((ey) + (numpy.int32(9)))
     if (ey) >= (numpy.int32(0)):
         if (s) >= (numpy.int32(32)):
@@ -428,8 +432,8 @@ def fast_two_sum(
     a = numpy.array(a, copy=True)
     b = numpy.array(b, copy=True)
     s[()] = (a) + (b)
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     e = numpy.array((s) - (a))
     t[()] = (b) - (e)
@@ -473,11 +477,11 @@ def d_mul(
     al = numpy.array(al, copy=True)
     bh = numpy.array(bh, copy=True)
     bl = numpy.array(bl, copy=True)
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     a_mul(hi, s, ah, bh)
     t = numpy.array(
@@ -501,12 +505,12 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.float64(0.2061866781489112),
         ]
     )
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c5 = numpy.array(
         utils.mul_add_float64(
@@ -515,8 +519,8 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array((P)[numpy.uintp(5)]),
         )
     )
-    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c3 = numpy.array(
         utils.mul_add_float64(
@@ -525,8 +529,8 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array((P)[numpy.uintp(3)]),
         )
     )
-    c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c1 = numpy.array(
         utils.mul_add_float64(
@@ -535,8 +539,8 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array((P)[numpy.uintp(1)]),
         )
     )
-    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z4 = numpy.array((z2) * (z2))
     c5 = numpy.array(
@@ -584,13 +588,13 @@ def p2(
             numpy.float64(0.11105797113583867),
         ]
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h[()] = (P2)[numpy.uintp(17)]
     if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         i = numpy.array(numpy.int32(12))
         while True:
@@ -639,12 +643,12 @@ def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.float64(0.009618187397453178),
         ]
     )
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c3 = numpy.array(
         utils.mul_add_float64(
@@ -653,8 +657,8 @@ def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array((Q)[numpy.uintp(3)]),
         )
     )
-    c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c0 = numpy.array(
         utils.mul_add_float64(
@@ -663,8 +667,8 @@ def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array((Q)[numpy.uintp(0)]),
         )
     )
-    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c2 = numpy.array(
         utils.mul_add_float64(
@@ -701,12 +705,12 @@ def q2(
             numpy.float64(1.321548082021043e-6),
         ]
     )
-    h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h2 = numpy.array((h) * (h))
-    c7: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c7: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c7 = numpy.array(
         utils.mul_add_float64(
@@ -715,8 +719,8 @@ def q2(
             numpy.array((Q2)[numpy.uintp(10)]),
         )
     )
-    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c5 = numpy.array(
         utils.mul_add_float64(
@@ -730,8 +734,8 @@ def q2(
     )
     qh[()] = (c5) * (h)
     fast_two_sum(qh, ql, numpy.array((Q2)[numpy.uintp(7)]), numpy.array(qh))
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
     fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(5)]), numpy.array(qh))
@@ -749,19 +753,21 @@ def q2(
 
 def _log2p1(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     u = numpy.array((numpy.float64(1.0)) + (x))
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array(u)
-    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     m = numpy.array(((v).view(numpy.uint64)) & (numpy.uint64(4503599627370495)))
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
+    )
     e = numpy.array(
         (
             ((((v).view(numpy.uint64)) >> (numpy.uint64(52))) - (numpy.uint64(1023)))
@@ -774,31 +780,33 @@ def _log2p1(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             - (((e) * (numpy.int64(4503599627370496))).view(numpy.uint64))
         ).view(numpy.float64)
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     t = numpy.array(v)
     v = numpy.array((v) + (numpy.float64(2.0)))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         (
             (((v).view(numpy.uint64)) >> (numpy.uint64(45))) - (numpy.uint64(131117))
         ).astype(numpy.int32, casting="unsafe")
     )
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     r = numpy.array((inv)[(i).astype(numpy.uintp, casting="unsafe")])
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array(
         utils.mul_add_float64(
             numpy.array(r), numpy.array(t), numpy.array(numpy.float64(-1.0))
         )
     )
-    p: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    p: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     p = numpy.array(p1(z))
     return numpy.array(
@@ -812,19 +820,21 @@ def _log2p1(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 def exp2_1(t: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float32]:
     t = numpy.array(t, copy=True)
-    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     k = numpy.array(numpy.rint(t))
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     r = numpy.array((t) - (k))
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array((numpy.float64(3.015625)) + (r))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         (
             (((v).view(numpy.uint64)) >> (numpy.uint64(46))) - (numpy.uint64(65552))
@@ -835,8 +845,8 @@ def exp2_1(t: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float32]:
         (((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
         * (q1(r))
     )
-    err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     err = numpy.array(numpy.float64(5.062616992290714e-13))
     v = numpy.array(
@@ -864,12 +874,12 @@ def exp2_1(t: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float32]:
             )
         ).view(numpy.float64)
     )
-    lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     lb = numpy.array(((v) - (err)).astype(numpy.float32, casting="unsafe"))
-    rb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    rb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     rb = numpy.array(((v) + (err)).astype(numpy.float32, casting="unsafe"))
     if (lb) != (rb):
@@ -885,12 +895,12 @@ def is_exact_or_midpoint(
 ) -> utils.Scalar[numpy.int32]:
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     v = numpy.array(x)
-    w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     w = numpy.array(y)
     if ((((v).view(numpy.uint32)) << (numpy.uint32(1))) != (numpy.uint32(0))) and (
@@ -901,7 +911,9 @@ def is_exact_or_midpoint(
     if (((v).view(numpy.uint32)) << (numpy.uint32(1))) == (numpy.uint32(0)):
         return numpy.array(numpy.int32(1))
 
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     e = numpy.array(
         (
             ((((v).view(numpy.uint32)) << (numpy.uint32(1))) >> (numpy.uint32(24)))
@@ -911,8 +923,8 @@ def is_exact_or_midpoint(
     if ((e) < (numpy.int32(-76))) or ((numpy.int32(30)) < (e)):
         return numpy.array(numpy.int32(0))
 
-    vd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    vd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     vd = numpy.array((numpy.float64(1.0)) + ((x).astype(numpy.float64, casting="safe")))
     e = numpy.array(
@@ -943,8 +955,8 @@ def is_exact_or_midpoint(
         ]
     )
     if ((y) >= (numpy.float32(0.0))) and ((isint(y)) != (numpy.int32(0))):
-        m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-            numpy.uint64(0)
+        m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
         )
         m = numpy.array(((vd).view(numpy.uint64)) & (numpy.uint64(4503599627370495)))
         if (e) >= (numpy.int32(-1074)):
@@ -952,8 +964,8 @@ def is_exact_or_midpoint(
         else:
             e = numpy.array((e) + (numpy.int32(1)))
 
-        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         t = numpy.array(
             (utils.count_trailing_zeros_uint64(numpy.array(m))).view(numpy.int32)
@@ -981,20 +993,20 @@ def is_exact_or_midpoint(
         if ((y) < (numpy.float32(0.0))) or ((numpy.float32(15.0)) < (y)):
             return numpy.array(numpy.int32(0))
 
-        y_int: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        y_int: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         y_int = numpy.array((y).astype(numpy.int32, casting="unsafe"))
         if (m) > ((xmax)[(y_int).astype(numpy.uintp, casting="unsafe")]):
             return numpy.array(numpy.int32(0))
 
-        my: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-            numpy.uint64(0)
+        my: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
         )
         my = numpy.array((m) * (m))
         if True:  # scope
-            i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             i = numpy.array(numpy.int32(2))
             while True:
@@ -1008,8 +1020,8 @@ def is_exact_or_midpoint(
             (numpy.int32(64))
             - ((utils.count_leading_zeros_uint64(numpy.array(my))).view(numpy.int32))
         )
-        ez: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        ez: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         ez = numpy.array(((e) * (y_int)) + (t))
         if ((ez) <= (numpy.int32(-149))) or ((numpy.int32(128)) < (ez)):
@@ -1018,11 +1030,13 @@ def is_exact_or_midpoint(
         midpoint[()] = numpy.uint32((my) > (numpy.uint64(16777216)))
         return numpy.array(numpy.uint32(((e) * (y_int)) >= (numpy.int32(-149))))
 
-    n: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    n: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     n = numpy.array(((w).view(numpy.uint32)) & (numpy.uint32(8388607)))
-    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     f = numpy.array(
         (
             ((((w).view(numpy.uint32)) << (numpy.uint32(1))) >> (numpy.uint32(24)))
@@ -1034,16 +1048,16 @@ def is_exact_or_midpoint(
     else:
         f = numpy.array((f) + (numpy.int32(1)))
 
-    t_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-        numpy.int32(0)
+    t_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
     )
     t_0 = numpy.array(
         (utils.count_trailing_zeros_uint32(numpy.array(n))).view(numpy.int32)
     )
     n = numpy.array((n) >> ((t_0).view(numpy.uint32)))
     f = numpy.array((f) + (t_0))
-    m_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    m_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     m_0 = numpy.array(((vd).view(numpy.uint64)) & (numpy.uint64(4503599627370495)))
     if (e) >= (numpy.int32(-1074)):
@@ -1068,8 +1082,8 @@ def is_exact_or_midpoint(
         if (-(f)) > (t_0):
             return numpy.array(numpy.int32(0))
 
-        ez_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        ez_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         if (e) >= (numpy.int32(0)):
             ez_0 = numpy.array(
@@ -1110,12 +1124,12 @@ def is_exact_or_midpoint(
             return numpy.array(numpy.int32(0))
 
         e = numpy.array((e) // (numpy.int32(2)))
-        dm: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        dm: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         dm = numpy.array((m_0).astype(numpy.float64, casting="unsafe"))
-        s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         s = numpy.array(
             utils.round_ties_away_from_zero_float64(numpy.array(numpy.sqrt(dm)))
@@ -1132,12 +1146,12 @@ def is_exact_or_midpoint(
         if (m_0) > ((xmax)[(n).astype(numpy.uintp, casting="safe")]):
             return numpy.array(numpy.int32(0))
 
-    my_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    my_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     my_0 = numpy.array((m_0).astype(numpy.uint32, casting="unsafe"))
-    n0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    n0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     n0 = numpy.array(n)
     while True:
@@ -1177,14 +1191,14 @@ def exp2_2(
     exact = numpy.array(exact, copy=True)
     if (y) == (numpy.float32(1.0)):
         set_flag(flag)
-        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         res = numpy.array((numpy.float32(1.0)) + (x))
         return numpy.array(res)
 
-    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     k = numpy.array(numpy.rint(h))
     if ((k) == (numpy.float64(0.0))) and (
@@ -1196,16 +1210,18 @@ def exp2_2(
             )
         )
 
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     r = numpy.array((h) - (k))
     fast_two_sum(h, l, r, l)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array((numpy.float64(3.015625)) + (h))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         (
             (((v).view(numpy.uint64)) >> (numpy.uint64(46))) - (numpy.uint64(65552))
@@ -1213,11 +1229,11 @@ def exp2_2(
     )
     h = numpy.array((h) - ((exp2_T)[(i).astype(numpy.uintp, casting="unsafe")]))
     fast_two_sum(h, l, h, l)
-    qh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    qh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    ql: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ql: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     q2(qh, ql, h, l)
     d_mul(
@@ -1233,8 +1249,8 @@ def exp2_2(
         ql,
     )
     fast_two_sum(qh, ql, qh, ql)
-    w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     w = numpy.array(qh)
     if ((((w).view(numpy.uint64)) + (numpy.uint64(1))) & (numpy.uint64(268435455))) <= (
@@ -1244,8 +1260,8 @@ def exp2_2(
         Err = numpy.array(
             [numpy.float64(8.744365362193872e-26), numpy.float64(4.861355328424485e-29)]
         )
-        small: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        small: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         small = numpy.array(
             numpy.uint32(
@@ -1253,8 +1269,8 @@ def exp2_2(
                 and ((numpy.abs(h)) <= (numpy.float64(3.814697265625e-6)))
             )
         )
-        err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         err = numpy.array((Err)[(small).astype(numpy.uintp, casting="unsafe")])
         v = numpy.array((qh) + ((ql) - (err)))
@@ -1281,15 +1297,15 @@ def exp2_2(
                 )
             ).view(numpy.float64)
         )
-        left: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        left: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
-        right: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        right: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         if (exact) != (numpy.int32(0)):
-            vtz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            vtz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             vtz = numpy.array(
                 (
@@ -1298,8 +1314,8 @@ def exp2_2(
                     )
                 ).view(numpy.int32)
             )
-            wtz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            wtz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             wtz = numpy.array(
                 (
@@ -1358,8 +1374,8 @@ def exp2_2(
             )
         ).view(numpy.float64)
     )
-    res_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    res_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     res_0 = numpy.array((v).astype(numpy.float32, casting="unsafe"))
     return numpy.array(res_0)
@@ -1381,15 +1397,17 @@ def log2p1_accurate(
     else:
         fast_two_sum(h, l, x, numpy.array(numpy.float64(1.0)))
 
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array(h)
-    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     m = numpy.array(((v).view(numpy.uint64)) & (numpy.uint64(4503599627370495)))
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
+    )
     e = numpy.array(
         (
             ((((v).view(numpy.uint64)) >> (numpy.uint64(52))) - (numpy.uint64(1023)))
@@ -1566,34 +1584,36 @@ def log2p1_accurate(
         (scale)[((e) + (numpy.int64(29))).astype(numpy.uintp, casting="unsafe")]
     )
     v = numpy.array((numpy.float64(2.0)) + (h))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         (
             (((v).view(numpy.uint64)) >> (numpy.uint64(45))) - (numpy.uint64(131117))
         ).astype(numpy.int32, casting="unsafe")
     )
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     r = numpy.array((inv)[(i).astype(numpy.uintp, casting="unsafe")])
-    zh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    zh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     zh = numpy.array(
         utils.mul_add_float64(
             numpy.array(r), numpy.array(h), numpy.array(numpy.float64(-1.0))
         )
     )
-    zl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    zl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     zl = numpy.array((r) * (l))
     fast_two_sum(zh, zl, zh, zl)
-    ph: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ph: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    pl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    pl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     p2(ph, pl, zh, zl)
     fast_two_sum(
@@ -1607,8 +1627,8 @@ def log2p1_accurate(
     l[()] = (l) + (
         ((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     fast_two_sum(h, t, numpy.array(h), ph)
     l[()] = (l) + ((t) + (pl))
@@ -1623,11 +1643,11 @@ def accurate_path(
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
     exact = numpy.array(exact, copy=True)
-    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     log2p1_accurate(h, l, numpy.array((x).astype(numpy.float64, casting="safe")))
     s_mul(h, l, numpy.array((y).astype(numpy.float64, casting="safe")), h, l)
@@ -1641,20 +1661,20 @@ def as_compoundf_special(
 ) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
-    nx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    nx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     nx = numpy.array(x)
-    ny: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ny: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ny = numpy.array(y)
-    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     ax = numpy.array(((nx).view(numpy.uint32)) << (numpy.uint32(1)))
-    ay: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    ay: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     ay = numpy.array(((ny).view(numpy.uint32)) << (numpy.uint32(1)))
     if ((ax) == (numpy.uint32(0))) or ((ay) == (numpy.uint32(0))):
@@ -1674,8 +1694,8 @@ def as_compoundf_special(
             else:
                 return numpy.array(numpy.float32(1.0))
 
-    mone: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    mone: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     mone = numpy.array(numpy.float32(-1.0))
     if (ay) >= (numpy.uint32(4278190080)):
@@ -1686,8 +1706,8 @@ def as_compoundf_special(
             if ((nx).view(numpy.uint32)) > ((mone).view(numpy.uint32)):
                 return numpy.array(numpy.uint32(2143289344).view(numpy.float32))
 
-            sy: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            sy: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             sy = numpy.array(
                 (((ny).view(numpy.uint32)) >> (numpy.uint32(31))).view(numpy.int32)
@@ -1756,27 +1776,27 @@ def compound_scalar(
 ) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
-    mone: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    mone: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     mone = numpy.array(numpy.float32(-1.0))
-    nx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    nx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     nx = numpy.array(x)
-    ny: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ny: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ny = numpy.array(y)
     if ((nx).view(numpy.uint32)) >= ((mone).view(numpy.uint32)):
         return numpy.array(as_compoundf_special(x, y))
 
-    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     ax = numpy.array(((nx).view(numpy.uint32)) << (numpy.uint32(1)))
-    ay: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    ay: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     ay = numpy.array(((ny).view(numpy.uint32)) << (numpy.uint32(1)))
     if (
@@ -1785,38 +1805,38 @@ def compound_scalar(
     ) or ((ay) >= (numpy.uint32(4278190080))):
         return numpy.array(as_compoundf_special(x, y))
 
-    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     xd = numpy.array((x).astype(numpy.float64, casting="safe"))
-    yd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    yd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     yd = numpy.array((y).astype(numpy.float64, casting="safe"))
-    tx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    tx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     tx = numpy.array(xd)
-    ty: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ty: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ty = numpy.array(yd)
     flag: None = None
     flag = get_flag()  # type: ignore[func-returns-value]
-    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (ax) < (numpy.uint32(1644167168)):
-        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         t = numpy.array((xd) - (((xd) * (xd)) * (numpy.float64(0.5))))
         l = numpy.array((numpy.float64(1.4426950408889634)) * (t))
     else:
         l = numpy.array(_log2p1(tx))
 
-    t_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     t_0 = numpy.array((l) * (ty))
     if (((t_0).view(numpy.uint64)) << (numpy.uint64(1))) >= (
@@ -1837,16 +1857,16 @@ def compound_scalar(
             else (numpy.float32(1.0))
         )
 
-    midpoint: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-        numpy.int32(0)
+    midpoint: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
     )
     midpoint = numpy.array(numpy.int32(0))
-    exact: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-        numpy.int32(0)
+    exact: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
     )
     exact = numpy.array(is_exact_or_midpoint(x, y, midpoint))
-    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     res = numpy.array(exp2_1(t_0))
     if (res) != (numpy.float32(-1.0)):

@@ -2095,7 +2095,7 @@ const T3: &[f32; 1024] = &[
 /// Correctly-rounded reciprocal square root function for binary16 value.
 #[must_use]
 pub fn rsqrt(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
@@ -2103,9 +2103,9 @@ pub fn rsqrt(x: f16) -> f16 {
     i1 = ((i32::from(u)) >> (10_i32)) as u16;
     let mut i2: u16 = 0_u16;
     i2 = ((i32::from(u)) & (1023_i32)) as u16;
-    let mut nan: f16 = 0.0_f16;
+    let mut nan: f16 = 0_f16;
     nan = f16::NAN;
-    let mut minus_inf: f16 = 0.0_f16;
+    let mut minus_inf: f16 = 0_f16;
     minus_inf = f16::NEG_INFINITY;
     if ((i32::from(u)) >> (15_i32)) != (0_i32) {
         return if (i32::from(u)) == (32768_i32) {

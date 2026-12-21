@@ -1134,30 +1134,9 @@ impl RustPort {
                         }
                         let name = String::from(*name);
                         Self::write_variable_declaration(
-                            &match *ty {
-                                Type::Bool => VariableDeclaration::Bool { name },
-                                Type::F16 => VariableDeclaration::F16 { name },
-                                Type::F32 => VariableDeclaration::F32 { name },
-                                Type::F64 => VariableDeclaration::F64 { name },
-                                Type::U16 => VariableDeclaration::U16 { name },
-                                Type::U32 => VariableDeclaration::U32 { name },
-                                Type::I32 => VariableDeclaration::I32 { name },
-                                Type::U64 => VariableDeclaration::U64 { name },
-                                Type::I64 => VariableDeclaration::I64 { name },
-                                Type::U128 => VariableDeclaration::U128 { name },
-                                #[expect(clippy::unimplemented)]
-                                Type::ArrayU16 { .. }
-                                | Type::ArrayU32 { .. }
-                                | Type::ArrayI32 { .. }
-                                | Type::ArrayU64 { .. }
-                                | Type::ArrayU128 { .. }
-                                | Type::ArrayF16 { .. }
-                                | Type::ArrayF32 { .. }
-                                | Type::ArrayF64 { .. }
-                                | Type::FloatingException
-                                | Type::Out(_) => {
-                                    unimplemented!("unsupported exported function parameter type")
-                                }
+                            &VariableDeclaration {
+                                name,
+                                ty: (*ty).clone(),
                             },
                             writer,
                         )?;
@@ -1994,200 +1973,51 @@ impl RustPort {
         declaration: &VariableDeclaration,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
-        match declaration {
-            VariableDeclaration::Bool { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::Bool, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_bool(false, writer)?;
+        let VariableDeclaration { name, ty } = declaration;
+        let mut ty = ty;
+        while let Type::Out(oty) = ty {
+            ty = &**oty;
+        }
+        writer.write_str("let mut ")?;
+        Self::write_identifier(name, writer)?;
+        writer.write_str(": ")?;
+        match ty {
+            Type::Bool => {
+                Self::write_type(ty, writer)?;
+                writer.write_str(" = false;")
+            }
+            Type::F16
+            | Type::F32
+            | Type::F64
+            | Type::U16
+            | Type::U32
+            | Type::I32
+            | Type::U64
+            | Type::I64
+            | Type::U128 => {
+                Self::write_type(ty, writer)?;
+                writer.write_str(" = 0_")?;
+                Self::write_type(ty, writer)?;
                 writer.write_char(';')
             }
-            VariableDeclaration::F16 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::F16, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_f16(0.0, writer)?;
+            Type::ArrayF16 { .. }
+            | Type::ArrayF32 { .. }
+            | Type::ArrayF64 { .. }
+            | Type::ArrayU16 { .. }
+            | Type::ArrayU32 { .. }
+            | Type::ArrayI32 { .. }
+            | Type::ArrayU64 { .. }
+            | Type::ArrayU128 { .. } => {
+                writer.write_str("&")?;
+                Self::write_type(ty, writer)?;
                 writer.write_char(';')
             }
-            VariableDeclaration::F32 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::F32, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_f32(0.0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::F64 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::F64, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_f64(0.0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::U16 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::U16, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_u16(0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::U32 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::U32, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_u32(0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::I32 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::I32, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_i32(0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::U64 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::U64, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_u64(0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::I64 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::I64, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_i64(0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::U128 { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::U128, writer)?;
-                writer.write_str(" = ")?;
-                Self::write_u128(0, writer)?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableU16 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayU16 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableU32 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayU32 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableI32 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayI32 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableU64 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayU64 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableU128 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayU128 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableF16 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayF16 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableF32 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayF32 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::TableF64 { name, shape } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": &")?;
-                Self::write_type(
-                    &Type::ArrayF64 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )?;
-                writer.write_char(';')
-            }
-            VariableDeclaration::FloatingException { name } => {
-                writer.write_str("let mut ")?;
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::FloatingException, writer)?;
+            Type::FloatingException => {
+                Self::write_type(ty, writer)?;
                 writer.write_str(" = ();")
             }
+            #[expect(clippy::unreachable)]
+            Type::Out(_) => unreachable!(),
         }
     }
 

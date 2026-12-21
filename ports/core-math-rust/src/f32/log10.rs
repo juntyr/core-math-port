@@ -7,7 +7,7 @@
 // DO NOT EDIT
 
 fn as_special(x: f32) -> f32 {
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
@@ -195,13 +195,13 @@ pub fn log10(x: f32) -> f32 {
         -0.07238812530018697_f64,
         0.062026410488936715_f64,
     ];
-    let mut ln10: f64 = 0.0_f64;
+    let mut ln10: f64 = 0_f64;
     ln10 = 0.3010299956639812_f64;
-    let mut ln10h: f64 = 0.0_f64;
+    let mut ln10h: f64 = 0_f64;
     ln10h = 0.30102999566398125_f64;
-    let mut ln10l: f64 = 0.0_f64;
+    let mut ln10l: f64 = 0_f64;
     ln10l = -5.8314879359043e-17_f64;
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
@@ -231,21 +231,21 @@ pub fn log10(x: f32) -> f32 {
     m = i64::from((ux) & (8388607_u32));
     let mut j: i64 = 0_i64;
     j = ((m) + (65536_i64)) >> (17_i64);
-    let mut tz: f64 = 0.0_f64;
+    let mut tz: f64 = 0_f64;
     tz = f64::from_bits((i64::cast_unsigned((m) << (29_i64))) | (4607182418800017408_u64));
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = ((tz) * ((tr)[(j) as usize])) - (1.0_f64);
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = ((((f64::from(e)) * (ln10)) + ((tl)[(j) as usize])) + ((z) * ((b)[0_usize])))
         + ((z2) * (((b)[1_usize]) + ((z) * ((b)[2_usize]))));
-    let mut ub: f32 = 0.0_f32;
+    let mut ub: f32 = 0_f32;
     ub = (r) as f32;
-    let mut lb: f32 = 0.0_f32;
+    let mut lb: f32 = 0_f32;
     lb = ((r) + (9.802997302799099e-11_f64)) as f32;
     if crate::utils::unlikely((ub) != (lb)) {
-        let mut f: f64 = 0.0_f64;
+        let mut f: f64 = 0_f64;
         f = (z)
             * ((((c)[0_usize]) + ((z) * ((c)[1_usize])))
                 + ((z2)
@@ -255,13 +255,13 @@ pub fn log10(x: f32) -> f32 {
                                 + ((z2) * ((c)[6_usize])))))));
         f += (ln10l) * (f64::from(e));
         f += ((tl)[(j) as usize]) - ((tl)[0_usize]);
-        let mut el: f64 = 0.0_f64;
+        let mut el: f64 = 0_f64;
         el = (f64::from(e)) * (ln10h);
         r = (el) + (f);
         ub = (r) as f32;
         tz = r;
         if crate::utils::unlikely(((f64::to_bits(tz)) & (268435455_u64)) == (0_u64)) {
-            let mut dr: f64 = 0.0_f64;
+            let mut dr: f64 = 0_f64;
             dr = ((el) - (r)) + (f);
             r += (dr) * (32.0_f64);
             ub = (r) as f32;

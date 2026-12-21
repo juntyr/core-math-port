@@ -246,36 +246,36 @@ const T1: &[[f64; 2]; 64] = &[
     [1.050465913408405e-16_f64, 1.010718232395906_f64],
 ];
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn fastsum(xh: f64, xl: f64, yh: f64, yl: f64, e: &mut f64) -> f64 {
-    let mut sl: f64 = 0.0_f64;
-    let mut sh: f64 = 0.0_f64;
+    let mut sl: f64 = 0_f64;
+    let mut sh: f64 = 0_f64;
     sh = fasttwosum(xh, yh, &mut sl);
     *e = ((xl) + (yl)) + (sl);
     return sh;
 }
 fn muldd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (xh);
     *l = (((ch) * (xl)) + ((cl) * (xh))) + (f64::mul_add(ch, xh, -(ahhh)));
     return ahhh;
 }
 fn FastFMA_DW(ah: f64, al: f64, bh: f64, bl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut dh: f64 = 0.0_f64;
+    let mut dh: f64 = 0_f64;
     dh = f64::mul_add(ah, bh, ch);
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = (ch) - (dh);
-    let mut e: f64 = 0.0_f64;
+    let mut e: f64 = 0_f64;
     e = f64::mul_add(ah, bh, t);
-    let mut f: f64 = 0.0_f64;
+    let mut f: f64 = 0_f64;
     f = (e) + (cl);
-    let mut g: f64 = 0.0_f64;
+    let mut g: f64 = 0_f64;
     g = ((ah) * (bl)) + (f);
     *l = ((al) * (bh)) + (g);
     return dh;
@@ -283,9 +283,9 @@ fn FastFMA_DW(ah: f64, al: f64, bh: f64, bl: f64, ch: f64, cl: f64, l: &mut f64)
 fn opolydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = (&(c)[(i) as usize])[0_usize];
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = (&(c)[(i) as usize])[1_usize];
     loop {
         if ({
@@ -309,7 +309,7 @@ fn opolydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     return ch;
 }
 const fn as_ldexp(x: f64, i: i64) -> f64 {
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
     ix = f64::from_bits(u64::wrapping_add(
         f64::to_bits(ix),
@@ -318,7 +318,7 @@ const fn as_ldexp(x: f64, i: i64) -> f64 {
     return ix;
 }
 const fn as_todenormal(x: f64) -> f64 {
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
     ix = f64::from_bits((f64::to_bits(ix)) & (4503599627370495_u64));
     return ix;
@@ -355,11 +355,11 @@ fn as_exp_accurate(x: f64) -> f64 {
         [0.0013888888892440137_f64, -7.022792706270539e-20_f64],
         [0.0001984126983733902_f64, -1.0602991841308864e-20_f64],
     ];
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = 5909.278887481194_f64;
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = f64::round_ties_even((x) * (s));
     let mut jt: i64 = 0_i64;
     jt = (t) as i64;
@@ -369,41 +369,41 @@ fn as_exp_accurate(x: f64) -> f64 {
     i1 = (jt) & (63_i64);
     let mut ie: i64 = 0_i64;
     ie = (jt) >> (12_i64);
-    let mut t0h: f64 = 0.0_f64;
+    let mut t0h: f64 = 0_f64;
     t0h = (&(T0)[(i0) as usize])[1_usize];
-    let mut t0l: f64 = 0.0_f64;
+    let mut t0l: f64 = 0_f64;
     t0l = (&(T0)[(i0) as usize])[0_usize];
-    let mut t1h: f64 = 0.0_f64;
+    let mut t1h: f64 = 0_f64;
     t1h = (&(T1)[(i1) as usize])[1_usize];
-    let mut t1l: f64 = 0.0_f64;
+    let mut t1l: f64 = 0_f64;
     t1l = (&(T1)[(i1) as usize])[0_usize];
-    let mut tl: f64 = 0.0_f64;
-    let mut th: f64 = 0.0_f64;
+    let mut tl: f64 = 0_f64;
+    let mut th: f64 = 0_f64;
     th = muldd(t0h, t0l, t1h, t1l, &mut tl);
-    let mut l2h: f64 = 0.0_f64;
+    let mut l2h: f64 = 0_f64;
     l2h = 0.00016922538588914904_f64;
-    let mut l2l: f64 = 0.0_f64;
+    let mut l2l: f64 = 0_f64;
     l2l = 1.0256140314162804e-14_f64;
-    let mut l2ll: f64 = 0.0_f64;
+    let mut l2ll: f64 = 0_f64;
     l2ll = 3.2042720746546034e-31_f64;
-    let mut dx: f64 = 0.0_f64;
+    let mut dx: f64 = 0_f64;
     dx = (x) - ((l2h) * (t));
-    let mut dxl: f64 = 0.0_f64;
+    let mut dxl: f64 = 0_f64;
     dxl = (l2l) * (t);
-    let mut dxll: f64 = 0.0_f64;
+    let mut dxll: f64 = 0_f64;
     dxll = ((l2ll) * (t)) + (f64::mul_add(l2l, t, -(dxl)));
-    let mut dxh: f64 = 0.0_f64;
+    let mut dxh: f64 = 0_f64;
     dxh = fasttwosum(dx, dxl, &mut dxl);
     dxl += dxll;
-    let mut fl: f64 = 0.0_f64;
-    let mut fh: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
+    let mut fh: f64 = 0_f64;
     fh = opolydd(dxh, dxl, 7_i32, ch, &mut fl);
     fh = muldd(dxh, dxl, fh, fl, &mut fl);
     fh = muldd(fh, fl, th, tl, &mut fl);
     fh = fastsum(th, tl, fh, fl, &mut fl);
     if crate::utils::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
         ix = f64::from_bits(i64::cast_unsigned(((1_i64) - (ie)) << (52_i64)));
-        let mut e: f64 = 0.0_f64;
+        let mut e: f64 = 0_f64;
         fh = fasttwosum(ix, fh, &mut e);
         fl += e;
         fh = as_todenormal((fh) + (fl));
@@ -422,7 +422,7 @@ fn as_exp_accurate(x: f64) -> f64 {
 /// Correctly rounded exponential function for binary64 values.
 #[must_use]
 pub fn exp(x: f64) -> f64 {
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
     let mut aix: u64 = 0_u64;
     aix = (f64::to_bits(ix)) & (9223372036854775807_u64);
@@ -441,19 +441,19 @@ pub fn exp(x: f64) -> f64 {
             }
         }
         if ((f64::to_bits(ix)) >> (63_u64)) == (0_u64) {
-            let mut z: f64 = 0.0_f64;
+            let mut z: f64 = 0_f64;
             z = 8.98846567431158e307_f64;
             return (z) * (z);
         }
         if (aix) >= (4649765476928139346_u64) {
-            let mut z: f64 = 0.0_f64;
+            let mut z: f64 = 0_f64;
             z = 2.2250738585072014e-308_f64;
             return (z) * (z);
         }
     }
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = 5909.278887481194_f64;
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = f64::round_ties_even((x) * (s));
     let mut jt: i64 = 0_i64;
     jt = (t) as i64;
@@ -463,24 +463,24 @@ pub fn exp(x: f64) -> f64 {
     i1 = (jt) & (63_i64);
     let mut ie: i64 = 0_i64;
     ie = (jt) >> (12_i64);
-    let mut t0h: f64 = 0.0_f64;
+    let mut t0h: f64 = 0_f64;
     t0h = (&(T0)[(i0) as usize])[1_usize];
-    let mut t0l: f64 = 0.0_f64;
+    let mut t0l: f64 = 0_f64;
     t0l = (&(T0)[(i0) as usize])[0_usize];
-    let mut t1h: f64 = 0.0_f64;
+    let mut t1h: f64 = 0_f64;
     t1h = (&(T1)[(i1) as usize])[1_usize];
-    let mut t1l: f64 = 0.0_f64;
+    let mut t1l: f64 = 0_f64;
     t1l = (&(T1)[(i1) as usize])[0_usize];
-    let mut tl: f64 = 0.0_f64;
-    let mut th: f64 = 0.0_f64;
+    let mut tl: f64 = 0_f64;
+    let mut th: f64 = 0_f64;
     th = muldd(t0h, t0l, t1h, t1l, &mut tl);
-    let mut l2h: f64 = 0.0_f64;
+    let mut l2h: f64 = 0_f64;
     l2h = 0.00016922538588914904_f64;
-    let mut l2l: f64 = 0.0_f64;
+    let mut l2l: f64 = 0_f64;
     l2l = 1.0256140314162804e-14_f64;
-    let mut dx: f64 = 0.0_f64;
+    let mut dx: f64 = 0_f64;
     dx = ((x) - ((l2h) * (t))) + ((l2l) * (t));
-    let mut dx2: f64 = 0.0_f64;
+    let mut dx2: f64 = 0_f64;
     dx2 = (dx) * (dx);
     let ch: &[f64; 4] = &[
         1.0_f64,
@@ -488,34 +488,34 @@ pub fn exp(x: f64) -> f64 {
         0.16666666674124284_f64,
         0.04166666665427057_f64,
     ];
-    let mut p: f64 = 0.0_f64;
+    let mut p: f64 = 0_f64;
     p = (((ch)[0_usize]) + ((dx) * ((ch)[1_usize])))
         + ((dx2) * (((ch)[2_usize]) + ((dx) * ((ch)[3_usize]))));
-    let mut fh: f64 = 0.0_f64;
+    let mut fh: f64 = 0_f64;
     fh = th;
-    let mut tx: f64 = 0.0_f64;
+    let mut tx: f64 = 0_f64;
     tx = (th) * (dx);
-    let mut fl: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
     fl = (tl) + ((tx) * (p));
-    let mut eps: f64 = 0.0_f64;
+    let mut eps: f64 = 0_f64;
     eps = 2.498747194400186e-19_f64;
     if crate::utils::unlikely((f64::to_bits(ix)) > (13872814373467765970_u64)) {
         ix = f64::from_bits(i64::cast_unsigned(((1_i64) - (ie)) << (52_i64)));
-        let mut e: f64 = 0.0_f64;
+        let mut e: f64 = 0_f64;
         fh = fasttwosum(ix, fh, &mut e);
         fl += e;
-        let mut ub: f64 = 0.0_f64;
+        let mut ub: f64 = 0_f64;
         ub = (fh) + ((fl) + (eps));
-        let mut lb: f64 = 0.0_f64;
+        let mut lb: f64 = 0_f64;
         lb = (fh) + ((fl) - (eps));
         if crate::utils::unlikely((ub) != (lb)) {
             return as_exp_accurate(x);
         }
         fh = as_todenormal(lb);
     } else {
-        let mut ub: f64 = 0.0_f64;
+        let mut ub: f64 = 0_f64;
         ub = (fh) + ((fl) + (eps));
-        let mut lb: f64 = 0.0_f64;
+        let mut lb: f64 = 0_f64;
         lb = (fh) + ((fl) - (eps));
         if crate::utils::unlikely((ub) != (lb)) {
             return as_exp_accurate(x);

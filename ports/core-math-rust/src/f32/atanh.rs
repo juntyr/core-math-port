@@ -7,7 +7,7 @@
 // DO NOT EDIT
 
 fn as_special(x: f32) -> f32 {
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ax: u32 = 0_u32;
     ax = (f32::to_bits(t)) << (1_u32);
@@ -186,7 +186,7 @@ pub fn atanh(x: f32) -> f32 {
         0.1666756818257912_f64,
     ];
     let s: &[f64; 2] = &[1.0_f64, -1.0_f64];
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
@@ -208,19 +208,19 @@ pub fn atanh(x: f32) -> f32 {
                 0.14285692689117752_f64,
                 0.11136190102118979_f64,
             ];
-            let mut z: f64 = 0.0_f64;
+            let mut z: f64 = 0_f64;
             z = f64::from(x);
-            let mut z2: f64 = 0.0_f64;
+            let mut z2: f64 = 0_f64;
             z2 = (z) * (z);
-            let mut z4: f64 = 0.0_f64;
+            let mut z4: f64 = 0_f64;
             z4 = (z2) * (z2);
-            let mut r: f64 = 0.0_f64;
+            let mut r: f64 = 0_f64;
             r = (((c)[0_usize]) + ((z2) * ((c)[1_usize])))
                 + ((z4) * (((c)[2_usize]) + ((z2) * ((c)[3_usize]))));
             return ((z) + (((z) * (z2)) * (r))) as f32;
         }
     }
-    let mut sgn: f64 = 0.0_f64;
+    let mut sgn: f64 = 0_f64;
     sgn = (s)[((ux) >> (31_u32)) as usize];
     let mut e: u32 = 0_u32;
     e = (ax) >> (24_u32);
@@ -235,33 +235,33 @@ pub fn atanh(x: f32) -> f32 {
     jn = (mn) >> (26_u32);
     let mut jd: u32 = 0_u32;
     jd = (md) >> (26_u32);
-    let mut tn: f64 = 0.0_f64;
+    let mut tn: f64 = 0_f64;
     tn = f64::from_bits(i64::cast_unsigned(
         ((i64::from(mn)) << (20_i64)) | (4607182418800017408_i64),
     ));
-    let mut td: f64 = 0.0_f64;
+    let mut td: f64 = 0_f64;
     td = f64::from_bits(i64::cast_unsigned(
         ((i64::from(md)) << (20_i64)) | (4607182418800017408_i64),
     ));
-    let mut zn: f64 = 0.0_f64;
+    let mut zn: f64 = 0_f64;
     zn = ((tn) * ((tr)[(jn) as usize])) - (1.0_f64);
-    let mut zd: f64 = 0.0_f64;
+    let mut zd: f64 = 0_f64;
     zd = ((td) * ((tr)[(jd) as usize])) - (1.0_f64);
-    let mut zn2: f64 = 0.0_f64;
+    let mut zn2: f64 = 0_f64;
     zn2 = (zn) * (zn);
-    let mut zd2: f64 = 0.0_f64;
+    let mut zd2: f64 = 0_f64;
     zd2 = (zd) * (zd);
-    let mut rn: f64 = 0.0_f64;
+    let mut rn: f64 = 0_f64;
     rn = ((((tl)[(jn) as usize]) - ((ln2n)[((nz) - (1_i32)) as usize])) + ((zn) * ((b)[0_usize])))
         + ((zn2) * (((b)[1_usize]) + ((zn) * ((b)[2_usize]))));
-    let mut rd: f64 = 0.0_f64;
+    let mut rd: f64 = 0_f64;
     rd = (((tl)[(jd) as usize]) + ((zd) * ((b)[0_usize])))
         + ((zd2) * (((b)[1_usize]) + ((zd) * ((b)[2_usize]))));
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = (sgn) * ((rd) - (rn));
-    let mut ub: f32 = 0.0_f32;
+    let mut ub: f32 = 0_f32;
     ub = (r) as f32;
-    let mut lb: f32 = 0.0_f32;
+    let mut lb: f32 = 0_f32;
     lb = ((r) + ((sgn) * (2.26e-10_f64))) as f32;
     if crate::utils::unlikely((ub) != (lb)) {
         let c: &[f64; 7] = &[
@@ -273,11 +273,11 @@ pub fn atanh(x: f32) -> f32 {
             -0.08333990646672795_f64,
             0.07143514433126309_f64,
         ];
-        let mut zn4: f64 = 0.0_f64;
+        let mut zn4: f64 = 0_f64;
         zn4 = (zn2) * (zn2);
-        let mut zd4: f64 = 0.0_f64;
+        let mut zd4: f64 = 0_f64;
         zd4 = (zd2) * (zd2);
-        let mut r#fn: f64 = 0.0_f64;
+        let mut r#fn: f64 = 0_f64;
         r#fn = (zn)
             * (((((c)[0_usize]) + ((zn) * ((c)[1_usize])))
                 + ((zn2) * (((c)[2_usize]) + ((zn) * ((c)[3_usize])))))
@@ -285,9 +285,9 @@ pub fn atanh(x: f32) -> f32 {
                     * ((((c)[4_usize]) + ((zn) * ((c)[5_usize]))) + ((zn2) * ((c)[6_usize])))));
         r#fn += (9.320943368621517e-16_f64) * (f64::from(nz));
         r#fn += (tl)[(jn) as usize];
-        let mut en: f64 = 0.0_f64;
+        let mut en: f64 = 0_f64;
         en = (f64::from(nz)) * (0.3465735902799736_f64);
-        let mut fd: f64 = 0.0_f64;
+        let mut fd: f64 = 0_f64;
         fd = (zd)
             * (((((c)[0_usize]) + ((zd) * ((c)[1_usize])))
                 + ((zd2) * (((c)[2_usize]) + ((zd) * ((c)[3_usize])))))

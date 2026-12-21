@@ -7,43 +7,43 @@
 // DO NOT EDIT
 
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn twosum(a: f64, b: f64, t: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (a) + (b);
-    let mut a_prime: f64 = 0.0_f64;
+    let mut a_prime: f64 = 0_f64;
     a_prime = (s) - (b);
-    let mut b_prime: f64 = 0.0_f64;
+    let mut b_prime: f64 = 0_f64;
     b_prime = (s) - (a_prime);
-    let mut delta_a: f64 = 0.0_f64;
+    let mut delta_a: f64 = 0_f64;
     delta_a = (a) - (a_prime);
-    let mut delta_b: f64 = 0.0_f64;
+    let mut delta_b: f64 = 0_f64;
     delta_b = (b) - (b_prime);
     *t = (delta_a) + (delta_b);
     return s;
 }
 fn fastsum(xh: f64, xl: f64, yh: f64, yl: f64, e: &mut f64) -> f64 {
-    let mut sl: f64 = 0.0_f64;
-    let mut sh: f64 = 0.0_f64;
+    let mut sl: f64 = 0_f64;
+    let mut sh: f64 = 0_f64;
     sh = fasttwosum(xh, yh, &mut sl);
     *e = ((xl) + (yl)) + (sl);
     return sh;
 }
 fn sum(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut sl: f64 = 0.0_f64;
-    let mut sh: f64 = 0.0_f64;
+    let mut sl: f64 = 0_f64;
+    let mut sh: f64 = 0_f64;
     sh = twosum(xh, ch, &mut sl);
     *l = ((xl) + (cl)) + (sl);
     return sh;
 }
 fn muldd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (xh) * (ch);
     *l = (((xh) * (cl)) + ((xl) * (ch))) + (f64::mul_add(xh, ch, -(ahhh)));
     return ahhh;
@@ -51,9 +51,9 @@ fn muldd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = fasttwosum((&(c)[(i) as usize])[0_usize], *l, l);
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = ((&(c)[(i) as usize])[1_usize]) + (*l);
     loop {
         if ({
@@ -76,18 +76,18 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     return ch;
 }
 fn as_acos_refine(x: f64, phi: f64) -> f64 {
-    let mut s2: f64 = 0.0_f64;
+    let mut s2: f64 = 0_f64;
     s2 = (x) * (x);
-    let mut dx2: f64 = 0.0_f64;
+    let mut dx2: f64 = 0_f64;
     dx2 = f64::mul_add(x, x, -(s2));
-    let mut c2l: f64 = 0.0_f64;
-    let mut c2h: f64 = 0.0_f64;
+    let mut c2l: f64 = 0_f64;
+    let mut c2h: f64 = 0_f64;
     c2h = fasttwosum(1.0_f64, -(s2), &mut c2l);
     c2l -= dx2;
     c2h = fasttwosum(c2h, c2l, &mut c2l);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = f64::sqrt(c2h);
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = ((c2l) - (f64::mul_add(ch, ch, -(c2h)))) * ((0.5_f64) / (ch));
     let mut jf: i32 = 0_i32;
     jf = (f64::round_ties_even(
@@ -128,40 +128,40 @@ fn as_acos_refine(x: f64, phi: f64) -> f64 {
         [-1.2291693337075465e-17_f64, 0.9987954562051724_f64],
         [0.0_f64, 1.0_f64],
     ];
-    let mut Ch: f64 = 0.0_f64;
+    let mut Ch: f64 = 0_f64;
     Ch = (&(s)[((32_i32) - (jf)) as usize])[1_usize];
-    let mut Cl: f64 = 0.0_f64;
+    let mut Cl: f64 = 0_f64;
     Cl = (&(s)[((32_i32) - (jf)) as usize])[0_usize];
-    let mut Sh: f64 = 0.0_f64;
+    let mut Sh: f64 = 0_f64;
     Sh = (&(s)[(jf) as usize])[1_usize];
-    let mut Sl: f64 = 0.0_f64;
+    let mut Sl: f64 = 0_f64;
     Sl = (&(s)[(jf) as usize])[0_usize];
-    let mut ax: f64 = 0.0_f64;
+    let mut ax: f64 = 0_f64;
     ax = f64::abs(x);
-    let mut dsh: f64 = 0.0_f64;
+    let mut dsh: f64 = 0_f64;
     dsh = (ax) - (Sh);
-    let mut dsl: f64 = 0.0_f64;
+    let mut dsl: f64 = 0_f64;
     dsl = -(Sl);
-    let mut dch: f64 = 0.0_f64;
+    let mut dch: f64 = 0_f64;
     dch = (ch) - (Ch);
-    let mut dcl: f64 = 0.0_f64;
+    let mut dcl: f64 = 0_f64;
     dcl = (cl) - (Cl);
-    let mut Sc: f64 = 0.0_f64;
+    let mut Sc: f64 = 0_f64;
     Sc = (f64::mul_add(Sh, dch, 0.09375_f64)) - (0.09375_f64);
-    let mut dSc: f64 = 0.0_f64;
+    let mut dSc: f64 = 0_f64;
     dSc = f64::mul_add(Sh, dch, -(Sc));
-    let mut Cs: f64 = 0.0_f64;
+    let mut Cs: f64 = 0_f64;
     Cs = (f64::mul_add(Ch, dsh, 0.09375_f64)) - (0.09375_f64);
-    let mut dCs: f64 = 0.0_f64;
+    let mut dCs: f64 = 0_f64;
     dCs = f64::mul_add(Ch, dsh, -(Cs));
-    let mut v: f64 = 0.0_f64;
+    let mut v: f64 = 0_f64;
     v = (Cs) - (Sc);
-    let mut dv: f64 = 0.0_f64;
+    let mut dv: f64 = 0_f64;
     dv = ((((Ch) * (dsl)) + ((Cl) * (dsh))) - (((Sh) * (dcl)) + ((Sl) * (dch)))) - ((dSc) - (dCs));
     v = fasttwosum(v, dv, &mut dv);
-    let mut sgn: f64 = 0.0_f64;
+    let mut sgn: f64 = 0_f64;
     sgn = f64::copysign(1.0_f64, x);
-    let mut jt: f64 = 0.0_f64;
+    let mut jt: f64 = 0_f64;
     jt = (32.0_f64) - ((f64::from(jf)) * (sgn));
     let c: &[[f64; 2]; 5] = &[
         [1.0_f64, -6.116918166452386e-33_f64],
@@ -175,28 +175,28 @@ fn as_acos_refine(x: f64, phi: f64) -> f64 {
         0.017352737142070387_f64,
         0.013992707164303743_f64,
     ];
-    let mut dv2: f64 = 0.0_f64;
-    let mut v2: f64 = 0.0_f64;
+    let mut dv2: f64 = 0_f64;
+    let mut v2: f64 = 0_f64;
     v2 = muldd(v, dv, v, dv, &mut dv2);
     v *= -(sgn);
     dv *= -(sgn);
-    let mut fl: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
     fl = (v2) * (((ct)[0_usize]) + ((v2) * (((ct)[1_usize]) + ((v2) * ((ct)[2_usize])))));
-    let mut fh: f64 = 0.0_f64;
+    let mut fh: f64 = 0_f64;
     fh = polydd(v2, dv2, 5_i32, c, &mut fl);
     fh = muldd(v, dv, fh, fl, &mut fl);
-    let mut ph: f64 = 0.0_f64;
+    let mut ph: f64 = 0_f64;
     ph = (jt) * (0.04908738521234035_f64);
-    let mut pl: f64 = 0.0_f64;
+    let mut pl: f64 = 0_f64;
     pl = (1.684469643174416e-16_f64) * (jt);
-    let mut ps: f64 = 0.0_f64;
+    let mut ps: f64 = 0_f64;
     ps = (-3.917809439666406e-31_f64) * (jt);
     pl = sum(fh, fl, pl, ps, &mut ps);
     ph = fasttwosum(ph, pl, &mut pl);
     pl = fasttwosum(pl, ps, &mut ps);
     ph = fasttwosum(ph, pl, &mut pl);
     pl = fasttwosum(pl, ps, &mut ps);
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = pl;
     let mut e: i64 = 0_i64;
     e = u64::cast_signed(u64::wrapping_sub(
@@ -231,7 +231,7 @@ fn as_acos_refine(x: f64, phi: f64) -> f64 {
         if (x) == (0.038214879531014476_f64) {
             return 1.5325721397906955_f64;
         }
-        let mut w: f64 = 0.0_f64;
+        let mut w: f64 = 0_f64;
         w = ps;
         if (((f64::to_bits(w)) ^ (f64::to_bits(t))) >> (63_u64)) != (0_u64) {
             t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), 1_u64));
@@ -577,17 +577,17 @@ pub fn acos(x: f64) -> f64 {
             0.08743490886564396_f64,
         ],
     ];
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = x;
     let mut ax: u64 = 0_u64;
     ax = (f64::to_bits(ix)) << (1_u64);
-    let mut t: f64 = 0.0_f64;
-    let mut z: f64 = 0.0_f64;
-    let mut zl: f64 = 0.0_f64;
-    let mut jd: f64 = 0.0_f64;
-    let mut f0h: f64 = 0.0_f64;
-    let mut f0l: f64 = 0.0_f64;
-    let mut eps: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
+    let mut z: f64 = 0_f64;
+    let mut zl: f64 = 0_f64;
+    let mut jd: f64 = 0_f64;
+    let mut f0h: f64 = 0_f64;
+    let mut f0l: f64 = 0_f64;
+    let mut eps: f64 = 0_f64;
     if (ax) > (9205357638345293824_u64) {
         let off: &[[f64; 2]; 2] = &[
             [0.0_f64, 0.0_f64],
@@ -616,24 +616,24 @@ pub fn acos(x: f64) -> f64 {
         f0h = 1.5707963267948966_f64;
         f0l = 6.123233995736766e-17_f64;
         if crate::utils::unlikely((ax) <= (9079256848778919936_u64)) {
-            let mut c: f64 = 0.0_f64;
+            let mut c: f64 = 0_f64;
             c = -0.16666666666666666_f64;
-            let mut v: f64 = 0.0_f64;
+            let mut v: f64 = 0_f64;
             v = if (ax) <= (8726119445307494376_u64) {
                 0.0_f64
             } else {
                 ((x) * (x)) * ((c) * (x))
             };
-            let mut h: f64 = 0.0_f64;
-            let mut w: f64 = 0.0_f64;
+            let mut h: f64 = 0_f64;
+            let mut w: f64 = 0_f64;
             h = fasttwosum(f0h, -(x), &mut w);
-            let mut l: f64 = 0.0_f64;
+            let mut l: f64 = 0_f64;
             l = (v) + ((w) + (f0l));
-            let mut eps1: f64 = 0.0_f64;
+            let mut eps1: f64 = 0_f64;
             eps1 = 1.990403348955723e-24_f64;
-            let mut lb: f64 = 0.0_f64;
+            let mut lb: f64 = 0_f64;
             lb = (h) + ((l) - (eps1));
-            let mut ub: f64 = 0.0_f64;
+            let mut ub: f64 = 0_f64;
             ub = (h) + ((l) + (eps1));
             if crate::utils::unlikely((lb) != (ub)) {
                 return as_acos_refine(x, lb);
@@ -650,23 +650,23 @@ pub fn acos(x: f64) -> f64 {
     let mut j: i64 = 0_i64;
     j = (jd) as i64;
     let c: &[f64; 8] = &(cc)[(j) as usize];
-    let mut t2: f64 = 0.0_f64;
+    let mut t2: f64 = 0_f64;
     t2 = (t) * (t);
-    let mut d: f64 = 0.0_f64;
+    let mut d: f64 = 0_f64;
     d = (t)
         * ((((c)[2_usize]) + ((t) * ((c)[3_usize])))
             + ((t2)
                 * ((((c)[4_usize]) + ((t) * ((c)[5_usize])))
                     + ((t2) * (((c)[6_usize]) + ((t) * ((c)[7_usize])))))));
-    let mut fh: f64 = 0.0_f64;
+    let mut fh: f64 = 0_f64;
     fh = (c)[0_usize];
-    let mut fl: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
     fl = ((c)[1_usize]) + (d);
     fh = muldd(z, zl, fh, fl, &mut fl);
     fh = fastsum(f0h, f0l, fh, fl, &mut fl);
-    let mut lb: f64 = 0.0_f64;
+    let mut lb: f64 = 0_f64;
     lb = (fh) + ((fl) - (eps));
-    let mut ub: f64 = 0.0_f64;
+    let mut ub: f64 = 0_f64;
     ub = (fh) + ((fl) + (eps));
     if crate::utils::unlikely((lb) != (ub)) {
         return as_acos_refine(x, lb);

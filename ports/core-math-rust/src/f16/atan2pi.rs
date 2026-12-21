@@ -7,13 +7,13 @@
 // DO NOT EDIT
 
 fn muldd(xh: f64, xl: f64, mut ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahlh: f64 = 0.0_f64;
+    let mut ahlh: f64 = 0_f64;
     ahlh = (ch) * (xl);
-    let mut alhh: f64 = 0.0_f64;
+    let mut alhh: f64 = 0_f64;
     alhh = (cl) * (xh);
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (xh);
-    let mut ahhl: f64 = 0.0_f64;
+    let mut ahhl: f64 = 0_f64;
     ahhl = f64::mul_add(ch, xh, -(ahhh));
     ahhl += (alhh) + (ahlh);
     ch = (ahhh) + (ahhl);
@@ -23,9 +23,9 @@ fn muldd(xh: f64, xl: f64, mut ch: f64, cl: f64, l: &mut f64) -> f64 {
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = (&(c)[(i) as usize])[0_usize];
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = (&(c)[(i) as usize])[1_usize];
     loop {
         if ({
@@ -36,9 +36,9 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
             break;
         }
         ch = muldd(xh, xl, ch, cl, &mut cl);
-        let mut th: f64 = 0.0_f64;
+        let mut th: f64 = 0_f64;
         th = (ch) + ((&(c)[(i) as usize])[0_usize]);
-        let mut tl: f64 = 0.0_f64;
+        let mut tl: f64 = 0_f64;
         tl = (((&(c)[(i) as usize])[0_usize]) - (th)) + (ch);
         ch = th;
         cl += (tl) + ((&(c)[(i) as usize])[1_usize]);
@@ -49,9 +49,9 @@ fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
 /// Correctly-rounded half revolution arctangent function of two binary16 values.
 #[must_use]
 pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
-    let mut y: f32 = 0.0_f32;
+    let mut y: f32 = 0_f32;
     y = f32::from(yf16);
-    let mut x: f32 = 0.0_f32;
+    let mut x: f32 = 0_f32;
     x = f32::from(xf16);
     let cn: &[f64; 7] = &[
         0.3183098861837907_f64,
@@ -77,9 +77,9 @@ pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
     ];
     let sgnf: &[f32; 2] = &[1.0_f32, -1.0_f32];
     let sgn: &[f64; 2] = &[1.0_f64, -1.0_f64];
-    let mut tx: f32 = 0.0_f32;
+    let mut tx: f32 = 0_f32;
     tx = x;
-    let mut ty: f32 = 0.0_f32;
+    let mut ty: f32 = 0_f32;
     ty = y;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(tx);
@@ -147,41 +147,41 @@ pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
         ),
         gt,
     );
-    let mut zx: f64 = 0.0_f64;
+    let mut zx: f64 = 0_f64;
     zx = f64::from(x);
-    let mut zy: f64 = 0.0_f64;
+    let mut zy: f64 = 0_f64;
     zy = f64::from(y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = ((((m)[(gt) as usize]) * (zx)) + (((m)[(u32::wrapping_sub(1_u32, gt)) as usize]) * (zy)))
         / ((((m)[(gt) as usize]) * (zy)) + (((m)[(u32::wrapping_sub(1_u32, gt)) as usize]) * (zx)));
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = (cn)[0_usize];
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
     z *= (sgn)[(gt) as usize];
     if crate::utils::likely((z2) > (5.551115123125783e-17_f64)) {
-        let mut z4: f64 = 0.0_f64;
+        let mut z4: f64 = 0_f64;
         z4 = (z2) * (z2);
-        let mut z8: f64 = 0.0_f64;
+        let mut z8: f64 = 0_f64;
         z8 = (z4) * (z4);
-        let mut cn0: f64 = 0.0_f64;
+        let mut cn0: f64 = 0_f64;
         cn0 = (r) + ((z2) * ((cn)[1_usize]));
-        let mut cn2: f64 = 0.0_f64;
+        let mut cn2: f64 = 0_f64;
         cn2 = ((cn)[2_usize]) + ((z2) * ((cn)[3_usize]));
-        let mut cn4: f64 = 0.0_f64;
+        let mut cn4: f64 = 0_f64;
         cn4 = ((cn)[4_usize]) + ((z2) * ((cn)[5_usize]));
-        let mut cn6: f64 = 0.0_f64;
+        let mut cn6: f64 = 0_f64;
         cn6 = (cn)[6_usize];
         cn0 += (z4) * (cn2);
         cn4 += (z4) * (cn6);
         cn0 += (z8) * (cn4);
-        let mut cd0: f64 = 0.0_f64;
+        let mut cd0: f64 = 0_f64;
         cd0 = ((cd)[0_usize]) + ((z2) * ((cd)[1_usize]));
-        let mut cd2: f64 = 0.0_f64;
+        let mut cd2: f64 = 0_f64;
         cd2 = ((cd)[2_usize]) + ((z2) * ((cd)[3_usize]));
-        let mut cd4: f64 = 0.0_f64;
+        let mut cd4: f64 = 0_f64;
         cd4 = ((cd)[4_usize]) + ((z2) * ((cd)[5_usize]));
-        let mut cd6: f64 = 0.0_f64;
+        let mut cd6: f64 = 0_f64;
         cd6 = (cd)[6_usize];
         cd0 += (z4) * (cd2);
         cd4 += (z4) * (cd6);
@@ -189,7 +189,7 @@ pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
         r = (cn0) / (cd0);
     }
     r = ((z) * (r)) + ((off)[(i) as usize]);
-    let mut res: f64 = 0.0_f64;
+    let mut res: f64 = 0_f64;
     res = r;
     if crate::utils::unlikely(
         (((f64::to_bits(res)) << (1_u64)) > (7872292148643627008_u64))
@@ -202,8 +202,8 @@ pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
                 (ux) >> (31_u32),
             )) as usize];
         } else {
-            let mut zh: f64 = 0.0_f64;
-            let mut zl: f64 = 0.0_f64;
+            let mut zh: f64 = 0_f64;
+            let mut zl: f64 = 0_f64;
             if (gt) == (0_u32) {
                 zh = (zy) / (zx);
                 zl = (f64::mul_add(zh, -(zx), zy)) / (zx);
@@ -211,8 +211,8 @@ pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
                 zh = (zx) / (zy);
                 zl = (f64::mul_add(zh, -(zy), zx)) / (zy);
             }
-            let mut z2l: f64 = 0.0_f64;
-            let mut z2h: f64 = 0.0_f64;
+            let mut z2l: f64 = 0_f64;
+            let mut z2h: f64 = 0_f64;
             z2h = muldd(zh, zl, zh, zl, &mut z2l);
             let c: &[[f64; 2]; 32] = &[
                 [0.3183098861837907_f64, -1.9678676678365386e-17_f64],
@@ -248,31 +248,31 @@ pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
                 [7.485604805690301e-7_f64, -9.591512195984102e-24_f64],
                 [-4.4129183432426896e-8_f64, 1.786021469414917e-24_f64],
             ];
-            let mut pl: f64 = 0.0_f64;
-            let mut ph: f64 = 0.0_f64;
+            let mut pl: f64 = 0_f64;
+            let mut ph: f64 = 0_f64;
             ph = polydd(z2h, z2l, 32_i32, c, &mut pl);
             zh *= (sgn)[(gt) as usize];
             zl *= (sgn)[(gt) as usize];
             ph = muldd(zh, zl, ph, pl, &mut pl);
-            let mut sh: f64 = 0.0_f64;
+            let mut sh: f64 = 0_f64;
             sh = (ph) + ((off)[(i) as usize]);
-            let mut sl: f64 = 0.0_f64;
+            let mut sl: f64 = 0_f64;
             sl = ((((off)[(i) as usize]) - (sh)) + (ph)) + (pl);
-            let mut rf: f32 = 0.0_f32;
+            let mut rf: f32 = 0_f32;
             rf = (sh) as f32;
-            let mut th: f64 = 0.0_f64;
+            let mut th: f64 = 0_f64;
             th = f64::from(rf);
-            let mut dh: f64 = 0.0_f64;
+            let mut dh: f64 = 0_f64;
             dh = (sh) - (th);
-            let mut tm: f64 = 0.0_f64;
+            let mut tm: f64 = 0_f64;
             tm = (dh) + (sl);
             r = (th) + (tm);
-            let mut d: f64 = 0.0_f64;
+            let mut d: f64 = 0_f64;
             d = (r) - (th);
             if ((f64::to_bits(d)) << (12_u64)) == (0_u64) {
-                let mut ad: f64 = 0.0_f64;
+                let mut ad: f64 = 0_f64;
                 ad = f64::abs(d);
-                let mut am: f64 = 0.0_f64;
+                let mut am: f64 = 0_f64;
                 am = f64::abs(tm);
                 if (ad) > (am) {
                     r -= (d) * (0.0009765625_f64);
@@ -283,7 +283,7 @@ pub fn atan2pi(yf16: f16, xf16: f16) -> f16 {
             }
         }
     }
-    let mut rf: f16 = 0.0_f16;
+    let mut rf: f16 = 0_f16;
     rf = (r) as f16;
     return rf;
 }

@@ -241,16 +241,16 @@ def asinh(
 
 def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     u = numpy.array((v).view(numpy.uint32))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (au) >= (numpy.uint32(2139095040)):
@@ -261,20 +261,22 @@ def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
 
         return numpy.array(x)
 
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         (((au) >> (numpy.uint32(23))) - (numpy.uint32(124))).view(numpy.int32)
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(v)
-    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     tt = numpy.array((t) * (t))
-    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     p: numpy.ndarray[tuple[int], numpy.dtype[numpy.float32]]
     if (i) <= (numpy.int32(0)):
@@ -291,8 +293,8 @@ def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             )
 
         p = (P)[numpy.uintp(0)]
-        c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         c5 = numpy.array(
             utils.mul_add_float32(
@@ -301,8 +303,8 @@ def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                 numpy.array((p)[numpy.uintp(2)]),
             )
         )
-        c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         c1 = numpy.array(
             utils.mul_add_float32(
@@ -324,8 +326,8 @@ def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             (t) * ((s)[((u) >> (numpy.uint32(31))).astype(numpy.uintp, casting="safe")])
         )
         p = (P)[(i).astype(numpy.uintp, casting="unsafe")]
-        c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         c4 = numpy.array(
             utils.mul_add_float32(
@@ -334,8 +336,8 @@ def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                 numpy.array((p)[numpy.uintp(4)]),
             )
         )
-        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         c2 = numpy.array(
             utils.mul_add_float32(
@@ -344,8 +346,8 @@ def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                 numpy.array((p)[numpy.uintp(2)]),
             )
         )
-        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         c0 = numpy.array(
             utils.mul_add_float32(

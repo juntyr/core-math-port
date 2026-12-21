@@ -192,16 +192,16 @@ def acosh(
 
 def acosh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     u = numpy.array((v).view(numpy.uint32))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (au) >= (numpy.uint32(2139095040)):
@@ -218,22 +218,24 @@ def acosh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
 
         return numpy.array(numpy.uint16(32256).view(numpy.float16))
 
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         (((au) >> (numpy.uint32(23))) - (numpy.uint32(127))).view(numpy.int32)
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(v)
-    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     tt = numpy.array((t) * (t))
     p: numpy.ndarray[tuple[typing.Literal[6]], numpy.dtype[numpy.float32]]
     p = (P)[(i).astype(numpy.uintp, casting="unsafe")]
-    c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c4 = numpy.array(
         utils.mul_add_float32(
@@ -242,8 +244,8 @@ def acosh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             numpy.array((p)[numpy.uintp(4)]),
         )
     )
-    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c2 = numpy.array(
         utils.mul_add_float32(
@@ -255,8 +257,8 @@ def acosh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     c2 = numpy.array(
         utils.mul_add_float32(numpy.array(c4), numpy.array(tt), numpy.array(c2))
     )
-    c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c0 = numpy.array(
         utils.mul_add_float32(
@@ -265,8 +267,8 @@ def acosh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             numpy.array((p)[numpy.uintp(0)]),
         )
     )
-    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     y = numpy.array(
         utils.mul_add_float32(numpy.array(c2), numpy.array(tt), numpy.array(c0))

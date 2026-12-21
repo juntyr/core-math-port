@@ -172,11 +172,13 @@ def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             numpy.float64(-0.049067674327418015),
         ]
     )
-    ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ix = numpy.array(x)
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     e = numpy.array(
         ((((ix).view(numpy.uint32)) >> (numpy.uint32(23))) & (numpy.uint32(255))).view(
             numpy.int32
@@ -188,27 +190,31 @@ def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
         return numpy.array((x) + (x))
 
-    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     m = numpy.array(
         (
             (((ix).view(numpy.uint32)) & (numpy.uint32(8388607)))
             | (numpy.uint32(8388608))
         ).view(numpy.int32)
     )
-    sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-        numpy.int32(0)
+    sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
     )
     sgn = numpy.array(((ix).view(numpy.uint32)).view(numpy.int32))
     sgn = numpy.array((sgn) >> (numpy.int32(31)))
     m = numpy.array(((m) ^ (sgn)) - (sgn))
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     s = numpy.array((numpy.int32(143)) - (e))
     if (s) < (numpy.int32(0)):
         if (s) < (numpy.int32(-6)):
             return numpy.array(numpy.copysign(numpy.float32(0.0), x))
 
-        iq: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        iq: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         iq = numpy.array(
             (
@@ -227,12 +233,12 @@ def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         )
     else:
         if (s) > (numpy.int32(30)):
-            z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                numpy.float64(0.0)
+            z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
             )
             z = numpy.array((x).astype(numpy.float64, casting="safe"))
-            z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                numpy.float64(0.0)
+            z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
             )
             z2 = numpy.array((z) * (z))
             return numpy.array(
@@ -245,64 +251,68 @@ def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
                 ).astype(numpy.float32, casting="unsafe")
             )
 
-    si: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    si: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     si = numpy.array((numpy.int32(25)) - (s))
     if ((si) >= (numpy.int32(0))) and (
         (((m).view(numpy.uint32)) << ((si).view(numpy.uint32))) == (numpy.uint32(0))
     ):
         return numpy.array(numpy.copysign(numpy.float32(0.0), x))
 
-    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     k = numpy.array(
         (
             ((m).view(numpy.uint32)) << (((numpy.int32(31)) - (s)).view(numpy.uint32))
         ).view(numpy.int32)
     )
-    z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z_0 = numpy.array((k).astype(numpy.float64, casting="safe"))
-    z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2_0 = numpy.array((z_0) * (z_0))
-    fs: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    fs: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     fs = numpy.array(
         ((sn)[numpy.uintp(0)])
         + ((z2_0) * (((sn)[numpy.uintp(1)]) + ((z2_0) * ((sn)[numpy.uintp(2)]))))
     )
-    fc: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    fc: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     fc = numpy.array(
         ((cn)[numpy.uintp(0)])
         + ((z2_0) * (((cn)[numpy.uintp(1)]) + ((z2_0) * ((cn)[numpy.uintp(2)]))))
     )
-    iq_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    iq_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     iq_0 = numpy.array(((m) >> (s)).view(numpy.uint32))
     iq_0 = numpy.array(((iq_0) + (numpy.uint32(1))) >> (numpy.uint32(1)))
-    r_is: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    r_is: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     r_is = numpy.array((iq_0) & (numpy.uint32(127)))
-    ic: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    ic: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     ic = numpy.array(((iq_0) + (numpy.uint32(32))) & (numpy.uint32(127)))
-    ts: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    ts: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     ts = numpy.array((S)[(r_is).astype(numpy.uintp, casting="safe")])
-    tc: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    tc: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     tc = numpy.array((S)[(ic).astype(numpy.uintp, casting="safe")])
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     r = numpy.array(((ts) + (((ts) * (z2_0)) * (fc))) + (((tc) * (z_0)) * (fs)))
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))

@@ -8256,27 +8256,27 @@ def sincos_scalar_impl(
     c: utils.Scalar[numpy.float16],
 ) -> None:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     v = numpy.array(x)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     u = numpy.array((v).view(numpy.uint16))
-    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     m = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767))).astype(
             numpy.uint16, casting="unsafe"
         )
     )
-    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
-    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     match (m).astype(numpy.int32, casting="safe"):
         case 25996:

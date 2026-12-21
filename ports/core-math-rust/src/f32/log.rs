@@ -7,7 +7,7 @@
 // DO NOT EDIT
 
 fn as_special(x: f32) -> f32 {
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
@@ -175,7 +175,7 @@ pub fn log(x: f32) -> f32 {
         0.14291141156288886_f64,
         -0.12505426680916787_f64,
     ];
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
@@ -197,22 +197,22 @@ pub fn log(x: f32) -> f32 {
     j = (u32::wrapping_add(m, 65536_u32)) >> (17_u32);
     let mut e: i32 = 0_i32;
     e = ((u32::cast_signed(ux)) >> (23_i32)) - (127_i32);
-    let mut tz: f64 = 0.0_f64;
+    let mut tz: f64 = 0_f64;
     tz = f64::from_bits(((u64::from(m)) | (8581545984_u64)) << (29_u64));
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = ((tz) * ((tr)[(j) as usize])) - (1.0_f64);
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = ((((f64::from(e)) * (0.6931471805599453_f64)) + ((tl)[(j) as usize]))
         + ((z) * ((b)[0_usize])))
         + ((z2) * (((b)[1_usize]) + ((z) * ((b)[2_usize]))));
-    let mut ub: f32 = 0.0_f32;
+    let mut ub: f32 = 0_f32;
     ub = (r) as f32;
-    let mut lb: f32 = 0.0_f32;
+    let mut lb: f32 = 0_f32;
     lb = ((r) + (2.2572521629626863e-10_f64)) as f32;
     if crate::utils::unlikely((ub) != (lb)) {
-        let mut f: f64 = 0.0_f64;
+        let mut f: f64 = 0_f64;
         f = (z2)
             * ((((c)[0_usize]) + ((z) * ((c)[1_usize])))
                 + ((z2)
@@ -226,13 +226,13 @@ pub fn log(x: f32) -> f32 {
         f -= (1.8641886737243033e-15_f64) * (f64::from(e));
         f += z;
         f += ((tl)[(j) as usize]) - ((tl)[0_usize]);
-        let mut el: f64 = 0.0_f64;
+        let mut el: f64 = 0_f64;
         el = (f64::from(e)) * (0.6931471805599472_f64);
         r = (el) + (f);
         ub = (r) as f32;
         tz = r;
         if crate::utils::unlikely(((f64::to_bits(tz)) & (268435455_u64)) == (0_u64)) {
-            let mut dr: f64 = 0.0_f64;
+            let mut dr: f64 = 0_f64;
             dr = ((el) - (r)) + (f);
             r += (dr) * (64.0_f64);
             ub = (r) as f32;

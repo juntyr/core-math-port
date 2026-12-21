@@ -2122,36 +2122,36 @@ def rsqrt(
 
 def rsqrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     v = numpy.array(x)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     u = numpy.array((v).view(numpy.uint16))
-    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i1 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))).astype(
             numpy.uint16, casting="unsafe"
         )
     )
-    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i2 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(1023))).astype(
             numpy.uint16, casting="unsafe"
         )
     )
-    nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     nan = numpy.array(numpy.uint16(31745).view(numpy.float16))
-    minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     minus_inf = numpy.array(numpy.float16(-numpy.inf))
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(15))) != (

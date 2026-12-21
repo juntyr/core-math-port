@@ -1054,21 +1054,21 @@ def atanh(
 
 def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     v = numpy.array((x).astype(numpy.float32, casting="safe"))
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     u = numpy.array((v).view(numpy.uint32))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (au) >= (numpy.uint32(1065353216)):
-        inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         inf = numpy.array(numpy.float32(numpy.inf))
         if (au) == (numpy.uint32(1065353216)):
@@ -1083,23 +1083,23 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
 
         return numpy.array(numpy.uint16(32256).view(numpy.float16))
 
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(v)
-    neg: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-        numpy.int32(0)
+    neg: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
     )
     neg = numpy.array(((u) >> (numpy.uint32(31))).view(numpy.int32))
     Neg: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
     Neg = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     s = numpy.array((Neg)[(neg).astype(numpy.uintp, casting="unsafe")])
     if (au) >= (numpy.uint32(1056964608)):
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         i = numpy.array(
             (((au) - (numpy.uint32(1056964608))) >> (numpy.uint32(13))).view(
@@ -1142,12 +1142,12 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             numpy.float32(0.15805486),
         ]
     )
-    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     tt = numpy.array((t) * (t))
-    c9: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c9: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c9 = numpy.array(
         utils.mul_add_float32(
@@ -1156,8 +1156,8 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             numpy.array((p)[numpy.uintp(4)]),
         )
     )
-    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c5 = numpy.array(
         utils.mul_add_float32(
@@ -1166,8 +1166,8 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             numpy.array((p)[numpy.uintp(2)]),
         )
     )
-    c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     c1 = numpy.array(
         utils.mul_add_float32(

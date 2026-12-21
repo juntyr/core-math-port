@@ -182,7 +182,7 @@ const P: &[[f32; 7]; 19] = &[
 /// Correctly-rounded hyperbolic arc-sine for binary16 value.
 #[must_use]
 pub fn asinh(x: f16) -> f16 {
-    let mut v: f32 = 0.0_f32;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -196,11 +196,11 @@ pub fn asinh(x: f16) -> f16 {
     }
     let mut i: i32 = 0_i32;
     i = u32::cast_signed(u32::wrapping_sub((au) >> (23_u32), 124_u32));
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut tt: f32 = 0.0_f32;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
-    let mut y: f32 = 0.0_f32;
+    let mut y: f32 = 0_f32;
     let p: &[f32];
     if (i) <= (0_i32) {
         if (au) <= (1027121152_u32) {
@@ -214,9 +214,9 @@ pub fn asinh(x: f16) -> f16 {
             }) as f16;
         }
         p = &(P)[0_usize];
-        let mut c5: f32 = 0.0_f32;
+        let mut c5: f32 = 0_f32;
         c5 = f32::mul_add((p)[3_usize], tt, (p)[2_usize]);
-        let mut c1: f32 = 0.0_f32;
+        let mut c1: f32 = 0_f32;
         c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
         c1 = f32::mul_add(c5, (tt) * (tt), c1);
         y = (t) * (c1);
@@ -224,11 +224,11 @@ pub fn asinh(x: f16) -> f16 {
         let s: &[f32; 2] = &[1.0_f32, -1.0_f32];
         t *= (s)[((u) >> (31_u32)) as usize];
         p = &(P)[(i) as usize];
-        let mut c4: f32 = 0.0_f32;
+        let mut c4: f32 = 0_f32;
         c4 = f32::mul_add((p)[5_usize], t, (p)[4_usize]);
-        let mut c2: f32 = 0.0_f32;
+        let mut c2: f32 = 0_f32;
         c2 = f32::mul_add((p)[3_usize], t, (p)[2_usize]);
-        let mut c0: f32 = 0.0_f32;
+        let mut c0: f32 = 0_f32;
         c0 = f32::mul_add((p)[1_usize], t, (p)[0_usize]);
         c4 = f32::mul_add((p)[6_usize], tt, c4);
         c0 = f32::mul_add(c2, tt, c0);

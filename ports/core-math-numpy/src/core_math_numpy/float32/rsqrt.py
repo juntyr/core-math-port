@@ -21,12 +21,12 @@ def rsqrt(
 
 def rsqrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    xd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     xd = numpy.array((x).astype(numpy.float64, casting="safe"))
-    ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ix = numpy.array(x)
     if (((ix).view(numpy.uint32)) >= (numpy.uint32(2139095040))) or (
@@ -51,16 +51,16 @@ def rsqrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
         return numpy.array((x) + (x))
 
-    c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c = numpy.array(numpy.float64(1.0))
-    sq: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    sq: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     sq = numpy.array(numpy.sqrt(xd))
-    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     m = numpy.array(((ix).view(numpy.uint32)) << (numpy.uint32(8)))
     if (

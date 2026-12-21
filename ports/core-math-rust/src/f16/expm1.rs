@@ -4109,7 +4109,7 @@ const T2: &[f32; 2048] = &[
 /// Correctly-rounded exponential function biased by 1 for binary16 value.
 #[must_use]
 pub fn expm1(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
@@ -4135,9 +4135,9 @@ pub fn expm1(x: f16) -> f16 {
                 }) as f16;
             }
         }
-        let mut t: f32 = 0.0_f32;
+        let mut t: f32 = 0_f32;
         t = f32::from(x);
-        let mut c2: f32 = 0.0_f32;
+        let mut c2: f32 = 0_f32;
         c2 = f32::mul_add(t, 0.16666667_f32, 0.5_f32);
         return (if (i32::from(au)) == (0_i32) {
             f32::from(x)

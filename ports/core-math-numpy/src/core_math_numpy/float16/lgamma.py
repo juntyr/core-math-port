@@ -63,16 +63,16 @@ def as_sinpi(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         ]
     )
     x = numpy.array((x) - (numpy.float64(0.5)))
-    x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     x2 = numpy.array((x) * (x))
-    x4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    x4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     x4 = numpy.array((x2) * (x2))
-    x8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    x8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     x8 = numpy.array((x4) * (x4))
     return numpy.array(
@@ -95,11 +95,13 @@ def as_sinpi(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
 def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     t = numpy.array(x)
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     e = numpy.array(
         (
             (((t).view(numpy.uint64)) >> (numpy.uint64(52))) - (numpy.uint64(1023))
@@ -160,7 +162,9 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.float64(0.5161290322580645),
         ]
     )
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(
         ((((t).view(numpy.uint64)) >> (numpy.uint64(48))) & (numpy.uint64(15))).astype(
             numpy.int32, casting="unsafe"
@@ -172,18 +176,18 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             | (numpy.uint64(4607182418800017408))
         ).view(numpy.float64)
     )
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array(
         (((ix)[(i).astype(numpy.uintp, casting="unsafe")]) * (t)) - (numpy.float64(1.0))
     )
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z4 = numpy.array((z2) * (z2))
     return numpy.array(
@@ -239,24 +243,24 @@ def lgamma_scalar_impl(
     xf16: utils.Scalar[numpy.float16], signgam: utils.Scalar[numpy.int32]
 ) -> utils.Scalar[numpy.float16]:
     xf16 = numpy.array(xf16, copy=True)
-    x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     x = numpy.array((xf16).astype(numpy.float32, casting="safe"))
-    fx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    fx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     fx = numpy.array(
         (numpy.floor((x).astype(numpy.float64, casting="safe"))).astype(
             numpy.float32, casting="unsafe"
         )
     )
-    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ax = numpy.array(numpy.abs(x))
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(ax)
     if ((t).view(numpy.uint32)) >= (numpy.uint32(2139095040)):
@@ -284,8 +288,8 @@ def lgamma_scalar_impl(
             signgam[()] = numpy.int32(1)
             return numpy.array(numpy.float16(0.0))
 
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     s = numpy.array((x).astype(numpy.float64, casting="safe"))
     if (fx) >= (numpy.float32(0.0)):
@@ -296,12 +300,12 @@ def lgamma_scalar_impl(
             << (numpy.int32(1))
         )
 
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array((ax).astype(numpy.float64, casting="safe"))
-    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (ax) < (numpy.float32(0.66015625)):
         rn: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
@@ -317,8 +321,8 @@ def lgamma_scalar_impl(
                 numpy.float64(-1.0223486918257203),
             ]
         )
-        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c0 = numpy.array(numpy.float64(4.246153550603663))
         rd: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
@@ -338,8 +342,8 @@ def lgamma_scalar_impl(
     else:
         if (ax) > (numpy.float32(3.3730965)):
             if (x) >= (numpy.float32(8180.0)):
-                r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-                    numpy.float16(0.0)
+                r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+                    (), dtype=numpy.float16
                 )
                 if (x) > (numpy.float32(8180.0)):
                     r = numpy.array(numpy.float16(numpy.inf))
@@ -348,20 +352,20 @@ def lgamma_scalar_impl(
 
                 return numpy.array(r)
 
-            lz: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                numpy.float64(0.0)
+            lz: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
             )
             lz = numpy.array(as_ln(z))
             f = numpy.array(
                 (((z) - (numpy.float64(0.5))) * ((lz) - (numpy.float64(1.0))))
                 + (numpy.float64(0.4189385332046727))
             )
-            iz: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                numpy.float64(0.0)
+            iz: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
             )
             iz = numpy.array((numpy.float64(1.0)) / (z))
-            iz2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                numpy.float64(0.0)
+            iz2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
             )
             iz2 = numpy.array((iz) * (iz))
             if (ax) > (numpy.float32(1198.0)):
@@ -398,7 +402,7 @@ def lgamma_scalar_impl(
                             ]
                         )
                         iz4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                            numpy.array(numpy.float64(0.0))
+                            numpy.zeros((), dtype=numpy.float64)
                         )
                         iz4 = numpy.array((iz2) * (iz2))
                         f = numpy.array(
@@ -437,15 +441,15 @@ def lgamma_scalar_impl(
                             ]
                         )
                         iz4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                            numpy.array(numpy.float64(0.0))
+                            numpy.zeros((), dtype=numpy.float64)
                         )
                         iz4_0 = numpy.array((iz2) * (iz2))
                         iz8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                            numpy.array(numpy.float64(0.0))
+                            numpy.zeros((), dtype=numpy.float64)
                         )
                         iz8 = numpy.array((iz4_0) * (iz4_0))
                         p: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                            numpy.array(numpy.float64(0.0))
+                            numpy.zeros((), dtype=numpy.float64)
                         )
                         p = numpy.array(
                             (
@@ -482,8 +486,8 @@ def lgamma_scalar_impl(
 
             if (x) < (numpy.float32(0.0)):
                 f = numpy.array(((numpy.float64(1.1447298858494002)) - (f)) - (lz))
-                lp: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                    numpy.float64(0.0)
+                lp: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
                 )
                 lp = numpy.array(
                     as_ln(
@@ -511,8 +515,8 @@ def lgamma_scalar_impl(
                     numpy.float64(-0.048874810545154704),
                 ]
             )
-            c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-                numpy.float64(0.0)
+            c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
             )
             c0_0 = numpy.array(numpy.float64(4.949273735344536))
             rd_0: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
@@ -543,18 +547,18 @@ def lgamma_scalar_impl(
                     ((t).view(numpy.uint32)) > (numpy.uint32(1076860354))
                 ):
                     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                        numpy.array(numpy.float64(0.0))
+                        numpy.zeros((), dtype=numpy.float64)
                     )
                     h = numpy.array(
                         ((s) + (numpy.float64(2.7476826467274127)))
                         - (numpy.float64(9.055340329338315e-17))
                     )
                     h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                        numpy.array(numpy.float64(0.0))
+                        numpy.zeros((), dtype=numpy.float64)
                     )
                     h2 = numpy.array((h) * (h))
                     h4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                        numpy.array(numpy.float64(0.0))
+                        numpy.zeros((), dtype=numpy.float64)
                     )
                     h4 = numpy.array((h2) * (h2))
                     c_0_1_2: numpy.ndarray[
@@ -611,18 +615,18 @@ def lgamma_scalar_impl(
                         ((t).view(numpy.uint32)) < (numpy.uint32(1075680714))
                     ):
                         h_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                            numpy.array(numpy.float64(0.0))
+                            numpy.zeros((), dtype=numpy.float64)
                         )
                         h_0 = numpy.array(
                             ((s) + (numpy.float64(2.4570247382208006)))
                             + (numpy.float64(3.7075610815513266e-17))
                         )
                         h2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                            numpy.array(numpy.float64(0.0))
+                            numpy.zeros((), dtype=numpy.float64)
                         )
                         h2_0 = numpy.array((h_0) * (h_0))
                         h4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                            numpy.array(numpy.float64(0.0))
+                            numpy.zeros((), dtype=numpy.float64)
                         )
                         h4_0 = numpy.array((h2_0) * (h2_0))
                         c_0_1_2_3: numpy.ndarray[
@@ -673,18 +677,18 @@ def lgamma_scalar_impl(
                         ):
                             h_0_1: numpy.ndarray[
                                 tuple[()], numpy.dtype[numpy.float64]
-                            ] = numpy.array(numpy.float64(0.0))
+                            ] = numpy.zeros((), dtype=numpy.float64)
                             h_0_1 = numpy.array(
                                 ((s) + (numpy.float64(3.14358088834998)))
                                 + (numpy.float64(2.1818179852331714e-16))
                             )
                             h2_0_1: numpy.ndarray[
                                 tuple[()], numpy.dtype[numpy.float64]
-                            ] = numpy.array(numpy.float64(0.0))
+                            ] = numpy.zeros((), dtype=numpy.float64)
                             h2_0_1 = numpy.array((h_0_1) * (h_0_1))
                             h4_0_1: numpy.ndarray[
                                 tuple[()], numpy.dtype[numpy.float64]
-                            ] = numpy.array(numpy.float64(0.0))
+                            ] = numpy.zeros((), dtype=numpy.float64)
                             h4_0_1 = numpy.array((h2_0_1) * (h2_0_1))
                             c_0_1_2_3_4: numpy.ndarray[
                                 tuple[typing.Literal[7]], numpy.dtype[numpy.float64]
@@ -744,7 +748,7 @@ def lgamma_scalar_impl(
                             f = numpy.array((numpy.float64(1.1447298858494002)) - (f))
                             lp_0: numpy.ndarray[
                                 tuple[()], numpy.dtype[numpy.float64]
-                            ] = numpy.array(numpy.float64(0.0))
+                            ] = numpy.zeros((), dtype=numpy.float64)
                             lp_0 = numpy.array(
                                 as_ln(
                                     numpy.array(
@@ -763,8 +767,8 @@ def lgamma_scalar_impl(
                             )
                             f = numpy.array((f) - (lp_0))
 
-    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     r_0 = numpy.array((f).astype(numpy.float16, casting="unsafe"))
     return numpy.array(r_0)

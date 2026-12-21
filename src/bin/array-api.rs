@@ -111,7 +111,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = LiftImpureExpressions::apply(port);
         let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitNestedCondition::apply(port);
-        // let port = ExplicitBorrowInReadWrite::apply(port);
+        let port = ExplicitBorrowInReadWrite::apply(port);
         // let port = ExplicitBorrowOutReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
         let port = NoVariableShadowing::apply(port);
@@ -997,10 +997,17 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 | Function::I64 { parameters, .. }
                 | Function::U128 { parameters, .. }
                 | Function::FloatingException { parameters, .. } => {
-                    for (name, ty) in parameters {
+                    for (name, mut ty) in parameters {
                         porter.writer.write_str(", ")?;
                         porter.write_identifier(name)?;
                         porter.writer.write_str(": ")?;
+                        let (ty, out) = match ty {
+                            Type::Out(ty) => (&**ty, true),
+                            ty => (ty, false),
+                        };
+                        if out {
+                            porter.writer.write_str("list[")?;
+                        }
                         if matches!(
                             ty,
                             Type::F16
@@ -1012,7 +1019,6 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                                 | Type::U64
                                 | Type::I64
                                 | Type::U128
-                                | Type::Out(_)
                         ) {
                             porter
                                 .writer
@@ -1032,6 +1038,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                                 | Type::U128
                                 | Type::Out(_)
                         ) {
+                            porter.writer.write_char(']')?;
+                        }
+                        if out {
                             porter.writer.write_char(']')?;
                         }
                     }
@@ -1580,10 +1589,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     }
 
     fn write_usize(&mut self, x: usize) -> fmt::Result {
-        self.writer
-            .write_fmt(format_args!("xp.full((), {x}, dtype="))?;
-        self.write_dtype(&Type::U64)?;
-        self.writer.write_str(", device=device)")
+        self.writer.write_fmt(format_args!("{x}"))
     }
 
     fn write_bool(&mut self, x: bool) -> fmt::Result {
@@ -2142,16 +2148,52 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             PortedStatement::FunctionCall { name, arguments } => {
+                let mut variables = VecSet::new();
+                for arg in arguments {
+                    arg.variables(&mut variables);
+                }
+
                 self.writer.write_fmt(format_args!("{:indent$}", ""))?;
-                self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
+
+                let cond = self.conditions.last().cloned();
+                if let Some(cond) = &cond {
+                    self.writer.write_str("utils._apply_where_with_out(xp, ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_str(", lambda ")?;
+                    for (i, var) in variables.iter().enumerate() {
+                        if i > 0 {
+                            self.writer.write_str(", ")?;
+                        }
+                        self.write_identifier(var)?;
                     }
+                    self.writer.write_str(": ")?;
+                }
+
+                self.write_identifier(name)?;
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
-                self.writer.write_char(')')
+                self.writer.write_char(')')?;
+
+                if cond.is_some() {
+                    self.writer.write_str(", lambda ")?;
+                    for (i, var) in variables.iter().enumerate() {
+                        if i > 0 {
+                            self.writer.write_str(", ")?;
+                        }
+                        self.write_identifier(var)?;
+                    }
+                    self.writer.write_str(": 0, ...")?;
+                    for var in variables {
+                        self.writer.write_str(", ")?;
+                        self.write_identifier(var)?;
+                    }
+                    self.writer.write_char(')')?;
+                }
+
+                Ok(())
             }
             PortedStatement::Print { format, arguments } => {
                 self.writer.write_fmt(format_args!("{:indent$}", ""))?;
@@ -2183,162 +2225,60 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         }
     }
 
-    #[expect(clippy::too_many_lines)] // FIXME
     fn write_variable_declaration(&mut self, declaration: &VariableDeclaration) -> fmt::Result {
-        match declaration {
-            VariableDeclaration::Bool { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::Bool)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::Bool)?;
-                self.writer.write_str(", device=device)")
+        let VariableDeclaration { name, ty } = declaration;
+        self.write_identifier(name)?;
+        self.writer.write_str(": ")?;
+        let (ty, out) = if let Type::Out(ty) = ty {
+            (&**ty, true)
+        } else {
+            (ty, false)
+        };
+        if out {
+            self.writer.write_str("list[")?;
+        }
+        match ty {
+            Type::Bool
+            | Type::F16
+            | Type::F32
+            | Type::F64
+            | Type::U16
+            | Type::U32
+            | Type::I32
+            | Type::U64
+            | Type::I64
+            | Type::U128
+            | Type::FloatingException => {
+                self.writer.write_str("utils.ShapedArray[Shape, Device, ")?;
+                self.write_type(ty)?;
+                if out {
+                    self.writer.write_char(']')?;
+                }
+                self.writer.write_char(']')?;
+                if out {
+                    Ok(())
+                } else {
+                    self.writer.write_str(" = xp.zeros((), dtype=")?;
+                    self.write_dtype(ty)?;
+                    self.writer.write_str(", device=device)")
+                }
             }
-            VariableDeclaration::F16 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::F16)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::F16)?;
-                self.writer.write_str(", device=device)")
+            Type::ArrayF16 { .. }
+            | Type::ArrayF32 { .. }
+            | Type::ArrayF64 { .. }
+            | Type::ArrayU16 { .. }
+            | Type::ArrayU32 { .. }
+            | Type::ArrayI32 { .. }
+            | Type::ArrayU64 { .. }
+            | Type::ArrayU128 { .. } => {
+                self.write_type(ty)?;
+                if out {
+                    self.writer.write_char(']')?;
+                }
+                Ok(())
             }
-            VariableDeclaration::F32 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::F32)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::F32)?;
-                self.writer.write_str(", device=device)")
-            }
-            VariableDeclaration::F64 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::F64)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::F64)?;
-                self.writer.write_str(", device=device)")
-            }
-            VariableDeclaration::U16 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::U16)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::U16)?;
-                self.writer.write_str(", device=device)")
-            }
-            VariableDeclaration::U32 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::U32)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::U32)?;
-                self.writer.write_str(", device=device)")
-            }
-            VariableDeclaration::I32 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::I32)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::I32)?;
-                self.writer.write_str(", device=device)")
-            }
-            VariableDeclaration::U64 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::U64)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::U64)?;
-                self.writer.write_str(", device=device)")
-            }
-            VariableDeclaration::I64 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::I64)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::I64)?;
-                self.writer.write_str(", device=device)")
-            }
-            VariableDeclaration::U128 { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::U128)?;
-                self.writer.write_str("] = utils.uint128_zero(xp, device)")
-            }
-            VariableDeclaration::TableU16 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayU16 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::TableU32 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayU32 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::TableI32 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayI32 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::TableU64 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayU64 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::TableU128 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayU128 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::TableF16 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayF16 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::TableF32 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayF32 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::TableF64 { name, shape } => {
-                self.write_identifier(name)?;
-                self.writer.write_str(": ")?;
-                self.write_type(&Type::ArrayF64 {
-                    shape: shape.clone(),
-                })
-            }
-            VariableDeclaration::FloatingException { name } => {
-                self.write_identifier(name)?;
-                self.writer
-                    .write_str(": utils.ShapedArray[Shape, Device, ")?;
-                self.write_type(&Type::FloatingException)?;
-                self.writer.write_str("] = xp.zeros((), dtype=")?;
-                self.write_dtype(&Type::FloatingException)?;
-                self.writer.write_str(", device=device)")
-            }
+            #[expect(clippy::unimplemented)]
+            Type::Out(_) => unimplemented!("unsupported multi-out variable type"),
         }
     }
 
@@ -2419,11 +2359,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             ExpressionUnit::Unit => self.writer.write_str("None"),
             ExpressionUnit::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -2517,11 +2455,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionF16::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -2688,11 +2624,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionF32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -2700,13 +2634,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         }
     }
 
-    // CONTINUE
     #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_f64(&mut self, expr: &ExpressionF64) -> fmt::Result {
         match expr {
             ExpressionF64::Constant(value) => self.write_f64(*value),
             ExpressionF64::Identifier(name) => self.write_identifier(name),
-            ExpressionF64::AsMut(name) => todo!(),
+            ExpressionF64::AsMut(name) => {
+                self.writer.write_char('[')?;
+                self.write_identifier(name)?;
+                self.writer.write_char(']')
+            }
             ExpressionF64::Deref(name) => {
                 self.write_identifier(name)?;
                 self.writer.write_str("[0]")
@@ -2864,11 +2801,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionF64::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -2951,11 +2886,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionU16::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -3120,11 +3053,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionU32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -3166,7 +3097,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         match expr {
             ExpressionI32::Constant(value) => self.write_i32(*value),
             ExpressionI32::Identifier(name) => self.write_identifier(name),
-            ExpressionI32::AsMut(name) => todo!(),
+            ExpressionI32::AsMut(name) => {
+                self.writer.write_char('[')?;
+                self.write_identifier(name)?;
+                self.writer.write_char(']')
+            }
             ExpressionI32::Deref(name) => {
                 self.write_identifier(name)?;
                 self.writer.write_str("[0]")
@@ -3279,10 +3214,28 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.write_expression_i32(right)?;
                 self.writer.write_char(')')
             }
+            ExpressionI32::PreDecrement(name) => {
+                self.writer.write_char('(')?;
+                self.write_identifier(name)?;
+                self.writer.write_str(" := ")?;
+                let cond = self.conditions.last().cloned();
+                if cond.is_some() {
+                    self.writer.write_str("utils._assign_pre_decrement(xp, ")?;
+                }
+                self.write_identifier(name)?;
+                if let Some(cond) = &cond {
+                    self.writer.write_str(", ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_char(')')?;
+                } else {
+                    self.writer.write_str(" - 1")?;
+                }
+                self.writer.write_char(')')
+            }
             #[expect(clippy::unimplemented)]
-            ExpressionI32::PreDecrement(_)
-            | ExpressionI32::PostIncrement(_)
-            | ExpressionI32::PostDecrement(_) => unimplemented!("impure pre/post in/decrement"),
+            ExpressionI32::PostIncrement(_) | ExpressionI32::PostDecrement(_) => {
+                unimplemented!("impure pre/post in/decrement")
+            }
             ExpressionI32::Multiply { left, right } => {
                 self.writer.write_char('(')?;
                 self.write_expression_i32(left)?;
@@ -3331,11 +3284,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionI32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -3348,7 +3299,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         match expr {
             ExpressionU64::Constant(value) => self.write_u64(*value),
             ExpressionU64::Identifier(name) => self.write_identifier(name),
-            ExpressionU64::AsMut(name) => todo!(),
+            ExpressionU64::AsMut(name) => {
+                self.writer.write_char('[')?;
+                self.write_identifier(name)?;
+                self.writer.write_char(']')
+            }
             ExpressionU64::Deref(name) => {
                 self.write_identifier(name)?;
                 self.writer.write_str("[0]")
@@ -3496,11 +3451,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionU64::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -3513,7 +3466,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         match expr {
             ExpressionI64::Constant(value) => self.write_i64(*value),
             ExpressionI64::Identifier(name) => self.write_identifier(name),
-            ExpressionI64::AsMut(name) => todo!(),
+            ExpressionI64::AsMut(name) => {
+                self.writer.write_char('[')?;
+                self.write_identifier(name)?;
+                self.writer.write_char(']')
+            }
             ExpressionI64::Deref(name) => {
                 self.write_identifier(name)?;
                 self.writer.write_str("[0]")
@@ -3636,11 +3593,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionI64::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -3653,7 +3608,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         match expr {
             ExpressionU128::Constant(value) => self.write_u128(*value),
             ExpressionU128::Identifier(name) => self.write_identifier(name),
-            ExpressionU128::AsMut(name) => todo!(),
+            ExpressionU128::AsMut(name) => {
+                self.writer.write_char('[')?;
+                self.write_identifier(name)?;
+                self.writer.write_char(']')
+            }
             ExpressionU128::Deref(name) => {
                 self.write_identifier(name)?;
                 self.writer.write_str("[0]")
@@ -3751,11 +3710,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             }
             ExpressionU128::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')
@@ -4364,11 +4321,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             ExpressionFloatingException::Identifier(name) => self.write_identifier(name),
             ExpressionFloatingException::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
-                self.writer.write_char('(')?;
-                for (i, arg) in arguments.iter().enumerate() {
-                    if i > 0 {
-                        self.writer.write_str(", ")?;
-                    }
+                self.writer.write_str("(xp, device")?;
+                for arg in arguments {
+                    self.writer.write_str(", ")?;
                     self.write_any_expression(arg)?;
                 }
                 self.writer.write_char(')')

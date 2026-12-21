@@ -8209,7 +8209,7 @@ const C2: &[f32; 2048] = &[
 /// Correctly-rounded half-revolution cosine for binary16 value.
 #[must_use]
 pub fn cospi(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = ((i32::from(f16::to_bits(v))) & (32767_i32)) as u16;
@@ -8246,7 +8246,7 @@ pub fn cospi(x: f16) -> f16 {
     i1 = ((i32::from(u)) >> (5_i32)) as u16;
     let mut i2: u16 = 0_u16;
     i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
-    let mut res: f32 = 0.0_f32;
+    let mut res: f32 = 0_f32;
     res = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],

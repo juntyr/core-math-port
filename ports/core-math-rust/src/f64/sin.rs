@@ -1743,13 +1743,13 @@ fn u128_tod(r: u128, s: i32) -> f64 {
     let mut rbit: i32 = 0_i32;
     rbit = (((r) >> (u128::from(u64::wrapping_sub(74_u64, sh)))) & (1_u128)) as i32;
     let Sgn: &[f64; 2] = &[1.1102230246251565e-16_f64, -1.1102230246251565e-16_f64];
-    let mut v: f64 = 0.0_f64;
+    let mut v: f64 = 0_f64;
     v = (Sgn)[(s) as usize];
     v = f64::from_bits(u64::wrapping_sub(f64::to_bits(v), (sh) << (52_u64)));
     let Low: &[f64; 2] = &[0.375_f64, 0.75_f64];
-    let mut a: f64 = 0.0_f64;
+    let mut a: f64 = 0_f64;
     a = ((h) as f64) * (v);
-    let mut b: f64 = 0.0_f64;
+    let mut b: f64 = 0_f64;
     b = ((Low)[(rbit) as usize]) * (v);
     return (a) + (b);
 }
@@ -1794,7 +1794,7 @@ fn evalPC(u2: u128, u2h: u128, u4: u128) -> u128 {
     return u128::wrapping_add(s, mhUU(sh, u4));
 }
 fn reduce_large(x: f64, r: &mut f64) -> u64 {
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = x;
     let mut e: i32 = 0_i32;
     e = (((f64::to_bits(t)) >> (52_u64)) & (2047_u64)) as i32;
@@ -1826,28 +1826,28 @@ fn reduce_large(x: f64, r: &mut f64) -> u64 {
     return ((u) >> (113_u128)) as u64;
 }
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn fastsum(xh: f64, xl: f64, yh: f64, yl: f64, e: &mut f64) -> f64 {
-    let mut sl: f64 = 0.0_f64;
-    let mut sh: f64 = 0.0_f64;
+    let mut sl: f64 = 0_f64;
+    let mut sh: f64 = 0_f64;
     sh = fasttwosum(xh, yh, &mut sl);
     *e = ((xl) + (yl)) + (sl);
     return sh;
 }
 fn muldd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (xh) * (ch);
     *l = (((xh) * (cl)) + ((xl) * (ch))) + (f64::mul_add(xh, ch, -(ahhh)));
     return ahhh;
 }
 fn reduce_large_acc(x: f64, r: &mut u128, neg: &mut i32) -> u64 {
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = x;
     let mut e: i32 = 0_i32;
     e = (((f64::to_bits(t)) >> (52_u64)) & (2047_u64)) as i32;
@@ -1964,12 +1964,12 @@ fn sin_small_accurate(x: f64) -> f64 {
         -9.251854266180608e-18_f64,
         0.00833333333327091_f64,
     ];
-    let mut h: f64 = 0.0_f64;
-    let mut l: f64 = 0.0_f64;
-    let mut t: f64 = 0.0_f64;
-    let mut x2h: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
+    let mut l: f64 = 0_f64;
+    let mut t: f64 = 0_f64;
+    let mut x2h: f64 = 0_f64;
     x2h = (x) * (x);
-    let mut x2l: f64 = 0.0_f64;
+    let mut x2l: f64 = 0_f64;
     x2l = f64::mul_add(x, x, -(x2h));
     h = ((c)[2_usize]) * (x2h);
     h += (c)[1_usize];
@@ -1981,19 +1981,19 @@ fn sin_small_accurate(x: f64) -> f64 {
     return (h) + (l);
 }
 fn cr_sin_moderate(x: f64, mut sbit: i32) -> f64 {
-    let mut ax: f64 = 0.0_f64;
+    let mut ax: f64 = 0_f64;
     ax = f64::abs(x);
-    let mut invpi: f64 = 0.0_f64;
+    let mut invpi: f64 = 0_f64;
     invpi = 5215.189175235227_f64;
-    let mut k: f64 = 0.0_f64;
+    let mut k: f64 = 0_f64;
     k = f64::round_ties_even((invpi) * (ax));
-    let mut rh: f64 = 0.0_f64;
+    let mut rh: f64 = 0_f64;
     rh = f64::mul_add(k, PIH, ax);
-    let mut rl: f64 = 0.0_f64;
+    let mut rl: f64 = 0_f64;
     rl = (k) * (PIL);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = (rh) + (rl);
-    let mut r2: f64 = 0.0_f64;
+    let mut r2: f64 = 0_f64;
     r2 = (r) * (r);
     let mut j: i64 = 0_i64;
     j = (k) as i64;
@@ -2002,10 +2002,10 @@ fn cr_sin_moderate(x: f64, mut sbit: i32) -> f64 {
     i1 = (((j) >> (7_i64)) & (127_i64)) as i32;
     let mut i2: i32 = 0_i32;
     i2 = ((j) & (127_i64)) as i32;
-    let mut s1h: f64 = 0.0_f64;
-    let mut s1l: f64 = 0.0_f64;
-    let mut s2h: f64 = 0.0_f64;
-    let mut s2l: f64 = 0.0_f64;
+    let mut s1h: f64 = 0_f64;
+    let mut s1l: f64 = 0_f64;
+    let mut s2h: f64 = 0_f64;
+    let mut s2l: f64 = 0_f64;
     s1h = muldd(
         (&(U1)[(i1) as usize])[0_usize],
         (&(U1)[(i1) as usize])[1_usize],
@@ -2020,28 +2020,28 @@ fn cr_sin_moderate(x: f64, mut sbit: i32) -> f64 {
         (&(U1)[(i1) as usize])[3_usize],
         &mut s2l,
     );
-    let mut Sh: f64 = 0.0_f64;
-    let mut Sl: f64 = 0.0_f64;
+    let mut Sh: f64 = 0_f64;
+    let mut Sl: f64 = 0_f64;
     Sh = fastsum(s1h, s1l, s2h, s2l, &mut Sl);
-    let mut Ch: f64 = 0.0_f64;
+    let mut Ch: f64 = 0_f64;
     Ch = (((&(U1)[(i1) as usize])[2_usize]) * ((&(U2)[(i2) as usize])[2_usize]))
         - (((&(U1)[(i1) as usize])[0_usize]) * ((&(U2)[(i2) as usize])[0_usize]));
-    let mut sh: f64 = 0.0_f64;
+    let mut sh: f64 = 0_f64;
     sh = (r) * ((1.0_f64) - ((0.16666666659950335_f64) * (r2)));
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = (r2) * ((-0.5_f64) + ((0.041666666655141404_f64) * (r2)));
-    let mut fh: f64 = 0.0_f64;
+    let mut fh: f64 = 0_f64;
     fh = Sh;
-    let mut fl: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
     fl = ((Sl) + ((Sh) * (ch))) + ((Ch) * (sh));
     let Sgn: &[f64; 2] = &[1.0_f64, -1.0_f64];
     fh *= (Sgn)[(sbit) as usize];
     fl *= (Sgn)[(sbit) as usize];
-    let mut eps: f64 = 0.0_f64;
+    let mut eps: f64 = 0_f64;
     eps = 1.0122043719688889e-19_f64;
-    let mut lb: f64 = 0.0_f64;
+    let mut lb: f64 = 0_f64;
     lb = (fh) + ((fl) - (eps));
-    let mut ub: f64 = 0.0_f64;
+    let mut ub: f64 = 0_f64;
     ub = (fh) + ((fl) + (eps));
     if crate::utils::likely((ub) == (lb)) {
         return lb;
@@ -2052,24 +2052,24 @@ fn cr_sin_moderate(x: f64, mut sbit: i32) -> f64 {
     return sin_large_accurate(x);
 }
 fn cr_sin_large(x: f64) -> f64 {
-    let mut ax: f64 = 0.0_f64;
+    let mut ax: f64 = 0_f64;
     ax = f64::abs(x);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     let mut j: u64 = 0_u64;
     j = reduce_large(ax, &mut r);
     let mut sbit: i32 = 0_i32;
     sbit = i32::from((x) <= (0.0_f64));
-    let mut r2: f64 = 0.0_f64;
+    let mut r2: f64 = 0_f64;
     r2 = (r) * (r);
     sbit = (((sbit) as u64) ^ ((j) >> (14_u64))) as i32;
     let mut i1: i32 = 0_i32;
     i1 = (((j) >> (7_u64)) & (127_u64)) as i32;
     let mut i2: i32 = 0_i32;
     i2 = ((j) & (127_u64)) as i32;
-    let mut s1h: f64 = 0.0_f64;
-    let mut s1l: f64 = 0.0_f64;
-    let mut s2h: f64 = 0.0_f64;
-    let mut s2l: f64 = 0.0_f64;
+    let mut s1h: f64 = 0_f64;
+    let mut s1l: f64 = 0_f64;
+    let mut s2h: f64 = 0_f64;
+    let mut s2l: f64 = 0_f64;
     s1h = muldd(
         (&(U1)[(i1) as usize])[0_usize],
         (&(U1)[(i1) as usize])[1_usize],
@@ -2084,28 +2084,28 @@ fn cr_sin_large(x: f64) -> f64 {
         (&(U1)[(i1) as usize])[3_usize],
         &mut s2l,
     );
-    let mut Sh: f64 = 0.0_f64;
-    let mut Sl: f64 = 0.0_f64;
+    let mut Sh: f64 = 0_f64;
+    let mut Sl: f64 = 0_f64;
     Sh = fastsum(s1h, s1l, s2h, s2l, &mut Sl);
-    let mut Ch: f64 = 0.0_f64;
+    let mut Ch: f64 = 0_f64;
     Ch = (((&(U1)[(i1) as usize])[2_usize]) * ((&(U2)[(i2) as usize])[2_usize]))
         - (((&(U1)[(i1) as usize])[0_usize]) * ((&(U2)[(i2) as usize])[0_usize]));
-    let mut sh: f64 = 0.0_f64;
+    let mut sh: f64 = 0_f64;
     sh = (r) * ((6.283185307179586_f64) - ((41.341700961418276_f64) * (r2)));
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = (r2) * ((-19.739208802178716_f64) + ((64.93938786554104_f64) * (r2)));
-    let mut fh: f64 = 0.0_f64;
+    let mut fh: f64 = 0_f64;
     fh = Sh;
-    let mut fl: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
     fl = ((Sl) + ((Sh) * (ch))) + ((Ch) * (sh));
     let Sgn: &[f64; 2] = &[1.0_f64, -1.0_f64];
     fh *= (Sgn)[(sbit) as usize];
     fl *= (Sgn)[(sbit) as usize];
-    let mut eps: f64 = 0.0_f64;
+    let mut eps: f64 = 0_f64;
     eps = 1.088437337221776e-19_f64;
-    let mut lb: f64 = 0.0_f64;
+    let mut lb: f64 = 0_f64;
     lb = (fh) + ((fl) - (eps));
-    let mut ub: f64 = 0.0_f64;
+    let mut ub: f64 = 0_f64;
     ub = (fh) + ((fl) + (eps));
     if crate::utils::likely((lb) == (ub)) {
         return lb;
@@ -2115,7 +2115,7 @@ fn cr_sin_large(x: f64) -> f64 {
 /// Correctly-rounded sine function for binary64 value.
 #[must_use]
 pub fn sin(x: f64) -> f64 {
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = x;
     let mut e: i32 = 0_i32;
     e = (((f64::to_bits(t)) >> (52_u64)) & (2047_u64)) as i32;
@@ -2125,7 +2125,7 @@ pub fn sin(x: f64) -> f64 {
         if (au) == (0_u64) {
             return x;
         }
-        let mut res: f64 = 0.0_f64;
+        let mut res: f64 = 0_f64;
         res = f64::mul_add(x, -5.551115123125783e-17_f64, x);
         return res;
     }

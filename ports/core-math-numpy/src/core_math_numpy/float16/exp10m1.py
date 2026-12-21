@@ -4132,24 +4132,24 @@ def exp10m1(
 
 def exp10m1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     v = numpy.array(x)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     u = numpy.array((v).view(numpy.uint16))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     au = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767))).astype(
             numpy.uint16, casting="unsafe"
         )
     )
-    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     if ((au).astype(numpy.int32, casting="safe")) < (numpy.int32(9216)):
         match (u).astype(numpy.int32, casting="safe"):
@@ -4168,16 +4168,16 @@ def exp10m1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
             case _:
                 pass
 
-        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         t = numpy.array((x).astype(numpy.float32, casting="safe"))
-        c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        c: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         c = numpy.array((numpy.float32(2.3025851)) * (t))
-        d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         d = numpy.array(
             utils.mul_add_float32(
@@ -4215,16 +4215,16 @@ def exp10m1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
         case _:
             pass
 
-    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i1 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
             numpy.uint16, casting="unsafe"
         )
     )
-    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i2 = numpy.array(
         (

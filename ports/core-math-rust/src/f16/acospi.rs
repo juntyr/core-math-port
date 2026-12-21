@@ -30,7 +30,7 @@ const P2: &[f32; 5] = &[
 /// Correctly-rounded half-revolution arc-cosine for binary16 value.
 #[must_use]
 pub fn acospi(x: f16) -> f16 {
-    let mut v: f32 = 0.0_f32;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -49,13 +49,13 @@ pub fn acospi(x: f16) -> f16 {
         }
         return f16::NAN;
     }
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut tt: f32 = 0.0_f32;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
-    let mut c1: f32 = 0.0_f32;
-    let mut c3: f32 = 0.0_f32;
-    let mut y: f32 = 0.0_f32;
+    let mut c1: f32 = 0_f32;
+    let mut c3: f32 = 0_f32;
+    let mut y: f32 = 0_f32;
     if ((u) >> (31_u32)) != (0_u32) {
         t = -(t);
     }

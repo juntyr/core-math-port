@@ -188,6 +188,14 @@ def _assign_multiply_where[S: tuple[int, ...], D: Device, T: DType](
     return at(a, cond).multiply(b, xp=xp)  # type: ignore
 
 
+def _assign_pre_decrement[S: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, T],
+    cond: ShapedArray[S, D, bool],
+) -> ShapedArray[S, D, T]:
+    return at(a, cond).subtract(1, xp=xp)  # type: ignore
+
+
 def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, T]
 ) -> ShapedArray[S, D, bool]:

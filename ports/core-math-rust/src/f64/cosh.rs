@@ -120,7 +120,7 @@ fn as_cosh_database(x: f64, mut f: f64) -> f64 {
     b = 20_i32;
     let mut m: i32 = 0_i32;
     m = ((a) + (b)) / (2_i32);
-    let mut ax: f64 = 0.0_f64;
+    let mut ax: f64 = 0_f64;
     ax = f64::abs(x);
     loop {
         if (a) > (b) {
@@ -141,15 +141,15 @@ fn as_cosh_database(x: f64, mut f: f64) -> f64 {
     return f;
 }
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn muldd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut h: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
     h = (ch) * (xh);
     *l = ((f64::mul_add(ch, xh, -(h))) + ((xh) * (cl))) + ((ch) * (xl));
     return h;
@@ -157,9 +157,9 @@ fn muldd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
 fn polydd(xh: f64, xl: f64, n: i32, c: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
-    let mut cl: f64 = 0.0_f64;
-    let mut e: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
+    let mut cl: f64 = 0_f64;
+    let mut e: f64 = 0_f64;
     ch = fasttwosum((&(c)[(i) as usize])[0_usize], *l, &mut cl);
     cl += (&(c)[(i) as usize])[1_usize];
     loop {
@@ -183,40 +183,40 @@ fn as_exp_accurate(x: f64, t: f64, th: f64, tl: f64, l: &mut f64) -> f64 {
         [0.5_f64, -1.523885870582321e-28_f64],
         [0.16666666666666666_f64, 9.213309146126262e-18_f64],
     ];
-    let mut l2h: f64 = 0.0_f64;
+    let mut l2h: f64 = 0_f64;
     l2h = 0.00016922538588914904_f64;
-    let mut l2l: f64 = 0.0_f64;
+    let mut l2l: f64 = 0_f64;
     l2l = 1.0256140314162804e-14_f64;
-    let mut l2ll: f64 = 0.0_f64;
+    let mut l2ll: f64 = 0_f64;
     l2ll = 3.2042720746546034e-31_f64;
-    let mut dx: f64 = 0.0_f64;
+    let mut dx: f64 = 0_f64;
     dx = (x) - ((l2h) * (t));
-    let mut dxl: f64 = 0.0_f64;
+    let mut dxl: f64 = 0_f64;
     dxl = (l2l) * (t);
-    let mut dxll: f64 = 0.0_f64;
+    let mut dxll: f64 = 0_f64;
     dxll = ((l2ll) * (t)) + (f64::mul_add(l2l, t, -(dxl)));
-    let mut dxh: f64 = 0.0_f64;
+    let mut dxh: f64 = 0_f64;
     dxh = (dx) + (dxl);
     dxl = (((dx) - (dxh)) + (dxl)) + (dxll);
-    let mut fl: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
     fl = (dxh)
         * ((0.041666666666666664_f64)
             + ((dxh) * ((0.008333333338507347_f64) + ((dxh) * (0.0013888888882434365_f64)))));
-    let mut fh: f64 = 0.0_f64;
+    let mut fh: f64 = 0_f64;
     fh = polydd(dxh, dxl, 3_i32, ch, &mut fl);
     fh = muldd(dxh, dxl, fh, fl, &mut fl);
     fh = muldd(th, tl, fh, fl, &mut fl);
-    let mut zh: f64 = 0.0_f64;
+    let mut zh: f64 = 0_f64;
     zh = (th) + (fh);
-    let mut zl: f64 = 0.0_f64;
+    let mut zl: f64 = 0_f64;
     zl = ((th) - (zh)) + (fh);
-    let mut uh: f64 = 0.0_f64;
+    let mut uh: f64 = 0_f64;
     uh = (zh) + (tl);
-    let mut ul: f64 = 0.0_f64;
+    let mut ul: f64 = 0_f64;
     ul = (((zh) - (uh)) + (tl)) + (zl);
-    let mut vh: f64 = 0.0_f64;
+    let mut vh: f64 = 0_f64;
     vh = (uh) + (fl);
-    let mut vl: f64 = 0.0_f64;
+    let mut vl: f64 = 0_f64;
     vl = (((uh) - (vh)) + (fl)) + (ul);
     *l = vl;
     return vh;
@@ -234,24 +234,24 @@ fn as_cosh_zero(x: f64) -> f64 {
         1.1470745275937053e-11_f64,
         4.7805756776808083e-14_f64,
     ];
-    let mut x2: f64 = 0.0_f64;
+    let mut x2: f64 = 0_f64;
     x2 = (x) * (x);
-    let mut x2l: f64 = 0.0_f64;
+    let mut x2l: f64 = 0_f64;
     x2l = f64::mul_add(x, x, -(x2));
-    let mut y2: f64 = 0.0_f64;
+    let mut y2: f64 = 0_f64;
     y2 = (x2)
         * (((cl)[0_usize])
             + ((x2) * (((cl)[1_usize]) + ((x2) * (((cl)[2_usize]) + ((x2) * ((cl)[3_usize])))))));
-    let mut y1: f64 = 0.0_f64;
+    let mut y1: f64 = 0_f64;
     y1 = polydd(x2, x2l, 4_i32, ch, &mut y2);
     y1 = muldd(y1, y2, x2, x2l, &mut y2);
-    let mut y0: f64 = 0.0_f64;
+    let mut y0: f64 = 0_f64;
     y0 = fasttwosum(1.0_f64, y1, &mut y1);
     y1 = fasttwosum(y1, y2, &mut y2);
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = y1;
     if crate::utils::unlikely(((f64::to_bits(t)) & (1048575_u64)) == (0_u64)) {
-        let mut w: f64 = 0.0_f64;
+        let mut w: f64 = 0_f64;
         w = y2;
         if (((f64::to_bits(w)) ^ (f64::to_bits(t))) >> (63_u64)) != (0_u64) {
             t = f64::from_bits(u64::wrapping_sub(f64::to_bits(t), 1_u64));
@@ -400,22 +400,22 @@ pub fn cosh(x: f64) -> f64 {
         [7.161802873619573e-17_f64, 1.0105472076842836_f64],
         [1.0504659134084051e-16_f64, 1.010718232395906_f64],
     ];
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = 5909.278887481194_f64;
-    let mut ax: f64 = 0.0_f64;
+    let mut ax: f64 = 0_f64;
     ax = f64::abs(x);
-    let mut v0: f64 = 0.0_f64;
+    let mut v0: f64 = 0_f64;
     v0 = f64::mul_add(ax, s, 100663296.5_f64);
-    let mut jt: f64 = 0.0_f64;
+    let mut jt: f64 = 0_f64;
     jt = v0;
-    let mut v: f64 = 0.0_f64;
+    let mut v: f64 = 0_f64;
     v = v0;
     let mut tt: u64 = 0_u64;
     tt = 18446744073642442752_u64;
     v = f64::from_bits((f64::to_bits(v)) & (tt));
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = (v) - (100663296.0_f64);
-    let mut ix: f64 = 0.0_f64;
+    let mut ix: f64 = 0_f64;
     ix = ax;
     let mut aix: u64 = 0_u64;
     aix = f64::to_bits(ix);
@@ -430,19 +430,19 @@ pub fn cosh(x: f64) -> f64 {
             2.4801586239054082e-5_f64,
             2.756532858526234e-7_f64,
         ];
-        let mut x2: f64 = 0.0_f64;
+        let mut x2: f64 = 0_f64;
         x2 = (x) * (x);
-        let mut x4: f64 = 0.0_f64;
+        let mut x4: f64 = 0_f64;
         x4 = (x2) * (x2);
-        let mut p: f64 = 0.0_f64;
+        let mut p: f64 = 0_f64;
         p = (x2)
             * ((((c)[0_usize]) + ((x2) * ((c)[1_usize])))
                 + ((x4) * ((((c)[2_usize]) + ((x2) * ((c)[3_usize]))) + ((x4) * ((c)[4_usize])))));
-        let mut e: f64 = 0.0_f64;
+        let mut e: f64 = 0_f64;
         e = (x2) * (6.730727086790012e-16_f64);
-        let mut lb: f64 = 0.0_f64;
+        let mut lb: f64 = 0_f64;
         lb = (1.0_f64) + ((p) - (e));
-        let mut ub: f64 = 0.0_f64;
+        let mut ub: f64 = 0_f64;
         ub = (1.0_f64) + ((p) + (e));
         if (lb) == (ub) {
             return lb;
@@ -474,31 +474,31 @@ pub fn cosh(x: f64) -> f64 {
     j0 = ((jl) >> (6_i64)) & (63_i64);
     let mut je: i64 = 0_i64;
     je = (jl) >> (12_i64);
-    let mut sp: f64 = 0.0_f64;
+    let mut sp: f64 = 0_f64;
     sp = f64::from_bits((i64::cast_unsigned((1022_i64) + (ie))) << (52_u64));
-    let mut sm: f64 = 0.0_f64;
+    let mut sm: f64 = 0_f64;
     sm = f64::from_bits((i64::cast_unsigned((1022_i64) + (je))) << (52_u64));
-    let mut t0h: f64 = 0.0_f64;
+    let mut t0h: f64 = 0_f64;
     t0h = (&(t0)[(i0) as usize])[1_usize];
-    let mut t0l: f64 = 0.0_f64;
+    let mut t0l: f64 = 0_f64;
     t0l = (&(t0)[(i0) as usize])[0_usize];
-    let mut t1h: f64 = 0.0_f64;
+    let mut t1h: f64 = 0_f64;
     t1h = (&(t1)[(i1) as usize])[1_usize];
-    let mut t1l: f64 = 0.0_f64;
+    let mut t1l: f64 = 0_f64;
     t1l = (&(t1)[(i1) as usize])[0_usize];
-    let mut th: f64 = 0.0_f64;
+    let mut th: f64 = 0_f64;
     th = (t0h) * (t1h);
-    let mut tl: f64 = 0.0_f64;
+    let mut tl: f64 = 0_f64;
     tl = (((t0h) * (t1l)) + ((t1h) * (t0l))) + (f64::mul_add(t0h, t1h, -(th)));
-    let mut l2h: f64 = 0.0_f64;
+    let mut l2h: f64 = 0_f64;
     l2h = 0.00016922538588914904_f64;
-    let mut l2l: f64 = 0.0_f64;
+    let mut l2l: f64 = 0_f64;
     l2l = 1.0256140314162804e-14_f64;
-    let mut dx: f64 = 0.0_f64;
+    let mut dx: f64 = 0_f64;
     dx = ((ax) - ((l2h) * (t))) + ((l2l) * (t));
-    let mut dx2: f64 = 0.0_f64;
+    let mut dx2: f64 = 0_f64;
     dx2 = (dx) * (dx);
-    let mut mx: f64 = 0.0_f64;
+    let mut mx: f64 = 0_f64;
     mx = -(dx);
     let ch: &[f64; 4] = &[
         1.0_f64,
@@ -506,29 +506,29 @@ pub fn cosh(x: f64) -> f64 {
         0.1666666668218872_f64,
         0.041666666640865824_f64,
     ];
-    let mut pp: f64 = 0.0_f64;
+    let mut pp: f64 = 0_f64;
     pp = (dx)
         * ((((ch)[0_usize]) + ((dx) * ((ch)[1_usize])))
             + ((dx2) * (((ch)[2_usize]) + ((dx) * ((ch)[3_usize])))));
-    let mut rh: f64 = 0.0_f64;
-    let mut rl: f64 = 0.0_f64;
+    let mut rh: f64 = 0_f64;
+    let mut rl: f64 = 0_f64;
     if crate::utils::unlikely((aix) > (4617315517961601024_u64)) {
         if crate::utils::unlikely((aix) > (4630367062351886330_u64)) {
             sp = f64::from_bits(i64::cast_unsigned(((1021_i64) + (ie)) << (52_i64)));
             rh = th;
             rl = (tl) + ((th) * (pp));
-            let mut e: f64 = 0.0_f64;
+            let mut e: f64 = 0_f64;
             e = (1.2e-19_f64) * (th);
-            let mut lb: f64 = 0.0_f64;
+            let mut lb: f64 = 0_f64;
             lb = (rh) + ((rl) - (e));
-            let mut ub: f64 = 0.0_f64;
+            let mut ub: f64 = 0_f64;
             ub = (rh) + ((rl) + (e));
             if (lb) == (ub) {
                 return ((lb) * (sp)) * (2.0_f64);
             }
             th = as_exp_accurate(ax, t, th, tl, &mut tl);
             th = fasttwosum(th, tl, &mut tl);
-            let mut ul: f64 = 0.0_f64;
+            let mut ul: f64 = 0_f64;
             ul = tl;
             let mut ml: i64 = 0_i64;
             ml = u64::cast_signed((u64::wrapping_add(f64::to_bits(ul), 8_u64)) & (1048575_u64));
@@ -540,28 +540,28 @@ pub fn cosh(x: f64) -> f64 {
             }
             return th;
         }
-        let mut q0h: f64 = 0.0_f64;
+        let mut q0h: f64 = 0_f64;
         q0h = (&(t0)[(j0) as usize])[1_usize];
-        let mut q1h: f64 = 0.0_f64;
+        let mut q1h: f64 = 0_f64;
         q1h = (&(t1)[(j1) as usize])[1_usize];
-        let mut qh: f64 = 0.0_f64;
+        let mut qh: f64 = 0_f64;
         qh = (q0h) * (q1h);
         th *= sp;
         tl *= sp;
         qh *= sm;
-        let mut pm: f64 = 0.0_f64;
+        let mut pm: f64 = 0_f64;
         pm = (mx)
             * ((((ch)[0_usize]) + ((mx) * ((ch)[1_usize])))
                 + ((dx2) * (((ch)[2_usize]) + ((mx) * ((ch)[3_usize])))));
-        let mut em: f64 = 0.0_f64;
+        let mut em: f64 = 0_f64;
         em = (qh) + ((qh) * (pm));
         rh = th;
         rl = ((tl) + (em)) + ((th) * (pp));
-        let mut e: f64 = 0.0_f64;
+        let mut e: f64 = 0_f64;
         e = (1.2202568396382264e-19_f64) * (rh);
-        let mut lb: f64 = 0.0_f64;
+        let mut lb: f64 = 0_f64;
         lb = (rh) + ((rl) - (e));
-        let mut ub: f64 = 0.0_f64;
+        let mut ub: f64 = 0_f64;
         ub = (rh) + ((rl) + (e));
         if (lb) == (ub) {
             return lb;
@@ -572,11 +572,11 @@ pub fn cosh(x: f64) -> f64 {
             rl = (((th) - (rh)) + (qh)) + (tl);
         } else {
             qh = (q0h) * (q1h);
-            let mut q0l: f64 = 0.0_f64;
+            let mut q0l: f64 = 0_f64;
             q0l = (&(t0)[(j0) as usize])[0_usize];
-            let mut q1l: f64 = 0.0_f64;
+            let mut q1l: f64 = 0_f64;
             q1l = (&(t1)[(j1) as usize])[0_usize];
-            let mut ql: f64 = 0.0_f64;
+            let mut ql: f64 = 0_f64;
             ql = (((q0h) * (q1l)) + ((q1h) * (q0l))) + (f64::mul_add(q0h, q1h, -(qh)));
             qh *= sm;
             ql *= sm;
@@ -585,41 +585,41 @@ pub fn cosh(x: f64) -> f64 {
             rl = ((((th) - (rh)) + (qh)) + (ql)) + (tl);
         }
     } else {
-        let mut q0h: f64 = 0.0_f64;
+        let mut q0h: f64 = 0_f64;
         q0h = (&(t0)[(j0) as usize])[1_usize];
-        let mut q0l: f64 = 0.0_f64;
+        let mut q0l: f64 = 0_f64;
         q0l = (&(t0)[(j0) as usize])[0_usize];
-        let mut q1h: f64 = 0.0_f64;
+        let mut q1h: f64 = 0_f64;
         q1h = (&(t1)[(j1) as usize])[1_usize];
-        let mut q1l: f64 = 0.0_f64;
+        let mut q1l: f64 = 0_f64;
         q1l = (&(t1)[(j1) as usize])[0_usize];
-        let mut qh: f64 = 0.0_f64;
+        let mut qh: f64 = 0_f64;
         qh = (q0h) * (q1h);
-        let mut ql: f64 = 0.0_f64;
+        let mut ql: f64 = 0_f64;
         ql = (((q0h) * (q1l)) + ((q1h) * (q0l))) + (f64::mul_add(q0h, q1h, -(qh)));
         th *= sp;
         tl *= sp;
         qh *= sm;
         ql *= sm;
-        let mut pm: f64 = 0.0_f64;
+        let mut pm: f64 = 0_f64;
         pm = (mx)
             * ((((ch)[0_usize]) + ((mx) * ((ch)[1_usize])))
                 + ((dx2) * (((ch)[2_usize]) + ((mx) * ((ch)[3_usize])))));
-        let mut fph: f64 = 0.0_f64;
+        let mut fph: f64 = 0_f64;
         fph = th;
-        let mut fpl: f64 = 0.0_f64;
+        let mut fpl: f64 = 0_f64;
         fpl = (tl) + ((th) * (pp));
-        let mut fmh: f64 = 0.0_f64;
+        let mut fmh: f64 = 0_f64;
         fmh = qh;
-        let mut fml: f64 = 0.0_f64;
+        let mut fml: f64 = 0_f64;
         fml = (ql) + ((qh) * (pm));
         rh = (fph) + (fmh);
         rl = ((((fph) - (rh)) + (fmh)) + (fml)) + (fpl);
-        let mut e: f64 = 0.0_f64;
+        let mut e: f64 = 0_f64;
         e = (3.800001559619605e-19_f64) * (rh);
-        let mut lb: f64 = 0.0_f64;
+        let mut lb: f64 = 0_f64;
         lb = (rh) + ((rl) - (e));
-        let mut ub: f64 = 0.0_f64;
+        let mut ub: f64 = 0_f64;
         ub = (rh) + ((rl) + (e));
         if (lb) == (ub) {
             return lb;
@@ -630,7 +630,7 @@ pub fn cosh(x: f64) -> f64 {
         rl = ((((th) - (rh)) + (qh)) + (ql)) + (tl);
     }
     rh = fasttwosum(rh, rl, &mut rl);
-    let mut ul: f64 = 0.0_f64;
+    let mut ul: f64 = 0_f64;
     ul = rl;
     let mut ml: i64 = 0_i64;
     ml = u64::cast_signed((u64::wrapping_add(f64::to_bits(ul), 8_u64)) & (1048575_u64));

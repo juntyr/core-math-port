@@ -9,13 +9,13 @@
 /// Correctly-rounded half-revolution arc-cosine function for binary32 value.
 #[must_use]
 pub fn acospi(x: f32) -> f32 {
-    let mut ax: f32 = 0.0_f32;
+    let mut ax: f32 = 0_f32;
     ax = f32::abs(x);
-    let mut az: f64 = 0.0_f64;
+    let mut az: f64 = 0_f64;
     az = f64::from(ax);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = f64::from(x);
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut e: i32 = 0_i32;
     e = u32::cast_signed(((f32::to_bits(t)) >> (23_u32)) & (255_u32));
@@ -203,39 +203,39 @@ pub fn acospi(x: f32) -> f32 {
         ],
     ];
     let c: &[f64; 8] = &(ch)[(i) as usize];
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut z4: f64 = 0.0_f64;
+    let mut z4: f64 = 0_f64;
     z4 = (z2) * (z2);
     if crate::utils::unlikely((i) == (0_i32)) {
-        let mut c0: f64 = 0.0_f64;
+        let mut c0: f64 = 0_f64;
         c0 = ((c)[0_usize]) + ((z2) * ((c)[1_usize]));
-        let mut c2: f64 = 0.0_f64;
+        let mut c2: f64 = 0_f64;
         c2 = ((c)[2_usize]) + ((z2) * ((c)[3_usize]));
-        let mut c4: f64 = 0.0_f64;
+        let mut c4: f64 = 0_f64;
         c4 = ((c)[4_usize]) + ((z2) * ((c)[5_usize]));
-        let mut c6: f64 = 0.0_f64;
+        let mut c6: f64 = 0_f64;
         c6 = ((c)[6_usize]) + ((z2) * ((c)[7_usize]));
         c0 += (c2) * (z4);
         c4 += (c6) * (z4);
         c0 = f64::mul_add((c4) * (z4), z4, c0);
         return ((0.5_f64) - ((z) * (c0))) as f32;
     } else {
-        let mut f: f64 = 0.0_f64;
+        let mut f: f64 = 0_f64;
         f = f64::sqrt((1.0_f64) - (az));
-        let mut c0: f64 = 0.0_f64;
+        let mut c0: f64 = 0_f64;
         c0 = ((c)[0_usize]) + ((az) * ((c)[1_usize]));
-        let mut c2: f64 = 0.0_f64;
+        let mut c2: f64 = 0_f64;
         c2 = ((c)[2_usize]) + ((az) * ((c)[3_usize]));
-        let mut c4: f64 = 0.0_f64;
+        let mut c4: f64 = 0_f64;
         c4 = ((c)[4_usize]) + ((az) * ((c)[5_usize]));
-        let mut c6: f64 = 0.0_f64;
+        let mut c6: f64 = 0_f64;
         c6 = ((c)[6_usize]) + ((az) * ((c)[7_usize]));
         c0 += (c2) * (z2);
         c4 += (c6) * (z2);
         c0 += (c4) * (z4);
         let o: &[f64; 2] = &[0.0_f64, 1.0_f64];
-        let mut r: f64 = 0.0_f64;
+        let mut r: f64 = 0_f64;
         r = ((o)[((f32::to_bits(t)) >> (31_u32)) as usize])
             + ((c0) * (f64::copysign(f, f64::from(x))));
         return (r) as f32;

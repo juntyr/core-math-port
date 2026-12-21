@@ -702,29 +702,29 @@ def erf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             ),
         ]
     )
-    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ax = numpy.array(numpy.abs(x))
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(ax)
-    ux: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    ux: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     ux = numpy.array((t).view(numpy.uint32))
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     s = numpy.array((x).astype(numpy.float64, casting="safe"))
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array((ax).astype(numpy.float64, casting="safe"))
     if (ux) > (numpy.uint32(1081791556)):
-        os: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        os: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         os = numpy.array(numpy.copysign(numpy.float32(1.0), x))
         if (ux) > (numpy.uint32(2139095040)):
@@ -735,12 +735,12 @@ def erf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
         return numpy.array((os) - ((numpy.float32(2.9802322e-8)) * (os)))
 
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array(numpy.floor((numpy.float64(16.0)) * (z)))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     i = numpy.array(
         ((numpy.float32(16.0)) * (ax)).astype(numpy.uint32, casting="unsafe")
@@ -759,32 +759,32 @@ def erf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
                 numpy.float64(-1.3721145267025539e-5),
             ]
         )
-        z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         z2 = numpy.array((s) * (s))
-        z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         z4 = numpy.array((z2) * (z2))
-        z8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        z8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         z8 = numpy.array((z4) * (z4))
-        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c0 = numpy.array(((c)[numpy.uintp(0)]) + ((z2) * ((c)[numpy.uintp(1)])))
-        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c2 = numpy.array(((c)[numpy.uintp(2)]) + ((z2) * ((c)[numpy.uintp(3)])))
-        c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c4 = numpy.array(((c)[numpy.uintp(4)]) + ((z2) * ((c)[numpy.uintp(5)])))
-        c6: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c6: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c6 = numpy.array(((c)[numpy.uintp(6)]) + ((z2) * ((c)[numpy.uintp(7)])))
         c0 = numpy.array((c0) + ((z4) * (c2)))
@@ -795,28 +795,28 @@ def erf_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     z = numpy.array(((z) - (numpy.float64(0.03125))) - ((numpy.float64(0.0625)) * (v)))
     c_0: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
     c_0 = (C)[((i) - (numpy.uint32(7))).astype(numpy.uintp, casting="safe")]
-    z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2_0 = numpy.array((z) * (z))
-    z4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z4_0 = numpy.array((z2_0) * (z2_0))
-    c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c0_0 = numpy.array(((c_0)[numpy.uintp(0)]) + ((z) * ((c_0)[numpy.uintp(1)])))
-    c2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c2_0 = numpy.array(((c_0)[numpy.uintp(2)]) + ((z) * ((c_0)[numpy.uintp(3)])))
-    c4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c4_0 = numpy.array(((c_0)[numpy.uintp(4)]) + ((z) * ((c_0)[numpy.uintp(5)])))
-    c6_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c6_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c6_0 = numpy.array(((c_0)[numpy.uintp(6)]) + ((z) * ((c_0)[numpy.uintp(7)])))
     c0_0 = numpy.array((c0_0) + ((z2_0) * (c2_0)))

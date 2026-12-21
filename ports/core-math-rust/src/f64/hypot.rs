@@ -12,17 +12,17 @@ const fn get_flags() {
 }
 const fn set_flags(flag: ()) {}
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn as_hypot_denorm(mut a: u64, mut b: u64, flag: ()) -> f64 {
-    let mut af: f64 = 0.0_f64;
+    let mut af: f64 = 0_f64;
     af = (u64::cast_signed(a)) as f64;
-    let mut bf: f64 = 0.0_f64;
+    let mut bf: f64 = 0_f64;
     bf = (u64::cast_signed(b)) as f64;
     let mut underflow: i32 = 0_i32;
     underflow = 0_i32;
@@ -63,9 +63,9 @@ fn as_hypot_denorm(mut a: u64, mut b: u64, flag: ()) -> f64 {
     rm = i64::cast_unsigned((tm) >> (1_i64));
     underflow = i32::from((rm) < (4503599627370496_u64));
     if crate::utils::likely((sb) != (0_i32)) {
-        let mut op: f64 = 0.0_f64;
+        let mut op: f64 = 0_f64;
         op = 1.0_f64;
-        let mut om: f64 = 0.0_f64;
+        let mut om: f64 = 0_f64;
         om = 1.0_f64;
         if crate::utils::likely((op) == (om)) {
             rm = u64::wrapping_add(rm, (rb) as u64);
@@ -81,23 +81,23 @@ fn as_hypot_denorm(mut a: u64, mut b: u64, flag: ()) -> f64 {
             }
         }
         if (underflow) != (0_i32) {
-            let mut trig_uf: f64 = 0.0_f64;
+            let mut trig_uf: f64 = 0_f64;
             trig_uf = 2.2250738585072014e-308_f64;
             trig_uf = (trig_uf) * (trig_uf);
         }
     }
-    let mut xi: f64 = 0.0_f64;
+    let mut xi: f64 = 0_f64;
     xi = f64::from_bits(rm);
     return xi;
 }
 fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
-    let mut op: f64 = 0.0_f64;
+    let mut op: f64 = 0_f64;
     op = 1.0_f64;
-    let mut om: f64 = 0.0_f64;
+    let mut om: f64 = 0_f64;
     om = 1.0_f64;
-    let mut xi: f64 = 0.0_f64;
+    let mut xi: f64 = 0_f64;
     xi = x;
-    let mut yi: f64 = 0.0_f64;
+    let mut yi: f64 = 0_f64;
     yi = y;
     let mut bm: u64 = 0_u64;
     bm = ((f64::to_bits(xi)) & (4503599627370495_u64)) | (4503599627370496_u64);
@@ -107,7 +107,7 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
     be = ((f64::to_bits(xi)) >> (52_u64)) as i32;
     let mut le: i32 = 0_i32;
     le = ((f64::to_bits(yi)) >> (52_u64)) as i32;
-    let mut ri: f64 = 0.0_f64;
+    let mut ri: f64 = 0_f64;
     ri = f64::sqrt(((x) * (x)) + ((y) * (y)));
     let mut bs: i32 = 0_i32;
     bs = 2_i32;
@@ -207,9 +207,9 @@ fn as_hypot_hard(x: f64, y: f64, flag: ()) -> f64 {
     return xi;
 }
 fn as_hypot_overflow() -> f64 {
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = 1.7976931348623157e308_f64;
-    let mut f: f64 = 0.0_f64;
+    let mut f: f64 = 0_f64;
     f = (z) + (z);
     return f;
 }
@@ -218,9 +218,9 @@ fn as_hypot_overflow() -> f64 {
 pub fn hypot(mut x: f64, mut y: f64) -> f64 {
     let mut flag: () = ();
     flag = get_flags();
-    let mut xi: f64 = 0.0_f64;
+    let mut xi: f64 = 0_f64;
     xi = x;
-    let mut yi: f64 = 0.0_f64;
+    let mut yi: f64 = 0_f64;
     yi = y;
     let mut emsk: u64 = 0_u64;
     emsk = 9218868437227405312_u64;
@@ -246,13 +246,13 @@ pub fn hypot(mut x: f64, mut y: f64) -> f64 {
         }
         return (x) + (y);
     }
-    let mut u: f64 = 0.0_f64;
+    let mut u: f64 = 0_f64;
     u = if (x) > (y) { x } else { y };
-    let mut v: f64 = 0.0_f64;
+    let mut v: f64 = 0_f64;
     v = if (x) > (y) { y } else { x };
-    let mut xd: f64 = 0.0_f64;
+    let mut xd: f64 = 0_f64;
     xd = u;
-    let mut yd: f64 = 0.0_f64;
+    let mut yd: f64 = 0_f64;
     yd = v;
     ey = f64::to_bits(yd);
     if crate::utils::unlikely(((ey) >> (52_u64)) == (0_u64)) {
@@ -271,14 +271,14 @@ pub fn hypot(mut x: f64, mut y: f64) -> f64 {
             ey,
             i64::cast_unsigned(((i64::from(nz)) - (12_i64)) << (52_i64)),
         );
-        let mut t: f64 = 0.0_f64;
+        let mut t: f64 = 0_f64;
         t = f64::from_bits(ey);
         yd = t;
     }
     let mut de: u64 = 0_u64;
     de = u64::wrapping_sub(f64::to_bits(xd), f64::to_bits(yd));
     if crate::utils::unlikely((de) > (121597189939003392_u64)) {
-        let mut r: f64 = 0.0_f64;
+        let mut r: f64 = 0_f64;
         r = f64::mul_add(7.450580596923828e-9_f64, v, u);
         return r;
     }
@@ -291,32 +291,32 @@ pub fn hypot(mut x: f64, mut y: f64) -> f64 {
     yd = f64::from_bits(u64::wrapping_add(f64::to_bits(yd), i64::cast_unsigned(off)));
     x = xd;
     y = yd;
-    let mut x2: f64 = 0.0_f64;
+    let mut x2: f64 = 0_f64;
     x2 = (x) * (x);
-    let mut dx2: f64 = 0.0_f64;
+    let mut dx2: f64 = 0_f64;
     dx2 = f64::mul_add(x, x, -(x2));
-    let mut y2: f64 = 0.0_f64;
+    let mut y2: f64 = 0_f64;
     y2 = (y) * (y);
-    let mut dy2: f64 = 0.0_f64;
+    let mut dy2: f64 = 0_f64;
     dy2 = f64::mul_add(y, y, -(y2));
-    let mut r2: f64 = 0.0_f64;
+    let mut r2: f64 = 0_f64;
     r2 = (x2) + (y2);
-    let mut ir2: f64 = 0.0_f64;
+    let mut ir2: f64 = 0_f64;
     ir2 = (0.5_f64) / (r2);
-    let mut dr2: f64 = 0.0_f64;
+    let mut dr2: f64 = 0_f64;
     dr2 = (((x2) - (r2)) + (y2)) + ((dx2) + (dy2));
-    let mut th: f64 = 0.0_f64;
+    let mut th: f64 = 0_f64;
     th = f64::sqrt(r2);
-    let mut rsqrt: f64 = 0.0_f64;
+    let mut rsqrt: f64 = 0_f64;
     rsqrt = (th) * (ir2);
-    let mut dz: f64 = 0.0_f64;
+    let mut dz: f64 = 0_f64;
     dz = (dr2) - (f64::mul_add(th, th, -(r2)));
-    let mut tl: f64 = 0.0_f64;
+    let mut tl: f64 = 0_f64;
     tl = (rsqrt) * (dz);
     th = fasttwosum(th, tl, &mut tl);
-    let mut thd: f64 = 0.0_f64;
+    let mut thd: f64 = 0_f64;
     thd = th;
-    let mut tld: f64 = 0.0_f64;
+    let mut tld: f64 = 0_f64;
     tld = f64::abs(tl);
     ex = f64::to_bits(thd);
     ey = f64::to_bits(tld);

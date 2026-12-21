@@ -10,7 +10,7 @@
 #[must_use]
 pub fn cbrt(x: f32) -> f32 {
     let escale: &[f64; 3] = &[1.0_f64, 1.2599210498948732_f64, 1.5874010519681996_f64];
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
     let mut u: u32 = 0_u32;
     u = f32::to_bits(t);
@@ -34,7 +34,7 @@ pub fn cbrt(x: f32) -> f32 {
     }
     let mut mant: u32 = 0_u32;
     mant = (au) & (16777215_u32);
-    let mut cvt1: f64 = 0.0_f64;
+    let mut cvt1: f64 = 0_f64;
     cvt1 = f64::from_bits(((u64::from(mant)) << (28_u64)) | (4607182418800017408_u64));
     e = u32::wrapping_add(e, 899_u32);
     let mut et: u32 = 0_u32;
@@ -45,7 +45,7 @@ pub fn cbrt(x: f32) -> f32 {
     isc = f64::to_bits((escale)[(it) as usize]);
     isc = u64::wrapping_add(isc, (u64::from(u32::wrapping_sub(et, 342_u32))) << (52_u64));
     isc |= (u64::from(sgn)) << (63_u64);
-    let mut cvt2: f64 = 0.0_f64;
+    let mut cvt2: f64 = 0_f64;
     cvt2 = f64::from_bits(isc);
     let c: &[f64; 8] = &[
         0.5685564078059381_f64,
@@ -57,34 +57,34 @@ pub fn cbrt(x: f32) -> f32 {
         -0.003702862366439682_f64,
         0.00026571366637555694_f64,
     ];
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = cvt1;
-    let mut r0: f64 = 0.0_f64;
+    let mut r0: f64 = 0_f64;
     r0 = (-0.024975246527242426_f64) / (z);
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut z4: f64 = 0.0_f64;
+    let mut z4: f64 = 0_f64;
     z4 = (z2) * (z2);
-    let mut f: f64 = 0.0_f64;
+    let mut f: f64 = 0_f64;
     f = (((((c)[0_usize]) + ((z) * ((c)[1_usize])))
         + ((z2) * (((c)[2_usize]) + ((z) * ((c)[3_usize])))))
         + ((z4)
             * ((((c)[4_usize]) + ((z) * ((c)[5_usize])))
                 + ((z2) * (((c)[6_usize]) + ((z) * ((c)[7_usize])))))))
         + (r0);
-    let mut r: f64 = 0.0_f64;
+    let mut r: f64 = 0_f64;
     r = (f) * (cvt2);
-    let mut ub: f32 = 0.0_f32;
+    let mut ub: f32 = 0_f32;
     ub = (r) as f32;
-    let mut lb: f32 = 0.0_f32;
+    let mut lb: f32 = 0_f32;
     lb = ((r) - ((cvt2) * (1.4182e-9_f64))) as f32;
     if crate::utils::likely((ub) == (lb)) {
         cvt2 = r;
         return ub;
     }
-    let mut u0: f64 = 0.0_f64;
+    let mut u0: f64 = 0_f64;
     u0 = -13.34654827009379_f64;
-    let mut h: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
     h = (((f) * (f)) * (f)) - (z);
     f = (f) - ((((f) * (r0)) * (u0)) * (h));
     r = (f) * (cvt2);

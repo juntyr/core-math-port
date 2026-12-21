@@ -23,16 +23,16 @@ def tgamma(
 
 def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     xf16 = numpy.array(xf16, copy=True)
-    x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    x: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     x = numpy.array((xf16).astype(numpy.float32, casting="safe"))
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(x)
-    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     ax = numpy.array(((t).view(numpy.uint32)) << (numpy.uint32(1)))
     if (ax) >= (numpy.uint32(4278190080)):
@@ -44,13 +44,13 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
 
         return numpy.array(((x) + (x)).astype(numpy.float16, casting="unsafe"))
 
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array((x).astype(numpy.float64, casting="safe"))
     if (ax) <= (numpy.uint32(1862270976)):
-        d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        d: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         d = numpy.array(
             (
@@ -62,24 +62,26 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
             )
             - (numpy.float64(0.5772156649015329))
         )
-        f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         f = numpy.array(((numpy.float64(1.0)) / (z)) + (d))
-        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-            numpy.float16(0.0)
+        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+            (), dtype=numpy.float16
         )
         r = numpy.array((f).astype(numpy.float16, casting="unsafe"))
         return numpy.array(r)
 
-    fx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    fx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     fx = numpy.array(numpy.floor(x))
     if (x) >= (numpy.float32(9.2265625)):
         return numpy.array(numpy.float16(numpy.inf))
 
-    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     k = numpy.array((fx).astype(numpy.int32, casting="unsafe"))
     if (fx) == (x):
         if (x) == (numpy.float32(0.0)):
@@ -90,17 +92,17 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
         if (x) < (numpy.float32(0.0)):
             return numpy.array(numpy.uint16(32256).view(numpy.float16))
 
-        t0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        t0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         t0 = numpy.array(numpy.float64(1.0))
-        x0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        x0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         x0 = numpy.array(numpy.float64(1.0))
         if True:  # scope
-            i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             i = numpy.array(numpy.int32(1))
             while True:
@@ -148,36 +150,36 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
             numpy.float64(-4.919948895618967e-8),
         ]
     )
-    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    m: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     m = numpy.array((z) - (numpy.float64(2.875)))
-    i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     i_0 = numpy.array(numpy.rint(m))
-    step: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    step: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     step = numpy.array(numpy.copysign(numpy.float64(1.0), i_0))
-    d_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    d_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     d_0 = numpy.array((m) - (i_0))
-    d2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    d2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     d2 = numpy.array((d_0) * (d_0))
-    d4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    d4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     d4 = numpy.array((d2) * (d2))
-    d8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    d8: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     d8 = numpy.array((d4) * (d4))
-    f_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    f_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     f_0 = numpy.array(
         (
@@ -219,18 +221,20 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
             )
         )
     )
-    jm: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    jm: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     jm = numpy.array((numpy.abs(i_0)).astype(numpy.int32, casting="unsafe"))
-    w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     w = numpy.array(numpy.float64(1.0))
     if (jm) != (numpy.int32(0)):
         z = numpy.array((z) - ((numpy.float64(0.5)) + ((step) * (numpy.float64(0.5)))))
         w = numpy.array(z)
         if True:  # scope
-            j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-                numpy.int32(0)
+            j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+                (), dtype=numpy.int32
             )
             j = numpy.array((jm) - (numpy.int32(1)))
             while True:
@@ -247,8 +251,8 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
         w = numpy.array((numpy.float64(1.0)) / (w))
 
     f_0 = numpy.array((f_0) * (w))
-    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     r_0 = numpy.array((f_0).astype(numpy.float16, casting="unsafe"))
     return numpy.array(r_0)

@@ -171,29 +171,29 @@ const C: &[[u16; 3]; 31] = &[
     [65467_u16, 151_u16, 44_u16],
 ];
 fn fasttwosum(x: f64, y: f64, e: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (x) + (y);
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = (s) - (x);
     *e = (y) - (z);
     return s;
 }
 fn adddd(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut s: f64 = 0.0_f64;
+    let mut s: f64 = 0_f64;
     s = (xh) + (ch);
-    let mut d: f64 = 0.0_f64;
+    let mut d: f64 = 0_f64;
     d = (s) - (xh);
     *l = (((ch) - (d)) + ((xh) + ((d) - (s)))) + ((xl) + (cl));
     return s;
 }
 fn muldd_acc(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
-    let mut ahlh: f64 = 0.0_f64;
+    let mut ahlh: f64 = 0_f64;
     ahlh = (ch) * (xl);
-    let mut alhh: f64 = 0.0_f64;
+    let mut alhh: f64 = 0_f64;
     alhh = (cl) * (xh);
-    let mut ahhh: f64 = 0.0_f64;
+    let mut ahhh: f64 = 0_f64;
     ahhh = (ch) * (xh);
-    let mut ahhl: f64 = 0.0_f64;
+    let mut ahhl: f64 = 0_f64;
     ahhl = f64::mul_add(ch, xh, -(ahhh));
     ahhl += (alhh) + (ahlh);
     return fasttwosum(ahhh, ahhl, l);
@@ -201,9 +201,9 @@ fn muldd_acc(xh: f64, xl: f64, ch: f64, cl: f64, l: &mut f64) -> f64 {
 fn polydd(xh: f64, xl: f64, n: i32, c_0: &[[f64; 2]], l: &mut f64) -> f64 {
     let mut i: i32 = 0_i32;
     i = (n) - (1_i32);
-    let mut ch: f64 = 0.0_f64;
+    let mut ch: f64 = 0_f64;
     ch = ((&(c_0)[(i) as usize])[0_usize]) + (*l);
-    let mut cl: f64 = 0.0_f64;
+    let mut cl: f64 = 0_f64;
     cl = ((((&(c_0)[(i) as usize])[0_usize]) - (ch)) + (*l)) + ((&(c_0)[(i) as usize])[1_usize]);
     loop {
         if ({
@@ -214,9 +214,9 @@ fn polydd(xh: f64, xl: f64, n: i32, c_0: &[[f64; 2]], l: &mut f64) -> f64 {
             break;
         }
         ch = muldd_acc(xh, xl, ch, cl, &mut cl);
-        let mut th: f64 = 0.0_f64;
+        let mut th: f64 = 0_f64;
         th = (ch) + ((&(c_0)[(i) as usize])[0_usize]);
-        let mut tl: f64 = 0.0_f64;
+        let mut tl: f64 = 0_f64;
         tl = (((&(c_0)[(i) as usize])[0_usize]) - (th)) + (ch);
         ch = th;
         cl += (tl) + ((&(c_0)[(i) as usize])[1_usize]);
@@ -236,66 +236,66 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
         0.07692307637971313_f64,
         -0.06665779689246536_f64,
     ];
-    let mut phi: f64 = 0.0_f64;
+    let mut phi: f64 = 0_f64;
     phi = ((f64::abs(a)) * (81.48733086305042_f64)) + (256.5_f64);
     let mut i: i64 = 0_i64;
     i = u64::cast_signed(((f64::to_bits(phi)) >> (44_u64)) & (255_u64));
-    let mut h: f64 = 0.0_f64;
-    let mut hl: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
+    let mut hl: f64 = 0_f64;
     if (i) == (128_i64) {
         h = (-1.0_f64) / (x);
         hl = (f64::mul_add(h, x, 1.0_f64)) * (h);
     } else {
-        let mut ta: f64 = 0.0_f64;
+        let mut ta: f64 = 0_f64;
         ta = f64::copysign((&(A)[(i) as usize])[0_usize], x);
-        let mut zta: f64 = 0.0_f64;
+        let mut zta: f64 = 0_f64;
         zta = (x) * (ta);
-        let mut ztal: f64 = 0.0_f64;
+        let mut ztal: f64 = 0_f64;
         ztal = f64::mul_add(x, ta, -(zta));
-        let mut zmta: f64 = 0.0_f64;
+        let mut zmta: f64 = 0_f64;
         zmta = (x) - (ta);
-        let mut v: f64 = 0.0_f64;
+        let mut v: f64 = 0_f64;
         v = (1.0_f64) + (zta);
-        let mut d: f64 = 0.0_f64;
+        let mut d: f64 = 0_f64;
         d = (1.0_f64) - (v);
-        let mut ev: f64 = 0.0_f64;
+        let mut ev: f64 = 0_f64;
         ev = (((d) + (zta)) - (((d) + (v)) - (1.0_f64))) + (ztal);
-        let mut r: f64 = 0.0_f64;
+        let mut r: f64 = 0_f64;
         r = (1.0_f64) / (v);
-        let mut rl: f64 = 0.0_f64;
+        let mut rl: f64 = 0_f64;
         rl = ((f64::mul_add(r, -(v), 1.0_f64)) - ((ev) * (r))) * (r);
         h = (r) * (zmta);
         hl = (f64::mul_add(r, zmta, -(h))) + ((rl) * (zmta));
     }
-    let mut h2l: f64 = 0.0_f64;
-    let mut h2: f64 = 0.0_f64;
+    let mut h2l: f64 = 0_f64;
+    let mut h2: f64 = 0_f64;
     h2 = muldd_acc(h, hl, h, hl, &mut h2l);
-    let mut h4: f64 = 0.0_f64;
+    let mut h4: f64 = 0_f64;
     h4 = (h2) * (h2);
-    let mut h3l: f64 = 0.0_f64;
-    let mut h3: f64 = 0.0_f64;
+    let mut h3l: f64 = 0_f64;
+    let mut h3: f64 = 0_f64;
     h3 = muldd_acc(h, hl, h2, h2l, &mut h3l);
-    let mut fl: f64 = 0.0_f64;
+    let mut fl: f64 = 0_f64;
     fl = (h2)
         * ((((cl)[0_usize]) + ((h2) * ((cl)[1_usize])))
             + ((h4) * (((cl)[2_usize]) + ((h2) * ((cl)[3_usize])))));
-    let mut f: f64 = 0.0_f64;
+    let mut f: f64 = 0_f64;
     f = polydd(h2, h2l, 3_i32, ch, &mut fl);
     f = muldd_acc(h3, h3l, f, fl, &mut fl);
-    let mut ah: f64 = 0.0_f64;
-    let mut al: f64 = 0.0_f64;
-    let mut at: f64 = 0.0_f64;
+    let mut ah: f64 = 0_f64;
+    let mut al: f64 = 0_f64;
+    let mut at: f64 = 0_f64;
     if (i) == (0_i64) {
         ah = h;
         al = f;
         at = fl;
     } else {
-        let mut df: f64 = 0.0_f64;
+        let mut df: f64 = 0_f64;
         df = 0.0_f64;
         if (i) < (128_i64) {
             df = (f64::copysign(1.0_f64, x)) * ((&(A)[(i) as usize])[1_usize]);
         }
-        let mut id: f64 = 0.0_f64;
+        let mut id: f64 = 0_f64;
         id = f64::copysign((i) as f64, x);
         ah = (0.012271846303085088_f64) * (id);
         al = (4.21117410793604e-17_f64) * (id);
@@ -304,16 +304,16 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
         al = adddd(al, at, h, hl, &mut at);
         al = adddd(al, at, f, fl, &mut at);
     }
-    let mut v2: f64 = 0.0_f64;
-    let mut v0: f64 = 0.0_f64;
+    let mut v2: f64 = 0_f64;
+    let mut v0: f64 = 0_f64;
     v0 = fasttwosum(ah, al, &mut v2);
-    let mut v1: f64 = 0.0_f64;
+    let mut v1: f64 = 0_f64;
     v1 = fasttwosum(v2, at, &mut v2);
-    let mut ax: f64 = 0.0_f64;
+    let mut ax: f64 = 0_f64;
     ax = f64::abs(x);
-    let mut t0: f64 = 0.0_f64;
+    let mut t0: f64 = 0_f64;
     t0 = v0;
-    let mut t1: f64 = 0.0_f64;
+    let mut t1: f64 = 0_f64;
     t1 = v1;
     if crate::utils::unlikely(
         (((u64::wrapping_add(f64::to_bits(t1), 1_u64)) & (4503599627370495_u64)) <= (2_u64))
@@ -399,7 +399,7 @@ fn as_atan_refine2(x: f64, a: f64) -> f64 {
             }
         }
         if ((f64::to_bits(t1)) & (4503599627370495_u64)) == (0_u64) {
-            let mut w: f64 = 0.0_f64;
+            let mut w: f64 = 0_f64;
             w = v2;
             if (((f64::to_bits(w)) ^ (f64::to_bits(t1))) >> (63_u64)) != (0_u64) {
                 t1 = f64::from_bits(u64::wrapping_sub(f64::to_bits(t1), 1_u64));
@@ -420,7 +420,7 @@ pub fn atan(x: f64) -> f64 {
         0.1999999997326265_f64,
         -0.1428473928322857_f64,
     ];
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = x;
     let mut at: u64 = 0_u64;
     at = (f64::to_bits(t)) & (9223372036854775807_u64);
@@ -437,36 +437,36 @@ pub fn atan(x: f64) -> f64 {
             0.11110113960028833_f64,
         ];
         if (at) < (4485585228861014016_u64) {
-            let mut res: f64 = 0.0_f64;
+            let mut res: f64 = 0_f64;
             res = f64::mul_add(-5.551115123125783e-17_f64, x, x);
             return res;
         }
-        let mut x2: f64 = 0.0_f64;
+        let mut x2: f64 = 0_f64;
         x2 = (x) * (x);
-        let mut x3: f64 = 0.0_f64;
+        let mut x3: f64 = 0_f64;
         x3 = (x) * (x2);
-        let mut x4: f64 = 0.0_f64;
+        let mut x4: f64 = 0_f64;
         x4 = (x2) * (x2);
-        let mut f: f64 = 0.0_f64;
+        let mut f: f64 = 0_f64;
         f = (x3)
             * ((((ch2)[0_usize]) + ((x2) * ((ch2)[1_usize])))
                 + ((x4) * (((ch2)[2_usize]) + ((x2) * ((ch2)[3_usize])))));
-        let mut epsp: f64 = 0.0_f64;
+        let mut epsp: f64 = 0_f64;
         epsp = (f) * (1.2212453270876722e-15_f64);
-        let mut epsm: f64 = 0.0_f64;
+        let mut epsm: f64 = 0_f64;
         epsm = (f) * (6.106226635438361e-16_f64);
-        let mut ub: f64 = 0.0_f64;
+        let mut ub: f64 = 0_f64;
         ub = ((f) + (epsp)) + (x);
-        let mut lb: f64 = 0.0_f64;
+        let mut lb: f64 = 0_f64;
         lb = ((f) - (epsm)) + (x);
         if crate::utils::likely((ub) == (lb)) {
             return ub;
         }
         return as_atan_refine2(x, ub);
     }
-    let mut h: f64 = 0.0_f64;
-    let mut ah: f64 = 0.0_f64;
-    let mut al: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
+    let mut ah: f64 = 0_f64;
+    let mut al: f64 = 0_f64;
     if crate::utils::unlikely((at) > (4639515589252649013_u64)) {
         ah = f64::copysign(1.5707963267948966_f64, x);
         al = f64::copysign(6.123233995736766e-17_f64, x);
@@ -493,28 +493,28 @@ pub fn atan(x: f64) -> f64 {
                 u64::wrapping_mul(ut2, u64::from((&(C)[(i) as usize])[2_usize])),
             )) >> (25_u64),
         );
-        let mut ta: f64 = 0.0_f64;
+        let mut ta: f64 = 0_f64;
         ta = (f64::copysign(1.0_f64, x)) * ((&(A)[(i) as usize])[0_usize]);
-        let mut id: f64 = 0.0_f64;
+        let mut id: f64 = 0_f64;
         id = (f64::copysign(1.0_f64, x)) * ((i) as f64);
         al = ((f64::copysign(1.0_f64, x)) * ((&(A)[(i) as usize])[1_usize]))
             + ((4.2111741079360304e-17_f64) * (id));
         h = ((x) - (ta)) / ((1.0_f64) + ((x) * (ta)));
         ah = (0.012271846303085088_f64) * (id);
     }
-    let mut h2: f64 = 0.0_f64;
+    let mut h2: f64 = 0_f64;
     h2 = (h) * (h);
-    let mut h4: f64 = 0.0_f64;
+    let mut h4: f64 = 0_f64;
     h4 = (h2) * (h2);
-    let mut f: f64 = 0.0_f64;
+    let mut f: f64 = 0_f64;
     f = (((ch)[0_usize]) + ((h2) * ((ch)[1_usize])))
         + ((h4) * (((ch)[2_usize]) + ((h2) * ((ch)[3_usize]))));
     al = f64::mul_add(h, f, al);
-    let mut e: f64 = 0.0_f64;
+    let mut e: f64 = 0_f64;
     e = (h) * (8.743006318923108e-16_f64);
-    let mut ub: f64 = 0.0_f64;
+    let mut ub: f64 = 0_f64;
     ub = ((al) + (e)) + (ah);
-    let mut lb: f64 = 0.0_f64;
+    let mut lb: f64 = 0_f64;
     lb = ((al) - (e)) + (ah);
     if crate::utils::likely((ub) == (lb)) {
         return ub;

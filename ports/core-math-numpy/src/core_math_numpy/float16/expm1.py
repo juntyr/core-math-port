@@ -4132,16 +4132,16 @@ def expm1(
 
 def expm1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     v = numpy.array(x)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     u = numpy.array((v).view(numpy.uint16))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     au = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767))).astype(
@@ -4171,12 +4171,12 @@ def expm1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                     ).astype(numpy.float16, casting="unsafe")
                 )
 
-        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         t = numpy.array((x).astype(numpy.float32, casting="safe"))
-        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-            numpy.float32(0.0)
+        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
         )
         c2 = numpy.array(
             utils.mul_add_float32(
@@ -4197,16 +4197,16 @@ def expm1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             ).astype(numpy.float16, casting="unsafe")
         )
 
-    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i1 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
             numpy.uint16, casting="unsafe"
         )
     )
-    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i2 = numpy.array(
         (

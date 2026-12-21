@@ -23,23 +23,25 @@ def acospi(
 
 def acospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ax = numpy.array(numpy.abs(x))
-    az: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    az: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     az = numpy.array((ax).astype(numpy.float64, casting="safe"))
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array((x).astype(numpy.float64, casting="safe"))
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(x)
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     e = numpy.array(
         ((((t).view(numpy.uint32)) >> (numpy.uint32(23))) & (numpy.uint32(255))).view(
             numpy.int32
@@ -59,9 +61,13 @@ def acospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
 
         return numpy.array(numpy.uint32(2143289344).view(numpy.float32))
 
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     s = numpy.array((numpy.int32(146)) - (e))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(numpy.int32(0))
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
     i = numpy.array(numpy.int32(0))
     if (s) < (numpy.int32(32)):
         i = numpy.array(
@@ -275,29 +281,29 @@ def acospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
     )
     c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
     c = (ch)[(i).astype(numpy.uintp, casting="unsafe")]
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z4 = numpy.array((z2) * (z2))
     if (i) == (numpy.int32(0)):
-        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c0 = numpy.array(((c)[numpy.uintp(0)]) + ((z2) * ((c)[numpy.uintp(1)])))
-        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c2 = numpy.array(((c)[numpy.uintp(2)]) + ((z2) * ((c)[numpy.uintp(3)])))
-        c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c4 = numpy.array(((c)[numpy.uintp(4)]) + ((z2) * ((c)[numpy.uintp(5)])))
-        c6: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c6: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c6 = numpy.array(((c)[numpy.uintp(6)]) + ((z2) * ((c)[numpy.uintp(7)])))
         c0 = numpy.array((c0) + ((c2) * (z4)))
@@ -313,24 +319,24 @@ def acospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
             )
         )
     else:
-        f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         f = numpy.array(numpy.sqrt((numpy.float64(1.0)) - (az)))
-        c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c0_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c0_0 = numpy.array(((c)[numpy.uintp(0)]) + ((az) * ((c)[numpy.uintp(1)])))
-        c2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c2_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c2_0 = numpy.array(((c)[numpy.uintp(2)]) + ((az) * ((c)[numpy.uintp(3)])))
-        c4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c4_0 = numpy.array(((c)[numpy.uintp(4)]) + ((az) * ((c)[numpy.uintp(5)])))
-        c6_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c6_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c6_0 = numpy.array(((c)[numpy.uintp(6)]) + ((az) * ((c)[numpy.uintp(7)])))
         c0_0 = numpy.array((c0_0) + ((c2_0) * (z2)))
@@ -338,8 +344,8 @@ def acospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
         c0_0 = numpy.array((c0_0) + ((c4_0) * (z4)))
         o: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
         o = numpy.array([numpy.float64(0.0), numpy.float64(1.0)])
-        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         r = numpy.array(
             (

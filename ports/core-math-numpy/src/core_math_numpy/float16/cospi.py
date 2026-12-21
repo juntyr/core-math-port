@@ -8240,12 +8240,12 @@ def cospi(
 
 def cospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     x = numpy.array(x, copy=True)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.array(
-        numpy.float16(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
     )
     v = numpy.array(x)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     u = numpy.array(
         (
@@ -8327,16 +8327,16 @@ def cospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             ).astype(numpy.float16, casting="unsafe")
         )
 
-    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i1: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i1 = numpy.array(
         (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(5))).astype(
             numpy.uint16, casting="unsafe"
         )
     )
-    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.array(
-        numpy.uint16(0)
+    i2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
+        (), dtype=numpy.uint16
     )
     i2 = numpy.array(
         (
@@ -8347,8 +8347,8 @@ def cospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             | (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(31)))
         ).astype(numpy.uint16, casting="unsafe")
     )
-    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     res = numpy.array(
         utils.mul_add_float32(

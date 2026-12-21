@@ -8209,7 +8209,7 @@ const C2: &[f32; 2048] = &[
 /// Correctly-rounded cosine for binary16 value.
 #[must_use]
 pub fn cos(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
@@ -8222,7 +8222,7 @@ pub fn cos(x: f16) -> f16 {
     if (i32::from(m)) == (0_i32) {
         return 1.0_f16;
     }
-    let mut res: f32 = 0.0_f32;
+    let mut res: f32 = 0_f32;
     res = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],

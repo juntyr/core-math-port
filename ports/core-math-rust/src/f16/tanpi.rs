@@ -8209,7 +8209,7 @@ const C2: &[f32; 2048] = &[
 /// Correctly-rounded half-revolution tangent for binary16 value.
 #[must_use]
 pub fn tanpi(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
@@ -8261,13 +8261,13 @@ pub fn tanpi(x: f16) -> f16 {
     i1 = ((i32::from(u)) >> (5_i32)) as u16;
     let mut i2: u16 = 0_u16;
     i2 = ((((i32::from(u)) >> (10_i32)) << (5_i32)) | ((i32::from(u)) & (31_i32))) as u16;
-    let mut s: f32 = 0.0_f32;
+    let mut s: f32 = 0_f32;
     s = f32::mul_add(
         (S1)[usize::from(i1)],
         (C2)[usize::from(i2)],
         ((C1)[usize::from(i1)]) * ((S2)[usize::from(i2)]),
     );
-    let mut c: f32 = 0.0_f32;
+    let mut c: f32 = 0_f32;
     c = f32::mul_add(
         (C1)[usize::from(i1)],
         (C2)[usize::from(i2)],

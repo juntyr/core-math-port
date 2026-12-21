@@ -4109,7 +4109,7 @@ const T2: &[f32; 2048] = &[
 /// Correctly-rounded 2^x function for binary16 value.
 #[must_use]
 pub fn exp2(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);

@@ -2397,176 +2397,48 @@ impl NumPyPort {
         }
     }
 
-    #[expect(clippy::too_many_lines)] // FIXME
     fn write_variable_declaration(
         declaration: &VariableDeclaration,
         writer: &mut impl fmt::Write,
     ) -> fmt::Result {
-        match declaration {
-            VariableDeclaration::Bool { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::Bool, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_bool(false, writer)?;
+        let VariableDeclaration { name, ty } = declaration;
+        let mut ty = ty;
+        while let Type::Out(oty) = ty {
+            ty = &**oty;
+        }
+        Self::write_identifier(name, writer)?;
+        writer.write_str(": ")?;
+        match ty {
+            Type::Bool
+            | Type::F16
+            | Type::F32
+            | Type::F64
+            | Type::U16
+            | Type::U32
+            | Type::I32
+            | Type::U64
+            | Type::I64
+            | Type::U128 => {
+                writer.write_str("numpy.ndarray[tuple[()], numpy.dtype[")?;
+                Self::write_type(ty, writer)?;
+                writer.write_str("]] = numpy.zeros((), dtype=")?;
+                Self::write_type(ty, writer)?;
                 writer.write_char(')')
             }
-            VariableDeclaration::F16 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::F16, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_f16(0.0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::F32 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::F32, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_f32(0.0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::F64 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::F64, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_f64(0.0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::U16 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::U16, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_u16(0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::U32 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::U32, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_u32(0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::I32 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::I32, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_i32(0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::U64 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::U64, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_u64(0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::I64 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::I64, writer)?;
-                writer.write_str("]] = numpy.array(")?;
-                Self::write_i64(0, writer)?;
-                writer.write_char(')')
-            }
-            VariableDeclaration::U128 { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": numpy.ndarray[tuple[()], numpy.dtype[")?;
-                Self::write_type(&Type::U128, writer)?;
-                writer.write_str("]] = numpy.array(utils.uint128_zero())")
-            }
-            VariableDeclaration::TableU16 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayU16 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::TableU32 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayU32 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::TableI32 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayI32 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::TableU64 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayU64 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::TableU128 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayU128 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::TableF16 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayF16 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::TableF32 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayF32 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::TableF64 { name, shape } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(
-                    &Type::ArrayF64 {
-                        shape: shape.clone(),
-                    },
-                    writer,
-                )
-            }
-            VariableDeclaration::FloatingException { name } => {
-                Self::write_identifier(name, writer)?;
-                writer.write_str(": ")?;
-                Self::write_type(&Type::FloatingException, writer)?;
+            Type::ArrayF16 { .. }
+            | Type::ArrayF32 { .. }
+            | Type::ArrayF64 { .. }
+            | Type::ArrayU16 { .. }
+            | Type::ArrayU32 { .. }
+            | Type::ArrayI32 { .. }
+            | Type::ArrayU64 { .. }
+            | Type::ArrayU128 { .. } => Self::write_type(ty, writer),
+            Type::FloatingException => {
+                Self::write_type(ty, writer)?;
                 writer.write_str(" = None")
             }
+            #[expect(clippy::unreachable)]
+            Type::Out(_) => unreachable!(),
         }
     }
 

@@ -14,9 +14,9 @@ pub fn exp2m1(x: f32) -> f32 {
         [3.4028235e38_f32, 1.0141205e31_f32],
         [-1.0_f32, 1.4901161e-8_f32],
     ];
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = x;
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = f64::from(x);
     let mut ux: u32 = 0_u32;
     ux = f32::to_bits(t);
@@ -49,9 +49,9 @@ pub fn exp2m1(x: f32) -> f32 {
             };
         } else {
             if crate::utils::unlikely((ax) < (1039752991_u32)) {
-                let mut z2: f64 = 0.0_f64;
+                let mut z2: f64 = 0_f64;
                 z2 = (z) * (z);
-                let mut r: f64 = 0.0_f64;
+                let mut r: f64 = 0_f64;
                 if crate::utils::unlikely((ax) < (1030202572_u32)) {
                     if crate::utils::unlikely((ax) < (1017786350_u32)) {
                         if crate::utils::unlikely((ax) < (1001133061_u32)) {
@@ -182,13 +182,13 @@ pub fn exp2m1(x: f32) -> f32 {
                     1.8340080864093424_f64,
                     1.9152065613971474_f64,
                 ];
-                let mut a: f64 = 0.0_f64;
+                let mut a: f64 = 0_f64;
                 a = (16.0_f64) * (z);
-                let mut ia: f64 = 0.0_f64;
+                let mut ia: f64 = 0_f64;
                 ia = f64::floor(a);
-                let mut h: f64 = 0.0_f64;
+                let mut h: f64 = 0_f64;
                 h = (a) - (ia);
-                let mut h2: f64 = 0.0_f64;
+                let mut h2: f64 = 0_f64;
                 h2 = (h) * (h);
                 let mut i: i64 = 0_i64;
                 i = (ia) as i64;
@@ -197,19 +197,19 @@ pub fn exp2m1(x: f32) -> f32 {
                 let mut e: i64 = 0_i64;
                 e = (i) - (j);
                 e >>= 4_i64;
-                let mut s: f64 = 0.0_f64;
+                let mut s: f64 = 0_f64;
                 s = (tb)[(j) as usize];
-                let mut su: f64 = 0.0_f64;
+                let mut su: f64 = 0_f64;
                 su = f64::from_bits(i64::cast_unsigned(((e) + (1023_i64)) << (52_i64)));
                 s *= su;
-                let mut c0: f64 = 0.0_f64;
+                let mut c0: f64 = 0_f64;
                 c0 = ((c)[0_usize]) + ((h) * ((c)[1_usize]));
-                let mut c2: f64 = 0.0_f64;
+                let mut c2: f64 = 0_f64;
                 c2 = ((c)[2_usize]) + ((h) * ((c)[3_usize]));
-                let mut c4: f64 = 0.0_f64;
+                let mut c4: f64 = 0_f64;
                 c4 = ((c)[4_usize]) + ((h) * ((c)[5_usize]));
                 c0 += (h2) * ((c2) + ((h2) * (c4)));
-                let mut w: f64 = 0.0_f64;
+                let mut w: f64 = 0_f64;
                 w = (s) * (h);
                 return (((s) - (1.0_f64)) + ((w) * (c0))) as f32;
             }

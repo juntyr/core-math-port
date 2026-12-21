@@ -11,7 +11,7 @@ const P1: &[f32; 4] = &[1.0000001_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_
 /// Correctly-rounded half-revolution arc-sine for binary16 value.
 #[must_use]
 pub fn asinpi(x: f16) -> f16 {
-    let mut v: f32 = 0.0_f32;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -30,13 +30,13 @@ pub fn asinpi(x: f16) -> f16 {
         }
         return f16::NAN;
     }
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut tt: f32 = 0.0_f32;
-    let mut c1: f32 = 0.0_f32;
-    let mut c3: f32 = 0.0_f32;
-    let mut c5: f32 = 0.0_f32;
-    let mut y: f32 = 0.0_f32;
+    let mut tt: f32 = 0_f32;
+    let mut c1: f32 = 0_f32;
+    let mut c3: f32 = 0_f32;
+    let mut c5: f32 = 0_f32;
+    let mut y: f32 = 0_f32;
     let mut reduce: i32 = 0_i32;
     reduce = i32::from((au) >= (1056964608_u32));
     if (reduce) != (0_i32) {
@@ -65,7 +65,7 @@ pub fn asinpi(x: f16) -> f16 {
             t = -(t);
         }
         t = f32::sqrt(((1.0_f32) - (t)) * (0.5_f32));
-        let mut w: f32 = 0.0_f32;
+        let mut w: f32 = 0_f32;
         w = t;
         au = (f32::to_bits(w)) & (2147483647_u32);
     }

@@ -2786,20 +2786,20 @@ const C2: &[[f64; 27]; 47] = &[
     ],
 ];
 fn fast_two_sum(a: f64, b: f64, hi: &mut f64, lo: &mut f64) {
-    let mut e: f64 = 0.0_f64;
+    let mut e: f64 = 0_f64;
     *hi = (a) + (b);
     e = (*hi) - (a);
     *lo = (b) - (e);
 }
 fn two_sum(a: f64, b: f64, hi: &mut f64, lo: &mut f64) {
     *hi = (a) + (b);
-    let mut aa: f64 = 0.0_f64;
+    let mut aa: f64 = 0_f64;
     aa = (*hi) - (b);
-    let mut bb: f64 = 0.0_f64;
+    let mut bb: f64 = 0_f64;
     bb = (*hi) - (aa);
-    let mut da: f64 = 0.0_f64;
+    let mut da: f64 = 0_f64;
     da = (a) - (aa);
-    let mut db: f64 = 0.0_f64;
+    let mut db: f64 = 0_f64;
     db = (b) - (bb);
     *lo = (da) + (db);
 }
@@ -2808,8 +2808,8 @@ fn a_mul(a: f64, b: f64, hi: &mut f64, lo: &mut f64) {
     *lo = f64::mul_add(a, b, -(*hi));
 }
 fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
-    let mut th: f64 = 0.0_f64;
-    let mut tl: f64 = 0.0_f64;
+    let mut th: f64 = 0_f64;
+    let mut tl: f64 = 0_f64;
     if (z) < (0.0625_f64) {
         let c0: &[f64; 8] = &[
             1.1283791670955126_f64,
@@ -2821,20 +2821,20 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
             0.005223974478269176_f64,
             -0.0008537735898387047_f64,
         ];
-        let mut z2h: f64 = 0.0_f64;
-        let mut z2l: f64 = 0.0_f64;
-        let mut z4: f64 = 0.0_f64;
+        let mut z2h: f64 = 0_f64;
+        let mut z2l: f64 = 0_f64;
+        let mut z4: f64 = 0_f64;
         let _: () = a_mul(z, z, &mut z2h, &mut z2l);
         z4 = (z2h) * (z2h);
-        let mut c9: f64 = 0.0_f64;
+        let mut c9: f64 = 0_f64;
         c9 = f64::mul_add((c0)[7_usize], z2h, (c0)[6_usize]);
-        let mut c5: f64 = 0.0_f64;
+        let mut c5: f64 = 0_f64;
         c5 = f64::mul_add((c0)[5_usize], z2h, (c0)[4_usize]);
         c5 = f64::mul_add(c9, z4, c5);
         let _: () = a_mul(z2h, c5, &mut th, &mut tl);
         let _: () = fast_two_sum((c0)[2_usize], th, h, l);
         *l += (tl) + ((c0)[3_usize]);
-        let mut h_copy: f64 = 0.0_f64;
+        let mut h_copy: f64 = 0_f64;
         h_copy = *h;
         let _: () = a_mul(z2h, *h, &mut th, &mut tl);
         tl += f64::mul_add(z2h, *l, (c0)[1_usize]);
@@ -2844,32 +2844,32 @@ fn cr_erf_fast(mut z: f64, h: &mut f64, l: &mut f64) -> f64 {
         *l = f64::mul_add(*l, z, tl);
         return 2.4881592825595072e-21_f64;
     }
-    let mut v: f64 = 0.0_f64;
+    let mut v: f64 = 0_f64;
     v = f64::floor((16.0_f64) * (z));
     let mut i: u32 = 0_u32;
     i = ((16.0_f64) * (z)) as u32;
     z = ((z) - (0.03125_f64)) - ((0.0625_f64) * (v));
     let c: &[f64; 13] = &(C)[(u32::wrapping_sub(i, 1_u32)) as usize];
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut z4: f64 = 0.0_f64;
+    let mut z4: f64 = 0_f64;
     z4 = (z2) * (z2);
-    let mut c9: f64 = 0.0_f64;
+    let mut c9: f64 = 0_f64;
     c9 = f64::mul_add((c)[12_usize], z, (c)[11_usize]);
-    let mut c7: f64 = 0.0_f64;
+    let mut c7: f64 = 0_f64;
     c7 = f64::mul_add((c)[10_usize], z, (c)[9_usize]);
-    let mut c5: f64 = 0.0_f64;
+    let mut c5: f64 = 0_f64;
     c5 = f64::mul_add((c)[8_usize], z, (c)[7_usize]);
-    let mut c3h: f64 = 0.0_f64;
-    let mut c3l: f64 = 0.0_f64;
+    let mut c3h: f64 = 0_f64;
+    let mut c3l: f64 = 0_f64;
     let _: () = fast_two_sum((c)[5_usize], (z) * ((c)[6_usize]), &mut c3h, &mut c3l);
     c7 = f64::mul_add(c9, z2, c7);
     let _: () = fast_two_sum(c3h, (c5) * (z2), &mut c3h, &mut tl);
     c3l += tl;
     let _: () = fast_two_sum(c3h, (c7) * (z4), &mut c3h, &mut tl);
     c3l += tl;
-    let mut c2h: f64 = 0.0_f64;
-    let mut c2l: f64 = 0.0_f64;
+    let mut c2h: f64 = 0_f64;
+    let mut c2l: f64 = 0_f64;
     let _: () = a_mul(z, c3h, &mut th, &mut tl);
     let _: () = fast_two_sum((c)[4_usize], th, &mut c2h, &mut c2l);
     c2l += f64::mul_add(z, c3l, tl);
@@ -3782,10 +3782,10 @@ fn cr_erf_accurate_tiny(z: f64, h: &mut f64, l: &mut f64) {
         -1.6607507810046507e-7_f64,
         5.223262589242022e-8_f64,
     ];
-    let mut z2: f64 = 0.0_f64;
+    let mut z2: f64 = 0_f64;
     z2 = (z) * (z);
-    let mut th: f64 = 0.0_f64;
-    let mut tl: f64 = 0.0_f64;
+    let mut th: f64 = 0_f64;
+    let mut tl: f64 = 0_f64;
     *h = (p)[14_usize];
     {
         let mut a: i32 = 0_i32;
@@ -3882,13 +3882,13 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
             i += 1_i32;
         }
     }
-    let mut th: f64 = 0.0_f64;
-    let mut tl: f64 = 0.0_f64;
+    let mut th: f64 = 0_f64;
+    let mut tl: f64 = 0_f64;
     if (z) < (0.125_f64) {
         let _: () = cr_erf_accurate_tiny(z, h, l);
         return;
     }
-    let mut v: f64 = 0.0_f64;
+    let mut v: f64 = 0_f64;
     v = f64::floor((8.0_f64) * (z));
     let mut i: u32 = 0_u32;
     i = ((8.0_f64) * (z)) as u32;
@@ -3943,14 +3943,14 @@ fn cr_erf_accurate(mut z: f64, h: &mut f64, l: &mut f64) {
 /// Correctly-rounded error function for binary64 value.
 #[must_use]
 pub fn erf(x: f64) -> f64 {
-    let mut z: f64 = 0.0_f64;
+    let mut z: f64 = 0_f64;
     z = f64::abs(x);
-    let mut t: f64 = 0.0_f64;
+    let mut t: f64 = 0_f64;
     t = z;
     let mut ux: u64 = 0_u64;
     ux = f64::to_bits(t);
     if crate::utils::unlikely((ux) > (4618353132899493414_u64)) {
-        let mut os: f64 = 0.0_f64;
+        let mut os: f64 = 0_f64;
         os = f64::copysign(1.0_f64, x);
         if (ux) > (9218868437227405312_u64) {
             return (x) + (x);
@@ -3960,35 +3960,35 @@ pub fn erf(x: f64) -> f64 {
         }
         return (os) - ((5.551115123125783e-17_f64) * (os));
     }
-    let mut h: f64 = 0.0_f64;
-    let mut l: f64 = 0.0_f64;
-    let mut err: f64 = 0.0_f64;
+    let mut h: f64 = 0_f64;
+    let mut l: f64 = 0_f64;
+    let mut err: f64 = 0_f64;
     if crate::utils::unlikely((z) < (4.336808689942018e-19_f64)) {
         if (x) == (0.0_f64) {
             return x;
         }
-        let mut y: f64 = 0.0_f64;
+        let mut y: f64 = 0_f64;
         y = (CH) * (x);
-        let mut sx: f64 = 0.0_f64;
+        let mut sx: f64 = 0_f64;
         sx = (x) * (8.112963841460668e31_f64);
         let _: () = a_mul(CH, sx, &mut h, &mut l);
         l = f64::mul_add(CL, sx, l);
         l += (h) - ((y) * (8.112963841460668e31_f64));
-        let mut res: f64 = 0.0_f64;
+        let mut res: f64 = 0_f64;
         res = f64::mul_add(l, 1.232595164407831e-32_f64, y);
         return res;
     }
     err = cr_erf_fast(z, &mut h, &mut l);
-    let mut u: f64 = 0.0_f64;
+    let mut u: f64 = 0_f64;
     u = h;
-    let mut v: f64 = 0.0_f64;
+    let mut v: f64 = 0_f64;
     v = l;
     t = x;
     u = f64::from_bits((f64::to_bits(u)) ^ ((f64::to_bits(t)) & (9223372036854775808_u64)));
     v = f64::from_bits((f64::to_bits(v)) ^ ((f64::to_bits(t)) & (9223372036854775808_u64)));
-    let mut left: f64 = 0.0_f64;
+    let mut left: f64 = 0_f64;
     left = (u) + (f64::mul_add(err, -(u), v));
-    let mut right: f64 = 0.0_f64;
+    let mut right: f64 = 0_f64;
     right = (u) + (f64::mul_add(err, u, v));
     if crate::utils::likely((left) == (right)) {
         return left;

@@ -31,24 +31,24 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             numpy.float64(1.5874010519681996),
         ]
     )
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     t = numpy.array(x)
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     u = numpy.array((t).view(numpy.uint32))
-    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    au: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     au = numpy.array((u) << (numpy.uint32(1)))
-    sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     sgn = numpy.array((u) >> (numpy.uint32(31)))
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     e = numpy.array((au) >> (numpy.uint32(24)))
     if ((au) < (numpy.uint32(16777216))) or ((au) >= (numpy.uint32(4278190080))):
@@ -58,8 +58,8 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         if (au) == (numpy.uint32(0)):
             return numpy.array(x)
 
-        nz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        nz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         nz = numpy.array(
             ((utils.count_leading_zeros_uint32(numpy.array(au))).view(numpy.int32))
@@ -68,12 +68,12 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         au = numpy.array((au) << ((nz).view(numpy.uint32)))
         e = numpy.array((e) - (((nz) - (numpy.int32(1))).view(numpy.uint32)))
 
-    mant: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    mant: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     mant = numpy.array((au) & (numpy.uint32(16777215)))
-    cvt1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    cvt1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     cvt1 = numpy.array(
         (
@@ -82,16 +82,16 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         ).view(numpy.float64)
     )
     e = numpy.array((e) + (numpy.uint32(899)))
-    et: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    et: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     et = numpy.array((e) // (numpy.uint32(3)))
-    it: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    it: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     it = numpy.array((e) % (numpy.uint32(3)))
-    isc: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    isc: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     isc = numpy.array(
         ((escale)[(it).astype(numpy.uintp, casting="safe")]).view(numpy.uint64)
@@ -106,8 +106,8 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     isc = numpy.array(
         (isc) | (((sgn).astype(numpy.uint64, casting="safe")) << (numpy.uint64(63)))
     )
-    cvt2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    cvt2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     cvt2 = numpy.array((isc).view(numpy.float64))
     c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
@@ -123,24 +123,24 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             numpy.float64(0.00026571366637555694),
         ]
     )
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array(cvt1)
-    r0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    r0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     r0 = numpy.array((numpy.float64(-0.024975246527242426)) / (z))
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z4 = numpy.array((z2) * (z2))
-    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     f = numpy.array(
         (
@@ -158,16 +158,16 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         )
         + (r0)
     )
-    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     r = numpy.array((f) * (cvt2))
-    ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
-    lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.array(
-        numpy.float32(0.0)
+    lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
     )
     lb = numpy.array(
         ((r) - ((cvt2) * (numpy.float64(1.4182e-9)))).astype(
@@ -178,23 +178,27 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         cvt2 = numpy.array(r)
         return numpy.array(ub)
 
-    u0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    u0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     u0 = numpy.array(numpy.float64(-13.34654827009379))
-    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h = numpy.array((((f) * (f)) * (f)) - (z))
     f = numpy.array((f) - ((((f) * (r0)) * (u0)) * (h)))
     r = numpy.array((f) * (cvt2))
     cvt1 = numpy.array(r)
     ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))
-    m0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
+    m0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
+    )
     m0 = numpy.array(
         (((cvt1).view(numpy.uint64)) << (numpy.uint64(19))).view(numpy.int64)
     )
-    m1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.array(numpy.int64(0))
+    m1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
+    )
     m1 = numpy.array((m0) >> (numpy.int64(63)))
     if ((m0) ^ (m1)) < (numpy.int64(2147483648)):
         cvt1 = numpy.array(

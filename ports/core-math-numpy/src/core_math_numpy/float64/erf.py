@@ -3099,8 +3099,8 @@ def fast_two_sum(
 ) -> None:
     a = numpy.array(a, copy=True)
     b = numpy.array(b, copy=True)
-    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    e: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     hi[()] = (a) + (b)
     e = numpy.array((hi) - (a))
@@ -3116,20 +3116,20 @@ def two_sum(
     a = numpy.array(a, copy=True)
     b = numpy.array(b, copy=True)
     hi[()] = (a) + (b)
-    aa: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    aa: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     aa = numpy.array((hi) - (b))
-    bb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    bb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     bb = numpy.array((hi) - (aa))
-    da: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    da: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     da = numpy.array((a) - (aa))
-    db: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    db: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     db = numpy.array((b) - (bb))
     lo[()] = (da) + (db)
@@ -3153,11 +3153,11 @@ def cr_erf_fast(
     z: utils.Scalar[numpy.float64],
 ) -> utils.Scalar[numpy.float64]:
     z = numpy.array(z, copy=True)
-    th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (z) < (numpy.float64(0.0625)):
         c0: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
@@ -3173,19 +3173,19 @@ def cr_erf_fast(
                 numpy.float64(-0.0008537735898387047),
             ]
         )
-        z2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        z2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
-        z2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        z2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
-        z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         a_mul(z2h, z2l, z, z)
         z4 = numpy.array((z2h) * (z2h))
-        c9: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c9: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c9 = numpy.array(
             utils.mul_add_float64(
@@ -3194,8 +3194,8 @@ def cr_erf_fast(
                 numpy.array((c0)[numpy.uintp(6)]),
             )
         )
-        c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         c5 = numpy.array(
             utils.mul_add_float64(
@@ -3210,8 +3210,8 @@ def cr_erf_fast(
         a_mul(th, tl, z2h, c5)
         fast_two_sum(h, l, numpy.array((c0)[numpy.uintp(2)]), th)
         l[()] = (l) + ((tl) + ((c0)[numpy.uintp(3)]))
-        h_copy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        h_copy: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         h_copy = numpy.array(h)
         a_mul(th, tl, z2h, numpy.array(h))
@@ -3233,12 +3233,12 @@ def cr_erf_fast(
         l[()] = utils.mul_add_float64(numpy.array(l), numpy.array(z), numpy.array(tl))
         return numpy.array(numpy.float64(2.4881592825595072e-21))
 
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array(numpy.floor((numpy.float64(16.0)) * (z)))
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     i = numpy.array(
         ((numpy.float64(16.0)) * (z)).astype(numpy.uint32, casting="unsafe")
@@ -3246,16 +3246,16 @@ def cr_erf_fast(
     z = numpy.array(((z) - (numpy.float64(0.03125))) - ((numpy.float64(0.0625)) * (v)))
     c: numpy.ndarray[tuple[typing.Literal[13]], numpy.dtype[numpy.float64]]
     c = (C)[((i) - (numpy.uint32(1))).astype(numpy.uintp, casting="safe")]
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    z4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z4_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z4_0 = numpy.array((z2) * (z2))
-    c9_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c9_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c9_0 = numpy.array(
         utils.mul_add_float64(
@@ -3264,8 +3264,8 @@ def cr_erf_fast(
             numpy.array((c)[numpy.uintp(11)]),
         )
     )
-    c7: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c7: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c7 = numpy.array(
         utils.mul_add_float64(
@@ -3274,8 +3274,8 @@ def cr_erf_fast(
             numpy.array((c)[numpy.uintp(9)]),
         )
     )
-    c5_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c5_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     c5_0 = numpy.array(
         utils.mul_add_float64(
@@ -3284,11 +3284,11 @@ def cr_erf_fast(
             numpy.array((c)[numpy.uintp(7)]),
         )
     )
-    c3h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c3h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    c3l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c3l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     fast_two_sum(
         c3h,
@@ -3303,11 +3303,11 @@ def cr_erf_fast(
     c3l = numpy.array((c3l) + (tl))
     fast_two_sum(c3h, tl, c3h, numpy.array((c7) * (z4_0)))
     c3l = numpy.array((c3l) + (tl))
-    c2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    c2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    c2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     a_mul(th, tl, z, c3h)
     fast_two_sum(c2h, c2l, numpy.array((c)[numpy.uintp(4)]), th)
@@ -4544,14 +4544,14 @@ def cr_erf_accurate_tiny(
             ),
         ]
     )
-    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
-    j: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    j: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
-    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     if True:  # scope
         i = numpy.array(numpy.uint64(0))
@@ -4602,20 +4602,20 @@ def cr_erf_accurate_tiny(
             numpy.float64(5.223262589242022e-8),
         ]
     )
-    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     h[()] = (p)[numpy.uintp(14)]
     if True:  # scope
-        a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         a = numpy.array(numpy.int32(19))
         while True:
@@ -4637,8 +4637,8 @@ def cr_erf_accurate_tiny(
 
     l[()] = numpy.float64(0.0)
     if True:  # scope
-        a_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        a_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         a_0 = numpy.array(numpy.int32(11))
         while True:
@@ -4673,8 +4673,8 @@ def cr_erf_accurate_tiny(
             a_0 = numpy.array((a_0) - (numpy.int32(2)))
 
     if True:  # scope
-        a_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        a_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         a_0_1 = numpy.array(numpy.int32(7))
         while True:
@@ -4764,8 +4764,8 @@ def cr_erf_accurate(
         ]
     )
     if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         i = numpy.array(numpy.int32(0))
         while True:
@@ -4787,22 +4787,22 @@ def cr_erf_accurate(
 
             i = numpy.array((i) + (numpy.int32(1)))
 
-    th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    tl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (z) < (numpy.float64(0.125)):
         cr_erf_accurate_tiny(h, l, z)
         return
 
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array(numpy.floor((numpy.float64(8.0)) * (z)))
-    i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.array(
-        numpy.uint32(0)
+    i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
     )
     i_0 = numpy.array(
         ((numpy.float64(8.0)) * (z)).astype(numpy.uint32, casting="unsafe")
@@ -4812,8 +4812,8 @@ def cr_erf_accurate(
     p = (C2)[((i_0) - (numpy.uint32(1))).astype(numpy.uintp, casting="safe")]
     h[()] = (p)[numpy.uintp(26)]
     if True:  # scope
-        j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         j = numpy.array(numpy.int32(17))
         while True:
@@ -4831,8 +4831,8 @@ def cr_erf_accurate(
 
     l[()] = numpy.float64(0.0)
     if True:  # scope
-        j_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        j_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         j_0 = numpy.array(numpy.int32(10))
         while True:
@@ -4863,8 +4863,8 @@ def cr_erf_accurate(
             j_0 = numpy.array((j_0) - (numpy.int32(1)))
 
     if True:  # scope
-        j_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.array(
-            numpy.int32(0)
+        j_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
         )
         j_0_1 = numpy.array(numpy.int32(7))
         while True:
@@ -4914,21 +4914,21 @@ def erf(
 
 def erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     z = numpy.array(numpy.abs(x))
-    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     t = numpy.array(z)
-    ux: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.array(
-        numpy.uint64(0)
+    ux: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+        (), dtype=numpy.uint64
     )
     ux = numpy.array((t).view(numpy.uint64))
     if (ux) > (numpy.uint64(4618353132899493414)):
-        os: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        os: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         os = numpy.array(numpy.copysign(numpy.float64(1.0), x))
         if (ux) > (numpy.uint64(9218868437227405312)):
@@ -4939,25 +4939,25 @@ def erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
         return numpy.array((os) - ((numpy.float64(5.551115123125783e-17)) * (os)))
 
-    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
-    err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     if (z) < (numpy.float64(4.336808689942018e-19)):
         if (x) == (numpy.float64(0.0)):
             return numpy.array(x)
 
-        y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         y = numpy.array((CH) * (x))
-        sx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        sx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         sx = numpy.array((x) * (numpy.float64(8.112963841460668e31)))
         a_mul(h, l, CH, sx)
@@ -4965,8 +4965,8 @@ def erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             utils.mul_add_float64(numpy.array(CL), numpy.array(sx), numpy.array(l))
         )
         l = numpy.array((l) + ((h) - ((y) * (numpy.float64(8.112963841460668e31)))))
-        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-            numpy.float64(0.0)
+        res: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
         )
         res = numpy.array(
             utils.mul_add_float64(
@@ -4978,12 +4978,12 @@ def erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         return numpy.array(res)
 
     err = numpy.array(cr_erf_fast(h, l, z))
-    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    u: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     u = numpy.array(h)
-    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     v = numpy.array(l)
     t = numpy.array(x)
@@ -4999,15 +4999,15 @@ def erf_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             ^ (((t).view(numpy.uint64)) & (numpy.uint64(9223372036854775808)))
         ).view(numpy.float64)
     )
-    left: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    left: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     left = numpy.array(
         (u)
         + (utils.mul_add_float64(numpy.array(err), numpy.array(-(u)), numpy.array(v)))
     )
-    right: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.array(
-        numpy.float64(0.0)
+    right: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
     )
     right = numpy.array(
         (u) + (utils.mul_add_float64(numpy.array(err), numpy.array(u), numpy.array(v)))
