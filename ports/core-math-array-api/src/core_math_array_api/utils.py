@@ -44,6 +44,9 @@ class float32(DType, Protocol): ...
 class float64(DType, Protocol): ...
 
 
+class floating_exception(DType, Protocol): ...
+
+
 # FIXME: https://github.com/34j/types-array-api/issues/504
 @runtime_checkable
 class ShapedArray[*T, TDevice, TDtype](Array[TDtype, TDevice], Protocol):
@@ -78,6 +81,68 @@ def _apply_where[S: tuple[int, ...], D: Device, T: DType, **P](
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
     return apply_where(cond, args, then, **kwargs, fill_value=else_, xp=xp)  # type: ignore
+
+
+def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    cond: ShapedArray[S, D, bool],
+    then: Callable[P, ShapedArray[S, D, T]],
+    else_: ShapedArray[S, D, T],
+    _ellipsis: EllipsisType,
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> ShapedArray[S, D, T]:
+    all_out_dtypes: list[DType] = []
+    all_out_args: list[int] = []
+    all_out_kwargs: list[str] = []
+
+    args_ = []
+    for i, arg in enumerate(args):
+        if isinstance(arg, list):
+            (arg,) = arg
+            all_out_dtypes.append(arg.dtype)
+            all_out_args.append(i)
+        args_.append(arg)
+
+    kwargs_ = {}
+    for key, arg in kwargs.items():
+        if isinstance(arg, list):
+            (arg,) = arg
+            all_out_dtypes.append(arg.dtype)
+            all_out_kwargs.append(key)
+        kwargs_[key] = arg
+
+    def then_wrapped(*args, **kwargs) -> ShapedArray[tuple[int, *S], D, T]:
+        args = tuple([arg] if i in all_out_args else arg for i, arg in enumerate(args))
+        kwargs = {
+            key: ([arg] if key in all_out_kwargs else arg)
+            for key, arg in kwargs.items()
+        }
+
+        out = then(*args, **kwargs)  # type: ignore
+
+        assert all(dtype == out.dtype for dtype in all_out_args)
+
+        return xp.stack(
+            [
+                out,
+                *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
+                *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
+            ]
+        )
+
+    out, *outs = _apply_where(xp, cond, then_wrapped, else_, ..., *args_, **kwargs_)  # type: ignore
+
+    for i, arg in enumerate(args):
+        if i in all_out_args:
+            arg[0], *outs = outs  # type: ignore
+    for key, arg in kwargs.items():
+        if key in all_out_kwargs:
+            arg[0], *outs = outs  # type: ignore
+
+    assert len(outs) == 0
+
+    return out  # type: ignore
 
 
 # FIXME: bound param spec

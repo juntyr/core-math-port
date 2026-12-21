@@ -3119,6 +3119,8 @@ pub trait TypedExpression: Sized + Into<AnyExpression> {
 
     #[must_use]
     fn purity(&self) -> Purity;
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>);
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -3212,6 +3214,17 @@ impl TypedExpression for ExpressionUnit {
         match self {
             Self::Unit => Purity::Pure,
             Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Unit => (),
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
         }
     }
 }
@@ -3381,6 +3394,45 @@ impl TypedExpression for ExpressionF16 {
             Self::Index { table, index } => table.purity().min(index.purity()),
             Self::Negate(expr) => expr.purity(),
             Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) => {
+                set.insert(name.as_str());
+            }
+            Self::F16FromBits(expr) => expr.variables(set),
+            Self::F32AsF16(expr) => expr.variables(set),
+            Self::F64AsF16(expr) => expr.variables(set),
+            Self::I32AsF16(expr) => expr.variables(set),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::Subtract { left, right }
+            | Self::Add { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::Negate(expr) => expr.variables(set),
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
         }
     }
 }
@@ -3634,6 +3686,59 @@ impl TypedExpression for ExpressionF32 {
             Self::FunctionCall { .. } => Purity::Impure,
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) => {
+                set.insert(name.as_str());
+            }
+            Self::F32FromBits(expr) | Self::U32AsF32(expr) => expr.variables(set),
+            Self::F32FromF16(expr) => expr.variables(set),
+            Self::F64AsF32(expr) => expr.variables(set),
+            Self::I32AsF32(expr) => expr.variables(set),
+            Self::I64AsF32(expr) => expr.variables(set),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::Subtract { left, right }
+            | Self::Add { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Copysign { left, right }
+            | Self::FMin { left, right }
+            | Self::FMax { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::FusedMultiplyAdd { a, b, c } => {
+                a.variables(set);
+                b.variables(set);
+                c.variables(set);
+            }
+            Self::Negate(expr)
+            | Self::Sqrt(expr)
+            | Self::Abs(expr)
+            | Self::Floor(expr)
+            | Self::RoundTiesEven(expr)
+            | Self::RoundTiesAwayFromZero(expr) => expr.variables(set),
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
+        }
+    }
 }
 
 impl From<ExpressionF32> for AnyExpression {
@@ -3882,6 +3987,62 @@ impl TypedExpression for ExpressionF64 {
             Self::FunctionCall { .. } => Purity::Impure,
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) | Self::AsMut(name) | Self::Deref(name) => {
+                set.insert(name.as_str());
+            }
+            Self::F64FromBits(expr) | Self::U64AsF64(expr) => expr.variables(set),
+            Self::F64FromF16(expr) => expr.variables(set),
+            Self::F64FromF32(expr) => expr.variables(set),
+            Self::F64FromI32(expr) => expr.variables(set),
+            Self::I64AsF64(expr) => expr.variables(set),
+            Self::Negate(expr)
+            | Self::Sqrt(expr)
+            | Self::Abs(expr)
+            | Self::Floor(expr)
+            | Self::RoundTiesEven(expr)
+            | Self::RoundTiesAwayFromZero(expr) => expr.variables(set),
+            Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Copysign { left, right }
+            | Self::FMax { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::FusedMultiplyAdd { a, b, c } => {
+                a.variables(set);
+                b.variables(set);
+                c.variables(set);
+            }
+            Self::LoadExponent { x, exp } => {
+                x.variables(set);
+                exp.variables(set);
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
+        }
+    }
 }
 
 impl From<ExpressionF64> for AnyExpression {
@@ -4039,6 +4200,36 @@ impl TypedExpression for ExpressionU16 {
             | Self::Modulo { left, right } => left.purity().min(right.purity()),
             Self::Index { table, index } => table.purity().min(index.purity()),
             Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) => {
+                set.insert(name.as_str());
+            }
+            Self::U32AsU16(expr) => expr.variables(set),
+            Self::I32AsU16(expr) => expr.variables(set),
+            Self::F16ToBits(expr) => expr.variables(set),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Modulo { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
         }
     }
 }
@@ -4311,6 +4502,59 @@ impl TypedExpression for ExpressionU32 {
             Self::PostDecrement(_) | Self::FunctionCall { .. } => Purity::Impure,
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) | Self::PostDecrement(name) => {
+                set.insert(name.as_str());
+            }
+            Self::U32FromBool(expr) => expr.variables(set),
+            Self::U32FromU16(expr) => expr.variables(set),
+            Self::I32AsU32(expr) => expr.variables(set),
+            Self::F32ToBits(expr) | Self::F32AsU32(expr) => expr.variables(set),
+            Self::F64AsU32(expr) => expr.variables(set),
+            Self::U64AsU32(expr)
+            | Self::CountLeadingZerosU64(expr)
+            | Self::CountTrailingZerosU64(expr) => expr.variables(set),
+            Self::BinaryNot(expr)
+            | Self::WrappingNegate(expr)
+            | Self::CountLeadingZerosU32(expr)
+            | Self::CountTrailingZerosU32(expr)
+            | Self::CountOnesU32(expr) => expr.variables(set),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Modulo { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
+        }
+    }
 }
 
 impl From<ExpressionU32> for AnyExpression {
@@ -4581,6 +4825,60 @@ impl TypedExpression for ExpressionI32 {
             Self::FunctionCall { .. } => Purity::Impure,
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name)
+            | Self::AsMut(name)
+            | Self::Deref(name)
+            | Self::PreDecrement(name)
+            | Self::PostIncrement(name)
+            | Self::PostDecrement(name) => {
+                set.insert(name.as_str());
+            }
+            Self::I32FromBool(expr) => expr.variables(set),
+            Self::I32FromU16(expr) => expr.variables(set),
+            Self::U32AsI32(expr) => expr.variables(set),
+            Self::U64AsI32(expr) => expr.variables(set),
+            Self::I64AsI32(expr) => expr.variables(set),
+            Self::U128AsI32(expr) => expr.variables(set),
+            Self::F32AsI32(expr) => expr.variables(set),
+            Self::F64AsI32(expr) => expr.variables(set),
+            Self::BinaryNot(expr) | Self::Negate(expr) => expr.variables(set),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right }
+            | Self::Modulo { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
+        }
+    }
 }
 
 impl From<ExpressionI32> for AnyExpression {
@@ -4825,6 +5123,53 @@ impl TypedExpression for ExpressionU64 {
             Self::FunctionCall { .. } => Purity::Impure,
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) | Self::AsMut(name) | Self::Deref(name) => {
+                set.insert(name.as_str());
+            }
+            Self::U64FromBool(expr) => expr.variables(set),
+            Self::U64FromU16(expr) => expr.variables(set),
+            Self::U64FromU32(expr) => expr.variables(set),
+            Self::I32AsU64(expr) => expr.variables(set),
+            Self::I64AsU64(expr) => expr.variables(set),
+            Self::U128AsU64(expr) => expr.variables(set),
+            Self::F64ToBits(expr) | Self::F64AsU64(expr) => expr.variables(set),
+            Self::BinaryNot(expr) => expr.variables(set),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right }
+            | Self::Divide { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
+        }
+    }
 }
 
 impl From<ExpressionU64> for AnyExpression {
@@ -5026,6 +5371,47 @@ impl TypedExpression for ExpressionI64 {
             Self::FunctionCall { .. } => Purity::Impure,
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) | Self::AsMut(name) | Self::Deref(name) => {
+                set.insert(name.as_str());
+            }
+            Self::I64FromBool(expr) => expr.variables(set),
+            Self::I64FromU16(expr) => expr.variables(set),
+            Self::I64FromU32(expr) => expr.variables(set),
+            Self::I64FromI32(expr) => expr.variables(set),
+            Self::U64AsI64(expr) => expr.variables(set),
+            Self::F64AsI64(expr) => expr.variables(set),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Negate(expr) => expr.variables(set),
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
+        }
+    }
 }
 
 impl From<ExpressionI64> for AnyExpression {
@@ -5225,6 +5611,47 @@ impl TypedExpression for ExpressionU128 {
             Self::FunctionCall { .. } => Purity::Impure,
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) | Self::AsMut(name) | Self::Deref(name) => {
+                set.insert(name.as_str());
+            }
+            Self::I32AsU128(expr) => expr.variables(set),
+            Self::I64AsU128(expr) => expr.variables(set),
+            Self::U128FromU64(expr) => expr.variables(set),
+            Self::BinaryAnd { left, right }
+            | Self::BinaryOr { left, right }
+            | Self::BinaryXor { left, right }
+            | Self::ShiftLeft { left, right }
+            | Self::ShiftRight { left, right }
+            | Self::Add { left, right }
+            | Self::Subtract { left, right }
+            | Self::Multiply { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
+        }
+    }
 }
 
 impl From<ExpressionU128> for AnyExpression {
@@ -5311,6 +5738,17 @@ impl TypedExpression for ExpressionUsize {
             Self::I64AsUsize(expr) => expr.purity(),
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::UsizeFromU16(expr) => expr.variables(set),
+            Self::U32AsUsize(expr) => expr.variables(set),
+            Self::I32AsUsize(expr) => expr.variables(set),
+            Self::U64AsUsize(expr) => expr.variables(set),
+            Self::I64AsUsize(expr) => expr.variables(set),
+        }
+    }
 }
 
 impl From<ExpressionUsize> for AnyExpression {
@@ -5390,6 +5828,28 @@ impl TypedExpression for ExpressionTableF16 {
             } => condition.purity().min(then.purity()).min(r#else.purity()),
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
+        }
+    }
 }
 
 impl From<ExpressionTableF16> for AnyExpression {
@@ -5466,6 +5926,28 @@ impl TypedExpression for ExpressionTableF32 {
                 then,
                 r#else,
             } => condition.purity().min(then.purity()).min(r#else.purity()),
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
         }
     }
 }
@@ -5565,6 +6047,24 @@ impl TypedExpression for ExpressionTableF64 {
             Self::SliceFrom { table, start } => table.purity().min(start.purity()),
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::Dynamic(expr) => expr.iter().for_each(|expr| expr.variables(set)),
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+            Self::SliceFrom { table, start } => {
+                table.variables(set);
+                start.variables(set);
+            }
+        }
+    }
 }
 
 impl From<ExpressionTableF64> for AnyExpression {
@@ -5618,6 +6118,19 @@ impl TypedExpression for ExpressionTableU16 {
             Self::Constant(_) => Purity::Pure,
             Self::Identifier { .. } => Purity::MaybePure,
             Self::Index { table, index } => table.purity().min(index.purity()),
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
         }
     }
 }
@@ -5675,6 +6188,19 @@ impl TypedExpression for ExpressionTableU32 {
             Self::Index { table, index } => table.purity().min(index.purity()),
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+        }
+    }
 }
 
 impl From<ExpressionTableU32> for AnyExpression {
@@ -5728,6 +6254,19 @@ impl TypedExpression for ExpressionTableI32 {
             Self::Constant(_) => Purity::Pure,
             Self::Identifier { .. } => Purity::MaybePure,
             Self::Index { table, index } => table.purity().min(index.purity()),
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
         }
     }
 }
@@ -5798,6 +6337,20 @@ impl TypedExpression for ExpressionTableU64 {
             Self::Index { table, index } => table.purity().min(index.purity()),
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::TableF64ToBits(expr) => expr.variables(set),
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
+        }
+    }
 }
 
 impl From<ExpressionTableU64> for AnyExpression {
@@ -5851,6 +6404,19 @@ impl TypedExpression for ExpressionTableU128 {
             Self::Constant(_) => Purity::Pure,
             Self::Identifier { .. } => Purity::MaybePure,
             Self::Index { table, index } => table.purity().min(index.purity()),
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier { name, .. } => {
+                set.insert(name.as_str());
+            }
+            Self::Index { table, index } => {
+                table.variables(set);
+                index.variables(set);
+            }
         }
     }
 }
@@ -8159,6 +8725,30 @@ impl TypedExpression for AnyExpression {
             Self::TableU64(expr) => expr.purity(),
             Self::TableU128(expr) => expr.purity(),
             Self::FloatingException(expr) => expr.purity(),
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Bool(expr) => expr.variables(set),
+            Self::F16(expr) => expr.variables(set),
+            Self::F32(expr) => expr.variables(set),
+            Self::F64(expr) => expr.variables(set),
+            Self::U16(expr) => expr.variables(set),
+            Self::U32(expr) => expr.variables(set),
+            Self::I32(expr) => expr.variables(set),
+            Self::U64(expr) => expr.variables(set),
+            Self::I64(expr) => expr.variables(set),
+            Self::U128(expr) => expr.variables(set),
+            Self::TableF16(expr) => expr.variables(set),
+            Self::TableF32(expr) => expr.variables(set),
+            Self::TableF64(expr) => expr.variables(set),
+            Self::TableU16(expr) => expr.variables(set),
+            Self::TableU32(expr) => expr.variables(set),
+            Self::TableI32(expr) => expr.variables(set),
+            Self::TableU64(expr) => expr.variables(set),
+            Self::TableU128(expr) => expr.variables(set),
+            Self::FloatingException(expr) => expr.variables(set),
         }
     }
 }
@@ -12218,6 +12808,28 @@ impl TypedExpression for ExpressionBool {
             | Self::LogicalXor { lhs, rhs } => lhs.purity().min(rhs.purity()),
         }
     }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Constant(_) => (),
+            Self::Identifier(name) => {
+                set.insert(name.as_str());
+            }
+            Self::Not(expr) | Self::Likely(expr) | Self::Unlikely(expr) => expr.variables(set),
+            Self::Greater(expr)
+            | Self::GreaterOrEqual(expr)
+            | Self::Less(expr)
+            | Self::LessOrEqual(expr)
+            | Self::Equals(expr)
+            | Self::NotEqual(expr) => expr.variables(set),
+            Self::LogicalAnd { lhs, rhs }
+            | Self::LogicalOr { lhs, rhs }
+            | Self::LogicalXor { lhs, rhs } => {
+                lhs.variables(set);
+                rhs.variables(set);
+            }
+        }
+    }
 }
 
 impl From<ExpressionBool> for AnyExpression {
@@ -12293,6 +12905,19 @@ impl TypedExpression for ExpressionFloatingException {
         match self {
             Self::Identifier(_) => Purity::MaybePure,
             Self::FunctionCall { .. } => Purity::Impure,
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::Identifier(name) => {
+                set.insert(name.as_str());
+            }
+            Self::FunctionCall { arguments, .. } => {
+                for arg in arguments {
+                    arg.variables(set);
+                }
+            }
         }
     }
 }
@@ -12486,6 +13111,47 @@ impl Comparison {
             Self::U64 { left, right } => left.purity().min(right.purity()),
             Self::I64 { left, right } => left.purity().min(right.purity()),
             Self::U128 { left, right } => left.purity().min(right.purity()),
+        }
+    }
+
+    fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
+        match self {
+            Self::F16 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::F32 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::F64 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::U16 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::U32 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::I32 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::U64 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::I64 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::U128 { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
         }
     }
 }
@@ -18474,6 +19140,244 @@ impl Mapper for ExplicitSeparateElse {
                     name,
                 )))),
                 then: r#else,
+                r#else: None,
+            },
+        ])
+    }
+}
+
+// replace `if a { if b { ... } }` with `c1=a; if c1 { c2 = c1 & b; if c2 { ... } }`
+// does not support `else` branches
+pub struct ExplicitNestedCondition {
+    frames: Vec<VecMap<String, String>>,
+    conditions: Vec<String>,
+}
+
+impl ExplicitNestedCondition {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            frames: Vec::new(),
+            conditions: Vec::new(),
+        }
+        .map_port(port)
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable(&self, name: &str) -> String {
+        for frame in self.frames.iter().rev() {
+            if let Some(new) = frame.get(name) {
+                return String::from(new);
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+}
+
+impl Mapper for ExplicitNestedCondition {
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.frames.push(
+            constants
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(VecMap::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (self.define_variable(name), self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        let statements = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        PortedStatement::VariableDeclaration(match declaration {
+            VariableDeclaration::Bool { name } => VariableDeclaration::Bool {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F16 { name } => VariableDeclaration::F16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F32 { name } => VariableDeclaration::F32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::F64 { name } => VariableDeclaration::F64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U16 { name } => VariableDeclaration::U16 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U32 { name } => VariableDeclaration::U32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I32 { name } => VariableDeclaration::I32 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U64 { name } => VariableDeclaration::U64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::I64 { name } => VariableDeclaration::I64 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::U128 { name } => VariableDeclaration::U128 {
+                name: self.define_variable(name),
+            },
+            VariableDeclaration::TableU16 { name, shape } => VariableDeclaration::TableU16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU32 { name, shape } => VariableDeclaration::TableU32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableI32 { name, shape } => VariableDeclaration::TableI32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU64 { name, shape } => VariableDeclaration::TableU64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableU128 { name, shape } => VariableDeclaration::TableU128 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF16 { name, shape } => VariableDeclaration::TableF16 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF32 { name, shape } => VariableDeclaration::TableF32 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::TableF64 { name, shape } => VariableDeclaration::TableF64 {
+                name: self.define_variable(name),
+                shape,
+            },
+            VariableDeclaration::FloatingException { name } => {
+                VariableDeclaration::FloatingException {
+                    name: self.define_variable(name),
+                }
+            }
+        })
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name)
+    }
+
+    fn map_if_statement<T: TypedExpression>(
+        &mut self,
+        condition: ExpressionBool,
+        then: Vec<PortedStatement<T>>,
+        r#else: Option<Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        assert!(r#else.is_none());
+
+        let condition = self.map_expression_bool(condition);
+
+        self.frames.push(VecMap::new());
+        let name = self.define_variable(String::from("cond"));
+
+        self.conditions.push(name.clone());
+
+        let then = self.map_scoped_statements(then);
+
+        self.conditions.pop();
+        self.frames.pop();
+
+        PortedStatement::Scope(vec![
+            PortedStatement::VariableDeclaration(VariableDeclaration::Bool { name: name.clone() }),
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: name.clone(),
+                expr: Box::new(AnyExpression::Bool(condition)),
+            }),
+            PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(name)),
+                then,
                 r#else: None,
             },
         ])
