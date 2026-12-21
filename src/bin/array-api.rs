@@ -112,7 +112,6 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitNestedCondition::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
-        // let port = ExplicitBorrowOutReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
@@ -238,8 +237,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
         let port = ExplicitSeparateElse::apply(port);
+        let port = ExplicitNestedCondition::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
-        let port = ExplicitBorrowOutReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
@@ -377,8 +376,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
         let port = ExplicitSeparateElse::apply(port);
+        let port = ExplicitNestedCondition::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
-        let port = ExplicitBorrowOutReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
@@ -509,6 +508,7 @@ impl ArrayApiPortWritable for ExpressionFloatingException {
 
 struct ArrayApiPort<'a, T: fmt::Write> {
     writer: &'a mut T,
+    constants: VecSet<String>,
     conditions: Vec<String>,
 }
 
@@ -526,6 +526,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     ) -> fmt::Result {
         let mut porter = ArrayApiPort {
             writer,
+            constants: VecSet::new(),
             conditions: Vec::new(),
         };
 
@@ -642,13 +643,15 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     porter.write_u128(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
-                // FIXME: Device needs to be utils.Device in table constants
                 ConstantExpression::TableU16(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayU16 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayU16 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -658,9 +661,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 ConstantExpression::TableU32(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayU32 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayU32 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -670,9 +676,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 ConstantExpression::TableI32(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayI32 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayI32 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -682,9 +691,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 ConstantExpression::TableU64(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayU64 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayU64 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -694,9 +706,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 ConstantExpression::TableU128(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayU128 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayU128 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -706,9 +721,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 ConstantExpression::TableF16(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayF16 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayF16 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -718,9 +736,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 ConstantExpression::TableF32(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayF32 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayF32 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -730,9 +751,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 ConstantExpression::TableF64(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type(&Type::ArrayF64 {
-                        shape: TableShapeVec::Array(Vec::from(array.shape())),
-                    })?;
+                    porter.write_type_for_device(
+                        &Type::ArrayF64 {
+                            shape: TableShapeVec::Array(Vec::from(array.shape())),
+                        },
+                        "utils.Device",
+                    )?;
                     porter
                         .writer
                         .write_str("]] = utils.Constant(lambda xp, device: ")?;
@@ -740,6 +764,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     porter.writer.write_str(")\n")?;
                 }
             }
+            porter.constants.insert(name.clone());
         }
 
         for (name, function) in &port.functions {
@@ -997,7 +1022,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 | Function::I64 { parameters, .. }
                 | Function::U128 { parameters, .. }
                 | Function::FloatingException { parameters, .. } => {
-                    for (name, mut ty) in parameters {
+                    for (name, ty) in parameters {
                         porter.writer.write_str(", ")?;
                         porter.write_identifier(name)?;
                         porter.writer.write_str(": ")?;
@@ -1600,8 +1625,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         self.writer.write_str(", device=device)")
     }
 
-    #[expect(clippy::too_many_lines)] // FIXME
     fn write_type(&mut self, ty: &Type) -> fmt::Result {
+        self.write_type_for_device(ty, "Device")
+    }
+
+    #[expect(clippy::too_many_lines)] // FIXME
+    fn write_type_for_device(&mut self, ty: &Type, device: &str) -> fmt::Result {
         match ty {
             Type::Bool => self.writer.write_str("utils.bool"),
             Type::F16 => self.writer.write_str("utils.float16"),
@@ -1630,7 +1659,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::U16)?;
                 self.writer.write_char(']')
             }
@@ -1651,7 +1682,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::U32)?;
                 self.writer.write_char(']')
             }
@@ -1672,7 +1705,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::I32)?;
                 self.writer.write_char(']')
             }
@@ -1693,7 +1728,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::U64)?;
                 self.writer.write_char(']')
             }
@@ -1714,7 +1751,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::U128)?;
                 self.writer.write_char(']')
             }
@@ -1735,7 +1774,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::F16)?;
                 self.writer.write_char(']')
             }
@@ -1756,7 +1797,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::F32)?;
                 self.writer.write_char(']')
             }
@@ -1777,7 +1820,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
                     }
                 }
-                self.writer.write_str("], Device, ")?;
+                self.writer.write_str("], ")?;
+                self.writer.write_str(device)?;
+                self.writer.write_str(", ")?;
                 self.write_type(&Type::F64)?;
                 self.writer.write_char(']')
             }
@@ -1931,7 +1976,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             return self.write_f16(*scalar.into_scalar());
         }
 
-        self.writer.write_str("numpy.stack([")?;
+        self.writer.write_str("xp.stack([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 self.writer.write_str(", ")?;
@@ -2157,7 +2202,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
 
                 let cond = self.conditions.last().cloned();
                 if let Some(cond) = &cond {
-                    self.writer.write_str("utils._apply_where_with_out(xp, ")?;
+                    self.writer
+                        .write_str("utils._apply_where_else_fill_with_out(xp, ")?;
                     self.write_identifier(cond)?;
                     self.writer.write_str(", lambda ")?;
                     for (i, var) in variables.iter().enumerate() {
@@ -2178,14 +2224,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')?;
 
                 if cond.is_some() {
-                    self.writer.write_str(", lambda ")?;
-                    for (i, var) in variables.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.write_identifier(var)?;
-                    }
-                    self.writer.write_str(": 0, ...")?;
+                    self.writer.write_str(", 0, ...")?;
                     for var in variables {
                         self.writer.write_str(", ")?;
                         self.write_identifier(var)?;
@@ -2257,6 +2296,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(']')?;
                 if out {
                     Ok(())
+                } else if matches!(ty, Type::U128) {
+                    self.writer.write_str(" = utils.uint128_zero(xp, device)")
                 } else {
                     self.writer.write_str(" = xp.zeros((), dtype=")?;
                     self.write_dtype(ty)?;
@@ -2297,7 +2338,26 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         let mut variables = VecSet::new();
         expr.variables(&mut variables);
 
-        let cond = self.conditions.last().cloned();
+        let cond = if matches!(
+            &**expr,
+            AnyExpression::F64(ExpressionF64::AsMut(_))
+                | AnyExpression::I32(ExpressionI32::AsMut(_))
+                | AnyExpression::U64(ExpressionU64::AsMut(_))
+                | AnyExpression::I64(ExpressionI64::AsMut(_))
+                | AnyExpression::U128(ExpressionU128::AsMut(_))
+                | AnyExpression::TableF16(_)
+                | AnyExpression::TableF32(_)
+                | AnyExpression::TableF64(_)
+                | AnyExpression::TableU16(_)
+                | AnyExpression::TableU32(_)
+                | AnyExpression::TableI32(_)
+                | AnyExpression::TableU64(_)
+                | AnyExpression::TableU128(_)
+        ) {
+            None
+        } else {
+            self.conditions.last().cloned()
+        };
         if let Some(cond) = &cond {
             self.writer.write_str("utils._apply_where_with_out(xp, ")?;
             self.write_identifier(cond)?;
@@ -2369,10 +2429,20 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         }
     }
 
+    #[expect(clippy::too_many_lines)] // FIXME
     fn write_expression_f16(&mut self, expr: &ExpressionF16) -> fmt::Result {
         match expr {
             ExpressionF16::Constant(value) => self.write_f16(*value),
-            ExpressionF16::Identifier(name) => self.write_identifier(name),
+            ExpressionF16::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionF16::F16FromBits(expr) => {
                 self.writer
                     .write_str("utils._view_uint16_as_float16(xp, ")?;
@@ -2469,7 +2539,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_f32(&mut self, expr: &ExpressionF32) -> fmt::Result {
         match expr {
             ExpressionF32::Constant(value) => self.write_f32(*value),
-            ExpressionF32::Identifier(name) => self.write_identifier(name),
+            ExpressionF32::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionF32::F32FromBits(expr) => {
                 self.writer
                     .write_str("utils._view_uint32_as_float32(xp, ")?;
@@ -2605,7 +2684,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF32::RoundTiesEven(expr) => {
-                self.writer.write_str("numpy.round(")?;
+                self.writer.write_str("xp.round(")?;
                 self.write_expression_f32(expr)?;
                 self.writer.write_char(')')
             }
@@ -2638,7 +2717,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_f64(&mut self, expr: &ExpressionF64) -> fmt::Result {
         match expr {
             ExpressionF64::Constant(value) => self.write_f64(*value),
-            ExpressionF64::Identifier(name) => self.write_identifier(name),
+            ExpressionF64::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionF64::AsMut(name) => {
                 self.writer.write_char('[')?;
                 self.write_identifier(name)?;
@@ -2814,7 +2902,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_u16(&mut self, expr: &ExpressionU16) -> fmt::Result {
         match expr {
             ExpressionU16::Constant(value) => self.write_u16(*value),
-            ExpressionU16::Identifier(name) => self.write_identifier(name),
+            ExpressionU16::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionU16::U32AsU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u32(expr)?;
@@ -2900,7 +2997,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_u32(&mut self, expr: &ExpressionU32) -> fmt::Result {
         match expr {
             ExpressionU32::Constant(value) => self.write_u32(*value),
-            ExpressionU32::Identifier(name) => self.write_identifier(name),
+            ExpressionU32::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionU32::U32FromBool(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_bool(expr)?;
@@ -3003,8 +3109,49 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.write_expression_u32(right)?;
                 self.writer.write_char(')')
             }
-            #[expect(clippy::unimplemented)]
-            ExpressionU32::PostDecrement(_) => unimplemented!("impure post decrement"),
+            ExpressionU32::PostDecrement(name) => {
+                let cond = self.conditions.last().cloned();
+                if let Some(cond) = &cond {
+                    self.writer.write_str("utils._apply_where_else(xp, ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_str("lambda ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(": ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(" + 1, lambda ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(": ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(", ..., ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_char('=')?;
+                } else {
+                    self.writer.write_char('(')?;
+                }
+
+                self.writer.write_char('(')?;
+                self.write_identifier(name)?;
+                self.writer.write_str(" := ")?;
+
+                if cond.is_some() {
+                    self.writer.write_str("utils._assign_pre_decrement(xp, ")?;
+                }
+                self.write_identifier(name)?;
+                if let Some(cond) = &cond {
+                    self.writer.write_str(", ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_char(')')?;
+                } else {
+                    self.writer.write_str(" - 1")?;
+                }
+                self.writer.write_char(')')?;
+
+                if cond.is_some() {
+                    self.writer.write_char(')')
+                } else {
+                    self.writer.write_str(" + 1)")
+                }
+            }
             ExpressionU32::Multiply { left, right } => {
                 self.writer.write_char('(')?;
                 self.write_expression_u32(left)?;
@@ -3096,7 +3243,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_i32(&mut self, expr: &ExpressionI32) -> fmt::Result {
         match expr {
             ExpressionI32::Constant(value) => self.write_i32(*value),
-            ExpressionI32::Identifier(name) => self.write_identifier(name),
+            ExpressionI32::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionI32::AsMut(name) => {
                 self.writer.write_char('[')?;
                 self.write_identifier(name)?;
@@ -3232,9 +3388,91 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 self.writer.write_char(')')
             }
-            #[expect(clippy::unimplemented)]
-            ExpressionI32::PostIncrement(_) | ExpressionI32::PostDecrement(_) => {
-                unimplemented!("impure pre/post in/decrement")
+            ExpressionI32::PostIncrement(name) => {
+                let cond = self.conditions.last().cloned();
+                if let Some(cond) = &cond {
+                    self.writer.write_str("utils._apply_where_else(xp, ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_str("lambda ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(": ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(" - 1, lambda ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(": ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(", ..., ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_char('=')?;
+                } else {
+                    self.writer.write_char('(')?;
+                }
+
+                self.writer.write_char('(')?;
+                self.write_identifier(name)?;
+                self.writer.write_str(" := ")?;
+
+                if cond.is_some() {
+                    self.writer.write_str("utils._assign_pre_increment(xp, ")?;
+                }
+                self.write_identifier(name)?;
+                if let Some(cond) = &cond {
+                    self.writer.write_str(", ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_char(')')?;
+                } else {
+                    self.writer.write_str(" + 1")?;
+                }
+                self.writer.write_char(')')?;
+
+                if cond.is_some() {
+                    self.writer.write_char(')')
+                } else {
+                    self.writer.write_str(" - 1)")
+                }
+            }
+            ExpressionI32::PostDecrement(name) => {
+                let cond = self.conditions.last().cloned();
+                if let Some(cond) = &cond {
+                    self.writer.write_str("utils._apply_where_else(xp, ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_str("lambda ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(": ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(" + 1, lambda ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(": ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_str(", ..., ")?;
+                    self.write_identifier(name)?;
+                    self.writer.write_char('=')?;
+                } else {
+                    self.writer.write_char('(')?;
+                }
+
+                self.writer.write_char('(')?;
+                self.write_identifier(name)?;
+                self.writer.write_str(" := ")?;
+
+                if cond.is_some() {
+                    self.writer.write_str("utils._assign_pre_decrement(xp, ")?;
+                }
+                self.write_identifier(name)?;
+                if let Some(cond) = &cond {
+                    self.writer.write_str(", ")?;
+                    self.write_identifier(cond)?;
+                    self.writer.write_char(')')?;
+                } else {
+                    self.writer.write_str(" - 1")?;
+                }
+                self.writer.write_char(')')?;
+
+                if cond.is_some() {
+                    self.writer.write_char(')')
+                } else {
+                    self.writer.write_str(" + 1)")
+                }
             }
             ExpressionI32::Multiply { left, right } => {
                 self.writer.write_char('(')?;
@@ -3298,7 +3536,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_u64(&mut self, expr: &ExpressionU64) -> fmt::Result {
         match expr {
             ExpressionU64::Constant(value) => self.write_u64(*value),
-            ExpressionU64::Identifier(name) => self.write_identifier(name),
+            ExpressionU64::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionU64::AsMut(name) => {
                 self.writer.write_char('[')?;
                 self.write_identifier(name)?;
@@ -3465,7 +3712,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_i64(&mut self, expr: &ExpressionI64) -> fmt::Result {
         match expr {
             ExpressionI64::Constant(value) => self.write_i64(*value),
-            ExpressionI64::Identifier(name) => self.write_identifier(name),
+            ExpressionI64::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionI64::AsMut(name) => {
                 self.writer.write_char('[')?;
                 self.write_identifier(name)?;
@@ -3607,7 +3863,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_u128(&mut self, expr: &ExpressionU128) -> fmt::Result {
         match expr {
             ExpressionU128::Constant(value) => self.write_u128(*value),
-            ExpressionU128::Identifier(name) => self.write_identifier(name),
+            ExpressionU128::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionU128::AsMut(name) => {
                 self.writer.write_char('[')?;
                 self.write_identifier(name)?;
@@ -3751,7 +4016,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_bool(&mut self, expr: &ExpressionBool) -> fmt::Result {
         match expr {
             ExpressionBool::Constant(value) => self.write_bool(*value),
-            ExpressionBool::Identifier(name) => self.write_identifier(name),
+            ExpressionBool::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionBool::Not(expr) => {
                 self.writer.write_str("~(")?;
                 self.write_expression_bool(expr)?;
@@ -3944,7 +4218,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.write_expression_u128(left)?;
                 self.writer.write_str(", ")?;
                 self.write_expression_u128(right)?;
-                self.writer.write_str("))")
+                self.writer.write_char(')')
             }
             ExpressionBool::LessOrEqual(Comparison::F16 { left, right }) => {
                 self.writer.write_str("utils._cast_bool(xp, (")?;
@@ -4165,7 +4439,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_table_u16(&mut self, expr: &ExpressionTableU16) -> fmt::Result {
         match expr {
             ExpressionTableU16::Constant(value) => self.write_array_u16(value.view()),
-            ExpressionTableU16::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableU16::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableU16::Index { table, index } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_u16(table)?;
@@ -4179,7 +4462,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_table_u32(&mut self, expr: &ExpressionTableU32) -> fmt::Result {
         match expr {
             ExpressionTableU32::Constant(value) => self.write_array_u32(value.view()),
-            ExpressionTableU32::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableU32::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableU32::Index { table, index } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_u32(table)?;
@@ -4193,7 +4485,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_table_i32(&mut self, expr: &ExpressionTableI32) -> fmt::Result {
         match expr {
             ExpressionTableI32::Constant(value) => self.write_array_i32(value.view()),
-            ExpressionTableI32::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableI32::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableI32::Index { table, index } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_i32(table)?;
@@ -4207,7 +4508,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_table_u64(&mut self, expr: &ExpressionTableU64) -> fmt::Result {
         match expr {
             ExpressionTableU64::Constant(value) => self.write_array_u64(value.view()),
-            ExpressionTableU64::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableU64::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableU64::TableF64ToBits(table) => {
                 self.writer.write_str("_view_float64_as_uint64(")?;
                 self.write_expression_table_f64(table)?;
@@ -4226,7 +4536,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_table_u128(&mut self, expr: &ExpressionTableU128) -> fmt::Result {
         match expr {
             ExpressionTableU128::Constant(value) => self.write_array_u128(value.view()),
-            ExpressionTableU128::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableU128::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableU128::Index { table, index } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_u128(table)?;
@@ -4240,7 +4559,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_table_f16(&mut self, expr: &ExpressionTableF16) -> fmt::Result {
         match expr {
             ExpressionTableF16::Constant(value) => self.write_array_f16(value.view()),
-            ExpressionTableF16::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableF16::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableF16::Index { table, index } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_f16(table)?;
@@ -4267,7 +4595,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_table_f32(&mut self, expr: &ExpressionTableF32) -> fmt::Result {
         match expr {
             ExpressionTableF32::Constant(value) => self.write_array_f32(value.view()),
-            ExpressionTableF32::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableF32::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableF32::Index { table, index } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_f32(table)?;
@@ -4295,7 +4632,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         match expr {
             ExpressionTableF64::Constant(value) => self.write_array_f64(value.view()),
             ExpressionTableF64::Dynamic(value) => self.write_dynamic_array_f64(value.view()),
-            ExpressionTableF64::Identifier { name, .. } => self.write_identifier(name),
+            ExpressionTableF64::Identifier { name, .. } => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionTableF64::Index { table, index } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_f64(table)?;
@@ -4318,7 +4664,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         expr: &ExpressionFloatingException,
     ) -> fmt::Result {
         match expr {
-            ExpressionFloatingException::Identifier(name) => self.write_identifier(name),
+            ExpressionFloatingException::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionFloatingException::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
                 self.writer.write_str("(xp, device")?;

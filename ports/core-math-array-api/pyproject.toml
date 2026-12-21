@@ -45,6 +45,10 @@ typecheck = ["mypy~=2.3"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.ruff.lint]
+# fixes that cannot be applied automatically
+ignore = ["SIM102", "UP031"]
+
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib", "--strict-markers"]
 xfail_strict = true

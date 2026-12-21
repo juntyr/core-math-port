@@ -3115,7 +3115,13 @@ pub trait TypedExpression: Sized + Into<AnyExpression> {
     fn declare_variable(name: String) -> Option<VariableDeclaration>;
 
     #[must_use]
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration>;
+
+    #[must_use]
     fn identifier(name: String) -> Self;
+
+    #[must_use]
+    fn identifier_like(&self, name: String) -> Self;
 
     #[must_use]
     fn purity(&self) -> Purity;
@@ -3205,9 +3211,17 @@ impl TypedExpression for ExpressionUnit {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("unit variable")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -3297,10 +3311,15 @@ impl TypedExpression for ExpressionF16 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a.to_bits() == b.to_bits() => {
+                        Self::Constant(a)
+                    }
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::Subtract { left, right } => match (left.constant_fold(), right.constant_fold()) {
@@ -3373,8 +3392,16 @@ impl TypedExpression for ExpressionF16 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -3519,10 +3546,15 @@ impl TypedExpression for ExpressionF32 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a.to_bits() == b.to_bits() => {
+                        Self::Constant(a)
+                    }
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::Divide { left, right } => match (left.constant_fold(), right.constant_fold()) {
@@ -3656,8 +3688,16 @@ impl TypedExpression for ExpressionF32 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -3933,10 +3973,15 @@ impl TypedExpression for ExpressionF64 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a.to_bits() == b.to_bits() => {
+                        Self::Constant(a)
+                    }
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::FunctionCall { name, arguments } => Self::FunctionCall {
@@ -3960,8 +4005,16 @@ impl TypedExpression for ExpressionF64 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -4193,8 +4246,16 @@ impl TypedExpression for ExpressionU16 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -4413,10 +4474,13 @@ impl TypedExpression for ExpressionU32 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a == b => Self::Constant(a),
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
@@ -4477,8 +4541,16 @@ impl TypedExpression for ExpressionU32 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -4760,10 +4832,13 @@ impl TypedExpression for ExpressionI32 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a == b => Self::Constant(a),
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::Index { table, index } => match (table.constant_fold(), index.constant_fold()) {
@@ -4804,8 +4879,16 @@ impl TypedExpression for ExpressionI32 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -5083,10 +5166,13 @@ impl TypedExpression for ExpressionU64 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a == b => Self::Constant(a),
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::FunctionCall { name, arguments } => Self::FunctionCall {
@@ -5110,8 +5196,16 @@ impl TypedExpression for ExpressionU64 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -5337,10 +5431,13 @@ impl TypedExpression for ExpressionI64 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a == b => Self::Constant(a),
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::FunctionCall { name, arguments } => Self::FunctionCall {
@@ -5364,8 +5461,16 @@ impl TypedExpression for ExpressionI64 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -5583,10 +5688,13 @@ impl TypedExpression for ExpressionU128 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a == b => Self::Constant(a),
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
             Self::FunctionCall { name, arguments } => Self::FunctionCall {
@@ -5610,8 +5718,16 @@ impl TypedExpression for ExpressionU128 {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -5750,9 +5866,17 @@ impl TypedExpression for ExpressionUsize {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("usize variable")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -5821,10 +5945,17 @@ impl TypedExpression for ExpressionTableF16 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b))
+                        if a.mapv(f16::to_bits) == b.mapv(f16::to_bits) =>
+                    {
+                        Self::Constant(a)
+                    }
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
         }
@@ -5838,9 +5969,25 @@ impl TypedExpression for ExpressionTableF16 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayF16 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableF16 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -5921,10 +6068,17 @@ impl TypedExpression for ExpressionTableF32 {
                         r#else.constant_fold()
                     }
                 }
-                condition => Self::Conditional {
-                    condition: Box::new(condition),
-                    then: Box::new(then.constant_fold()),
-                    r#else: Box::new(r#else.constant_fold()),
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b))
+                        if a.mapv(f32::to_bits) == b.mapv(f32::to_bits) =>
+                    {
+                        Self::Constant(a)
+                    }
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
                 },
             },
         }
@@ -5938,9 +6092,25 @@ impl TypedExpression for ExpressionTableF32 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayF32 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableF32 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -6056,9 +6226,25 @@ impl TypedExpression for ExpressionTableF64 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayF64 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableF64 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -6135,9 +6321,25 @@ impl TypedExpression for ExpressionTableU16 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayU16 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU16 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -6203,9 +6405,25 @@ impl TypedExpression for ExpressionTableU32 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayU32 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU32 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -6271,9 +6489,25 @@ impl TypedExpression for ExpressionTableI32 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayI32 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableI32 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -6351,9 +6585,25 @@ impl TypedExpression for ExpressionTableU64 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayU64 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU64 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -6421,9 +6671,25 @@ impl TypedExpression for ExpressionTableU128 {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::ArrayU128 {
+                shape: self.shape().into_vec(),
+            },
+        })
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("TableU128 identifier without shape")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::Identifier {
+            name,
+            shape: self.shape().into_vec(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -8709,9 +8975,57 @@ impl TypedExpression for AnyExpression {
         None
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        match self {
+            Self::Bool(expr) => expr.declare_variable_like(name),
+            Self::F16(expr) => expr.declare_variable_like(name),
+            Self::F32(expr) => expr.declare_variable_like(name),
+            Self::F64(expr) => expr.declare_variable_like(name),
+            Self::U16(expr) => expr.declare_variable_like(name),
+            Self::U32(expr) => expr.declare_variable_like(name),
+            Self::I32(expr) => expr.declare_variable_like(name),
+            Self::U64(expr) => expr.declare_variable_like(name),
+            Self::I64(expr) => expr.declare_variable_like(name),
+            Self::U128(expr) => expr.declare_variable_like(name),
+            Self::TableF16(expr) => expr.declare_variable_like(name),
+            Self::TableF32(expr) => expr.declare_variable_like(name),
+            Self::TableF64(expr) => expr.declare_variable_like(name),
+            Self::TableU16(expr) => expr.declare_variable_like(name),
+            Self::TableU32(expr) => expr.declare_variable_like(name),
+            Self::TableI32(expr) => expr.declare_variable_like(name),
+            Self::TableU64(expr) => expr.declare_variable_like(name),
+            Self::TableU128(expr) => expr.declare_variable_like(name),
+            Self::FloatingException(expr) => expr.declare_variable_like(name),
+        }
+    }
+
     #[expect(clippy::unimplemented)]
     fn identifier(_name: String) -> Self {
         unimplemented!("untyped variable")
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        match self {
+            Self::Bool(expr) => expr.identifier_like(name).into(),
+            Self::F16(expr) => expr.identifier_like(name).into(),
+            Self::F32(expr) => expr.identifier_like(name).into(),
+            Self::F64(expr) => expr.identifier_like(name).into(),
+            Self::U16(expr) => expr.identifier_like(name).into(),
+            Self::U32(expr) => expr.identifier_like(name).into(),
+            Self::I32(expr) => expr.identifier_like(name).into(),
+            Self::U64(expr) => expr.identifier_like(name).into(),
+            Self::I64(expr) => expr.identifier_like(name).into(),
+            Self::U128(expr) => expr.identifier_like(name).into(),
+            Self::TableF16(expr) => expr.identifier_like(name).into(),
+            Self::TableF32(expr) => expr.identifier_like(name).into(),
+            Self::TableF64(expr) => expr.identifier_like(name).into(),
+            Self::TableU16(expr) => expr.identifier_like(name).into(),
+            Self::TableU32(expr) => expr.identifier_like(name).into(),
+            Self::TableI32(expr) => expr.identifier_like(name).into(),
+            Self::TableU64(expr) => expr.identifier_like(name).into(),
+            Self::TableU128(expr) => expr.identifier_like(name).into(),
+            Self::FloatingException(expr) => expr.identifier_like(name).into(),
+        }
     }
 
     fn purity(&self) -> Purity {
@@ -12801,8 +13115,16 @@ impl TypedExpression for ExpressionBool {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -12913,8 +13235,16 @@ impl TypedExpression for ExpressionFloatingException {
         })
     }
 
+    fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
+        Self::declare_variable(name)
+    }
+
     fn identifier(name: String) -> Self {
         Self::Identifier(name)
+    }
+
+    fn identifier_like(&self, name: String) -> Self {
+        Self::identifier(name)
     }
 
     fn purity(&self) -> Purity {
@@ -18154,17 +18484,6 @@ impl Mapper for NoVariableShadowingWithoutScopes {
     }
 }
 
-// TODOs:
-// 1. somehow track control flow return and break so that execution afterwards is
-//    guarded by them not having happened, e.g. by adding global and loop-local
-//    control variables that are read after every return or break to condition
-//    future code
-//    - should run after the else -> !if rewrite
-//    - should add if around any further statements
-//    - should be guarded by a new if statement that restates the current cached
-//      control flow condition, which vector output can translate into if all
-// 2. transform to ssa and add phi expressions (if the expression result is used)
-
 // replace `f(&mut x)` with `let xb = &mut x; f(xb); x = *xb;`
 // does *not* handle `f(x)` for out x
 // only transforms function call statements and assignments,
@@ -19152,479 +19471,18 @@ impl Mapper for ExplicitReturnVariable {
         let expression = expression.map(self);
 
         if let Some(out) = &self.out {
+            let out_identifier = expression.identifier_like(out.clone());
+
             return PortedStatement::Scope(vec![
                 PortedStatement::VariableAssignment(VariableAssignment::Normal {
                     name: out.clone(),
                     expr: Box::new(expression.into()),
                 }),
-                PortedStatement::Return(Box::new(T::identifier(out.clone()))),
+                PortedStatement::Return(Box::new(out_identifier)),
             ]);
         }
 
         PortedStatement::Return(Box::new(expression))
-    }
-}
-
-// replace `fn foo(x: &mut: ...) { ... return; }` with
-// `fn foo(&mut x: ...) { let mut xb = *x; ...; *x = xb; return; }`
-pub struct ExplicitBorrowOutReadWrite {
-    functions: VecMap<String, VecMap<String, Type>>,
-    frames: Vec<VecMap<String, String>>,
-    postfix: VecMap<String, (String, VariableAssignment)>,
-}
-
-impl ExplicitBorrowOutReadWrite {
-    #[must_use]
-    pub fn apply(port: Port) -> Port {
-        Self {
-            functions: VecMap::new(),
-            frames: Vec::new(),
-            postfix: VecMap::new(),
-        }
-        .map_port(port)
-    }
-
-    #[expect(clippy::unwrap_used)]
-    fn define_variable(&mut self, name: String) -> String {
-        let mut new = name.clone();
-
-        let mut idx = 0_usize;
-
-        loop {
-            let mut clash = false;
-            for frame in self.frames.iter().rev() {
-                if frame.values().any(|v| v == &new) {
-                    clash = true;
-                    break;
-                }
-            }
-            if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
-                return new;
-            }
-            new = format!("{new}_{idx}");
-            idx += 1;
-        }
-    }
-
-    #[expect(clippy::unreachable)]
-    fn resolve_variable(&self, name: &str) -> String {
-        for frame in self.frames.iter().rev() {
-            if let Some(new) = frame.get(name) {
-                return String::from(new);
-            }
-        }
-        unreachable!("unresolved variable")
-    }
-}
-
-impl Mapper for ExplicitBorrowOutReadWrite {
-    fn map_constants(
-        &mut self,
-        constants: VecMap<String, ConstantExpression>,
-    ) -> VecMap<String, ConstantExpression> {
-        self.frames.push(
-            constants
-                .keys()
-                .map(|name| (name.clone(), name.clone()))
-                .collect(),
-        );
-
-        constants
-            .into_iter()
-            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
-            .collect()
-    }
-
-    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
-        self.frames.push(
-            functions
-                .keys()
-                .map(|name| (name.clone(), name.clone()))
-                .collect(),
-        );
-
-        for (name, function) in &functions {
-            match function {
-                Function::Unit { parameters, .. }
-                | Function::F16 { parameters, .. }
-                | Function::F32 { parameters, .. }
-                | Function::F64 { parameters, .. }
-                | Function::U16 { parameters, .. }
-                | Function::U32 { parameters, .. }
-                | Function::I32 { parameters, .. }
-                | Function::U64 { parameters, .. }
-                | Function::I64 { parameters, .. }
-                | Function::U128 { parameters, .. }
-                | Function::FloatingException { parameters, .. } => {
-                    self.functions.insert(name.clone(), parameters.clone());
-                }
-            }
-        }
-
-        functions
-            .into_iter()
-            .map(|(name, function)| {
-                let function = self.map_function(name.as_str(), function);
-                (name, function)
-            })
-            .collect()
-    }
-
-    #[expect(clippy::too_many_lines)] // FIXME
-    fn map_typed_function<T: TypedExpression>(
-        &mut self,
-        name: &str,
-        parameters: VecMap<String, Type>,
-        statements: Vec<PortedStatement<T>>,
-    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
-        self.frames.push(VecMap::new());
-        let parameters = self.map_parameters(name, parameters);
-
-        let mut prefix = Vec::new();
-        self.postfix.clear();
-        for (name, ty) in &parameters {
-            if let Type::Out(ty) = ty {
-                let old_name = self.resolve_variable(name.as_str());
-                let new_name = self.define_variable(name.clone());
-                match &**ty {
-                    Type::F64 => {
-                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
-                            name: new_name.clone(),
-                            ty: Type::F64,
-                        }));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: new_name.clone(),
-                                expr: Box::new(AnyExpression::F64(ExpressionF64::Deref(
-                                    old_name.clone(),
-                                ))),
-                            },
-                        ));
-                        self.postfix.insert(
-                            old_name.clone(),
-                            (
-                                new_name.clone(),
-                                VariableAssignment::Out {
-                                    name: old_name,
-                                    expr: Box::new(AnyExpression::F64(ExpressionF64::Identifier(
-                                        new_name,
-                                    ))),
-                                },
-                            ),
-                        );
-                    }
-                    Type::I32 => {
-                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
-                            name: new_name.clone(),
-                            ty: Type::I32,
-                        }));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: new_name.clone(),
-                                expr: Box::new(AnyExpression::I32(ExpressionI32::Deref(
-                                    old_name.clone(),
-                                ))),
-                            },
-                        ));
-                        self.postfix.insert(
-                            old_name.clone(),
-                            (
-                                new_name.clone(),
-                                VariableAssignment::Out {
-                                    name: old_name,
-                                    expr: Box::new(AnyExpression::I32(ExpressionI32::Identifier(
-                                        new_name,
-                                    ))),
-                                },
-                            ),
-                        );
-                    }
-                    Type::U64 => {
-                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
-                            name: new_name.clone(),
-                            ty: Type::U64,
-                        }));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: new_name.clone(),
-                                expr: Box::new(AnyExpression::U64(ExpressionU64::Deref(
-                                    old_name.clone(),
-                                ))),
-                            },
-                        ));
-                        self.postfix.insert(
-                            old_name.clone(),
-                            (
-                                new_name.clone(),
-                                VariableAssignment::Out {
-                                    name: old_name,
-                                    expr: Box::new(AnyExpression::U64(ExpressionU64::Identifier(
-                                        new_name,
-                                    ))),
-                                },
-                            ),
-                        );
-                    }
-                    Type::I64 => {
-                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
-                            name: new_name.clone(),
-                            ty: Type::I64,
-                        }));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: new_name.clone(),
-                                expr: Box::new(AnyExpression::I64(ExpressionI64::Deref(
-                                    old_name.clone(),
-                                ))),
-                            },
-                        ));
-                        self.postfix.insert(
-                            old_name.clone(),
-                            (
-                                new_name.clone(),
-                                VariableAssignment::Out {
-                                    name: old_name,
-                                    expr: Box::new(AnyExpression::I64(ExpressionI64::Identifier(
-                                        new_name,
-                                    ))),
-                                },
-                            ),
-                        );
-                    }
-                    Type::U128 => {
-                        prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
-                            name: new_name.clone(),
-                            ty: Type::U128,
-                        }));
-                        prefix.push(PortedStatement::VariableAssignment(
-                            VariableAssignment::Normal {
-                                name: new_name.clone(),
-                                expr: Box::new(AnyExpression::U128(ExpressionU128::Deref(
-                                    old_name.clone(),
-                                ))),
-                            },
-                        ));
-                        self.postfix.insert(
-                            old_name.clone(),
-                            (
-                                new_name.clone(),
-                                VariableAssignment::Out {
-                                    name: old_name,
-                                    expr: Box::new(AnyExpression::U128(
-                                        ExpressionU128::Identifier(new_name),
-                                    )),
-                                },
-                            ),
-                        );
-                    }
-                    #[expect(clippy::unimplemented)]
-                    _ => unimplemented!("unsupported out variable type"),
-                }
-            }
-        }
-
-        let mut scoped_statements = self.map_scoped_statements(statements);
-        let mut statements = prefix;
-        statements.append(&mut scoped_statements);
-
-        self.postfix.clear();
-        self.frames.pop();
-        (parameters, statements)
-    }
-
-    fn map_parameters(
-        &mut self,
-        name: &str,
-        parameters: VecMap<String, Type>,
-    ) -> VecMap<String, Type> {
-        let _ = name;
-        parameters
-            .into_iter()
-            .map(|(name, r#type)| (self.define_variable(name), self.map_type(r#type)))
-            .collect()
-    }
-
-    fn map_scoped_statements<T: TypedExpression>(
-        &mut self,
-        statements: Vec<PortedStatement<T>>,
-    ) -> Vec<PortedStatement<T>> {
-        self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
-        self.frames.pop();
-        statements
-    }
-
-    fn map_variable_declaration<T: TypedExpression>(
-        &mut self,
-        declaration: VariableDeclaration,
-    ) -> PortedStatement<T> {
-        let VariableDeclaration { name, ty } = declaration;
-        let name = self.define_variable(name);
-        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
-    }
-
-    fn map_any_identifier(&mut self, name: String) -> String {
-        self.resolve_variable(&name)
-    }
-
-    fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
-        let r#return = PortedStatement::Return(Box::new(expression.map(self)));
-
-        if self.postfix.is_empty() {
-            return r#return;
-        }
-
-        let mut statements = Vec::with_capacity(self.postfix.len() + 1);
-        for (old_name, (new_name, assignment)) in &self.postfix {
-            assert_eq!(&self.resolve_variable(old_name), old_name);
-            assert_eq!(&self.resolve_variable(new_name), new_name);
-            statements.push(PortedStatement::VariableAssignment(assignment.clone()));
-        }
-        statements.push(r#return);
-
-        PortedStatement::Scope(statements)
-    }
-
-    fn map_expression_f64_deref(&mut self, name: String) -> ExpressionF64 {
-        if let Some((new, _)) = self.postfix.get(&name) {
-            assert_eq!(&self.resolve_variable(&name), new);
-            ExpressionF64::Identifier(self.map_any_identifier(name))
-        } else {
-            ExpressionF64::Deref(self.map_any_identifier(name))
-        }
-    }
-
-    fn map_expression_i32_deref(&mut self, name: String) -> ExpressionI32 {
-        if let Some((new, _)) = self.postfix.get(&name) {
-            assert_eq!(&self.resolve_variable(&name), new);
-            ExpressionI32::Identifier(self.map_any_identifier(name))
-        } else {
-            ExpressionI32::Deref(self.map_any_identifier(name))
-        }
-    }
-
-    fn map_expression_u64_deref(&mut self, name: String) -> ExpressionU64 {
-        if let Some((new, _)) = self.postfix.get(&name) {
-            assert_eq!(&self.resolve_variable(&name), new);
-            ExpressionU64::Identifier(self.map_any_identifier(name))
-        } else {
-            ExpressionU64::Deref(self.map_any_identifier(name))
-        }
-    }
-
-    fn map_expression_i64_deref(&mut self, name: String) -> ExpressionI64 {
-        if let Some((new, _)) = self.postfix.get(&name) {
-            assert_eq!(&self.resolve_variable(&name), new);
-            ExpressionI64::Identifier(self.map_any_identifier(name))
-        } else {
-            ExpressionI64::Deref(self.map_any_identifier(name))
-        }
-    }
-
-    fn map_expression_u128_deref(&mut self, name: String) -> ExpressionU128 {
-        if let Some((new, _)) = self.postfix.get(&name) {
-            assert_eq!(&self.resolve_variable(&name), new);
-            ExpressionU128::Identifier(self.map_any_identifier(name))
-        } else {
-            ExpressionU128::Deref(self.map_any_identifier(name))
-        }
-    }
-
-    fn map_variable_assignment<T: TypedExpression>(
-        &mut self,
-        assignment: VariableAssignment,
-    ) -> PortedStatement<T> {
-        let (name, expr, out) = match assignment {
-            VariableAssignment::Normal { name, expr } => (name, expr, false),
-            VariableAssignment::Out { name, expr } => (name, expr, true),
-        };
-
-        let (new, expr) = self.map_any_assignment(name.clone(), *expr);
-
-        if let Some((my_new, _)) = self.postfix.get(&name) {
-            assert_eq!(&new, my_new);
-            assert!(out);
-            return PortedStatement::VariableAssignment(VariableAssignment::Normal {
-                name: new,
-                expr: Box::new(expr),
-            });
-        }
-
-        if out {
-            PortedStatement::VariableAssignment(VariableAssignment::Out {
-                name: new,
-                expr: Box::new(expr),
-            })
-        } else {
-            PortedStatement::VariableAssignment(VariableAssignment::Normal {
-                name: new,
-                expr: Box::new(expr),
-            })
-        }
-    }
-
-    fn map_any_function_call(
-        &mut self,
-        name: String,
-        arguments: Vec<AnyExpression>,
-    ) -> (String, Vec<AnyExpression>) {
-        #[expect(clippy::indexing_slicing)]
-        let paramters = self.functions[&name].clone();
-
-        let arguments = arguments
-            .into_iter()
-            .zip(paramters.values())
-            .map(|(arg, ty)| {
-                let Type::Out(_) = ty else {
-                    return self.map_any_expression(arg);
-                };
-
-                match arg {
-                    AnyExpression::F64(ExpressionF64::Identifier(name))
-                        if let Some((my_new, _)) = self.postfix.get(&name) =>
-                    {
-                        let new = self.resolve_variable(&name);
-                        assert_eq!(&new, my_new);
-                        AnyExpression::F64(ExpressionF64::AsMut(new))
-                    }
-                    AnyExpression::I32(ExpressionI32::Identifier(name))
-                        if let Some((my_new, _)) = self.postfix.get(&name) =>
-                    {
-                        let new = self.resolve_variable(&name);
-                        assert_eq!(&new, my_new);
-                        AnyExpression::I32(ExpressionI32::AsMut(new))
-                    }
-                    AnyExpression::U64(ExpressionU64::Identifier(name))
-                        if let Some((my_new, _)) = self.postfix.get(&name) =>
-                    {
-                        let new = self.resolve_variable(&name);
-                        assert_eq!(&new, my_new);
-                        AnyExpression::U64(ExpressionU64::AsMut(new))
-                    }
-                    AnyExpression::I64(ExpressionI64::Identifier(name))
-                        if let Some((my_new, _)) = self.postfix.get(&name) =>
-                    {
-                        let new = self.resolve_variable(&name);
-                        assert_eq!(&new, my_new);
-                        AnyExpression::I64(ExpressionI64::AsMut(new))
-                    }
-                    AnyExpression::U128(ExpressionU128::Identifier(name))
-                        if let Some((my_new, _)) = self.postfix.get(&name) =>
-                    {
-                        let new = self.resolve_variable(&name);
-                        assert_eq!(&new, my_new);
-                        AnyExpression::U128(ExpressionU128::AsMut(new))
-                    }
-                    arg => self.map_any_expression(arg),
-                }
-            })
-            .collect();
-
-        (name, arguments)
     }
 }
 
@@ -19642,6 +19500,10 @@ enum MiniPortedStatement {
         condition: Box<ExpressionBool>,
         then: Vec<Self>,
         r#else: Option<Vec<Self>>,
+    },
+    FunctionCall {
+        name: String,
+        arguments: Vec<AnyExpression>,
     },
 }
 
@@ -19663,6 +19525,9 @@ impl<T: TypedExpression> From<MiniPortedStatement> for PortedStatement<T> {
                 then: then.into_iter().map(From::from).collect(),
                 r#else: r#else.map(|r#else| r#else.into_iter().map(From::from).collect()),
             },
+            MiniPortedStatement::FunctionCall { name, arguments } => {
+                Self::FunctionCall { name, arguments }
+            }
         }
     }
 }
@@ -19714,15 +19579,17 @@ impl LiftImpureExpressions {
         let tmp = self.define_variable(String::from("tmp"));
         #[expect(clippy::expect_used)]
         self.prefix.push(MiniPortedStatement::VariableDeclaration(
-            T::declare_variable(tmp.clone()).expect("prefix only for declarable type"),
+            expr.declare_variable_like(tmp.clone())
+                .expect("prefix only for declarable type"),
         ));
+        let tmp_identifier = expr.identifier_like(tmp.clone());
         self.prefix.push(MiniPortedStatement::VariableAssignment(
             VariableAssignment::Normal {
-                name: tmp.clone(),
+                name: tmp,
                 expr: Box::new(expr.into()),
             },
         ));
-        T::identifier(tmp)
+        tmp_identifier
     }
 
     fn prefix_subexpression_if_maybe_pure<T: TypedExpression>(
@@ -19756,6 +19623,13 @@ impl LiftImpureExpressions {
             let mut condition_prefix = std::mem::take(&mut self.prefix);
 
             let then = then.map(self);
+
+            #[expect(clippy::expect_used)]
+            let tmp_declaration = then
+                .declare_variable_like(tmp.clone())
+                .expect("conditional only for declarable type");
+            let tmp_identifier = then.identifier_like(tmp.clone());
+
             let mut then_prefix = std::mem::take(&mut self.prefix);
             then_prefix.push(MiniPortedStatement::VariableAssignment(
                 VariableAssignment::Normal {
@@ -19768,17 +19642,15 @@ impl LiftImpureExpressions {
             let mut else_prefix = std::mem::take(&mut self.prefix);
             else_prefix.push(MiniPortedStatement::VariableAssignment(
                 VariableAssignment::Normal {
-                    name: tmp.clone(),
+                    name: tmp,
                     expr: Box::new(r#else.into()),
                 },
             ));
 
             self.prefix = pre_prefix;
 
-            #[expect(clippy::expect_used)]
-            self.prefix.push(MiniPortedStatement::VariableDeclaration(
-                T::declare_variable(tmp.clone()).expect("conditional only for declarable type"),
-            ));
+            self.prefix
+                .push(MiniPortedStatement::VariableDeclaration(tmp_declaration));
             self.prefix.append(&mut condition_prefix);
             self.prefix.push(MiniPortedStatement::If {
                 condition: Box::new(condition),
@@ -19786,7 +19658,7 @@ impl LiftImpureExpressions {
                 r#else: Some(else_prefix),
             });
 
-            T::identifier(tmp)
+            tmp_identifier
         } else {
             make(
                 self.map_expression_bool(condition),
@@ -23242,7 +23114,9 @@ impl Mapper for LiftImpureExpressions {
         arguments: Vec<AnyExpression>,
     ) -> ExpressionUnit {
         let (name, arguments) = self.map_any_function_call(name, arguments);
-        self.add_to_prefix(ExpressionUnit::FunctionCall { name, arguments })
+        self.prefix
+            .push(MiniPortedStatement::FunctionCall { name, arguments });
+        ExpressionUnit::Unit
     }
 
     fn map_expression_floating_exception_function_call(
@@ -23445,99 +23319,3 @@ impl Mapper for MatchIntoIfs {
         PortedStatement::Scope(statements)
     }
 }
-
-// pub struct StaticSingleAssignment {
-//     reserved: VecSet<String>,
-//     all_identifiers: VecSet<String>,
-// }
-//
-// impl StaticSingleAssignment {
-//     #[must_use]
-//     pub fn apply(port: Port) -> Port {
-//         Self {
-//             reserved: VecSet::new(),
-//             all_identifiers: VecSet::new(),
-//         }
-//         .map_port(port)
-//     }
-// }
-//
-// impl Mapper for StaticSingleAssignment {
-//     fn map_constants(
-//         &mut self,
-//         constants: VecMap<String, ConstantExpression>,
-//     ) -> VecMap<String, ConstantExpression> {
-//         self.reserved.extend(constants.keys().cloned());
-//
-//         constants
-//             .into_iter()
-//             .map(|(name, constant)| (name, self.map_constant_expression(constant)))
-//             .collect()
-//     }
-//
-//     fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
-//         self.reserved.extend(functions.keys().cloned());
-//
-//         functions
-//             .into_iter()
-//             .map(|(name, function)| {
-//                 let function = self.map_function(name.as_str(), function);
-//                 (name, function)
-//             })
-//             .collect()
-//     }
-//
-//     fn map_typed_function<T: TypedExpression>(
-//         &mut self,
-//         name: &str,
-//         parameters: VecMap<String, Type>,
-//         statements: Vec<PortedStatement<T>>,
-//     ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
-//         self.all_identifiers.clear();
-//         self.all_identifiers.extend(self.reserved.iter().cloned());
-//         self.frames.clear();
-//         self.frames.push(
-//             self.reserved
-//                 .iter()
-//                 .map(|name| (name.clone(), name.clone()))
-//                 .collect(),
-//         );
-//         self.frames.push(VecMap::new());
-//         let parameters = self.map_parameters(name, parameters);
-//         let statements = self.map_scoped_statements(statements);
-//         self.frames.clear();
-//         self.all_identifiers.clear();
-//         (parameters, statements)
-//     }
-//
-//     fn map_scoped_statements<T: TypedExpression>(
-//         &mut self,
-//         statements: Vec<PortedStatement<T>>,
-//     ) -> Vec<PortedStatement<T>> {
-//         let mut new_statements = Vec::with_capacity(statements.len());
-//
-//         for statement in statements {
-//             match statement {
-//                 PortedStatement::VariableDeclaration(declaration) => todo!(),
-//                 PortedStatement::VariableAssignment(assignment) => todo!(),
-//                 PortedStatement::Scope(statements) => {
-//                     new_statements.push(self.map_scope(statements))
-//                 }
-//                 PortedStatement::If {
-//                     condition,
-//                     then,
-//                     r#else,
-//                 } => todo!(),
-//                 PortedStatement::Return(expression) => todo!(),
-//                 PortedStatement::MatchI32 { expression, cases } => todo!(),
-//                 PortedStatement::Loop { body } => todo!(),
-//                 PortedStatement::FunctionCall { name, arguments } => todo!(),
-//                 PortedStatement::Print { format, arguments } => todo!(),
-//                 PortedStatement::Break => todo!(),
-//                 PortedStatement::Panic => todo!(),
-//             }
-//         }
-//
-//         new_statements
-//     }
-// }

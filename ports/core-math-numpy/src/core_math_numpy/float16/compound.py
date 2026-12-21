@@ -1851,16 +1851,7 @@ def compound_scalar(
     if (((t_0).view(numpy.uint64)) << (numpy.uint64(1))) <= (
         numpy.uint64(4496586149445861140)
     ):
-        return numpy.array(
-            (
-                (numpy.float32(1.0))
-                if (
-                    (((t_0).view(numpy.uint64)) >> (numpy.uint64(63)))
-                    != (numpy.uint64(0))
-                )
-                else (numpy.float32(1.0))
-            ).astype(numpy.float16, casting="unsafe")
-        )
+        return numpy.array(numpy.float16(1.0))
 
     midpoint: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32

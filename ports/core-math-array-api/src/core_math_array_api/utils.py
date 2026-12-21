@@ -4,7 +4,6 @@ from types import EllipsisType
 from typing import Protocol, runtime_checkable
 
 from array_api.latest import Array, ArrayNamespace
-from array_api_compat import array_namespace
 from array_api_extra import apply_where, at
 
 
@@ -68,6 +67,16 @@ class Constant[T]:
         self, xp: ArrayNamespace[ShapedArray, DType, Device], device: Device
     ) -> T:
         return self._make(xp, device)
+
+    @staticmethod
+    def eval(
+        xp: ArrayNamespace[ShapedArray, DType, Device],
+        device: Device,
+        this: "Constant[T] | T",
+    ) -> T:
+        if isinstance(this, Constant):
+            return this(xp, device)
+        return this
 
 
 # FIXME: bound param spec
@@ -170,6 +179,70 @@ def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
     return apply_where(cond, args, then, **kwargs, fill_value=fill, xp=xp)  # type: ignore
 
 
+def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    cond: ShapedArray[S, D, bool],
+    then: Callable[P, ShapedArray[S, D, T]],
+    fill: ShapedArray[tuple[()], D, T] | complex,
+    _ellipsis: EllipsisType,
+    *args: P.args,
+    **kwargs: P.kwargs,
+) -> ShapedArray[S, D, T]:
+    all_out_dtypes: list[DType] = []
+    all_out_args: list[int] = []
+    all_out_kwargs: list[str] = []
+
+    args_ = []
+    for i, arg in enumerate(args):
+        if isinstance(arg, list):
+            (arg,) = arg
+            all_out_dtypes.append(arg.dtype)
+            all_out_args.append(i)
+        args_.append(arg)
+
+    kwargs_ = {}
+    for key, arg in kwargs.items():
+        if isinstance(arg, list):
+            (arg,) = arg
+            all_out_dtypes.append(arg.dtype)
+            all_out_kwargs.append(key)
+        kwargs_[key] = arg
+
+    def then_wrapped(*args, **kwargs) -> ShapedArray[tuple[int, *S], D, T]:
+        args = tuple([arg] if i in all_out_args else arg for i, arg in enumerate(args))
+        kwargs = {
+            key: ([arg] if key in all_out_kwargs else arg)
+            for key, arg in kwargs.items()
+        }
+
+        out = then(*args, **kwargs)  # type: ignore
+
+        assert all(dtype == out.dtype for dtype in all_out_args)
+
+        return xp.stack(
+            [
+                out,
+                *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
+                *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
+            ]
+        )
+
+    out, *outs = _apply_where_else_fill(
+        xp, cond, then_wrapped, fill, ..., *args_, **kwargs_
+    )  # type: ignore
+
+    for i, arg in enumerate(args):
+        if i in all_out_args:
+            arg[0], *outs = outs  # type: ignore
+    for key, arg in kwargs.items():
+        if key in all_out_kwargs:
+            arg[0], *outs = outs  # type: ignore
+
+    assert len(outs) == 0
+
+    return out  # type: ignore
+
+
 def _assign_where[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, T],
@@ -194,6 +267,14 @@ def _assign_pre_decrement[S: tuple[int, ...], D: Device, T: DType](
     cond: ShapedArray[S, D, bool],
 ) -> ShapedArray[S, D, T]:
     return at(a, cond).subtract(1, xp=xp)  # type: ignore
+
+
+def _assign_pre_increment[S: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, T],
+    cond: ShapedArray[S, D, bool],
+) -> ShapedArray[S, D, T]:
+    return at(a, cond).add(1, xp=xp)  # type: ignore
 
 
 def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
