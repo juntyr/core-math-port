@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from types import ModuleType
 
+import numpy
 from array_api.latest import ArrayNamespace
 
 from core_math_array_api.utils import (
@@ -69,6 +70,9 @@ def _get_xp():
         xp_._dtypes._real_floating_dtypes
     )
     xp_._dtypes._dtype_categories["floating-point"] = xp_._dtypes._floating_dtypes
+    xp_._dtypes._promotion_table[(xp_.float16, xp_.float16)] = xp_.float16
+
+    xp_.isnan = xp_._elementwise_functions._create_unary_func("isnan", "numeric")
 
     xp_.patched = True
 
@@ -79,11 +83,16 @@ def check_unary_float16[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     xs: ShapedArray[S, D, float16],
     ours: Callable[[ShapedArray[S, D, float16]], ShapedArray[S, D, float16]],
-    reference: Callable[[ShapedArray[S, D, float16]], ShapedArray[S, D, float16]],
+    reference: Callable[
+        [numpy.ndarray[S, numpy.dtype[numpy.float16]]],
+        numpy.ndarray[S, numpy.dtype[numpy.float16]],
+    ],
     name: str,
 ) -> None:
     ys1 = ours(xs)
-    ys2 = reference(xs)
+    ys2 = xp.asarray(reference(numpy.asarray(xs)))
+
+    print(ys1.shape, ys2.shape)
 
     assert ys1.shape == xs.shape
     assert ys1.dtype == _float16(xp)
@@ -93,11 +102,11 @@ def check_unary_float16[S: tuple[int, ...], D: Device](
     i = (_view_float16_as_uint16(xp, ys1) == _view_float16_as_uint16(xp, ys2)) | (
         xp.isnan(ys1) & xp.isnan(ys2)
     )
-    fi = xp.argmax(~i)
+    fi = xp.argmax(xp.astype(~i, xp.uint8))
 
     assert xp.all(i), (
-        f"{xp.mean(~i):.2%}: float16::{name}({xs[fi]} @ "
-        f"{_view_float16_as_uint16(xp, xs)[fi]:#04x}) = ({ys1[fi]} @ "
-        f"{_view_float16_as_uint16(xp, ys1)[fi]:#04x}) vs ({ys2[fi]} @ "
-        f"{_view_float16_as_uint16(xp, ys2)[fi]:#04x})"
+        f"{numpy.asarray(xp.mean(xp.astype(~i, xp.float64))):.2%}: float16::{name}({xs[fi]} @ "
+        f"{numpy.asarray(_view_float16_as_uint16(xp, xs)[fi]):#04x}) = ({ys1[fi]} @ "
+        f"{numpy.asarray(_view_float16_as_uint16(xp, ys1)[fi]):#04x}) vs ({ys2[fi]} @ "
+        f"{numpy.asarray(_view_float16_as_uint16(xp, ys2)[fi]):#04x})"
     )

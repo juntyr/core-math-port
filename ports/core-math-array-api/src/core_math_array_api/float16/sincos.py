@@ -8672,70 +8672,78 @@ def sincos_impl[Shape: tuple[int, ...], Device: utils.Device](
                 s[0] = utils._apply_where_with_out(
                     xp,
                     cond_0_1_2_3_4_5_6,
-                    lambda S1, i1, C2, i2, C1, S2: xp.astype(
+                    lambda i1, i2: xp.astype(
                         utils.mul_add_float32(
                             xp,
-                            (utils.Constant.eval(xp, device, S1))[
-                                xp.astype(i1, xp.uint64)
-                            ],
-                            (utils.Constant.eval(xp, device, C2))[
-                                xp.astype(i2, xp.uint64)
-                            ],
+                            utils._index_flat(
+                                xp,
+                                utils.Constant.eval(xp, device, S1),
+                                xp.astype(i1, xp.uint64),
+                            ),
+                            utils._index_flat(
+                                xp,
+                                utils.Constant.eval(xp, device, C2),
+                                xp.astype(i2, xp.uint64),
+                            ),
                             (
-                                (utils.Constant.eval(xp, device, C1))[
-                                    xp.astype(i1, xp.uint64)
-                                ]
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, C1),
+                                    xp.astype(i1, xp.uint64),
+                                )
                             )
                             * (
-                                (utils.Constant.eval(xp, device, S2))[
-                                    xp.astype(i2, xp.uint64)
-                                ]
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, S2),
+                                    xp.astype(i2, xp.uint64),
+                                )
                             ),
                         ),
                         utils._float16(xp),
                     ),
                     s[0],
                     ...,
-                    S1=S1,
                     i1=i1,
-                    C2=C2,
                     i2=i2,
-                    C1=C1,
-                    S2=S2,
                 )
                 c[0] = utils._apply_where_with_out(
                     xp,
                     cond_0_1_2_3_4_5_6,
-                    lambda C1, i1, C2, i2, S1, S2: xp.astype(
+                    lambda i1, i2: xp.astype(
                         utils.mul_add_float32(
                             xp,
-                            (utils.Constant.eval(xp, device, C1))[
-                                xp.astype(i1, xp.uint64)
-                            ],
-                            (utils.Constant.eval(xp, device, C2))[
-                                xp.astype(i2, xp.uint64)
-                            ],
+                            utils._index_flat(
+                                xp,
+                                utils.Constant.eval(xp, device, C1),
+                                xp.astype(i1, xp.uint64),
+                            ),
+                            utils._index_flat(
+                                xp,
+                                utils.Constant.eval(xp, device, C2),
+                                xp.astype(i2, xp.uint64),
+                            ),
                             (
                                 -(
-                                    (utils.Constant.eval(xp, device, S1))[
-                                        xp.astype(i1, xp.uint64)
-                                    ]
+                                    utils._index_flat(
+                                        xp,
+                                        utils.Constant.eval(xp, device, S1),
+                                        xp.astype(i1, xp.uint64),
+                                    )
                                 )
                             )
                             * (
-                                (utils.Constant.eval(xp, device, S2))[
-                                    xp.astype(i2, xp.uint64)
-                                ]
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, S2),
+                                    xp.astype(i2, xp.uint64),
+                                )
                             ),
                         ),
                         utils._float16(xp),
                     ),
                     c[0],
                     ...,
-                    C1=C1,
                     i1=i1,
-                    C2=C2,
                     i2=i2,
-                    S1=S1,
-                    S2=S2,
                 )

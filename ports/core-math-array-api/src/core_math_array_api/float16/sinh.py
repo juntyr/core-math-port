@@ -16387,10 +16387,22 @@ def sinh_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     res = utils.mul_add_float32(
         xp,
-        (utils.Constant.eval(xp, device, S1))[xp.astype(i1, xp.uint64)],
-        (utils.Constant.eval(xp, device, C2))[xp.astype(i2, xp.uint64)],
-        ((utils.Constant.eval(xp, device, C1))[xp.astype(i1, xp.uint64)])
-        * ((utils.Constant.eval(xp, device, S2))[xp.astype(i2, xp.uint64)]),
+        utils._index_flat(
+            xp, utils.Constant.eval(xp, device, S1), xp.astype(i1, xp.uint64)
+        ),
+        utils._index_flat(
+            xp, utils.Constant.eval(xp, device, C2), xp.astype(i2, xp.uint64)
+        ),
+        (
+            utils._index_flat(
+                xp, utils.Constant.eval(xp, device, C1), xp.astype(i1, xp.uint64)
+            )
+        )
+        * (
+            utils._index_flat(
+                xp, utils.Constant.eval(xp, device, S2), xp.astype(i2, xp.uint64)
+            )
+        ),
     )
     if True:  # scope
         out = xp.astype(res, utils._float16(xp))

@@ -5914,7 +5914,7 @@ def u128_tod[Shape: tuple[int, ...], Device: utils.Device](
     v: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    v = (Sgn)[xp.astype(s, xp.uint64)]
+    v = utils._index_flat(xp, Sgn, xp.astype(s, xp.uint64))
     v = utils._view_uint64_as_float64(
         xp,
         (utils._view_float64_as_uint64(xp, v))
@@ -5935,7 +5935,7 @@ def u128_tod[Shape: tuple[int, ...], Device: utils.Device](
     b: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    b = ((Low)[xp.astype(rbit, xp.uint64)]) * (v)
+    b = (utils._index_flat(xp, Low, xp.astype(rbit, xp.uint64))) * (v)
     if True:  # scope
         out = (a) + (b)
         return out
@@ -6061,8 +6061,12 @@ def evalPS[Shape: tuple[int, ...], Device: utils.Device](
     sh: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(xp, device)
     sh = utils.uint128_subtract(
         xp,
-        (utils.Constant.eval(xp, device, PS))[2],
-        utils.uint128_multiply(xp, (utils.Constant.eval(xp, device, PS))[3], u2h),
+        utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PS), 2),
+        utils.uint128_multiply(
+            xp,
+            utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PS), 3),
+            u2h,
+        ),
     )
     if True:  # scope
         tmp: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
@@ -6075,10 +6079,17 @@ def evalPS[Shape: tuple[int, ...], Device: utils.Device](
         tmp_0: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
             xp, device
         )
-        tmp_0 = mhUU(xp, device, (utils.Constant.eval(xp, device, PS))[1], u2)
+        tmp_0 = mhUU(
+            xp,
+            device,
+            utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PS), 1),
+            u2,
+        )
         s = tmp_0
 
-    s = utils.uint128_subtract(xp, (utils.Constant.eval(xp, device, PS))[0], s)
+    s = utils.uint128_subtract(
+        xp, utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PS), 0), s
+    )
     s = utils.uint128_add(xp, s, sh)
     if True:  # scope
         tmp_0_1: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
@@ -6108,14 +6119,18 @@ def evalPC[Shape: tuple[int, ...], Device: utils.Device](
     sh: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(xp, device)
     sh = utils.uint128_subtract(
         xp,
-        (utils.Constant.eval(xp, device, PC))[3],
-        utils.uint128_multiply(xp, u2h, (utils.Constant.eval(xp, device, PC))[4]),
+        utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PC), 3),
+        utils.uint128_multiply(
+            xp,
+            u2h,
+            utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PC), 4),
+        ),
     )
     if True:  # scope
         tmp: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
             xp, device
         )
-        tmp = (utils.Constant.eval(xp, device, PC))[2]
+        tmp = utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PC), 2)
         tmp_0: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
             xp, device
         )
@@ -6127,10 +6142,17 @@ def evalPC[Shape: tuple[int, ...], Device: utils.Device](
         tmp_0_1: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
             xp, device
         )
-        tmp_0_1 = mhUU(xp, device, (utils.Constant.eval(xp, device, PC))[1], u2)
+        tmp_0_1 = mhUU(
+            xp,
+            device,
+            utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PC), 1),
+            u2,
+        )
         s = tmp_0_1
 
-    s = utils.uint128_subtract(xp, (utils.Constant.eval(xp, device, PC))[0], s)
+    s = utils.uint128_subtract(
+        xp, utils._index_flat_uint128(xp, utils.Constant.eval(xp, device, PC), 0), s
+    )
     if True:  # scope
         tmp_0_0: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
             xp, device
@@ -6213,26 +6235,26 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                 V0 = utils._apply_where_with_out(
                     xp,
                     cond_0,
-                    lambda _T, i: (utils.Constant.eval(xp, device, _T))[
-                        xp.astype(i, xp.uint64)
-                    ],
+                    lambda i: utils._index_flat(
+                        xp, utils.Constant.eval(xp, device, _T), xp.astype(i, xp.uint64)
+                    ),
                     V0,
                     ...,
-                    _T=_T,
                     i=i,
                 )
                 V1 = utils._apply_where_with_out(
                     xp,
                     cond_0,
-                    lambda _T, i: (utils.Constant.eval(xp, device, _T))[
+                    lambda i: utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, _T),
                         xp.astype(
                             (i) + (xp.full((), 1, dtype=xp.int32, device=device)),
                             xp.uint64,
-                        )
-                    ],
+                        ),
+                    ),
                     V1,
                     ...,
-                    _T=_T,
                     i=i,
                 )
 
@@ -6245,18 +6267,22 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                 V0 = utils._apply_where_with_out(
                     xp,
                     cond_0_0,
-                    lambda _T, i, f: (
+                    lambda i, f: (
                         (
                             (
-                                (utils.Constant.eval(xp, device, _T))[
-                                    xp.astype(i, xp.uint64)
-                                ]
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, _T),
+                                    xp.astype(i, xp.uint64),
+                                )
                             )
                             << (xp.astype(f, xp.uint64))
                         )
                         | (
                             (
-                                (utils.Constant.eval(xp, device, _T))[
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, _T),
                                     xp.astype(
                                         (i)
                                         + (
@@ -6265,8 +6291,8 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         ),
                                         xp.uint64,
-                                    )
-                                ]
+                                    ),
+                                )
                             )
                             >> (
                                 xp.astype(
@@ -6279,17 +6305,18 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     V0,
                     ...,
-                    _T=_T,
                     i=i,
                     f=f,
                 )
                 V1 = utils._apply_where_with_out(
                     xp,
                     cond_0_0,
-                    lambda _T, i, f: (
+                    lambda i, f: (
                         (
                             (
-                                (utils.Constant.eval(xp, device, _T))[
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, _T),
                                     xp.astype(
                                         (i)
                                         + (
@@ -6298,14 +6325,16 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         ),
                                         xp.uint64,
-                                    )
-                                ]
+                                    ),
+                                )
                             )
                             << (xp.astype(f, xp.uint64))
                         )
                         | (
                             (
-                                (utils.Constant.eval(xp, device, _T))[
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, _T),
                                     xp.astype(
                                         (i)
                                         + (
@@ -6314,8 +6343,8 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         ),
                                         xp.uint64,
-                                    )
-                                ]
+                                    ),
+                                )
                             )
                             >> (
                                 xp.astype(
@@ -6328,7 +6357,6 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     V1,
                     ...,
-                    _T=_T,
                     i=i,
                     f=f,
                 )
@@ -6560,21 +6588,27 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
     )
     V0 = xp.where(
         utils._cast_bool(xp, (i) >= (xp.full((), 0, dtype=xp.int32, device=device))),
-        (utils.Constant.eval(xp, device, _T))[xp.astype(i, xp.uint64)],
+        utils._index_flat(
+            xp, utils.Constant.eval(xp, device, _T), xp.astype(i, xp.uint64)
+        ),
         xp.full((), 0, dtype=xp.uint64, device=device),
     )
     V1: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         (), dtype=xp.uint64, device=device
     )
-    V1 = (utils.Constant.eval(xp, device, _T))[
-        xp.astype((i) + (xp.full((), 1, dtype=xp.int32, device=device)), xp.uint64)
-    ]
+    V1 = utils._index_flat(
+        xp,
+        utils.Constant.eval(xp, device, _T),
+        xp.astype((i) + (xp.full((), 1, dtype=xp.int32, device=device)), xp.uint64),
+    )
     V2: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         (), dtype=xp.uint64, device=device
     )
-    V2 = (utils.Constant.eval(xp, device, _T))[
-        xp.astype((i) + (xp.full((), 2, dtype=xp.int32, device=device)), xp.uint64)
-    ]
+    V2 = utils._index_flat(
+        xp,
+        utils.Constant.eval(xp, device, _T),
+        xp.astype((i) + (xp.full((), 2, dtype=xp.int32, device=device)), xp.uint64),
+    )
     if True:  # scope
         cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -6628,17 +6662,19 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
             V2 = utils._apply_where_with_out(
                 xp,
                 cond,
-                lambda V2, f, _T, i: (
+                lambda V2, f, i: (
                     ((V2) << (xp.astype(f, xp.uint64)))
                     | (
                         (
-                            (utils.Constant.eval(xp, device, _T))[
+                            utils._index_flat(
+                                xp,
+                                utils.Constant.eval(xp, device, _T),
                                 xp.astype(
                                     (i)
                                     + (xp.full((), 3, dtype=xp.int32, device=device)),
                                     xp.uint64,
-                                )
-                            ]
+                                ),
+                            )
                         )
                         >> (
                             xp.astype(
@@ -6652,7 +6688,6 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
                 V2=V2,
                 f=f,
-                _T=_T,
                 i=i,
             )
 
@@ -6881,27 +6916,35 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
     s1 = utils.uint128_where(
         xp,
         utils._cast_bool(xp, (i1) <= (xp.full((), 32, dtype=xp.int32, device=device))),
-        (utils.Constant.eval(xp, device, S1u))[xp.astype(i1, xp.uint64)],
-        (utils.Constant.eval(xp, device, S1u))[
+        utils._index_flat_uint128(
+            xp, utils.Constant.eval(xp, device, S1u), xp.astype(i1, xp.uint64)
+        ),
+        utils._index_flat_uint128(
+            xp,
+            utils.Constant.eval(xp, device, S1u),
             xp.astype(
                 (xp.full((), 64, dtype=xp.int32, device=device)) - (i1), xp.uint64
-            )
-        ],
+            ),
+        ),
     )
     c1: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(xp, device)
     c1 = utils.uint128_where(
         xp,
         utils._cast_bool(xp, (i1) <= (xp.full((), 32, dtype=xp.int32, device=device))),
-        (utils.Constant.eval(xp, device, S1u))[
+        utils._index_flat_uint128(
+            xp,
+            utils.Constant.eval(xp, device, S1u),
             xp.astype(
                 (xp.full((), 32, dtype=xp.int32, device=device)) - (i1), xp.uint64
-            )
-        ],
-        (utils.Constant.eval(xp, device, S1u))[
+            ),
+        ),
+        utils._index_flat_uint128(
+            xp,
+            utils.Constant.eval(xp, device, S1u),
             xp.astype(
                 (i1) - (xp.full((), 32, dtype=xp.int32, device=device)), xp.uint64
-            )
-        ],
+            ),
+        ),
     )
     if True:  # scope
         tmp_0_0: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
@@ -6911,7 +6954,9 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             device,
             s1,
-            (utils.Constant.eval(xp, device, C2u))[xp.astype(i2, xp.uint64)],
+            utils._index_flat_uint128(
+                xp, utils.Constant.eval(xp, device, C2u), xp.astype(i2, xp.uint64)
+            ),
         )
         s1u = tmp_0_0
 
@@ -6923,7 +6968,9 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             device,
             c1,
-            (utils.Constant.eval(xp, device, S2u))[xp.astype(i2, xp.uint64)],
+            utils._index_flat_uint128(
+                xp, utils.Constant.eval(xp, device, S2u), xp.astype(i2, xp.uint64)
+            ),
         )
         t = tmp_0_1_2
 
@@ -6941,7 +6988,9 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             device,
             c1,
-            (utils.Constant.eval(xp, device, C2u))[xp.astype(i2, xp.uint64)],
+            utils._index_flat_uint128(
+                xp, utils.Constant.eval(xp, device, C2u), xp.astype(i2, xp.uint64)
+            ),
         )
         c1u = tmp_0_0_1
 
@@ -6953,7 +7002,9 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             device,
             s1,
-            (utils.Constant.eval(xp, device, S2u))[xp.astype(i2, xp.uint64)],
+            utils._index_flat_uint128(
+                xp, utils.Constant.eval(xp, device, S2u), xp.astype(i2, xp.uint64)
+            ),
         )
         t = tmp_0_1_2_3
 
@@ -7156,8 +7207,8 @@ def sin_small_accurate[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     x2l = utils.mul_add_float64(xp, x, x, -(x2h))
-    h = ((c)[2]) * (x2h)
-    h = (h) + ((c)[1])
+    h = (utils._index_flat(xp, c, 2)) * (x2h)
+    h = (h) + (utils._index_flat(xp, c, 1))
     if True:  # scope
         tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
@@ -7165,7 +7216,7 @@ def sin_small_accurate[Shape: tuple[int, ...], Device: utils.Device](
         if True:  # scope
             e_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
             e_l = [l]
-            tmp = fasttwosum(xp, device, (c)[0], h, e_l)
+            tmp = fasttwosum(xp, device, utils._index_flat(xp, c, 0), h, e_l)
             l = e_l[0]
 
         h = tmp
@@ -7306,10 +7357,42 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
             tmp = muldd(
                 xp,
                 device,
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[0],
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[1],
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[2],
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[3],
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    0,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    1,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    2,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    3,
+                ),
                 l_s1l,
             )
             s1l = l_s1l[0]
@@ -7326,10 +7409,42 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
             tmp_0 = muldd(
                 xp,
                 device,
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[0],
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[1],
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[2],
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[3],
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    0,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    1,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    2,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    3,
+                ),
                 l_s2l,
             )
             s2l = l_s2l[0]
@@ -7358,11 +7473,43 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     Ch = (
-        (((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[2])
-        * (((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[2])
+        (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U1), xp.astype(i1, xp.uint64)
+                ),
+                2,
+            )
+        )
+        * (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U2), xp.astype(i2, xp.uint64)
+                ),
+                2,
+            )
+        )
     ) - (
-        (((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[0])
-        * (((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[0])
+        (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U1), xp.astype(i1, xp.uint64)
+                ),
+                0,
+            )
+        )
+        * (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U2), xp.astype(i2, xp.uint64)
+                ),
+                0,
+            )
+        )
     )
     sh: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -7394,8 +7541,8 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
         ],
         axis=0,
     )
-    fh = ((Sgn)[xp.astype(sbit, xp.uint64)]) * (fh)
-    fl = ((Sgn)[xp.astype(sbit, xp.uint64)]) * (fl)
+    fh = (utils._index_flat(xp, Sgn, xp.astype(sbit, xp.uint64))) * (fh)
+    fl = (utils._index_flat(xp, Sgn, xp.astype(sbit, xp.uint64))) * (fl)
     eps: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -7414,60 +7561,28 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    if True:  # scope
-        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond = utils._cast_bool(xp, (ub) == (lb))
-        if xp.any(cond):
-            if True:  # scope
-                out = utils._apply_where_with_out(
-                    xp, cond, lambda lb: lb, out, ..., lb=lb
-                )
-                if True:  # scope
-                    r_return = utils._apply_where_with_out(
-                        xp,
-                        cond,
-                        lambda: xp.full((), True, dtype=xp.bool, device=device),
-                        r_return,
-                        ...,
-                    )
-                    if xp.all(r_return):
-                        return out
-
-                    cond = utils._apply_where_with_out(
-                        xp,
-                        cond,
-                        lambda: xp.full((), False, dtype=xp.bool, device=device),
-                        cond,
-                        ...,
-                    )
-
-    if True:  # scope
-        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0 = utils._cast_bool(
-            xp,
-            (xp.abs(x))
-            < (xp.full((), 0.0000152587890625, dtype=xp.float64, device=device)),
-        )
-        if xp.any(cond_0):
-            if True:  # scope
-                tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                tmp_0_0 = utils._apply_where_with_out(
-                    xp,
-                    cond_0,
-                    lambda x: sin_small_accurate(xp, device, x),
-                    tmp_0_0,
-                    ...,
-                    x=x,
-                )
+    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    cond = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond):
+        if True:  # scope
+            cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda ub, lb: utils._cast_bool(xp, (ub) == (lb)),
+                cond_0,
+                ...,
+                ub=ub,
+                lb=lb,
+            )
+            if xp.any(cond_0):
                 if True:  # scope
                     out = utils._apply_where_with_out(
-                        xp, cond_0, lambda tmp_0_0: tmp_0_0, out, ..., tmp_0_0=tmp_0_0
+                        xp, cond_0, lambda lb: lb, out, ..., lb=lb
                     )
                     if True:  # scope
                         r_return = utils._apply_where_with_out(
@@ -7488,16 +7603,140 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
 
-    if True:  # scope
-        tmp_0_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        tmp_0_0_1 = sin_large_accurate(xp, device, x)
-        if True:  # scope
-            out = tmp_0_0_1
-            return out
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
 
-    return out
+        if True:  # scope
+            cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda x: utils._cast_bool(
+                    xp,
+                    (xp.abs(x))
+                    < (
+                        xp.full((), 0.0000152587890625, dtype=xp.float64, device=device)
+                    ),
+                ),
+                cond_0_0,
+                ...,
+                x=x,
+            )
+            if xp.any(cond_0_0):
+                if True:  # scope
+                    tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    tmp_0_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_0,
+                        lambda x: sin_small_accurate(xp, device, x),
+                        tmp_0_0,
+                        ...,
+                        x=x,
+                    )
+                    if True:  # scope
+                        out = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0,
+                            lambda tmp_0_0: tmp_0_0,
+                            out,
+                            ...,
+                            tmp_0_0=tmp_0_0,
+                        )
+                        if True:  # scope
+                            r_return = utils._apply_where_with_out(
+                                xp,
+                                cond_0_0,
+                                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                                r_return,
+                                ...,
+                            )
+                            if xp.all(r_return):
+                                return out
+
+                            cond_0_0 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_0,
+                                lambda: xp.full(
+                                    (), False, dtype=xp.bool, device=device
+                                ),
+                                cond_0_0,
+                                ...,
+                            )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        if True:  # scope
+            tmp_0_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            tmp_0_0_1 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda x: sin_large_accurate(xp, device, x),
+                tmp_0_0_1,
+                ...,
+                x=x,
+            )
+            if True:  # scope
+                out = utils._apply_where_with_out(
+                    xp, cond, lambda tmp_0_0_1: tmp_0_0_1, out, ..., tmp_0_0_1=tmp_0_0_1
+                )
+                if True:  # scope
+                    r_return = utils._apply_where_with_out(
+                        xp,
+                        cond,
+                        lambda: xp.full((), True, dtype=xp.bool, device=device),
+                        r_return,
+                        ...,
+                    )
+                    if xp.all(r_return):
+                        return out
+
+                    cond = utils._apply_where_with_out(
+                        xp,
+                        cond,
+                        lambda: xp.full((), False, dtype=xp.bool, device=device),
+                        cond,
+                        ...,
+                    )
+
+        if True:  # scope
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+            )
+            if xp.all(r_return):
+                return out
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+            )
 
 
 def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
@@ -7582,10 +7821,42 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
             tmp_0 = muldd(
                 xp,
                 device,
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[0],
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[1],
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[2],
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[3],
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    0,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    1,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    2,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    3,
+                ),
                 l_s1l,
             )
             s1l = l_s1l[0]
@@ -7602,10 +7873,42 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
             tmp_0_1 = muldd(
                 xp,
                 device,
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[0],
-                ((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[1],
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[2],
-                ((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[3],
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    0,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U2),
+                        xp.astype(i2, xp.uint64),
+                    ),
+                    1,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    2,
+                ),
+                utils._index_flat(
+                    xp,
+                    utils._index_flat(
+                        xp,
+                        utils.Constant.eval(xp, device, U1),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    3,
+                ),
                 l_s2l,
             )
             s2l = l_s2l[0]
@@ -7634,11 +7937,43 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     Ch = (
-        (((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[2])
-        * (((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[2])
+        (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U1), xp.astype(i1, xp.uint64)
+                ),
+                2,
+            )
+        )
+        * (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U2), xp.astype(i2, xp.uint64)
+                ),
+                2,
+            )
+        )
     ) - (
-        (((utils.Constant.eval(xp, device, U1))[xp.astype(i1, xp.uint64)])[0])
-        * (((utils.Constant.eval(xp, device, U2))[xp.astype(i2, xp.uint64)])[0])
+        (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U1), xp.astype(i1, xp.uint64)
+                ),
+                0,
+            )
+        )
+        * (
+            utils._index_flat(
+                xp,
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, U2), xp.astype(i2, xp.uint64)
+                ),
+                0,
+            )
+        )
     )
     sh: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -7670,8 +8005,8 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
         ],
         axis=0,
     )
-    fh = ((Sgn)[xp.astype(sbit, xp.uint64)]) * (fh)
-    fl = ((Sgn)[xp.astype(sbit, xp.uint64)]) * (fl)
+    fh = (utils._index_flat(xp, Sgn, xp.astype(sbit, xp.uint64))) * (fh)
+    fl = (utils._index_flat(xp, Sgn, xp.astype(sbit, xp.uint64))) * (fl)
     eps: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -7690,15 +8025,73 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    if True:  # scope
-        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond = utils._cast_bool(xp, (lb) == (ub))
-        if xp.any(cond):
+    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    cond = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond):
+        if True:  # scope
+            cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda lb, ub: utils._cast_bool(xp, (lb) == (ub)),
+                cond_0,
+                ...,
+                lb=lb,
+                ub=ub,
+            )
+            if xp.any(cond_0):
+                if True:  # scope
+                    out = utils._apply_where_with_out(
+                        xp, cond_0, lambda lb: lb, out, ..., lb=lb
+                    )
+                    if True:  # scope
+                        r_return = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda: xp.full((), True, dtype=xp.bool, device=device),
+                            r_return,
+                            ...,
+                        )
+                        if xp.all(r_return):
+                            return out
+
+                        cond_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
+                            cond_0,
+                            ...,
+                        )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        if True:  # scope
+            tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            tmp_0_1_2 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda x: sin_large_accurate(xp, device, x),
+                tmp_0_1_2,
+                ...,
+                x=x,
+            )
             if True:  # scope
                 out = utils._apply_where_with_out(
-                    xp, cond, lambda lb: lb, out, ..., lb=lb
+                    xp, cond, lambda tmp_0_1_2: tmp_0_1_2, out, ..., tmp_0_1_2=tmp_0_1_2
                 )
                 if True:  # scope
                     r_return = utils._apply_where_with_out(
@@ -7719,16 +8112,24 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                     )
 
-    if True:  # scope
-        tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        tmp_0_1_2 = sin_large_accurate(xp, device, x)
         if True:  # scope
-            out = tmp_0_1_2
-            return out
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+            )
+            if xp.all(r_return):
+                return out
 
-    return out
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+            )
 
 
 def sin[Shape: tuple[int, ...], Device: utils.Device](
@@ -7769,51 +8170,191 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    if True:  # scope
-        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond = utils._cast_bool(
-            xp, (e) < (xp.full((), 997, dtype=xp.int32, device=device))
-        )
-        if xp.any(cond):
-            au: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
-                (), dtype=xp.uint64, device=device
+    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    cond = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond):
+        if True:  # scope
+            cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
             )
-            au = utils._apply_where_with_out(
+            cond_0 = utils._apply_where_with_out(
                 xp,
                 cond,
-                lambda t: (
-                    (utils._view_float64_as_uint64(xp, t))
-                    << (xp.full((), 1, dtype=xp.uint64, device=device))
+                lambda e: utils._cast_bool(
+                    xp, (e) < (xp.full((), 997, dtype=xp.int32, device=device))
                 ),
-                au,
+                cond_0,
                 ...,
-                t=t,
+                e=e,
             )
-            if True:  # scope
-                cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                    (), dtype=xp.bool, device=device
+            if xp.any(cond_0):
+                au: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
+                    (), dtype=xp.uint64, device=device
                 )
-                cond_0 = utils._apply_where_with_out(
+                au = utils._apply_where_with_out(
                     xp,
-                    cond,
-                    lambda au: utils._cast_bool(
-                        xp, (au) == (xp.full((), 0, dtype=xp.uint64, device=device))
-                    ),
                     cond_0,
+                    lambda t: (
+                        (utils._view_float64_as_uint64(xp, t))
+                        << (xp.full((), 1, dtype=xp.uint64, device=device))
+                    ),
+                    au,
                     ...,
-                    au=au,
+                    t=t,
                 )
-                if xp.any(cond_0):
+                if True:  # scope
+                    cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                        (), dtype=xp.bool, device=device
+                    )
+                    cond_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0,
+                        lambda au: utils._cast_bool(
+                            xp, (au) == (xp.full((), 0, dtype=xp.uint64, device=device))
+                        ),
+                        cond_0_1,
+                        ...,
+                        au=au,
+                    )
+                    if xp.any(cond_0_1):
+                        if True:  # scope
+                            out = utils._apply_where_with_out(
+                                xp, cond_0_1, lambda x: x, out, ..., x=x
+                            )
+                            if True:  # scope
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1,
+                                    lambda: xp.full(
+                                        (), False, dtype=xp.bool, device=device
+                                    ),
+                                    cond_0_1,
+                                    ...,
+                                )
+
+                    cond_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0,
+                        lambda cond_0, r_return: (cond_0) & (~(r_return)),
+                        cond_0,
+                        ...,
+                        cond_0=cond_0,
+                        r_return=r_return,
+                    )
+
+                res: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                res = utils._apply_where_with_out(
+                    xp,
+                    cond_0,
+                    lambda x: utils.mul_add_float64(
+                        xp,
+                        x,
+                        xp.full(
+                            (),
+                            -0.00000000000000005551115123125783,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        x,
+                    ),
+                    res,
+                    ...,
+                    x=x,
+                )
+                if True:  # scope
+                    out = utils._apply_where_with_out(
+                        xp, cond_0, lambda res: res, out, ..., res=res
+                    )
+                    if True:  # scope
+                        r_return = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda: xp.full((), True, dtype=xp.bool, device=device),
+                            r_return,
+                            ...,
+                        )
+                        if xp.all(r_return):
+                            return out
+
+                        cond_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
+                            cond_0,
+                            ...,
+                        )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        if True:  # scope
+            cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda e: utils._cast_bool(
+                    xp, (e) < (xp.full((), 1054, dtype=xp.int32, device=device))
+                ),
+                cond_0_0,
+                ...,
+                e=e,
+            )
+            if xp.any(cond_0_0):
+                if True:  # scope
+                    tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    tmp = utils._apply_where_with_out(
+                        xp,
+                        cond_0_0,
+                        lambda x, t: cr_sin_moderate(
+                            xp,
+                            device,
+                            x,
+                            xp.astype(
+                                (utils._view_float64_as_uint64(xp, t))
+                                >> (xp.full((), 63, dtype=xp.uint64, device=device)),
+                                xp.int32,
+                            ),
+                        ),
+                        tmp,
+                        ...,
+                        x=x,
+                        t=t,
+                    )
                     if True:  # scope
                         out = utils._apply_where_with_out(
-                            xp, cond_0, lambda x: x, out, ..., x=x
+                            xp, cond_0_0, lambda tmp: tmp, out, ..., tmp=tmp
                         )
                         if True:  # scope
                             r_return = utils._apply_where_with_out(
                                 xp,
-                                cond_0,
+                                cond_0_0,
                                 lambda: xp.full((), True, dtype=xp.bool, device=device),
                                 r_return,
                                 ...,
@@ -7821,50 +8362,141 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
                             if xp.all(r_return):
                                 return out
 
-                            cond_0 = utils._apply_where_with_out(
+                            cond_0_0 = utils._apply_where_with_out(
                                 xp,
-                                cond_0,
+                                cond_0_0,
                                 lambda: xp.full(
                                     (), False, dtype=xp.bool, device=device
                                 ),
-                                cond_0,
+                                cond_0_0,
                                 ...,
                             )
 
-                cond = utils._apply_where_with_out(
-                    xp,
-                    cond,
-                    lambda cond, r_return: (cond) & (~(r_return)),
-                    cond,
-                    ...,
-                    cond=cond,
-                    r_return=r_return,
-                )
-
-            res: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            res = utils._apply_where_with_out(
+            cond = utils._apply_where_with_out(
                 xp,
                 cond,
-                lambda x: utils.mul_add_float64(
-                    xp,
-                    x,
-                    xp.full(
-                        (),
-                        -0.00000000000000005551115123125783,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                    x,
-                ),
-                res,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
                 ...,
-                x=x,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        if True:  # scope
+            cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0_1 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda e: utils._cast_bool(
+                    xp, (e) == (xp.full((), 2047, dtype=xp.int32, device=device))
+                ),
+                cond_0_0_1,
+                ...,
+                e=e,
+            )
+            if xp.any(cond_0_0_1):
+                au_0: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
+                    (), dtype=xp.uint64, device=device
+                )
+                au_0 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_0_1,
+                    lambda t: (
+                        (utils._view_float64_as_uint64(xp, t))
+                        << (xp.full((), 1, dtype=xp.uint64, device=device))
+                    ),
+                    au_0,
+                    ...,
+                    t=t,
+                )
+                if True:  # scope
+                    cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                        (), dtype=xp.bool, device=device
+                    )
+                    cond_0_1_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_0_1,
+                        lambda au_0: utils._cast_bool(
+                            xp,
+                            (au_0)
+                            < (
+                                xp.full(
+                                    (),
+                                    18442240474082181120,
+                                    dtype=xp.uint64,
+                                    device=device,
+                                )
+                            ),
+                        ),
+                        cond_0_1_0,
+                        ...,
+                        au_0=au_0,
+                    )
+                    if xp.any(cond_0_1_0):
+                        pass
+
+                    cond_0_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_0_1,
+                        lambda cond_0_0_1, r_return: (cond_0_0_1) & (~(r_return)),
+                        cond_0_0_1,
+                        ...,
+                        cond_0_0_1=cond_0_0_1,
+                        r_return=r_return,
+                    )
+
+                t = utils._apply_where_with_out(
+                    xp,
+                    cond_0_0_1,
+                    lambda: xp.full((), float("nan"), dtype=xp.float64, device=device),
+                    t,
+                    ...,
+                )
+                if True:  # scope
+                    out = utils._apply_where_with_out(
+                        xp, cond_0_0_1, lambda t: t, out, ..., t=t
+                    )
+                    if True:  # scope
+                        r_return = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0_1,
+                            lambda: xp.full((), True, dtype=xp.bool, device=device),
+                            r_return,
+                            ...,
+                        )
+                        if xp.all(r_return):
+                            return out
+
+                        cond_0_0_1 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0_1,
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
+                            cond_0_0_1,
+                            ...,
+                        )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        if True:  # scope
+            tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            tmp_0 = utils._apply_where_with_out(
+                xp, cond, lambda x: cr_sin_large(xp, device, x), tmp_0, ..., x=x
             )
             if True:  # scope
                 out = utils._apply_where_with_out(
-                    xp, cond, lambda res: res, out, ..., res=res
+                    xp, cond, lambda tmp_0: tmp_0, out, ..., tmp_0=tmp_0
                 )
                 if True:  # scope
                     r_return = utils._apply_where_with_out(
@@ -7885,151 +8517,21 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                     )
 
-    if True:  # scope
-        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0_1 = utils._cast_bool(
-            xp, (e) < (xp.full((), 1054, dtype=xp.int32, device=device))
-        )
-        if xp.any(cond_0_1):
-            if True:  # scope
-                tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                tmp = utils._apply_where_with_out(
-                    xp,
-                    cond_0_1,
-                    lambda x, t: cr_sin_moderate(
-                        xp,
-                        device,
-                        x,
-                        xp.astype(
-                            (utils._view_float64_as_uint64(xp, t))
-                            >> (xp.full((), 63, dtype=xp.uint64, device=device)),
-                            xp.int32,
-                        ),
-                    ),
-                    tmp,
-                    ...,
-                    x=x,
-                    t=t,
-                )
-                if True:  # scope
-                    out = utils._apply_where_with_out(
-                        xp, cond_0_1, lambda tmp: tmp, out, ..., tmp=tmp
-                    )
-                    if True:  # scope
-                        r_return = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1,
-                            lambda: xp.full((), True, dtype=xp.bool, device=device),
-                            r_return,
-                            ...,
-                        )
-                        if xp.all(r_return):
-                            return out
-
-                        cond_0_1 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1,
-                            lambda: xp.full((), False, dtype=xp.bool, device=device),
-                            cond_0_1,
-                            ...,
-                        )
-
-    if True:  # scope
-        cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0_1_2 = utils._cast_bool(
-            xp, (e) == (xp.full((), 2047, dtype=xp.int32, device=device))
-        )
-        if xp.any(cond_0_1_2):
-            au_0: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
-                (), dtype=xp.uint64, device=device
-            )
-            au_0 = utils._apply_where_with_out(
-                xp,
-                cond_0_1_2,
-                lambda t: (
-                    (utils._view_float64_as_uint64(xp, t))
-                    << (xp.full((), 1, dtype=xp.uint64, device=device))
-                ),
-                au_0,
-                ...,
-                t=t,
-            )
-            if True:  # scope
-                cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                    (), dtype=xp.bool, device=device
-                )
-                cond_0_0 = utils._apply_where_with_out(
-                    xp,
-                    cond_0_1_2,
-                    lambda au_0: utils._cast_bool(
-                        xp,
-                        (au_0)
-                        < (
-                            xp.full(
-                                (), 18442240474082181120, dtype=xp.uint64, device=device
-                            )
-                        ),
-                    ),
-                    cond_0_0,
-                    ...,
-                    au_0=au_0,
-                )
-                if xp.any(cond_0_0):
-                    pass
-
-                cond_0_1_2 = utils._apply_where_with_out(
-                    xp,
-                    cond_0_1_2,
-                    lambda cond_0_1_2, r_return: (cond_0_1_2) & (~(r_return)),
-                    cond_0_1_2,
-                    ...,
-                    cond_0_1_2=cond_0_1_2,
-                    r_return=r_return,
-                )
-
-            t = utils._apply_where_with_out(
-                xp,
-                cond_0_1_2,
-                lambda: xp.full((), float("nan"), dtype=xp.float64, device=device),
-                t,
-                ...,
-            )
-            if True:  # scope
-                out = utils._apply_where_with_out(
-                    xp, cond_0_1_2, lambda t: t, out, ..., t=t
-                )
-                if True:  # scope
-                    r_return = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_2,
-                        lambda: xp.full((), True, dtype=xp.bool, device=device),
-                        r_return,
-                        ...,
-                    )
-                    if xp.all(r_return):
-                        return out
-
-                    cond_0_1_2 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_2,
-                        lambda: xp.full((), False, dtype=xp.bool, device=device),
-                        cond_0_1_2,
-                        ...,
-                    )
-
-    if True:  # scope
-        tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        tmp_0 = cr_sin_large(xp, device, x)
         if True:  # scope
-            out = tmp_0
-            return out
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+            )
+            if xp.all(r_return):
+                return out
 
-    return out
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+            )

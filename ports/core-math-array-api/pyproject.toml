@@ -47,7 +47,7 @@ where = ["src"]
 
 [tool.ruff.lint]
 # fixes that cannot be applied automatically
-ignore = ["SIM102", "UP031"]
+ignore = ["B023", "SIM102", "UP031"]
 
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib", "--strict-markers"]

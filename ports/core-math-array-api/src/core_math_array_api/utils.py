@@ -89,14 +89,14 @@ class Constant[T]:
 # FIXME: bound param spec
 def _apply_where[S: tuple[int, ...], D: Device, T: DType, **P](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    cond: ShapedArray[S, D, bool],
-    then: Callable[P, ShapedArray[S, D, T]],
+    cond_: ShapedArray[S, D, bool],
+    then_: Callable[P, ShapedArray[S, D, T]],
     else_: ShapedArray[S, D, T],
     _ellipsis: EllipsisType,
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond, args, then, fill_value=else_, kwargs=kwargs, xp=xp)  # type: ignore
+    return apply_where(cond_, args, then_, fill_value=else_, kwargs=kwargs, xp=xp)  # type: ignore
 
 
 def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
@@ -139,15 +139,38 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
 
         assert all(dtype == out.dtype for dtype in all_out_args)
 
-        return xp.stack(
-            [
-                out,
-                *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
-                *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
-            ]
+        return xp.reshape(
+            xp.stack(
+                [
+                    out,
+                    *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
+                    *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
+                ]
+            ),
+            (-1,),
         )
 
-    out, *outs = _apply_where(xp, cond_, then_wrapped, else_, ..., *args_, **kwargs_)  # type: ignore
+    stacked_shape = xp.broadcast_shapes(
+        cond_.shape,
+        else_.shape,
+        *(arg.shape for arg in args_),
+        *(arg.shape for arg in kwargs_.values()),
+    )
+    stacked_shape = (1 + len(all_out_args) + len(all_out_kwargs), *stacked_shape)
+
+    out, *outs = xp.unstack(
+        _apply_where(
+            xp,
+            xp.broadcast_to(cond_, stacked_shape),
+            then_wrapped,
+            xp.broadcast_to(else_, stacked_shape),
+            ...,
+            *(xp.broadcast_to(arg, stacked_shape) for arg in args_),
+            **{
+                key: xp.broadcast_to(arg, stacked_shape) for key, arg in kwargs_.items()
+            },
+        )
+    )  # type: ignore
 
     for i, arg in enumerate(args):
         if i in all_out_args:
@@ -164,14 +187,14 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
 # FIXME: bound param spec
 def _apply_where_else[S: tuple[int, ...], D: Device, T: DType, **P](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    cond: ShapedArray[S, D, bool],
-    then: Callable[P, ShapedArray[S, D, T]],
+    cond_: ShapedArray[S, D, bool],
+    then_: Callable[P, ShapedArray[S, D, T]],
     else_: Callable[P, ShapedArray[S, D, T]],
     _ellipsis: EllipsisType,
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond, args, then, else_, kwargs=kwargs, xp=xp)  # type: ignore
+    return apply_where(cond_, args, then_, else_, kwargs=kwargs, xp=xp)  # type: ignore
 
 
 def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
@@ -188,9 +211,9 @@ def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
 
 def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    cond: ShapedArray[S, D, bool],
-    then: Callable[P, ShapedArray[S, D, T]],
-    fill: ShapedArray[tuple[()], D, T] | complex,
+    cond_: ShapedArray[S, D, bool],
+    then_: Callable[P, ShapedArray[S, D, T]],
+    fill_: ShapedArray[tuple[()], D, T] | complex,
     _ellipsis: EllipsisType,
     *args: P.args,
     **kwargs: P.kwargs,
@@ -222,20 +245,43 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
             for key, arg in kwargs.items()
         }
 
-        out = then(*args, **kwargs)  # type: ignore
+        out = then_(*args, **kwargs)  # type: ignore
 
         assert all(dtype == out.dtype for dtype in all_out_args)
 
-        return xp.stack(
-            [
-                out,
-                *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
-                *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
-            ]
+        return xp.reshape(
+            xp.stack(
+                [
+                    out,
+                    *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
+                    *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
+                ]
+            ),
+            (-1,),
         )
 
-    out, *outs = _apply_where_else_fill(
-        xp, cond, then_wrapped, fill, ..., *args_, **kwargs_
+    stacked_shape = xp.broadcast_shapes(
+        cond_.shape,
+        *([] if isinstance(fill_, complex) else [fill_.shape]),
+        *(arg.shape for arg in args_),
+        *(arg.shape for arg in kwargs_.values()),
+    )
+    stacked_shape = (1 + len(all_out_args) + len(all_out_kwargs), *stacked_shape)
+
+    out, *outs = xp.unstack(
+        _apply_where_else_fill(
+            xp,
+            xp.broadcast_to(cond_, stacked_shape),
+            then_wrapped,
+            fill_
+            if isinstance(fill_, complex)
+            else xp.broadcast_to(fill_, stacked_shape),
+            ...,
+            *(xp.broadcast_to(arg, stacked_shape) for arg in args_),
+            **{
+                key: xp.broadcast_to(arg, stacked_shape) for key, arg in kwargs_.items()
+            },
+        )
     )  # type: ignore
 
     for i, arg in enumerate(args):
@@ -289,6 +335,52 @@ def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
 ) -> ShapedArray[S, D, bool]:
     assert xp.isdtype(x.dtype, xp.bool)
     return x  # type: ignore
+
+
+def _index_flat[S: tuple[int, ...], I: tuple[int, ...], D: Device, T: DType](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    x: ShapedArray[tuple[int, *S], D, T],
+    index: ShapedArray[I, D, uint64] | int,
+) -> ShapedArray[tuple[*S, *I], D, uint64]:
+    if isinstance(index, int):
+        return x[index, ...]  # type: ignore
+
+    # FIXME
+    if (type(x).__module__ == "array_api_strict") or (
+        type(x).__module__.startswith("array_api_strict.")
+    ):
+        indexed = type(x)._new(x._array[index._array, ...], device=x.device)  # type: ignore
+    else:
+        indexed = x[index, ...]  # type: ignore
+
+    return xp.moveaxis(
+        indexed,
+        tuple(range(index.ndim)),
+        tuple(-index.ndim + i for i in range(index.ndim)),
+    )
+
+
+def _index_flat_uint128[S: tuple[int, ...], I: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    x: ShapedArray[tuple[int, *S], D, uint128],
+    index: ShapedArray[I, D, uint64] | int,
+) -> ShapedArray[tuple[*S, *I], D, uint128]:
+    if isinstance(index, int):
+        return x[:, index, ...]  # type: ignore
+
+    # FIXME
+    if (type(x).__module__ == "array_api_strict") or (
+        type(x).__module__.startswith("array_api_strict.")
+    ):
+        indexed = type(x)._new(x._array[:, index._array, ...], device=x.device)  # type: ignore
+    else:
+        indexed = x[:, index, ...]  # type: ignore
+
+    return xp.moveaxis(
+        indexed,
+        tuple(i + 1 for i in range(index.ndim)),
+        tuple(-index.ndim + i for i in range(index.ndim)),
+    )
 
 
 def _frexp_exp_uint32[S: tuple[int, ...], D: Device](
@@ -624,7 +716,7 @@ def _round_to_odd_float32[S: tuple[int, ...], D: Device](
     return _apply_where(
         xp,
         _cast_bool(xp, ~(is_exact | is_odd)),
-        lambda xu, e: _view_uint32_as_float32(
+        lambda x, xu, e: _view_uint32_as_float32(
             xp,
             _apply_where_else(
                 xp,
@@ -638,6 +730,7 @@ def _round_to_odd_float32[S: tuple[int, ...], D: Device](
         ),
         x,
         ...,
+        x=x,
         xu=xu,
         e=e,
     )
@@ -680,7 +773,7 @@ def _round_to_odd_float64[S: tuple[int, ...], D: Device](
     return _apply_where(
         xp,
         _cast_bool(xp, ~(is_exact | is_odd)),
-        lambda xu, e: _view_uint32_as_float32(
+        lambda x, xu, e: _view_uint64_as_float64(
             xp,
             _apply_where_else(
                 xp,
@@ -694,6 +787,7 @@ def _round_to_odd_float64[S: tuple[int, ...], D: Device](
         ),
         x,
         ...,
+        x=x,
         xu=xu,
         e=e,
     )

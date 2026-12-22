@@ -8042,8 +8042,16 @@ def exp2_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     if True:  # scope
         out = xp.astype(
-            ((utils.Constant.eval(xp, device, T1))[xp.astype(i1, xp.uint64)])
-            * ((utils.Constant.eval(xp, device, T2))[xp.astype(i2, xp.uint64)]),
+            (
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, T1), xp.astype(i1, xp.uint64)
+                )
+            )
+            * (
+                utils._index_flat(
+                    xp, utils.Constant.eval(xp, device, T2), xp.astype(i2, xp.uint64)
+                )
+            ),
             utils._float16(xp),
         )
         return out

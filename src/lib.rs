@@ -3089,7 +3089,7 @@ impl Type {
     }
 }
 
-pub trait TypedExpression: Sized + Into<AnyExpression> {
+pub trait TypedExpression: Sized + Clone + Into<AnyExpression> {
     fn parse(
         node: &Node<Expression>,
         variables: &VecMap<String, Type>,
@@ -6720,6 +6720,7 @@ impl From<ExpressionTableU128> for AnyExpression {
     }
 }
 
+#[derive(Clone)]
 pub enum PortedStatement<T: TypedExpression> {
     VariableDeclaration(VariableDeclaration),
     VariableAssignment(VariableAssignment),
@@ -8387,6 +8388,7 @@ impl<T: TypedExpression> PortedStatement<T> {
     }
 }
 
+#[derive(Clone)]
 pub struct VariableDeclaration {
     pub name: String,
     pub ty: Type,
@@ -19263,25 +19265,62 @@ impl Mapper for ExplicitControlFlowConditions {
 
         self.frames.push(VecMap::new());
         self.r#return = ReturnState::None(self.define_variable(String::from("return")));
-        let mut new_statements = Vec::with_capacity(statements.len());
+        let mut new_statements_pre_return = Vec::new();
+        let mut cond_post_return = None;
+        let mut new_statements_post_return = Vec::new();
+
         for statement in statements {
             let no_return = matches!(self.r#return, ReturnState::None(_));
-            let statement = self.map_statement(statement);
+            let new_statement = self.map_statement(statement.clone());
             if no_return && let ReturnState::Some(r#return) = &self.r#return {
-                new_statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
-                    name: r#return.clone(),
-                    ty: Type::Bool,
-                }));
-                new_statements.push(PortedStatement::VariableAssignment(
+                new_statements_pre_return.push(PortedStatement::VariableDeclaration(
+                    VariableDeclaration {
+                        name: r#return.clone(),
+                        ty: Type::Bool,
+                    },
+                ));
+                new_statements_pre_return.push(PortedStatement::VariableAssignment(
                     VariableAssignment::Normal {
                         name: r#return.clone(),
                         expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(false))),
                     },
                 ));
+
+                let cond = self.define_variable(String::from("cond"));
+
+                new_statements_pre_return.push(PortedStatement::VariableDeclaration(
+                    VariableDeclaration {
+                        name: cond.clone(),
+                        ty: Type::Bool,
+                    },
+                ));
+                new_statements_pre_return.push(PortedStatement::VariableAssignment(
+                    VariableAssignment::Normal {
+                        name: cond.clone(),
+                        expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(true))),
+                    },
+                ));
+
+                self.conditions.push(cond.clone());
+                cond_post_return = Some(cond);
+
+                new_statements_post_return.push(self.map_statement(statement));
+            } else if no_return {
+                new_statements_pre_return.push(new_statement);
+            } else {
+                new_statements_post_return.push(new_statement);
             }
-            new_statements.push(statement);
         }
-        let statements = new_statements;
+
+        if let Some(cond) = cond_post_return {
+            new_statements_pre_return.push(PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(cond)),
+                then: new_statements_post_return,
+                r#else: None,
+            });
+        }
+        let statements = new_statements_pre_return;
+
         self.frames.pop();
 
         self.frames.pop();
@@ -19402,7 +19441,12 @@ impl Mapper for ExplicitControlFlowConditions {
 
         self.breaks.push(name.clone());
 
-        let body = self.map_scoped_statements(body);
+        let mut body = self.map_scoped_statements(body);
+        body.push(PortedStatement::If {
+            condition: Box::new(ExpressionBool::Identifier(name.clone())),
+            then: vec![PortedStatement::Break],
+            r#else: None,
+        });
 
         self.breaks.pop();
         self.frames.pop();

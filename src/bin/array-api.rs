@@ -2246,6 +2246,10 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 for arg in arguments {
                     arg.variables(&mut variables);
                 }
+                let variables: VecSet<_> = variables
+                    .into_iter()
+                    .filter(|var| !self.constants.contains(*var))
+                    .collect();
 
                 self.writer.write_fmt(format_args!("{:indent$}", ""))?;
 
@@ -2388,6 +2392,10 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
 
         let mut variables = VecSet::new();
         expr.variables(&mut variables);
+        let variables: VecSet<_> = variables
+            .into_iter()
+            .filter(|var| !self.constants.contains(*var))
+            .collect();
 
         let cond = if matches!(
             &**expr,
@@ -2520,7 +2528,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F16)?;
+                self.write_dtype(&Type::F16)?;
                 self.writer.write_char(')')
             }
             ExpressionF16::Conditional {
@@ -2565,11 +2573,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF16::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_f16(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionF16::Negate(expr) => {
                 self.writer.write_str("-(")?;
@@ -2748,11 +2756,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_f32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionF32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -2921,11 +2929,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF64::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_f64(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionF64::Conditional {
                 condition,
@@ -3028,11 +3036,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU16::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_u16(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU16::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3167,7 +3175,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 if let Some(cond) = &cond {
                     self.writer.write_str("utils._apply_where_else(xp, ")?;
                     self.write_identifier(cond)?;
-                    self.writer.write_str("lambda ")?;
+                    self.writer.write_str(", lambda ")?;
                     self.write_identifier(name)?;
                     self.writer.write_str(": ")?;
                     self.write_identifier(name)?;
@@ -3245,11 +3253,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_u32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3446,7 +3454,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 if let Some(cond) = &cond {
                     self.writer.write_str("utils._apply_where_else(xp, ")?;
                     self.write_identifier(cond)?;
-                    self.writer.write_str("lambda ")?;
+                    self.writer.write_str(", lambda ")?;
                     self.write_identifier(name)?;
                     self.writer.write_str(": ")?;
                     self.write_identifier(name)?;
@@ -3567,11 +3575,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionI32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_i32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionI32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3730,11 +3738,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU64::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_u64(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU64::Conditional {
                 condition,
@@ -4007,11 +4015,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU128::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat_uint128(xp, ")?;
                 self.write_expression_table_u128(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU128::Conditional {
                 condition,
@@ -4511,11 +4519,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             ExpressionTableU16::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_u16(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
         }
     }
@@ -4534,11 +4542,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             ExpressionTableU32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_u32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
         }
     }
@@ -4557,11 +4565,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             ExpressionTableI32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_i32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
         }
     }
@@ -4585,11 +4593,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionTableU64::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_u64(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
         }
     }
@@ -4608,11 +4616,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             ExpressionTableU128::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat_u128(xp, ")?;
                 self.write_expression_table_u128(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
         }
     }
@@ -4631,11 +4639,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             ExpressionTableF16::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_f16(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionTableF16::Conditional {
                 condition,
@@ -4667,11 +4675,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             ExpressionTableF32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_f32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionTableF32::Conditional {
                 condition,
@@ -4704,18 +4712,18 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 Ok(())
             }
             ExpressionTableF64::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_flat(xp, ")?;
                 self.write_expression_table_f64(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionTableF64::SliceFrom { table, start } => {
                 self.writer.write_char('(')?;
                 self.write_expression_table_f64(table)?;
                 self.writer.write_str(")[")?;
                 self.write_expression_usize(start)?;
-                self.writer.write_str(":]")
+                self.writer.write_str(":, ...]")
             }
         }
     }

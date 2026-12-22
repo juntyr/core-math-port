@@ -1946,13 +1946,23 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
     ch: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    ch = (((c_0)[xp.astype(i, xp.uint64)])[0]) + (l[0])
+    ch = (
+        utils._index_flat(xp, utils._index_flat(xp, c_0, xp.astype(i, xp.uint64)), 0)
+    ) + (l[0])
     cl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    cl = (((((c_0)[xp.astype(i, xp.uint64)])[0]) - (ch)) + (l[0])) + (
-        ((c_0)[xp.astype(i, xp.uint64)])[1]
-    )
+    cl = (
+        (
+            (
+                utils._index_flat(
+                    xp, utils._index_flat(xp, c_0, xp.astype(i, xp.uint64)), 0
+                )
+            )
+            - (ch)
+        )
+        + (l[0])
+    ) + (utils._index_flat(xp, utils._index_flat(xp, c_0, xp.astype(i, xp.uint64)), 1))
     if True:  # scope
         r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -2008,13 +2018,33 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
             th: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                 (), dtype=xp.float64, device=device
             )
-            th = (ch) + (((c_0)[xp.astype(i, xp.uint64)])[0])
+            th = (ch) + (
+                utils._index_flat(
+                    xp, utils._index_flat(xp, c_0, xp.astype(i, xp.uint64)), 0
+                )
+            )
             tl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                 (), dtype=xp.float64, device=device
             )
-            tl = ((((c_0)[xp.astype(i, xp.uint64)])[0]) - (th)) + (ch)
+            tl = (
+                (
+                    utils._index_flat(
+                        xp, utils._index_flat(xp, c_0, xp.astype(i, xp.uint64)), 0
+                    )
+                )
+                - (th)
+            ) + (ch)
             ch = th
-            cl = (cl) + ((tl) + (((c_0)[xp.astype(i, xp.uint64)])[1]))
+            cl = (cl) + (
+                (tl)
+                + (
+                    utils._index_flat(
+                        xp, utils._index_flat(xp, c_0, xp.astype(i, xp.uint64)), 1
+                    )
+                )
+            )
+            if xp.all(r_break):
+                break
 
     l[0] = cl
     if True:  # scope
@@ -2705,14 +2735,32 @@ def atanpi_tiny[Shape: tuple[int, ...], Device: utils.Device](
                         (), dtype=xp.bool, device=device
                     )
                     cond_0 = utils._cast_bool(
-                        xp, (xp.abs(x)) == (((exceptions)[xp.astype(i, xp.uint64)])[0])
+                        xp,
+                        (xp.abs(x))
+                        == (
+                            utils._index_flat(
+                                xp,
+                                utils._index_flat(
+                                    xp, exceptions, xp.astype(i, xp.uint64)
+                                ),
+                                0,
+                            )
+                        ),
                     )
                     if xp.any(cond_0):
                         h = utils._apply_where_with_out(
                             xp,
                             cond_0,
                             lambda exceptions, i, x: (
-                                (((exceptions)[xp.astype(i, xp.uint64)])[1])
+                                (
+                                    utils._index_flat(
+                                        xp,
+                                        utils._index_flat(
+                                            xp, exceptions, xp.astype(i, xp.uint64)
+                                        ),
+                                        1,
+                                    )
+                                )
                                 * (
                                     xp.copysign(
                                         xp.full((), 1, dtype=xp.float64, device=device),
@@ -2730,7 +2778,15 @@ def atanpi_tiny[Shape: tuple[int, ...], Device: utils.Device](
                             xp,
                             cond_0,
                             lambda exceptions, i, x: (
-                                (((exceptions)[xp.astype(i, xp.uint64)])[2])
+                                (
+                                    utils._index_flat(
+                                        xp,
+                                        utils._index_flat(
+                                            xp, exceptions, xp.astype(i, xp.uint64)
+                                        ),
+                                        2,
+                                    )
+                                )
                                 * (
                                     xp.copysign(
                                         xp.full((), 1, dtype=xp.float64, device=device),
@@ -2766,6 +2822,8 @@ def atanpi_tiny[Shape: tuple[int, ...], Device: utils.Device](
                             )
 
                 i = (i) + (xp.full((), 1, dtype=xp.int32, device=device))
+                if xp.all(r_break):
+                    break
 
     if True:  # scope
         out = (h) + (l)
@@ -2789,1924 +2847,114 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    if True:  # scope
-        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond = utils._cast_bool(
-            xp, (xp.abs(x)) > (xp.full((), 1826816, dtype=xp.float64, device=device))
-        )
-        if xp.any(cond):
-            if True:  # scope
-                tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                tmp = utils._apply_where_with_out(
-                    xp, cond, lambda x: atanpi_asympt(xp, device, x), tmp, ..., x=x
-                )
-                if True:  # scope
-                    out = utils._apply_where_with_out(
-                        xp, cond, lambda tmp: tmp, out, ..., tmp=tmp
-                    )
-                    if True:  # scope
-                        r_return = utils._apply_where_with_out(
-                            xp,
-                            cond,
-                            lambda: xp.full((), True, dtype=xp.bool, device=device),
-                            r_return,
-                            ...,
-                        )
-                        if xp.all(r_return):
-                            return out
-
-                        cond = utils._apply_where_with_out(
-                            xp,
-                            cond,
-                            lambda: xp.full((), False, dtype=xp.bool, device=device),
-                            cond,
-                            ...,
-                        )
-
-    if True:  # scope
-        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0 = utils._cast_bool(
-            xp,
-            (xp.abs(x))
-            < (
-                xp.full((), 0.000000013242242857813835, dtype=xp.float64, device=device)
-            ),
-        )
-        if xp.any(cond_0):
-            if True:  # scope
-                tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                tmp_0 = utils._apply_where_with_out(
-                    xp, cond_0, lambda x: atanpi_tiny(xp, device, x), tmp_0, ..., x=x
-                )
-                if True:  # scope
-                    out = utils._apply_where_with_out(
-                        xp, cond_0, lambda tmp_0: tmp_0, out, ..., tmp_0=tmp_0
-                    )
-                    if True:  # scope
-                        r_return = utils._apply_where_with_out(
-                            xp,
-                            cond_0,
-                            lambda: xp.full((), True, dtype=xp.bool, device=device),
-                            r_return,
-                            ...,
-                        )
-                        if xp.all(r_return):
-                            return out
-
-                        cond_0 = utils._apply_where_with_out(
-                            xp,
-                            cond_0,
-                            lambda: xp.full((), False, dtype=xp.bool, device=device),
-                            cond_0,
-                            ...,
-                        )
-
-    exceptions: utils.ShapedArray[
-        tuple[typing.Literal[56], typing.Literal[3]], Device, utils.float64
-    ]
-    exceptions = xp.stack(
-        [
-            xp.stack(
-                [
-                    xp.full((), 4.34609210855004, dtype=xp.float64, device=device),
-                    xp.full((), 0.4280124558427595, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.0000000000000000000000000000000024900057653617334,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 98.58986744331096, dtype=xp.float64, device=device),
-                    xp.full((), 0.4967714839354969, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.00000000000000002775557561562891,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.01723443373318647, dtype=xp.float64, device=device),
-                    xp.full((), 0.0054853475866495525, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.000000000000000000000000000000000030232620942848786,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.0092446982473331, dtype=xp.float64, device=device),
-                    xp.full((), 0.0029425950197384323, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.000000000000000000000000000000000015824452550774344,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.006760336691985702, dtype=xp.float64, device=device),
-                    xp.full((), 0.002151849222009367, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.000000000000000000000000000000000039903885372530307,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.3330933198734586, dtype=xp.float64, device=device),
-                    xp.full((), 0.1023476186079835, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000010250872960118013,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.17170087922733934, dtype=xp.float64, device=device),
-                    xp.full((), 0.05412630294955446, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.0000000000000000000000000000000003852064233508319,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 18.626215356684042, dtype=xp.float64, device=device),
-                    xp.full((), 0.48292704243799284, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.0000000000000000000000000000000004575359812471606,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 16.982392465741256, dtype=xp.float64, device=device),
-                    xp.full((), 0.4812780944031147, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000006977578845604215,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 13.714190668098334, dtype=xp.float64, device=device),
-                    xp.full((), 0.47683074818850746, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.000000000000000000000000000000003717980933888046,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 2.680416060023711, dtype=xp.float64, device=device),
-                    xp.full((), 0.3863368970269599, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000002192663257175721,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.11735184921280624, dtype=xp.float64, device=device),
-                    xp.full((), 0.03718418268553021, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000004154425618389892,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 12.599498051271995, dtype=xp.float64, device=device),
-                    xp.full((), 0.47478915259885013, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000023328469869686934,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 9.443868939328663, dtype=xp.float64, device=device),
-                    xp.full((), 0.4664196791119597, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000020455216050779774,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.05316112472139383, dtype=xp.float64, device=device),
-                    xp.full((), 0.01690579768975447, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.00000000000000000000000000000000018909956627339662,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.007216115741462211, dtype=xp.float64, device=device),
-                    xp.full((), 0.00229692111223221, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.00000000000000000000000000000000005102619958473289,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.216238087437331, dtype=xp.float64, device=device),
-                    xp.full((), 0.0677870326887081, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000069388939039072276,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 140.01383426438878, dtype=xp.float64, device=device),
-                    xp.full((), 0.4977266212609773, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000002775557561562891,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 122.18140409152197, dtype=xp.float64, device=device),
-                    xp.full((), 0.4973948344978761, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000027755575615628907,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.029478709449977904, dtype=xp.float64, device=device),
-                    xp.full((), 0.009380648035994347, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000000086736173798840345,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.007933501649775488, dtype=xp.float64, device=device),
-                    xp.full((), 0.0025252590277562823, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000000021684043449710084,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.00004798644779172346, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.000015274560723223668, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        -0.00000000000000000000000000000000000020195510213025996,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 3830.8141913555282, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999169080349363, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000027755575615628907,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.0007075428590860304, dtype=xp.float64, device=device),
-                    xp.full(
-                        (), 0.00022521784936321287, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000000001512071814357508,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.0000006169739742478152, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.00000019638891552115813, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000000000004018490238697196,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.002523987327240911, dtype=xp.float64, device=device),
-                    xp.full((), 0.0008034084128252969, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000000011728593519130827,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 1119512.253991032, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999997156709227, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000036330748629590744,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.0000014715067962019571, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.00000046839516081738135, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000000000004746471498828933,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 543.2619961045964, dtype=xp.float64, device=device),
-                    xp.full((), 0.49941407731636384, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000057074548426871174,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 163.3873178688577, dtype=xp.float64, device=device),
-                    xp.full((), 0.49805183219948573, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000002775557561562891,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 5545.930837159148, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999426047868103, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000003880020854296068,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 5803.493097198615, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999451520183272, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000007040064140905178,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.0001850991105536073, dtype=xp.float64, device=device),
-                    xp.full(
-                        (), 0.00005891887614015306, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000000005821013546311955,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 357552.0267561428, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999991097522532, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000009273785136530326,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 211505.91089306335, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999984950307779, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.0000000000000000000000000000000015350805595534288,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 1310898.715955386, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999997571819376, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000004104492210467744,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 1211256.418687563, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999997372068529, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000004754587340277564,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.0000016531651081634062, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.0000005262187974220284, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        0.000000000000000000000052939559203393765,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.0007069118709656345, dtype=xp.float64, device=device),
-                    xp.full(
-                        (), 0.00022501699970688542, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        0.0000000000000000000000000000000000022344806564822953,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 12988.338027521424, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999754926392522, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000002775557561562891,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 804544.5182611981, dtype=xp.float64, device=device),
-                    xp.full((), 0.499999604360133, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.000000000000000000000000000000004094893473173505,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.0000001485270742821869, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.000000047277636109973985, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        0.0000000000000000000000033087224502121103,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 379848.3984501077, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999991620080867, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000025878788124341888,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.000000013943981175847077, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.000000004438507061032802, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        0.00000000000000000000000041359030627651375,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 858.6836446718, dtype=xp.float64, device=device),
-                    xp.full((), 0.49962930498995933, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000002775557561562891,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 3951.0699949946984, dtype=xp.float64, device=device),
-                    xp.full((), 0.49991943704368935, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000007100257598153397,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 676849.1031326832, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999995297180942, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000027755575615628904,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.00000013236473677652654, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.00000004213300429808333, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        0.0000000000000000000000000000000000000006674589658874046,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 372.13537908427224, dtype=xp.float64, device=device),
-                    xp.full((), 0.49914464160651106, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000003237626721629007,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.00005954313520789209, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.00001895316856865143, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        -0.00000000000000000000000000000000000016857688222443574,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 1624568.5998880097, dtype=xp.float64, device=device),
-                    xp.full((), 0.49999980406497685, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000002775557561562891,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 660474.558220786, dtype=xp.float64, device=device),
-                    xp.full((), 0.49999951805882265, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.000000000000000027755575615628904,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 1751931.2714366624, dtype=xp.float64, device=device),
-                    xp.full((), 0.4999998183091475, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000000000000000000000027616955867342573,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full(
-                        (), 0.00042570773897332296, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (), 0.00013550697375431335, dtype=xp.float64, device=device
-                    ),
-                    xp.full(
-                        (),
-                        -0.0000000000000000000000000000000000005661181371587174,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 9470.812243676157, dtype=xp.float64, device=device),
-                    xp.full((), 0.49996639043444097, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        0.00000000000000002775557561562891,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 639.1383573528398, dtype=xp.float64, device=device),
-                    xp.full((), 0.4995019707035541, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000000000000000000001375397378834693,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-        ],
-        axis=0,
+    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
     )
-    if True:  # scope
-        i: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
-            (), dtype=xp.int32, device=device
-        )
-        i = xp.full((), 0, dtype=xp.int32, device=device)
+    cond = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond):
         if True:  # scope
-            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
-            r_break = xp.full((), False, dtype=xp.bool, device=device)
-            while True:
+            cond_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda x: utils._cast_bool(
+                    xp,
+                    (xp.abs(x))
+                    > (xp.full((), 1826816, dtype=xp.float64, device=device)),
+                ),
+                cond_0,
+                ...,
+                x=x,
+            )
+            if xp.any(cond_0):
                 if True:  # scope
-                    cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                        (), dtype=xp.bool, device=device
+                    tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
                     )
-                    cond_0_1 = utils._cast_bool(
-                        xp, (i) >= (xp.full((), 56, dtype=xp.int32, device=device))
+                    tmp = utils._apply_where_with_out(
+                        xp,
+                        cond_0,
+                        lambda x: atanpi_asympt(xp, device, x),
+                        tmp,
+                        ...,
+                        x=x,
                     )
-                    if xp.any(cond_0_1):
+                    if True:  # scope
+                        out = utils._apply_where_with_out(
+                            xp, cond_0, lambda tmp: tmp, out, ..., tmp=tmp
+                        )
                         if True:  # scope
-                            r_break = utils._apply_where_with_out(
+                            r_return = utils._apply_where_with_out(
                                 xp,
-                                cond_0_1,
+                                cond_0,
                                 lambda: xp.full((), True, dtype=xp.bool, device=device),
-                                r_break,
+                                r_return,
                                 ...,
                             )
-                            if xp.all(r_break):
-                                break
+                            if xp.all(r_return):
+                                return out
 
-                            cond_0_1 = utils._apply_where_with_out(
+                            cond_0 = utils._apply_where_with_out(
                                 xp,
-                                cond_0_1,
+                                cond_0,
                                 lambda: xp.full(
                                     (), False, dtype=xp.bool, device=device
                                 ),
-                                cond_0_1,
+                                cond_0,
                                 ...,
                             )
 
-                if True:  # scope
-                    cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                        (), dtype=xp.bool, device=device
-                    )
-                    cond_0_1_2 = utils._cast_bool(
-                        xp, (xp.abs(x)) == (((exceptions)[xp.astype(i, xp.uint64)])[0])
-                    )
-                    if xp.any(cond_0_1_2):
-                        h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                            (), dtype=xp.float64, device=device
-                        )
-                        h = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_2,
-                            lambda exceptions, i, x: (
-                                (((exceptions)[xp.astype(i, xp.uint64)])[1])
-                                * (
-                                    xp.copysign(
-                                        xp.full((), 1, dtype=xp.float64, device=device),
-                                        x,
-                                    )
-                                )
-                            ),
-                            h,
-                            ...,
-                            exceptions=exceptions,
-                            i=i,
-                            x=x,
-                        )
-                        l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                            (), dtype=xp.float64, device=device
-                        )
-                        l = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_2,
-                            lambda exceptions, i, x: (
-                                (((exceptions)[xp.astype(i, xp.uint64)])[2])
-                                * (
-                                    xp.copysign(
-                                        xp.full((), 1, dtype=xp.float64, device=device),
-                                        x,
-                                    )
-                                )
-                            ),
-                            l,
-                            ...,
-                            exceptions=exceptions,
-                            i=i,
-                            x=x,
-                        )
-                        if True:  # scope
-                            out = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_2,
-                                lambda h, l: (h) + (l),
-                                out,
-                                ...,
-                                h=h,
-                                l=l,
-                            )
-                            if True:  # scope
-                                r_return = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0_1_2,
-                                    lambda: xp.full(
-                                        (), True, dtype=xp.bool, device=device
-                                    ),
-                                    r_return,
-                                    ...,
-                                )
-                                if xp.all(r_return):
-                                    return out
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
 
-                                cond_0_1_2 = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0_1_2,
-                                    lambda: xp.full(
-                                        (), False, dtype=xp.bool, device=device
-                                    ),
-                                    cond_0_1_2,
-                                    ...,
-                                )
-                                r_break = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0_1_2,
-                                    lambda: xp.full(
-                                        (), True, dtype=xp.bool, device=device
-                                    ),
-                                    r_break,
-                                    ...,
-                                )
-
-                i = (i) + (xp.full((), 1, dtype=xp.int32, device=device))
-
-    ch: utils.ShapedArray[
-        tuple[typing.Literal[3], typing.Literal[2]], Device, utils.float64
-    ]
-    ch = xp.stack(
-        [
-            xp.stack(
-                [
-                    xp.full((), -0.3333333333333333, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.00000000000000001850371707708594,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), 0.2, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000011102230246265417,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-            xp.stack(
-                [
-                    xp.full((), -0.14285714285714285, dtype=xp.float64, device=device),
-                    xp.full(
-                        (),
-                        -0.000000000000000007930161522310759,
-                        dtype=xp.float64,
-                        device=device,
-                    ),
-                ],
-                axis=0,
-            ),
-        ],
-        axis=0,
-    )
-    cl: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
-    cl = xp.stack(
-        [
-            xp.full((), 0.1111111111111111, dtype=xp.float64, device=device),
-            xp.full((), -0.09090909090907358, dtype=xp.float64, device=device),
-            xp.full((), 0.07692307637971313, dtype=xp.float64, device=device),
-            xp.full((), -0.06665779689246536, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-    phi: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    phi = (
-        (xp.abs(a)) * (xp.full((), 81.48733086305042, dtype=xp.float64, device=device))
-    ) + (xp.full((), 256.5, dtype=xp.float64, device=device))
-    i_0: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
-        (), dtype=xp.int64, device=device
-    )
-    i_0 = xp.astype(
-        (
-            (utils._view_float64_as_uint64(xp, phi))
-            >> (xp.full((), 44, dtype=xp.uint64, device=device))
-        )
-        & (xp.full((), 255, dtype=xp.uint64, device=device)),
-        xp.int64,
-    )
-    h_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    hl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0_1_2_3 = utils._cast_bool(
-            xp, (i_0) == (xp.full((), 128, dtype=xp.int64, device=device))
-        )
         if True:  # scope
             cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
-            cond_0_0 = cond_0_1_2_3
-            if xp.any(cond_0_0):
-                h_0 = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0,
-                    lambda x: (xp.full((), -1, dtype=xp.float64, device=device)) / (x),
-                    h_0,
-                    ...,
-                    x=x,
-                )
-                hl = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0,
-                    lambda h_0, x: (
-                        (
-                            utils.mul_add_float64(
-                                xp,
-                                h_0,
-                                x,
-                                xp.full((), 1, dtype=xp.float64, device=device),
-                            )
-                        )
-                        * (h_0)
-                    ),
-                    hl,
-                    ...,
-                    h_0=h_0,
-                    x=x,
-                )
-
-        if True:  # scope
-            cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                (), dtype=xp.bool, device=device
-            )
-            cond_0_0_1 = ~(cond_0_1_2_3)
-            if xp.any(cond_0_0_1):
-                ta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                ta = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda A, i_0, x: xp.copysign(
-                        (
-                            (utils.Constant.eval(xp, device, A))[
-                                xp.astype(i_0, xp.uint64)
-                            ]
-                        )[0],
-                        x,
-                    ),
-                    ta,
-                    ...,
-                    A=A,
-                    i_0=i_0,
-                    x=x,
-                )
-                zta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                zta = utils._apply_where_with_out(
-                    xp, cond_0_0_1, lambda x, ta: (x) * (ta), zta, ..., x=x, ta=ta
-                )
-                ztal: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                ztal = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda x, ta, zta: utils.mul_add_float64(xp, x, ta, -(zta)),
-                    ztal,
-                    ...,
-                    x=x,
-                    ta=ta,
-                    zta=zta,
-                )
-                zmta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                zmta = utils._apply_where_with_out(
-                    xp, cond_0_0_1, lambda x, ta: (x) - (ta), zmta, ..., x=x, ta=ta
-                )
-                v: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                v = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda zta: (
-                        (xp.full((), 1, dtype=xp.float64, device=device)) + (zta)
-                    ),
-                    v,
-                    ...,
-                    zta=zta,
-                )
-                d: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                d = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda v: (xp.full((), 1, dtype=xp.float64, device=device)) - (v),
-                    d,
-                    ...,
-                    v=v,
-                )
-                ev: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                ev = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda d, zta, v, ztal: (
-                        (
-                            ((d) + (zta))
-                            - (
-                                ((d) + (v))
-                                - (xp.full((), 1, dtype=xp.float64, device=device))
-                            )
-                        )
-                        + (ztal)
-                    ),
-                    ev,
-                    ...,
-                    d=d,
-                    zta=zta,
-                    v=v,
-                    ztal=ztal,
-                )
-                r: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                r = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda v: (xp.full((), 1, dtype=xp.float64, device=device)) / (v),
-                    r,
-                    ...,
-                    v=v,
-                )
-                rl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                rl = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda r, v, ev: (
-                        (
-                            (
-                                utils.mul_add_float64(
-                                    xp,
-                                    r,
-                                    -(v),
-                                    xp.full((), 1, dtype=xp.float64, device=device),
-                                )
-                            )
-                            - ((ev) * (r))
-                        )
-                        * (r)
-                    ),
-                    rl,
-                    ...,
-                    r=r,
-                    v=v,
-                    ev=ev,
-                )
-                h_0 = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda r, zmta: (r) * (zmta),
-                    h_0,
-                    ...,
-                    r=r,
-                    zmta=zmta,
-                )
-                hl = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda r, zmta, h_0, rl: (
-                        (utils.mul_add_float64(xp, r, zmta, -(h_0))) + ((rl) * (zmta))
-                    ),
-                    hl,
-                    ...,
-                    r=r,
-                    zmta=zmta,
-                    h_0=h_0,
-                    rl=rl,
-                )
-
-    h2l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    h2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        tmp_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        if True:  # scope
-            l_h2l: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            l_h2l = [h2l]
-            tmp_0_1 = muldd_acc(xp, device, h_0, hl, h_0, hl, l_h2l)
-            h2l = l_h2l[0]
-
-        h2 = tmp_0_1
-
-    h4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    h4 = (h2) * (h2)
-    h3l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    h3: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        if True:  # scope
-            l_h3l: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            l_h3l = [h3l]
-            tmp_0_0 = muldd_acc(xp, device, h_0, hl, h2, h2l, l_h3l)
-            h3l = l_h3l[0]
-
-        h3 = tmp_0_0
-
-    fl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    fl = (h2) * (
-        (((cl)[0]) + ((h2) * ((cl)[1]))) + ((h4) * (((cl)[2]) + ((h2) * ((cl)[3]))))
-    )
-    f: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        if True:  # scope
-            l_fl: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            l_fl = [fl]
-            tmp_0_1_2 = polydd(
+            cond_0_0 = utils._apply_where_with_out(
                 xp,
-                device,
-                h2,
-                h2l,
-                xp.full((), 3, dtype=xp.int32, device=device),
-                ch,
-                l_fl,
-            )
-            fl = l_fl[0]
-
-        f = tmp_0_1_2
-
-    if True:  # scope
-        tmp_0_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        if True:  # scope
-            l_fl_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            l_fl_0 = [fl]
-            tmp_0_0_1 = muldd_acc(xp, device, h3, h3l, f, fl, l_fl_0)
-            fl = l_fl_0[0]
-
-        f = tmp_0_0_1
-
-    ah: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    al: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    at: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0_1_2_3_4 = utils._cast_bool(
-            xp, (i_0) == (xp.full((), 0, dtype=xp.int64, device=device))
-        )
-        if True:  # scope
-            cond_0_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                (), dtype=xp.bool, device=device
-            )
-            cond_0_0_1_2 = cond_0_1_2_3_4
-            if xp.any(cond_0_0_1_2):
-                ah = utils._apply_where_with_out(
-                    xp, cond_0_0_1_2, lambda h_0: h_0, ah, ..., h_0=h_0
-                )
-                al = utils._apply_where_with_out(
-                    xp, cond_0_0_1_2, lambda f: f, al, ..., f=f
-                )
-                at = utils._apply_where_with_out(
-                    xp, cond_0_0_1_2, lambda fl: fl, at, ..., fl=fl
-                )
-
-        if True:  # scope
-            cond_0_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                (), dtype=xp.bool, device=device
-            )
-            cond_0_0_1_2_3 = ~(cond_0_1_2_3_4)
-            if xp.any(cond_0_0_1_2_3):
-                df: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                df = utils._apply_where_with_out(
+                cond,
+                lambda x: utils._cast_bool(
                     xp,
-                    cond_0_0_1_2_3,
-                    lambda: xp.full((), 0, dtype=xp.float64, device=device),
-                    df,
-                    ...,
-                )
-                if True:  # scope
-                    cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                        (), dtype=xp.bool, device=device
-                    )
-                    cond_0_1_0 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0_1_2_3,
-                        lambda i_0: utils._cast_bool(
-                            xp,
-                            (i_0) < (xp.full((), 128, dtype=xp.int64, device=device)),
-                        ),
-                        cond_0_1_0,
-                        ...,
-                        i_0=i_0,
-                    )
-                    if xp.any(cond_0_1_0):
-                        df = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_0,
-                            lambda x, A, i_0: (
-                                (
-                                    xp.copysign(
-                                        xp.full((), 1, dtype=xp.float64, device=device),
-                                        x,
-                                    )
-                                )
-                                * (
-                                    (
-                                        (utils.Constant.eval(xp, device, A))[
-                                            xp.astype(i_0, xp.uint64)
-                                        ]
-                                    )[1]
-                                )
-                            ),
-                            df,
-                            ...,
-                            x=x,
-                            A=A,
-                            i_0=i_0,
-                        )
-
-                    cond_0_0_1_2_3 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0_1_2_3,
-                        lambda cond_0_0_1_2_3, r_return: (
-                            (cond_0_0_1_2_3) & (~(r_return))
-                        ),
-                        cond_0_0_1_2_3,
-                        ...,
-                        cond_0_0_1_2_3=cond_0_0_1_2_3,
-                        r_return=r_return,
-                    )
-
-                id: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                id = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2_3,
-                    lambda i_0, x: xp.copysign(xp.astype(i_0, xp.float64), x),
-                    id,
-                    ...,
-                    i_0=i_0,
-                    x=x,
-                )
-                ah = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2_3,
-                    lambda id: (
-                        (
-                            xp.full(
-                                (),
-                                0.012271846303085088,
-                                dtype=xp.float64,
-                                device=device,
-                            )
-                        )
-                        * (id)
-                    ),
-                    ah,
-                    ...,
-                    id=id,
-                )
-                al = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2_3,
-                    lambda id: (
-                        (
-                            xp.full(
-                                (),
-                                0.0000000000000000421117410793604,
-                                dtype=xp.float64,
-                                device=device,
-                            )
-                        )
-                        * (id)
-                    ),
-                    al,
-                    ...,
-                    id=id,
-                )
-                at = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2_3,
-                    lambda id: (
-                        (
-                            xp.full(
-                                (),
-                                -0.00000000000000000000000000000009794523599166037,
-                                dtype=xp.float64,
-                                device=device,
-                            )
-                        )
-                        * (id)
-                    ),
-                    at,
-                    ...,
-                    id=id,
-                )
-                if True:  # scope
-                    tmp_0_1_2_3: utils.ShapedArray[Shape, Device, utils.float64] = (
-                        xp.zeros((), dtype=xp.float64, device=device)
-                    )
-                    if True:  # scope
-                        l_at: list[utils.ShapedArray[Shape, Device, utils.float64]]
-                        l_at = [at]
-                        tmp_0_1_2_3 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_0_1_2_3,
-                            lambda al, at, df, l_at: adddd(
-                                xp,
-                                device,
-                                al,
-                                at,
-                                df,
-                                xp.full((), 0, dtype=xp.float64, device=device),
-                                l_at,
-                            ),
-                            tmp_0_1_2_3,
-                            ...,
-                            al=al,
-                            at=at,
-                            df=df,
-                            l_at=l_at,
-                        )
-                        at = utils._apply_where_with_out(
-                            xp, cond_0_0_1_2_3, lambda l_at: l_at[0], at, ..., l_at=l_at
-                        )
-
-                    al = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0_1_2_3,
-                        lambda tmp_0_1_2_3: tmp_0_1_2_3,
-                        al,
-                        ...,
-                        tmp_0_1_2_3=tmp_0_1_2_3,
-                    )
-
-                if True:  # scope
-                    tmp_0_1_0: utils.ShapedArray[Shape, Device, utils.float64] = (
-                        xp.zeros((), dtype=xp.float64, device=device)
-                    )
-                    if True:  # scope
-                        l_at_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
-                        l_at_0 = [at]
-                        tmp_0_1_0 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_0_1_2_3,
-                            lambda al, at, h_0, hl, l_at_0: adddd(
-                                xp, device, al, at, h_0, hl, l_at_0
-                            ),
-                            tmp_0_1_0,
-                            ...,
-                            al=al,
-                            at=at,
-                            h_0=h_0,
-                            hl=hl,
-                            l_at_0=l_at_0,
-                        )
-                        at = utils._apply_where_with_out(
-                            xp,
-                            cond_0_0_1_2_3,
-                            lambda l_at_0: l_at_0[0],
-                            at,
-                            ...,
-                            l_at_0=l_at_0,
-                        )
-
-                    al = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0_1_2_3,
-                        lambda tmp_0_1_0: tmp_0_1_0,
-                        al,
-                        ...,
-                        tmp_0_1_0=tmp_0_1_0,
-                    )
-
-                if True:  # scope
-                    tmp_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.float64] = (
-                        xp.zeros((), dtype=xp.float64, device=device)
-                    )
-                    if True:  # scope
-                        l_at_0_1: list[utils.ShapedArray[Shape, Device, utils.float64]]
-                        l_at_0_1 = [at]
-                        tmp_0_1_2_3_4 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_0_1_2_3,
-                            lambda al, at, f, fl, l_at_0_1: adddd(
-                                xp, device, al, at, f, fl, l_at_0_1
-                            ),
-                            tmp_0_1_2_3_4,
-                            ...,
-                            al=al,
-                            at=at,
-                            f=f,
-                            fl=fl,
-                            l_at_0_1=l_at_0_1,
-                        )
-                        at = utils._apply_where_with_out(
-                            xp,
-                            cond_0_0_1_2_3,
-                            lambda l_at_0_1: l_at_0_1[0],
-                            at,
-                            ...,
-                            l_at_0_1=l_at_0_1,
-                        )
-
-                    al = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0_1_2_3,
-                        lambda tmp_0_1_2_3_4: tmp_0_1_2_3_4,
-                        al,
-                        ...,
-                        tmp_0_1_2_3_4=tmp_0_1_2_3_4,
-                    )
-
-    v2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    v0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        tmp_0_1_2_3_4_5: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        if True:  # scope
-            e_v2: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            e_v2 = [v2]
-            tmp_0_1_2_3_4_5 = fasttwosum(xp, device, ah, al, e_v2)
-            v2 = e_v2[0]
-
-        v0 = tmp_0_1_2_3_4_5
-
-    v1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        tmp_0_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        if True:  # scope
-            e_v2_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            e_v2_0 = [v2]
-            tmp_0_0_1_2 = fasttwosum(xp, device, v2, at, e_v2_0)
-            v2 = e_v2_0[0]
-
-        v1 = tmp_0_0_1_2
-
-    if True:  # scope
-        tmp_0_1_2_3_4_5_6: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        if True:  # scope
-            l_v1: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            l_v1 = [v1]
-            tmp_0_1_2_3_4_5_6 = muldd_acc(
-                xp,
-                device,
-                v0,
-                v1,
-                xp.full((), 0.3183098861837907, dtype=xp.float64, device=device),
-                xp.full(
-                    (),
-                    -0.000000000000000019678676675182486,
-                    dtype=xp.float64,
-                    device=device,
-                ),
-                l_v1,
-            )
-            v1 = l_v1[0]
-
-        v0 = tmp_0_1_2_3_4_5_6
-
-    if True:  # scope
-        out = (v1) + (v0)
-        return out
-
-    return out
-
-
-def atanpi_small[Shape: tuple[int, ...], Device: utils.Device](
-    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
-    device: Device,
-    x: utils.ShapedArray[Shape, Device, utils.float64],
-) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        (), dtype=xp.bool, device=device
-    )
-    r_return = xp.full((), False, dtype=xp.bool, device=device)
-    if True:  # scope
-        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond = utils._cast_bool(
-            xp, (x) == (xp.full((), 0, dtype=xp.float64, device=device))
-        )
-        if xp.any(cond):
-            if True:  # scope
-                out = utils._apply_where_with_out(xp, cond, lambda x: x, out, ..., x=x)
-                if True:  # scope
-                    r_return = utils._apply_where_with_out(
-                        xp,
-                        cond,
-                        lambda: xp.full((), True, dtype=xp.bool, device=device),
-                        r_return,
-                        ...,
-                    )
-                    if xp.all(r_return):
-                        return out
-
-                    cond = utils._apply_where_with_out(
-                        xp,
-                        cond,
-                        lambda: xp.full((), False, dtype=xp.bool, device=device),
-                        cond,
-                        ...,
-                    )
-
-    if True:  # scope
-        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0 = utils._cast_bool(
-            xp,
-            (xp.abs(x))
-            == (
-                xp.full(
-                    (),
-                    0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030310430961963293,
-                    dtype=xp.float64,
-                    device=device,
-                )
-            ),
-        )
-        if xp.any(cond_0):
-            if True:  # scope
-                out = utils._apply_where_with_out(
-                    xp,
-                    cond_0,
-                    lambda x: xp.where(
-                        utils._cast_bool(
-                            xp, (x) > (xp.full((), 0, dtype=xp.float64, device=device))
-                        ),
+                    (xp.abs(x))
+                    < (
                         xp.full(
                             (),
-                            0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000964810982968418,
+                            0.000000013242242857813835,
                             dtype=xp.float64,
                             device=device,
-                        ),
-                        xp.full(
-                            (),
-                            -0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000964810982968418,
-                            dtype=xp.float64,
-                            device=device,
-                        ),
+                        )
                     ),
-                    out,
-                    ...,
-                    x=x,
-                )
-                if True:  # scope
-                    r_return = utils._apply_where_with_out(
-                        xp,
-                        cond_0,
-                        lambda: xp.full((), True, dtype=xp.bool, device=device),
-                        r_return,
-                        ...,
-                    )
-                    if xp.all(r_return):
-                        return out
-
-                    cond_0 = utils._apply_where_with_out(
-                        xp,
-                        cond_0,
-                        lambda: xp.full((), False, dtype=xp.bool, device=device),
-                        cond_0,
-                        ...,
-                    )
-
-    v: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    v = x
-    if True:  # scope
-        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0_1 = utils._cast_bool(
-            xp,
-            (
-                (utils._view_float64_as_uint64(xp, v))
-                & (xp.full((), 4503599627370495, dtype=xp.uint64, device=device))
-            )
-            == (xp.full((), 1577771823877886, dtype=xp.uint64, device=device)),
-        )
-        if xp.any(cond_0_1):
-            e: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
-                (), dtype=xp.uint64, device=device
-            )
-            e = utils._apply_where_with_out(
-                xp,
-                cond_0_1,
-                lambda v: (
-                    (utils._view_float64_as_uint64(xp, v))
-                    >> (xp.full((), 52, dtype=xp.uint64, device=device))
                 ),
-                e,
+                cond_0_0,
                 ...,
-                v=v,
+                x=x,
             )
-            if True:  # scope
-                cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                    (), dtype=xp.bool, device=device
-                )
-                cond_0_0 = utils._apply_where_with_out(
-                    xp,
-                    cond_0_1,
-                    lambda e: utils._cast_bool(
-                        xp,
-                        ((e) & (xp.full((), 2047, dtype=xp.uint64, device=device)))
-                        > (xp.full((), 2, dtype=xp.uint64, device=device)),
-                    ),
-                    cond_0_0,
-                    ...,
-                    e=e,
-                )
-                if xp.any(cond_0_0):
-                    v = utils._apply_where_with_out(
+            if xp.any(cond_0_0):
+                if True:  # scope
+                    tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    tmp_0 = utils._apply_where_with_out(
                         xp,
                         cond_0_0,
-                        lambda e: utils._view_uint64_as_float64(
-                            xp,
-                            (
-                                ((e) - (xp.full((), 2, dtype=xp.uint64, device=device)))
-                                << (xp.full((), 52, dtype=xp.uint64, device=device))
-                            )
-                            | (
-                                xp.full(
-                                    (), 3239442990582409, dtype=xp.uint64, device=device
-                                )
-                            ),
-                        ),
-                        v,
+                        lambda x: atanpi_tiny(xp, device, x),
+                        tmp_0,
                         ...,
-                        e=e,
+                        x=x,
                     )
                     if True:  # scope
                         out = utils._apply_where_with_out(
-                            xp,
-                            cond_0_0,
-                            lambda x, v: xp.where(
-                                utils._cast_bool(
-                                    xp,
-                                    (x)
-                                    > (xp.full((), 0, dtype=xp.float64, device=device)),
-                                ),
-                                utils.mul_add_float64(
-                                    xp,
-                                    xp.full(
-                                        (),
-                                        0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    xp.full(
-                                        (),
-                                        0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    v,
-                                ),
-                                utils.mul_add_float64(
-                                    xp,
-                                    xp.full(
-                                        (),
-                                        -0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    xp.full(
-                                        (),
-                                        0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    v,
-                                ),
-                            ),
-                            out,
-                            ...,
-                            x=x,
-                            v=v,
+                            xp, cond_0_0, lambda tmp_0: tmp_0, out, ..., tmp_0=tmp_0
                         )
                         if True:  # scope
                             r_return = utils._apply_where_with_out(
@@ -4729,68 +2977,2674 @@ def atanpi_small[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
 
-                cond_0_1 = utils._apply_where_with_out(
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        exceptions: utils.ShapedArray[
+            tuple[typing.Literal[56], typing.Literal[3]], Device, utils.float64
+        ]
+        exceptions = xp.stack(
+            [
+                xp.stack(
+                    [
+                        xp.full((), 4.34609210855004, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4280124558427595, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.0000000000000000000000000000000024900057653617334,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 98.58986744331096, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4967714839354969, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.00000000000000002775557561562891,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.01723443373318647, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.0054853475866495525, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.000000000000000000000000000000000030232620942848786,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.0092446982473331, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.0029425950197384323, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.000000000000000000000000000000000015824452550774344,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.006760336691985702, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.002151849222009367, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.000000000000000000000000000000000039903885372530307,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.3330933198734586, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.1023476186079835, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000010250872960118013,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.17170087922733934, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.05412630294955446, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.0000000000000000000000000000000003852064233508319,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 18.626215356684042, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.48292704243799284, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.0000000000000000000000000000000004575359812471606,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 16.982392465741256, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.4812780944031147, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000006977578845604215,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 13.714190668098334, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.47683074818850746, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.000000000000000000000000000000003717980933888046,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 2.680416060023711, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.3863368970269599, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000002192663257175721,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.11735184921280624, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.03718418268553021, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000004154425618389892,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 12.599498051271995, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.47478915259885013, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000023328469869686934,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 9.443868939328663, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4664196791119597, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000020455216050779774,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.05316112472139383, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.01690579768975447, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.00000000000000000000000000000000018909956627339662,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.007216115741462211, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.00229692111223221, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.00000000000000000000000000000000005102619958473289,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 0.216238087437331, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.0677870326887081, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000069388939039072276,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 140.01383426438878, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.4977266212609773, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000002775557561562891,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 122.18140409152197, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.4973948344978761, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000027755575615628907,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.029478709449977904, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.009380648035994347, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000000086736173798840345,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.007933501649775488, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.0025252590277562823, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000000021684043449710084,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.00004798644779172346, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.000015274560723223668, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.00000000000000000000000000000000000020195510213025996,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 3830.8141913555282, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.4999169080349363, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000027755575615628907,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.0007075428590860304, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.00022521784936321287, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000000001512071814357508,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (),
+                            0.0000006169739742478152,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.00000019638891552115813,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000000000004018490238697196,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.002523987327240911, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.0008034084128252969, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000000011728593519130827,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 1119512.253991032, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999997156709227, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000036330748629590744,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (),
+                            0.0000014715067962019571,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.00000046839516081738135,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000000000004746471498828933,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 543.2619961045964, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.49941407731636384, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000057074548426871174,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 163.3873178688577, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.49805183219948573, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000002775557561562891,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 5545.930837159148, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999426047868103, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000003880020854296068,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 5803.493097198615, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999451520183272, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000007040064140905178,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.0001850991105536073, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.00005891887614015306, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000000005821013546311955,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 357552.0267561428, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999991097522532, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000009273785136530326,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 211505.91089306335, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.4999984950307779, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.0000000000000000000000000000000015350805595534288,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 1310898.715955386, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999997571819376, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000004104492210467744,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 1211256.418687563, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999997372068529, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000004754587340277564,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (),
+                            0.0000016531651081634062,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.0000005262187974220284,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.000000000000000000000052939559203393765,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.0007069118709656345, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.00022501699970688542, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.0000000000000000000000000000000000022344806564822953,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 12988.338027521424, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.4999754926392522, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000002775557561562891,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 804544.5182611981, dtype=xp.float64, device=device),
+                        xp.full((), 0.499999604360133, dtype=xp.float64, device=device),
+                        xp.full(
+                            (),
+                            0.000000000000000000000000000000004094893473173505,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (),
+                            0.0000001485270742821869,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.000000047277636109973985,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.0000000000000000000000033087224502121103,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 379848.3984501077, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999991620080867, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000025878788124341888,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (),
+                            0.000000013943981175847077,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.000000004438507061032802,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000000000000041359030627651375,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 858.6836446718, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.49962930498995933, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000002775557561562891,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 3951.0699949946984, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.49991943704368935, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000007100257598153397,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 676849.1031326832, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4999995297180942, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000027755575615628904,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (),
+                            0.00000013236473677652654,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.00000004213300429808333,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        xp.full(
+                            (),
+                            0.0000000000000000000000000000000000000006674589658874046,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 372.13537908427224, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.49914464160651106, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000003237626721629007,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.00005954313520789209, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.00001895316856865143, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.00000000000000000000000000000000000016857688222443574,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 1624568.5998880097, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.49999980406497685, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000002775557561562891,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 660474.558220786, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.49999951805882265, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.000000000000000027755575615628904,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 1751931.2714366624, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.4999998183091475, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000000000000000000000027616955867342573,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), 0.00042570773897332296, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.00013550697375431335, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.0000000000000000000000000000000000005661181371587174,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 9470.812243676157, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.49996639043444097, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            0.00000000000000002775557561562891,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 639.1383573528398, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), 0.4995019707035541, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000000000000000000001375397378834693,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+            ],
+            axis=0,
+        )
+        if True:  # scope
+            i: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
+                (), dtype=xp.int32, device=device
+            )
+            i = utils._apply_where_with_out(
+                xp, cond, lambda: xp.full((), 0, dtype=xp.int32, device=device), i, ...
+            )
+            if True:  # scope
+                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
+                )
+                r_break = utils._apply_where_with_out(
+                    xp, cond, lambda cond: ~(cond), r_break, ..., cond=cond
+                )
+                while True:
+                    if True:  # scope
+                        cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = (
+                            xp.zeros((), dtype=xp.bool, device=device)
+                        )
+                        cond_0_0_1 = utils._apply_where_with_out(
+                            xp,
+                            cond,
+                            lambda i: utils._cast_bool(
+                                xp,
+                                (i) >= (xp.full((), 56, dtype=xp.int32, device=device)),
+                            ),
+                            cond_0_0_1,
+                            ...,
+                            i=i,
+                        )
+                        if xp.any(cond_0_0_1):
+                            if True:  # scope
+                                r_break = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_0_1,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_break,
+                                    ...,
+                                )
+                                if xp.all(r_break):
+                                    break
+
+                                cond_0_0_1 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_0_1,
+                                    lambda: xp.full(
+                                        (), False, dtype=xp.bool, device=device
+                                    ),
+                                    cond_0_0_1,
+                                    ...,
+                                )
+
+                        cond = utils._apply_where_with_out(
+                            xp,
+                            cond,
+                            lambda cond, r_break: (cond) & (~(r_break)),
+                            cond,
+                            ...,
+                            cond=cond,
+                            r_break=r_break,
+                        )
+
+                    if True:  # scope
+                        cond_0_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = (
+                            xp.zeros((), dtype=xp.bool, device=device)
+                        )
+                        cond_0_0_1_2 = utils._apply_where_with_out(
+                            xp,
+                            cond,
+                            lambda x, exceptions, i: utils._cast_bool(
+                                xp,
+                                (xp.abs(x))
+                                == (
+                                    utils._index_flat(
+                                        xp,
+                                        utils._index_flat(
+                                            xp, exceptions, xp.astype(i, xp.uint64)
+                                        ),
+                                        0,
+                                    )
+                                ),
+                            ),
+                            cond_0_0_1_2,
+                            ...,
+                            x=x,
+                            exceptions=exceptions,
+                            i=i,
+                        )
+                        if xp.any(cond_0_0_1_2):
+                            h: utils.ShapedArray[Shape, Device, utils.float64] = (
+                                xp.zeros((), dtype=xp.float64, device=device)
+                            )
+                            h = utils._apply_where_with_out(
+                                xp,
+                                cond_0_0_1_2,
+                                lambda exceptions, i, x: (
+                                    (
+                                        utils._index_flat(
+                                            xp,
+                                            utils._index_flat(
+                                                xp, exceptions, xp.astype(i, xp.uint64)
+                                            ),
+                                            1,
+                                        )
+                                    )
+                                    * (
+                                        xp.copysign(
+                                            xp.full(
+                                                (), 1, dtype=xp.float64, device=device
+                                            ),
+                                            x,
+                                        )
+                                    )
+                                ),
+                                h,
+                                ...,
+                                exceptions=exceptions,
+                                i=i,
+                                x=x,
+                            )
+                            l: utils.ShapedArray[Shape, Device, utils.float64] = (
+                                xp.zeros((), dtype=xp.float64, device=device)
+                            )
+                            l = utils._apply_where_with_out(
+                                xp,
+                                cond_0_0_1_2,
+                                lambda exceptions, i, x: (
+                                    (
+                                        utils._index_flat(
+                                            xp,
+                                            utils._index_flat(
+                                                xp, exceptions, xp.astype(i, xp.uint64)
+                                            ),
+                                            2,
+                                        )
+                                    )
+                                    * (
+                                        xp.copysign(
+                                            xp.full(
+                                                (), 1, dtype=xp.float64, device=device
+                                            ),
+                                            x,
+                                        )
+                                    )
+                                ),
+                                l,
+                                ...,
+                                exceptions=exceptions,
+                                i=i,
+                                x=x,
+                            )
+                            if True:  # scope
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_0_1_2,
+                                    lambda h, l: (h) + (l),
+                                    out,
+                                    ...,
+                                    h=h,
+                                    l=l,
+                                )
+                                if True:  # scope
+                                    r_return = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_0_1_2,
+                                        lambda: xp.full(
+                                            (), True, dtype=xp.bool, device=device
+                                        ),
+                                        r_return,
+                                        ...,
+                                    )
+                                    if xp.all(r_return):
+                                        return out
+
+                                    cond_0_0_1_2 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_0_1_2,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_0_1_2,
+                                        ...,
+                                    )
+                                    r_break = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_0_1_2,
+                                        lambda: xp.full(
+                                            (), True, dtype=xp.bool, device=device
+                                        ),
+                                        r_break,
+                                        ...,
+                                    )
+
+                        cond = utils._apply_where_with_out(
+                            xp,
+                            cond,
+                            lambda cond, r_break: (cond) & (~(r_break)),
+                            cond,
+                            ...,
+                            cond=cond,
+                            r_break=r_break,
+                        )
+
+                    i = utils._apply_where_with_out(
+                        xp,
+                        cond,
+                        lambda i: (i) + (xp.full((), 1, dtype=xp.int32, device=device)),
+                        i,
+                        ...,
+                        i=i,
+                    )
+                    if xp.all(r_break):
+                        break
+
+                cond = utils._apply_where_with_out(
                     xp,
-                    cond_0_1,
-                    lambda cond_0_1, r_return: (cond_0_1) & (~(r_return)),
-                    cond_0_1,
+                    cond,
+                    lambda cond, r_return: (cond) & (~(r_return)),
+                    cond,
                     ...,
-                    cond_0_1=cond_0_1,
+                    cond=cond,
                     r_return=r_return,
                 )
 
-    h = (x) * (xp.full((), 0.3183098861837907, dtype=xp.float64, device=device))
-    corr: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    corr = utils.mul_add_float64(
-        xp,
-        (x)
-        * (
-            xp.full(
-                (), 81129638414606680000000000000000, dtype=xp.float64, device=device
+        ch: utils.ShapedArray[
+            tuple[typing.Literal[3], typing.Literal[2]], Device, utils.float64
+        ]
+        ch = xp.stack(
+            [
+                xp.stack(
+                    [
+                        xp.full(
+                            (), -0.3333333333333333, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.00000000000000001850371707708594,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full((), 0.2, dtype=xp.float64, device=device),
+                        xp.full(
+                            (),
+                            -0.000000000000000011102230246265417,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+                xp.stack(
+                    [
+                        xp.full(
+                            (), -0.14285714285714285, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000007930161522310759,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                    ],
+                    axis=0,
+                ),
+            ],
+            axis=0,
+        )
+        cl: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
+        cl = xp.stack(
+            [
+                xp.full((), 0.1111111111111111, dtype=xp.float64, device=device),
+                xp.full((), -0.09090909090907358, dtype=xp.float64, device=device),
+                xp.full((), 0.07692307637971313, dtype=xp.float64, device=device),
+                xp.full((), -0.06665779689246536, dtype=xp.float64, device=device),
+            ],
+            axis=0,
+        )
+        phi: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        phi = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda a: (
+                (
+                    (xp.abs(a))
+                    * (xp.full((), 81.48733086305042, dtype=xp.float64, device=device))
+                )
+                + (xp.full((), 256.5, dtype=xp.float64, device=device))
+            ),
+            phi,
+            ...,
+            a=a,
+        )
+        i_0: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
+            (), dtype=xp.int64, device=device
+        )
+        i_0 = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda phi: xp.astype(
+                (
+                    (utils._view_float64_as_uint64(xp, phi))
+                    >> (xp.full((), 44, dtype=xp.uint64, device=device))
+                )
+                & (xp.full((), 255, dtype=xp.uint64, device=device)),
+                xp.int64,
+            ),
+            i_0,
+            ...,
+            phi=phi,
+        )
+        h_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        hl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            cond_0_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
             )
-        ),
-        xp.full((), 0.3183098861837907, dtype=xp.float64, device=device),
-        (-(h))
-        * (
-            xp.full(
-                (), 81129638414606680000000000000000, dtype=xp.float64, device=device
+            cond_0_0_1_2_3 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda i_0: utils._cast_bool(
+                    xp, (i_0) == (xp.full((), 128, dtype=xp.int64, device=device))
+                ),
+                cond_0_0_1_2_3,
+                ...,
+                i_0=i_0,
             )
-        ),
-    )
-    corr = utils.mul_add_float64(
-        xp,
-        (x)
-        * (
-            xp.full(
-                (), 81129638414606680000000000000000, dtype=xp.float64, device=device
-            )
-        ),
-        xp.full(
-            (), -0.000000000000000019678676675182486, dtype=xp.float64, device=device
-        ),
-        corr,
-    )
-    res: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    res = utils.mul_add_float64(
-        xp,
-        corr,
-        xp.full(
-            (),
-            0.00000000000000000000000000000001232595164407831,
-            dtype=xp.float64,
-            device=device,
-        ),
-        h,
-    )
-    if True:  # scope
-        out = res
-        return out
+            if True:  # scope
+                cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
+                )
+                cond_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond_0_0_1_2_3: cond_0_0_1_2_3,
+                    cond_0_1,
+                    ...,
+                    cond_0_0_1_2_3=cond_0_0_1_2_3,
+                )
+                if xp.any(cond_0_1):
+                    h_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1,
+                        lambda x: (
+                            (xp.full((), -1, dtype=xp.float64, device=device)) / (x)
+                        ),
+                        h_0,
+                        ...,
+                        x=x,
+                    )
+                    hl = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1,
+                        lambda h_0, x: (
+                            (
+                                utils.mul_add_float64(
+                                    xp,
+                                    h_0,
+                                    x,
+                                    xp.full((), 1, dtype=xp.float64, device=device),
+                                )
+                            )
+                            * (h_0)
+                        ),
+                        hl,
+                        ...,
+                        h_0=h_0,
+                        x=x,
+                    )
 
-    return out
+                cond = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond, r_return: (cond) & (~(r_return)),
+                    cond,
+                    ...,
+                    cond=cond,
+                    r_return=r_return,
+                )
+
+            if True:  # scope
+                cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
+                )
+                cond_0_1_0 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond_0_0_1_2_3: ~(cond_0_0_1_2_3),
+                    cond_0_1_0,
+                    ...,
+                    cond_0_0_1_2_3=cond_0_0_1_2_3,
+                )
+                if xp.any(cond_0_1_0):
+                    ta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    ta = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda i_0, x: xp.copysign(
+                            utils._index_flat(
+                                xp,
+                                utils._index_flat(
+                                    xp,
+                                    utils.Constant.eval(xp, device, A),
+                                    xp.astype(i_0, xp.uint64),
+                                ),
+                                0,
+                            ),
+                            x,
+                        ),
+                        ta,
+                        ...,
+                        i_0=i_0,
+                        x=x,
+                    )
+                    zta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    zta = utils._apply_where_with_out(
+                        xp, cond_0_1_0, lambda x, ta: (x) * (ta), zta, ..., x=x, ta=ta
+                    )
+                    ztal: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    ztal = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda x, ta, zta: utils.mul_add_float64(xp, x, ta, -(zta)),
+                        ztal,
+                        ...,
+                        x=x,
+                        ta=ta,
+                        zta=zta,
+                    )
+                    zmta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    zmta = utils._apply_where_with_out(
+                        xp, cond_0_1_0, lambda x, ta: (x) - (ta), zmta, ..., x=x, ta=ta
+                    )
+                    v: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    v = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda zta: (
+                            (xp.full((), 1, dtype=xp.float64, device=device)) + (zta)
+                        ),
+                        v,
+                        ...,
+                        zta=zta,
+                    )
+                    d: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    d = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda v: (
+                            (xp.full((), 1, dtype=xp.float64, device=device)) - (v)
+                        ),
+                        d,
+                        ...,
+                        v=v,
+                    )
+                    ev: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    ev = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda d, zta, v, ztal: (
+                            (
+                                ((d) + (zta))
+                                - (
+                                    ((d) + (v))
+                                    - (xp.full((), 1, dtype=xp.float64, device=device))
+                                )
+                            )
+                            + (ztal)
+                        ),
+                        ev,
+                        ...,
+                        d=d,
+                        zta=zta,
+                        v=v,
+                        ztal=ztal,
+                    )
+                    r: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    r = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda v: (
+                            (xp.full((), 1, dtype=xp.float64, device=device)) / (v)
+                        ),
+                        r,
+                        ...,
+                        v=v,
+                    )
+                    rl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    rl = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda r, v, ev: (
+                            (
+                                (
+                                    utils.mul_add_float64(
+                                        xp,
+                                        r,
+                                        -(v),
+                                        xp.full((), 1, dtype=xp.float64, device=device),
+                                    )
+                                )
+                                - ((ev) * (r))
+                            )
+                            * (r)
+                        ),
+                        rl,
+                        ...,
+                        r=r,
+                        v=v,
+                        ev=ev,
+                    )
+                    h_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda r, zmta: (r) * (zmta),
+                        h_0,
+                        ...,
+                        r=r,
+                        zmta=zmta,
+                    )
+                    hl = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0,
+                        lambda r, zmta, h_0, rl: (
+                            (utils.mul_add_float64(xp, r, zmta, -(h_0)))
+                            + ((rl) * (zmta))
+                        ),
+                        hl,
+                        ...,
+                        r=r,
+                        zmta=zmta,
+                        h_0=h_0,
+                        rl=rl,
+                    )
+
+                cond = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond, r_return: (cond) & (~(r_return)),
+                    cond,
+                    ...,
+                    cond=cond,
+                    r_return=r_return,
+                )
+
+        h2l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        h2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            tmp_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            if True:  # scope
+                l_h2l: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                l_h2l = [h2l]
+                tmp_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda h_0, hl, l_h2l: muldd_acc(
+                        xp, device, h_0, hl, h_0, hl, l_h2l
+                    ),
+                    tmp_0_1,
+                    ...,
+                    h_0=h_0,
+                    hl=hl,
+                    l_h2l=l_h2l,
+                )
+                h2l = utils._apply_where_with_out(
+                    xp, cond, lambda l_h2l: l_h2l[0], h2l, ..., l_h2l=l_h2l
+                )
+
+            h2 = utils._apply_where_with_out(
+                xp, cond, lambda tmp_0_1: tmp_0_1, h2, ..., tmp_0_1=tmp_0_1
+            )
+
+        h4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        h4 = utils._apply_where_with_out(
+            xp, cond, lambda h2: (h2) * (h2), h4, ..., h2=h2
+        )
+        h3l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        h3: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            if True:  # scope
+                l_h3l: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                l_h3l = [h3l]
+                tmp_0_0 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda h_0, hl, h2, h2l, l_h3l: muldd_acc(
+                        xp, device, h_0, hl, h2, h2l, l_h3l
+                    ),
+                    tmp_0_0,
+                    ...,
+                    h_0=h_0,
+                    hl=hl,
+                    h2=h2,
+                    h2l=h2l,
+                    l_h3l=l_h3l,
+                )
+                h3l = utils._apply_where_with_out(
+                    xp, cond, lambda l_h3l: l_h3l[0], h3l, ..., l_h3l=l_h3l
+                )
+
+            h3 = utils._apply_where_with_out(
+                xp, cond, lambda tmp_0_0: tmp_0_0, h3, ..., tmp_0_0=tmp_0_0
+            )
+
+        fl: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        fl = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda h2, cl, h4: (
+                (h2)
+                * (
+                    (
+                        (utils._index_flat(xp, cl, 0))
+                        + ((h2) * (utils._index_flat(xp, cl, 1)))
+                    )
+                    + (
+                        (h4)
+                        * (
+                            (utils._index_flat(xp, cl, 2))
+                            + ((h2) * (utils._index_flat(xp, cl, 3)))
+                        )
+                    )
+                )
+            ),
+            fl,
+            ...,
+            h2=h2,
+            cl=cl,
+            h4=h4,
+        )
+        f: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            if True:  # scope
+                l_fl: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                l_fl = [fl]
+                tmp_0_1_2 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda h2, h2l, ch, l_fl: polydd(
+                        xp,
+                        device,
+                        h2,
+                        h2l,
+                        xp.full((), 3, dtype=xp.int32, device=device),
+                        ch,
+                        l_fl,
+                    ),
+                    tmp_0_1_2,
+                    ...,
+                    h2=h2,
+                    h2l=h2l,
+                    ch=ch,
+                    l_fl=l_fl,
+                )
+                fl = utils._apply_where_with_out(
+                    xp, cond, lambda l_fl: l_fl[0], fl, ..., l_fl=l_fl
+                )
+
+            f = utils._apply_where_with_out(
+                xp, cond, lambda tmp_0_1_2: tmp_0_1_2, f, ..., tmp_0_1_2=tmp_0_1_2
+            )
+
+        if True:  # scope
+            tmp_0_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            if True:  # scope
+                l_fl_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                l_fl_0 = [fl]
+                tmp_0_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda h3, h3l, f, fl, l_fl_0: muldd_acc(
+                        xp, device, h3, h3l, f, fl, l_fl_0
+                    ),
+                    tmp_0_0_1,
+                    ...,
+                    h3=h3,
+                    h3l=h3l,
+                    f=f,
+                    fl=fl,
+                    l_fl_0=l_fl_0,
+                )
+                fl = utils._apply_where_with_out(
+                    xp, cond, lambda l_fl_0: l_fl_0[0], fl, ..., l_fl_0=l_fl_0
+                )
+
+            f = utils._apply_where_with_out(
+                xp, cond, lambda tmp_0_0_1: tmp_0_0_1, f, ..., tmp_0_0_1=tmp_0_0_1
+            )
+
+        ah: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        al: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        at: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            cond_0_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0_1_2_3_4 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda i_0: utils._cast_bool(
+                    xp, (i_0) == (xp.full((), 0, dtype=xp.int64, device=device))
+                ),
+                cond_0_0_1_2_3_4,
+                ...,
+                i_0=i_0,
+            )
+            if True:  # scope
+                cond_0_1_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
+                )
+                cond_0_1_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond_0_0_1_2_3_4: cond_0_0_1_2_3_4,
+                    cond_0_1_0_1,
+                    ...,
+                    cond_0_0_1_2_3_4=cond_0_0_1_2_3_4,
+                )
+                if xp.any(cond_0_1_0_1):
+                    ah = utils._apply_where_with_out(
+                        xp, cond_0_1_0_1, lambda h_0: h_0, ah, ..., h_0=h_0
+                    )
+                    al = utils._apply_where_with_out(
+                        xp, cond_0_1_0_1, lambda f: f, al, ..., f=f
+                    )
+                    at = utils._apply_where_with_out(
+                        xp, cond_0_1_0_1, lambda fl: fl, at, ..., fl=fl
+                    )
+
+                cond = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond, r_return: (cond) & (~(r_return)),
+                    cond,
+                    ...,
+                    cond=cond,
+                    r_return=r_return,
+                )
+
+            if True:  # scope
+                cond_0_1_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
+                )
+                cond_0_1_0_1_2 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond_0_0_1_2_3_4: ~(cond_0_0_1_2_3_4),
+                    cond_0_1_0_1_2,
+                    ...,
+                    cond_0_0_1_2_3_4=cond_0_0_1_2_3_4,
+                )
+                if xp.any(cond_0_1_0_1_2):
+                    df: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    df = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda: xp.full((), 0, dtype=xp.float64, device=device),
+                        df,
+                        ...,
+                    )
+                    if True:  # scope
+                        cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = (
+                            xp.zeros((), dtype=xp.bool, device=device)
+                        )
+                        cond_0_1_2 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2,
+                            lambda i_0: utils._cast_bool(
+                                xp,
+                                (i_0)
+                                < (xp.full((), 128, dtype=xp.int64, device=device)),
+                            ),
+                            cond_0_1_2,
+                            ...,
+                            i_0=i_0,
+                        )
+                        if xp.any(cond_0_1_2):
+                            df = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2,
+                                lambda x, i_0: (
+                                    (
+                                        xp.copysign(
+                                            xp.full(
+                                                (), 1, dtype=xp.float64, device=device
+                                            ),
+                                            x,
+                                        )
+                                    )
+                                    * (
+                                        utils._index_flat(
+                                            xp,
+                                            utils._index_flat(
+                                                xp,
+                                                utils.Constant.eval(xp, device, A),
+                                                xp.astype(i_0, xp.uint64),
+                                            ),
+                                            1,
+                                        )
+                                    )
+                                ),
+                                df,
+                                ...,
+                                x=x,
+                                i_0=i_0,
+                            )
+
+                        cond_0_1_0_1_2 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2,
+                            lambda cond_0_1_0_1_2, r_return: (
+                                (cond_0_1_0_1_2) & (~(r_return))
+                            ),
+                            cond_0_1_0_1_2,
+                            ...,
+                            cond_0_1_0_1_2=cond_0_1_0_1_2,
+                            r_return=r_return,
+                        )
+
+                    id: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    id = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda i_0, x: xp.copysign(xp.astype(i_0, xp.float64), x),
+                        id,
+                        ...,
+                        i_0=i_0,
+                        x=x,
+                    )
+                    ah = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda id: (
+                            (
+                                xp.full(
+                                    (),
+                                    0.012271846303085088,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            * (id)
+                        ),
+                        ah,
+                        ...,
+                        id=id,
+                    )
+                    al = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda id: (
+                            (
+                                xp.full(
+                                    (),
+                                    0.0000000000000000421117410793604,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            * (id)
+                        ),
+                        al,
+                        ...,
+                        id=id,
+                    )
+                    at = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda id: (
+                            (
+                                xp.full(
+                                    (),
+                                    -0.00000000000000000000000000000009794523599166037,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            * (id)
+                        ),
+                        at,
+                        ...,
+                        id=id,
+                    )
+                    if True:  # scope
+                        tmp_0_1_2_3: utils.ShapedArray[Shape, Device, utils.float64] = (
+                            xp.zeros((), dtype=xp.float64, device=device)
+                        )
+                        if True:  # scope
+                            l_at: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                            l_at = [at]
+                            tmp_0_1_2_3 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_0_1_2,
+                                lambda al, at, df, l_at: adddd(
+                                    xp,
+                                    device,
+                                    al,
+                                    at,
+                                    df,
+                                    xp.full((), 0, dtype=xp.float64, device=device),
+                                    l_at,
+                                ),
+                                tmp_0_1_2_3,
+                                ...,
+                                al=al,
+                                at=at,
+                                df=df,
+                                l_at=l_at,
+                            )
+                            at = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_0_1_2,
+                                lambda l_at: l_at[0],
+                                at,
+                                ...,
+                                l_at=l_at,
+                            )
+
+                        al = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2,
+                            lambda tmp_0_1_2_3: tmp_0_1_2_3,
+                            al,
+                            ...,
+                            tmp_0_1_2_3=tmp_0_1_2_3,
+                        )
+
+                    if True:  # scope
+                        tmp_0_1_0: utils.ShapedArray[Shape, Device, utils.float64] = (
+                            xp.zeros((), dtype=xp.float64, device=device)
+                        )
+                        if True:  # scope
+                            l_at_0: list[
+                                utils.ShapedArray[Shape, Device, utils.float64]
+                            ]
+                            l_at_0 = [at]
+                            tmp_0_1_0 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_0_1_2,
+                                lambda al, at, h_0, hl, l_at_0: adddd(
+                                    xp, device, al, at, h_0, hl, l_at_0
+                                ),
+                                tmp_0_1_0,
+                                ...,
+                                al=al,
+                                at=at,
+                                h_0=h_0,
+                                hl=hl,
+                                l_at_0=l_at_0,
+                            )
+                            at = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_0_1_2,
+                                lambda l_at_0: l_at_0[0],
+                                at,
+                                ...,
+                                l_at_0=l_at_0,
+                            )
+
+                        al = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2,
+                            lambda tmp_0_1_0: tmp_0_1_0,
+                            al,
+                            ...,
+                            tmp_0_1_0=tmp_0_1_0,
+                        )
+
+                    if True:  # scope
+                        tmp_0_1_2_3_4: utils.ShapedArray[
+                            Shape, Device, utils.float64
+                        ] = xp.zeros((), dtype=xp.float64, device=device)
+                        if True:  # scope
+                            l_at_0_1: list[
+                                utils.ShapedArray[Shape, Device, utils.float64]
+                            ]
+                            l_at_0_1 = [at]
+                            tmp_0_1_2_3_4 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_0_1_2,
+                                lambda al, at, f, fl, l_at_0_1: adddd(
+                                    xp, device, al, at, f, fl, l_at_0_1
+                                ),
+                                tmp_0_1_2_3_4,
+                                ...,
+                                al=al,
+                                at=at,
+                                f=f,
+                                fl=fl,
+                                l_at_0_1=l_at_0_1,
+                            )
+                            at = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_0_1_2,
+                                lambda l_at_0_1: l_at_0_1[0],
+                                at,
+                                ...,
+                                l_at_0_1=l_at_0_1,
+                            )
+
+                        al = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2,
+                            lambda tmp_0_1_2_3_4: tmp_0_1_2_3_4,
+                            al,
+                            ...,
+                            tmp_0_1_2_3_4=tmp_0_1_2_3_4,
+                        )
+
+                cond = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond, r_return: (cond) & (~(r_return)),
+                    cond,
+                    ...,
+                    cond=cond,
+                    r_return=r_return,
+                )
+
+        v2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        v0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            tmp_0_1_2_3_4_5: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            if True:  # scope
+                e_v2: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                e_v2 = [v2]
+                tmp_0_1_2_3_4_5 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda ah, al, e_v2: fasttwosum(xp, device, ah, al, e_v2),
+                    tmp_0_1_2_3_4_5,
+                    ...,
+                    ah=ah,
+                    al=al,
+                    e_v2=e_v2,
+                )
+                v2 = utils._apply_where_with_out(
+                    xp, cond, lambda e_v2: e_v2[0], v2, ..., e_v2=e_v2
+                )
+
+            v0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda tmp_0_1_2_3_4_5: tmp_0_1_2_3_4_5,
+                v0,
+                ...,
+                tmp_0_1_2_3_4_5=tmp_0_1_2_3_4_5,
+            )
+
+        v1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            tmp_0_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            if True:  # scope
+                e_v2_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                e_v2_0 = [v2]
+                tmp_0_0_1_2 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda v2, at, e_v2_0: fasttwosum(xp, device, v2, at, e_v2_0),
+                    tmp_0_0_1_2,
+                    ...,
+                    v2=v2,
+                    at=at,
+                    e_v2_0=e_v2_0,
+                )
+                v2 = utils._apply_where_with_out(
+                    xp, cond, lambda e_v2_0: e_v2_0[0], v2, ..., e_v2_0=e_v2_0
+                )
+
+            v1 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda tmp_0_0_1_2: tmp_0_0_1_2,
+                v1,
+                ...,
+                tmp_0_0_1_2=tmp_0_0_1_2,
+            )
+
+        if True:  # scope
+            tmp_0_1_2_3_4_5_6: utils.ShapedArray[Shape, Device, utils.float64] = (
+                xp.zeros((), dtype=xp.float64, device=device)
+            )
+            if True:  # scope
+                l_v1: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                l_v1 = [v1]
+                tmp_0_1_2_3_4_5_6 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda v0, v1, l_v1: muldd_acc(
+                        xp,
+                        device,
+                        v0,
+                        v1,
+                        xp.full(
+                            (), 0.3183098861837907, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000019678676675182486,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        l_v1,
+                    ),
+                    tmp_0_1_2_3_4_5_6,
+                    ...,
+                    v0=v0,
+                    v1=v1,
+                    l_v1=l_v1,
+                )
+                v1 = utils._apply_where_with_out(
+                    xp, cond, lambda l_v1: l_v1[0], v1, ..., l_v1=l_v1
+                )
+
+            v0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda tmp_0_1_2_3_4_5_6: tmp_0_1_2_3_4_5_6,
+                v0,
+                ...,
+                tmp_0_1_2_3_4_5_6=tmp_0_1_2_3_4_5_6,
+            )
+
+        if True:  # scope
+            out = utils._apply_where_with_out(
+                xp, cond, lambda v1, v0: (v1) + (v0), out, ..., v1=v1, v0=v0
+            )
+            if True:  # scope
+                r_return = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda: xp.full((), True, dtype=xp.bool, device=device),
+                    r_return,
+                    ...,
+                )
+                if xp.all(r_return):
+                    return out
+
+                cond = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    cond,
+                    ...,
+                )
+
+        if True:  # scope
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+            )
+            if xp.all(r_return):
+                return out
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+            )
+
+
+def atanpi_small[Shape: tuple[int, ...], Device: utils.Device](
+    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
+    device: Device,
+    x: utils.ShapedArray[Shape, Device, utils.float64],
+) -> utils.ShapedArray[Shape, Device, utils.float64]:
+    x = xp.asarray(x, copy=True)
+    out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+        (), dtype=xp.float64, device=device
+    )
+    h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+        (), dtype=xp.float64, device=device
+    )
+    r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    r_return = xp.full((), False, dtype=xp.bool, device=device)
+    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    cond = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond):
+        if True:  # scope
+            cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda x: utils._cast_bool(
+                    xp, (x) == (xp.full((), 0, dtype=xp.float64, device=device))
+                ),
+                cond_0,
+                ...,
+                x=x,
+            )
+            if xp.any(cond_0):
+                if True:  # scope
+                    out = utils._apply_where_with_out(
+                        xp, cond_0, lambda x: x, out, ..., x=x
+                    )
+                    if True:  # scope
+                        r_return = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda: xp.full((), True, dtype=xp.bool, device=device),
+                            r_return,
+                            ...,
+                        )
+                        if xp.all(r_return):
+                            return out
+
+                        cond_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
+                            cond_0,
+                            ...,
+                        )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        if True:  # scope
+            cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda x: utils._cast_bool(
+                    xp,
+                    (xp.abs(x))
+                    == (
+                        xp.full(
+                            (),
+                            0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030310430961963293,
+                            dtype=xp.float64,
+                            device=device,
+                        )
+                    ),
+                ),
+                cond_0_0,
+                ...,
+                x=x,
+            )
+            if xp.any(cond_0_0):
+                if True:  # scope
+                    out = utils._apply_where_with_out(
+                        xp,
+                        cond_0_0,
+                        lambda x: xp.where(
+                            utils._cast_bool(
+                                xp,
+                                (x) > (xp.full((), 0, dtype=xp.float64, device=device)),
+                            ),
+                            xp.full(
+                                (),
+                                0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000964810982968418,
+                                dtype=xp.float64,
+                                device=device,
+                            ),
+                            xp.full(
+                                (),
+                                -0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000964810982968418,
+                                dtype=xp.float64,
+                                device=device,
+                            ),
+                        ),
+                        out,
+                        ...,
+                        x=x,
+                    )
+                    if True:  # scope
+                        r_return = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0,
+                            lambda: xp.full((), True, dtype=xp.bool, device=device),
+                            r_return,
+                            ...,
+                        )
+                        if xp.all(r_return):
+                            return out
+
+                        cond_0_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0,
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
+                            cond_0_0,
+                            ...,
+                        )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        v: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        v = utils._apply_where_with_out(xp, cond, lambda x: x, v, ..., x=x)
+        if True:  # scope
+            cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0_1 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda v: utils._cast_bool(
+                    xp,
+                    (
+                        (utils._view_float64_as_uint64(xp, v))
+                        & (
+                            xp.full(
+                                (), 4503599627370495, dtype=xp.uint64, device=device
+                            )
+                        )
+                    )
+                    == (xp.full((), 1577771823877886, dtype=xp.uint64, device=device)),
+                ),
+                cond_0_0_1,
+                ...,
+                v=v,
+            )
+            if xp.any(cond_0_0_1):
+                e: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
+                    (), dtype=xp.uint64, device=device
+                )
+                e = utils._apply_where_with_out(
+                    xp,
+                    cond_0_0_1,
+                    lambda v: (
+                        (utils._view_float64_as_uint64(xp, v))
+                        >> (xp.full((), 52, dtype=xp.uint64, device=device))
+                    ),
+                    e,
+                    ...,
+                    v=v,
+                )
+                if True:  # scope
+                    cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                        (), dtype=xp.bool, device=device
+                    )
+                    cond_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_0_1,
+                        lambda e: utils._cast_bool(
+                            xp,
+                            ((e) & (xp.full((), 2047, dtype=xp.uint64, device=device)))
+                            > (xp.full((), 2, dtype=xp.uint64, device=device)),
+                        ),
+                        cond_0_1,
+                        ...,
+                        e=e,
+                    )
+                    if xp.any(cond_0_1):
+                        v = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1,
+                            lambda e: utils._view_uint64_as_float64(
+                                xp,
+                                (
+                                    (
+                                        (e)
+                                        - (
+                                            xp.full(
+                                                (), 2, dtype=xp.uint64, device=device
+                                            )
+                                        )
+                                    )
+                                    << (xp.full((), 52, dtype=xp.uint64, device=device))
+                                )
+                                | (
+                                    xp.full(
+                                        (),
+                                        3239442990582409,
+                                        dtype=xp.uint64,
+                                        device=device,
+                                    )
+                                ),
+                            ),
+                            v,
+                            ...,
+                            e=e,
+                        )
+                        if True:  # scope
+                            out = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1,
+                                lambda x, v: xp.where(
+                                    utils._cast_bool(
+                                        xp,
+                                        (x)
+                                        > (
+                                            xp.full(
+                                                (), 0, dtype=xp.float64, device=device
+                                            )
+                                        ),
+                                    ),
+                                    utils.mul_add_float64(
+                                        xp,
+                                        xp.full(
+                                            (),
+                                            0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        ),
+                                        xp.full(
+                                            (),
+                                            0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        ),
+                                        v,
+                                    ),
+                                    utils.mul_add_float64(
+                                        xp,
+                                        xp.full(
+                                            (),
+                                            -0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        ),
+                                        xp.full(
+                                            (),
+                                            0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002409919865102884,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        ),
+                                        v,
+                                    ),
+                                ),
+                                out,
+                                ...,
+                                x=x,
+                                v=v,
+                            )
+                            if True:  # scope
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1,
+                                    lambda: xp.full(
+                                        (), False, dtype=xp.bool, device=device
+                                    ),
+                                    cond_0_1,
+                                    ...,
+                                )
+
+                    cond_0_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_0_1,
+                        lambda cond_0_0_1, r_return: (cond_0_0_1) & (~(r_return)),
+                        cond_0_0_1,
+                        ...,
+                        cond_0_0_1=cond_0_0_1,
+                        r_return=r_return,
+                    )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        h = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda x: (
+                (x) * (xp.full((), 0.3183098861837907, dtype=xp.float64, device=device))
+            ),
+            h,
+            ...,
+            x=x,
+        )
+        corr: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        corr = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda x, h: utils.mul_add_float64(
+                xp,
+                (x)
+                * (
+                    xp.full(
+                        (),
+                        81129638414606680000000000000000,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                ),
+                xp.full((), 0.3183098861837907, dtype=xp.float64, device=device),
+                (-(h))
+                * (
+                    xp.full(
+                        (),
+                        81129638414606680000000000000000,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                ),
+            ),
+            corr,
+            ...,
+            x=x,
+            h=h,
+        )
+        corr = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda x, corr: utils.mul_add_float64(
+                xp,
+                (x)
+                * (
+                    xp.full(
+                        (),
+                        81129638414606680000000000000000,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                ),
+                xp.full(
+                    (),
+                    -0.000000000000000019678676675182486,
+                    dtype=xp.float64,
+                    device=device,
+                ),
+                corr,
+            ),
+            corr,
+            ...,
+            x=x,
+            corr=corr,
+        )
+        res: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        res = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda corr, h: utils.mul_add_float64(
+                xp,
+                corr,
+                xp.full(
+                    (),
+                    0.00000000000000000000000000000001232595164407831,
+                    dtype=xp.float64,
+                    device=device,
+                ),
+                h,
+            ),
+            res,
+            ...,
+            corr=corr,
+            h=h,
+        )
+        if True:  # scope
+            out = utils._apply_where_with_out(
+                xp, cond, lambda res: res, out, ..., res=res
+            )
+            if True:  # scope
+                r_return = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda: xp.full((), True, dtype=xp.bool, device=device),
+                    r_return,
+                    ...,
+                )
+                if xp.all(r_return):
+                    return out
+
+                cond = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    cond,
+                    ...,
+                )
+
+        if True:  # scope
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+            )
+            if xp.all(r_return):
+                return out
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+            )
 
 
 def atanpi[Shape: tuple[int, ...], Device: utils.Device](
@@ -4844,572 +5698,288 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    if True:  # scope
-        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond = utils._cast_bool(
-            xp,
-            (at) < (xp.full((), 4574286974200198698, dtype=xp.uint64, device=device)),
-        )
-        if xp.any(cond):
-            if True:  # scope
-                cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                    (), dtype=xp.bool, device=device
-                )
-                cond_0 = utils._apply_where_with_out(
-                    xp,
-                    cond,
-                    lambda at: utils._cast_bool(
-                        xp,
-                        (at)
-                        < (
-                            xp.full(
-                                (), 4363988038922010624, dtype=xp.uint64, device=device
-                            )
-                        ),
-                    ),
-                    cond_0,
-                    ...,
-                    at=at,
-                )
-                if xp.any(cond_0):
-                    if True:  # scope
-                        tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                            (), dtype=xp.float64, device=device
-                        )
-                        tmp = utils._apply_where_with_out(
-                            xp,
-                            cond_0,
-                            lambda x: atanpi_small(xp, device, x),
-                            tmp,
-                            ...,
-                            x=x,
-                        )
-                        if True:  # scope
-                            out = utils._apply_where_with_out(
-                                xp, cond_0, lambda tmp: tmp, out, ..., tmp=tmp
-                            )
-                            if True:  # scope
-                                r_return = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0,
-                                    lambda: xp.full(
-                                        (), True, dtype=xp.bool, device=device
-                                    ),
-                                    r_return,
-                                    ...,
-                                )
-                                if xp.all(r_return):
-                                    return out
-
-                                cond_0 = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0,
-                                    lambda: xp.full(
-                                        (), False, dtype=xp.bool, device=device
-                                    ),
-                                    cond_0,
-                                    ...,
-                                )
-
-                cond = utils._apply_where_with_out(
-                    xp,
-                    cond,
-                    lambda cond, r_return: (cond) & (~(r_return)),
-                    cond,
-                    ...,
-                    cond=cond,
-                    r_return=r_return,
-                )
-
-            ch2: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
-            ch2 = xp.stack(
-                [
-                    xp.full((), -0.3333333333333333, dtype=xp.float64, device=device),
-                    xp.full((), 0.199999999999994, dtype=xp.float64, device=device),
-                    xp.full((), -0.1428571424743179, dtype=xp.float64, device=device),
-                    xp.full((), 0.11110113960028833, dtype=xp.float64, device=device),
-                ],
-                axis=0,
-            )
-            x2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            x2 = utils._apply_where_with_out(
-                xp, cond, lambda x: (x) * (x), x2, ..., x=x
-            )
-            x3: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            x3 = utils._apply_where_with_out(
-                xp, cond, lambda x, x2: (x) * (x2), x3, ..., x=x, x2=x2
-            )
-            x4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            x4 = utils._apply_where_with_out(
-                xp, cond, lambda x2: (x2) * (x2), x4, ..., x2=x2
-            )
-            f: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            f = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda x3, ch2, x2, x4: (
-                    (x3)
-                    * (
-                        (((ch2)[0]) + ((x2) * ((ch2)[1])))
-                        + ((x4) * (((ch2)[2]) + ((x2) * ((ch2)[3]))))
-                    )
-                ),
-                f,
-                ...,
-                x3=x3,
-                ch2=ch2,
-                x2=x2,
-                x4=x4,
-            )
-            h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            if True:  # scope
-                tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                if True:  # scope
-                    l_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
-                    l_l = [l]
-                    tmp_0 = utils._apply_where_with_out(
-                        xp,
-                        cond,
-                        lambda x, f, l_l: muldd_acc(
-                            xp,
-                            device,
-                            x,
-                            f,
-                            xp.full(
-                                (), 0.3183098861837907, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (),
-                                -0.000000000000000019678676675182486,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            l_l,
-                        ),
-                        tmp_0,
-                        ...,
-                        x=x,
-                        f=f,
-                        l_l=l_l,
-                    )
-                    l = utils._apply_where_with_out(
-                        xp, cond, lambda l_l: l_l[0], l, ..., l_l=l_l
-                    )
-
-                h = utils._apply_where_with_out(
-                    xp, cond, lambda tmp_0: tmp_0, h, ..., tmp_0=tmp_0
-                )
-
-            ub: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            ub = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda h, x, l: (
-                    (h)
-                    + (
-                        utils.mul_add_float64(
-                            xp,
-                            xp.full(
-                                (),
-                                0.000000000000000000005254251250936832,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            x,
-                            l,
-                        )
-                    )
-                ),
-                ub,
-                ...,
-                h=h,
-                x=x,
-                l=l,
-            )
-            lb: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                (), dtype=xp.float64, device=device
-            )
-            lb = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda h, x, l: (
-                    (h)
-                    + (
-                        utils.mul_add_float64(
-                            xp,
-                            xp.full(
-                                (),
-                                -0.000000000000000000005254251250936832,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            x,
-                            l,
-                        )
-                    )
-                ),
-                lb,
-                ...,
-                h=h,
-                x=x,
-                l=l,
-            )
-            if True:  # scope
-                cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                    (), dtype=xp.bool, device=device
-                )
-                cond_0_0 = utils._apply_where_with_out(
-                    xp,
-                    cond,
-                    lambda ub, lb: utils._cast_bool(xp, (ub) == (lb)),
-                    cond_0_0,
-                    ...,
-                    ub=ub,
-                    lb=lb,
-                )
-                if xp.any(cond_0_0):
-                    if True:  # scope
-                        out = utils._apply_where_with_out(
-                            xp, cond_0_0, lambda ub: ub, out, ..., ub=ub
-                        )
-                        if True:  # scope
-                            r_return = utils._apply_where_with_out(
-                                xp,
-                                cond_0_0,
-                                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                                r_return,
-                                ...,
-                            )
-                            if xp.all(r_return):
-                                return out
-
-                            cond_0_0 = utils._apply_where_with_out(
-                                xp,
-                                cond_0_0,
-                                lambda: xp.full(
-                                    (), False, dtype=xp.bool, device=device
-                                ),
-                                cond_0_0,
-                                ...,
-                            )
-
-                cond = utils._apply_where_with_out(
-                    xp,
-                    cond,
-                    lambda cond, r_return: (cond) & (~(r_return)),
-                    cond,
-                    ...,
-                    cond=cond,
-                    r_return=r_return,
-                )
-
-            ub = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda f, x: (
-                    (
-                        (f)
-                        + (
-                            (f)
-                            * (
-                                xp.full(
-                                    (),
-                                    0.0000000000000009992007221626409,
-                                    dtype=xp.float64,
-                                    device=device,
-                                )
-                            )
-                        )
-                    )
-                    + (x)
-                ),
-                ub,
-                ...,
-                f=f,
-                x=x,
-            )
-            if True:  # scope
-                tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                tmp_0_0 = utils._apply_where_with_out(
-                    xp,
-                    cond,
-                    lambda x, ub: as_atan_refine2(xp, device, x, ub),
-                    tmp_0_0,
-                    ...,
-                    x=x,
-                    ub=ub,
-                )
-                if True:  # scope
-                    out = utils._apply_where_with_out(
-                        xp, cond, lambda tmp_0_0: tmp_0_0, out, ..., tmp_0_0=tmp_0_0
-                    )
-                    if True:  # scope
-                        r_return = utils._apply_where_with_out(
-                            xp,
-                            cond,
-                            lambda: xp.full((), True, dtype=xp.bool, device=device),
-                            r_return,
-                            ...,
-                        )
-                        if xp.all(r_return):
-                            return out
-
-                        cond = utils._apply_where_with_out(
-                            xp,
-                            cond,
-                            lambda: xp.full((), False, dtype=xp.bool, device=device),
-                            cond,
-                            ...,
-                        )
-
-    h_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
+    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
     )
-    ah: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    al: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    if True:  # scope
-        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
-        )
-        cond_0_1 = utils._cast_bool(
-            xp,
-            (at) > (xp.full((), 4639515589252649013, dtype=xp.uint64, device=device)),
-        )
+    cond = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond):
         if True:  # scope
-            cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
-            cond_0_0_1 = cond_0_1
-            if xp.any(cond_0_0_1):
+            cond_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda at: utils._cast_bool(
+                    xp,
+                    (at)
+                    < (
+                        xp.full((), 4574286974200198698, dtype=xp.uint64, device=device)
+                    ),
+                ),
+                cond_0,
+                ...,
+                at=at,
+            )
+            if xp.any(cond_0):
+                if True:  # scope
+                    cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                        (), dtype=xp.bool, device=device
+                    )
+                    cond_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0,
+                        lambda at: utils._cast_bool(
+                            xp,
+                            (at)
+                            < (
+                                xp.full(
+                                    (),
+                                    4363988038922010624,
+                                    dtype=xp.uint64,
+                                    device=device,
+                                )
+                            ),
+                        ),
+                        cond_0_1,
+                        ...,
+                        at=at,
+                    )
+                    if xp.any(cond_0_1):
+                        if True:  # scope
+                            tmp: utils.ShapedArray[Shape, Device, utils.float64] = (
+                                xp.zeros((), dtype=xp.float64, device=device)
+                            )
+                            tmp = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1,
+                                lambda x: atanpi_small(xp, device, x),
+                                tmp,
+                                ...,
+                                x=x,
+                            )
+                            if True:  # scope
+                                out = utils._apply_where_with_out(
+                                    xp, cond_0_1, lambda tmp: tmp, out, ..., tmp=tmp
+                                )
+                                if True:  # scope
+                                    r_return = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1,
+                                        lambda: xp.full(
+                                            (), True, dtype=xp.bool, device=device
+                                        ),
+                                        r_return,
+                                        ...,
+                                    )
+                                    if xp.all(r_return):
+                                        return out
+
+                                    cond_0_1 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1,
+                                        ...,
+                                    )
+
+                    cond_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0,
+                        lambda cond_0, r_return: (cond_0) & (~(r_return)),
+                        cond_0,
+                        ...,
+                        cond_0=cond_0,
+                        r_return=r_return,
+                    )
+
+                ch2: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
+                ch2 = xp.stack(
+                    [
+                        xp.full(
+                            (), -0.3333333333333333, dtype=xp.float64, device=device
+                        ),
+                        xp.full((), 0.199999999999994, dtype=xp.float64, device=device),
+                        xp.full(
+                            (), -0.1428571424743179, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (), 0.11110113960028833, dtype=xp.float64, device=device
+                        ),
+                    ],
+                    axis=0,
+                )
+                x2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                x2 = utils._apply_where_with_out(
+                    xp, cond_0, lambda x: (x) * (x), x2, ..., x=x
+                )
+                x3: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                x3 = utils._apply_where_with_out(
+                    xp, cond_0, lambda x, x2: (x) * (x2), x3, ..., x=x, x2=x2
+                )
+                x4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                x4 = utils._apply_where_with_out(
+                    xp, cond_0, lambda x2: (x2) * (x2), x4, ..., x2=x2
+                )
+                f: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                f = utils._apply_where_with_out(
+                    xp,
+                    cond_0,
+                    lambda x3, ch2, x2, x4: (
+                        (x3)
+                        * (
+                            (
+                                (utils._index_flat(xp, ch2, 0))
+                                + ((x2) * (utils._index_flat(xp, ch2, 1)))
+                            )
+                            + (
+                                (x4)
+                                * (
+                                    (utils._index_flat(xp, ch2, 2))
+                                    + ((x2) * (utils._index_flat(xp, ch2, 3)))
+                                )
+                            )
+                        )
+                    ),
+                    f,
+                    ...,
+                    x3=x3,
+                    ch2=ch2,
+                    x2=x2,
+                    x4=x4,
+                )
+                h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                if True:  # scope
+                    tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    if True:  # scope
+                        l_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                        l_l = [l]
+                        tmp_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda x, f, l_l: muldd_acc(
+                                xp,
+                                device,
+                                x,
+                                f,
+                                xp.full(
+                                    (),
+                                    0.3183098861837907,
+                                    dtype=xp.float64,
+                                    device=device,
+                                ),
+                                xp.full(
+                                    (),
+                                    -0.000000000000000019678676675182486,
+                                    dtype=xp.float64,
+                                    device=device,
+                                ),
+                                l_l,
+                            ),
+                            tmp_0,
+                            ...,
+                            x=x,
+                            f=f,
+                            l_l=l_l,
+                        )
+                        l = utils._apply_where_with_out(
+                            xp, cond_0, lambda l_l: l_l[0], l, ..., l_l=l_l
+                        )
+
+                    h = utils._apply_where_with_out(
+                        xp, cond_0, lambda tmp_0: tmp_0, h, ..., tmp_0=tmp_0
+                    )
+
+                ub: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                ub = utils._apply_where_with_out(
+                    xp,
+                    cond_0,
+                    lambda h, x, l: (
+                        (h)
+                        + (
+                            utils.mul_add_float64(
+                                xp,
+                                xp.full(
+                                    (),
+                                    0.000000000000000000005254251250936832,
+                                    dtype=xp.float64,
+                                    device=device,
+                                ),
+                                x,
+                                l,
+                            )
+                        )
+                    ),
+                    ub,
+                    ...,
+                    h=h,
+                    x=x,
+                    l=l,
+                )
+                lb: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                    (), dtype=xp.float64, device=device
+                )
+                lb = utils._apply_where_with_out(
+                    xp,
+                    cond_0,
+                    lambda h, x, l: (
+                        (h)
+                        + (
+                            utils.mul_add_float64(
+                                xp,
+                                xp.full(
+                                    (),
+                                    -0.000000000000000000005254251250936832,
+                                    dtype=xp.float64,
+                                    device=device,
+                                ),
+                                x,
+                                l,
+                            )
+                        )
+                    ),
+                    lb,
+                    ...,
+                    h=h,
+                    x=x,
+                    l=l,
+                )
                 if True:  # scope
                     cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                         (), dtype=xp.bool, device=device
                     )
                     cond_0_1_0 = utils._apply_where_with_out(
                         xp,
-                        cond_0_0_1,
-                        lambda at: utils._cast_bool(
-                            xp,
-                            (at)
-                            >= (
-                                xp.full(
-                                    (),
-                                    4847103760562505859,
-                                    dtype=xp.uint64,
-                                    device=device,
-                                )
-                            ),
-                        ),
+                        cond_0,
+                        lambda ub, lb: utils._cast_bool(xp, (ub) == (lb)),
                         cond_0_1_0,
                         ...,
-                        at=at,
+                        ub=ub,
+                        lb=lb,
                     )
                     if xp.any(cond_0_1_0):
                         if True:  # scope
-                            cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = (
-                                xp.zeros((), dtype=xp.bool, device=device)
-                            )
-                            cond_0_1_2 = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_0,
-                                lambda at: utils._cast_bool(
-                                    xp,
-                                    (at)
-                                    >= (
-                                        xp.full(
-                                            (),
-                                            9218868437227405312,
-                                            dtype=xp.uint64,
-                                            device=device,
-                                        )
-                                    ),
-                                ),
-                                cond_0_1_2,
-                                ...,
-                                at=at,
-                            )
-                            if xp.any(cond_0_1_2):
-                                if True:  # scope
-                                    cond_0_1_2_3: utils.ShapedArray[
-                                        Shape, Device, utils.bool
-                                    ] = xp.zeros((), dtype=xp.bool, device=device)
-                                    cond_0_1_2_3 = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2,
-                                        lambda at: utils._cast_bool(
-                                            xp,
-                                            (at)
-                                            == (
-                                                xp.full(
-                                                    (),
-                                                    9218868437227405312,
-                                                    dtype=xp.uint64,
-                                                    device=device,
-                                                )
-                                            ),
-                                        ),
-                                        cond_0_1_2_3,
-                                        ...,
-                                        at=at,
-                                    )
-                                    if xp.any(cond_0_1_2_3):
-                                        if True:  # scope
-                                            out = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3,
-                                                lambda x: xp.copysign(
-                                                    xp.full(
-                                                        (),
-                                                        0.5,
-                                                        dtype=xp.float64,
-                                                        device=device,
-                                                    ),
-                                                    x,
-                                                ),
-                                                out,
-                                                ...,
-                                                x=x,
-                                            )
-                                            if True:  # scope
-                                                r_return = utils._apply_where_with_out(
-                                                    xp,
-                                                    cond_0_1_2_3,
-                                                    lambda: xp.full(
-                                                        (),
-                                                        True,
-                                                        dtype=xp.bool,
-                                                        device=device,
-                                                    ),
-                                                    r_return,
-                                                    ...,
-                                                )
-                                                if xp.all(r_return):
-                                                    return out
-
-                                                cond_0_1_2_3 = (
-                                                    utils._apply_where_with_out(
-                                                        xp,
-                                                        cond_0_1_2_3,
-                                                        lambda: xp.full(
-                                                            (),
-                                                            False,
-                                                            dtype=xp.bool,
-                                                            device=device,
-                                                        ),
-                                                        cond_0_1_2_3,
-                                                        ...,
-                                                    )
-                                                )
-
-                                    cond_0_1_2 = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2,
-                                        lambda cond_0_1_2, r_return: (
-                                            (cond_0_1_2) & (~(r_return))
-                                        ),
-                                        cond_0_1_2,
-                                        ...,
-                                        cond_0_1_2=cond_0_1_2,
-                                        r_return=r_return,
-                                    )
-
-                                if True:  # scope
-                                    out = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2,
-                                        lambda x: (x) + (x),
-                                        out,
-                                        ...,
-                                        x=x,
-                                    )
-                                    if True:  # scope
-                                        r_return = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2,
-                                            lambda: xp.full(
-                                                (), True, dtype=xp.bool, device=device
-                                            ),
-                                            r_return,
-                                            ...,
-                                        )
-                                        if xp.all(r_return):
-                                            return out
-
-                                        cond_0_1_2 = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2,
-                                            lambda: xp.full(
-                                                (), False, dtype=xp.bool, device=device
-                                            ),
-                                            cond_0_1_2,
-                                            ...,
-                                        )
-
-                            cond_0_1_0 = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_0,
-                                lambda cond_0_1_0, r_return: (
-                                    (cond_0_1_0) & (~(r_return))
-                                ),
-                                cond_0_1_0,
-                                ...,
-                                cond_0_1_0=cond_0_1_0,
-                                r_return=r_return,
-                            )
-
-                        if True:  # scope
                             out = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_0,
-                                lambda x: (
-                                    (
-                                        xp.copysign(
-                                            xp.full(
-                                                (), 0.5, dtype=xp.float64, device=device
-                                            ),
-                                            x,
-                                        )
-                                    )
-                                    - (
-                                        xp.copysign(
-                                            xp.full(
-                                                (),
-                                                0.000000000000000013877787807814457,
-                                                dtype=xp.float64,
-                                                device=device,
-                                            ),
-                                            x,
-                                        )
-                                    )
-                                ),
-                                out,
-                                ...,
-                                x=x,
+                                xp, cond_0_1_0, lambda ub: ub, out, ..., ub=ub
                             )
                             if True:  # scope
                                 r_return = utils._apply_where_with_out(
@@ -5434,433 +6004,1036 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
 
-                    cond_0_0_1 = utils._apply_where_with_out(
+                    cond_0 = utils._apply_where_with_out(
                         xp,
-                        cond_0_0_1,
-                        lambda cond_0_0_1, r_return: (cond_0_0_1) & (~(r_return)),
-                        cond_0_0_1,
+                        cond_0,
+                        lambda cond_0, r_return: (cond_0) & (~(r_return)),
+                        cond_0,
                         ...,
-                        cond_0_0_1=cond_0_0_1,
+                        cond_0=cond_0,
                         r_return=r_return,
                     )
 
-                h_0 = utils._apply_where_with_out(
+                ub = utils._apply_where_with_out(
                     xp,
-                    cond_0_0_1,
-                    lambda x: (xp.full((), -1, dtype=xp.float64, device=device)) / (x),
-                    h_0,
-                    ...,
-                    x=x,
-                )
-                ah = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda x: xp.copysign(
-                        xp.full(
-                            (), 1.5707963267948966, dtype=xp.float64, device=device
-                        ),
-                        x,
-                    ),
-                    ah,
-                    ...,
-                    x=x,
-                )
-                al = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda x: xp.copysign(
-                        xp.full(
-                            (),
-                            0.00000000000000006123233995736766,
-                            dtype=xp.float64,
-                            device=device,
-                        ),
-                        x,
-                    ),
-                    al,
-                    ...,
-                    x=x,
-                )
-
-        if True:  # scope
-            cond_0_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                (), dtype=xp.bool, device=device
-            )
-            cond_0_0_1_2 = ~(cond_0_1)
-            if xp.any(cond_0_0_1_2):
-                if True:  # scope
-                    cond_0_1_0_1: utils.ShapedArray[Shape, Device, utils.bool] = (
-                        xp.zeros((), dtype=xp.bool, device=device)
-                    )
-                    cond_0_1_0_1 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0_1_2,
-                        lambda at: utils._cast_bool(
-                            xp,
-                            (at)
-                            == (
-                                xp.full(
-                                    (),
-                                    4607182418800017408,
-                                    dtype=xp.uint64,
-                                    device=device,
+                    cond_0,
+                    lambda f, x: (
+                        (
+                            (f)
+                            + (
+                                (f)
+                                * (
+                                    xp.full(
+                                        (),
+                                        0.0000000000000009992007221626409,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
                                 )
-                            ),
-                        ),
-                        cond_0_1_0_1,
-                        ...,
-                        at=at,
-                    )
-                    if xp.any(cond_0_1_0_1):
-                        if True:  # scope
-                            out = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_0_1,
-                                lambda x: xp.copysign(
-                                    xp.full((), 0.25, dtype=xp.float64, device=device),
-                                    x,
-                                ),
-                                out,
-                                ...,
-                                x=x,
-                            )
-                            if True:  # scope
-                                r_return = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0_1_0_1,
-                                    lambda: xp.full(
-                                        (), True, dtype=xp.bool, device=device
-                                    ),
-                                    r_return,
-                                    ...,
-                                )
-                                if xp.all(r_return):
-                                    return out
-
-                                cond_0_1_0_1 = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0_1_0_1,
-                                    lambda: xp.full(
-                                        (), False, dtype=xp.bool, device=device
-                                    ),
-                                    cond_0_1_0_1,
-                                    ...,
-                                )
-
-                    cond_0_0_1_2 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0_1_2,
-                        lambda cond_0_0_1_2, r_return: (cond_0_0_1_2) & (~(r_return)),
-                        cond_0_0_1_2,
-                        ...,
-                        cond_0_0_1_2=cond_0_0_1_2,
-                        r_return=r_return,
-                    )
-
-                u: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
-                    (), dtype=xp.uint64, device=device
-                )
-                u = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2,
-                    lambda t: (
-                        (utils._view_float64_as_uint64(xp, t))
-                        & (
-                            xp.full(
-                                (), 2251799813685247, dtype=xp.uint64, device=device
                             )
                         )
+                        + (x)
                     ),
-                    u,
+                    ub,
                     ...,
-                    t=t,
+                    f=f,
+                    x=x,
                 )
-                ut: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
-                    (), dtype=xp.uint64, device=device
-                )
-                ut = utils._apply_where_with_out(
+                if True:  # scope
+                    tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    tmp_0_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0,
+                        lambda x, ub: as_atan_refine2(xp, device, x, ub),
+                        tmp_0_0,
+                        ...,
+                        x=x,
+                        ub=ub,
+                    )
+                    if True:  # scope
+                        out = utils._apply_where_with_out(
+                            xp,
+                            cond_0,
+                            lambda tmp_0_0: tmp_0_0,
+                            out,
+                            ...,
+                            tmp_0_0=tmp_0_0,
+                        )
+                        if True:  # scope
+                            r_return = utils._apply_where_with_out(
+                                xp,
+                                cond_0,
+                                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                                r_return,
+                                ...,
+                            )
+                            if xp.all(r_return):
+                                return out
+
+                            cond_0 = utils._apply_where_with_out(
+                                xp,
+                                cond_0,
+                                lambda: xp.full(
+                                    (), False, dtype=xp.bool, device=device
+                                ),
+                                cond_0,
+                                ...,
+                            )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        h_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        ah: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        al: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        if True:  # scope
+            cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda at: utils._cast_bool(
                     xp,
-                    cond_0_0_1_2,
-                    lambda u: (u) >> (xp.full((), 35, dtype=xp.uint64, device=device)),
-                    ut,
-                    ...,
-                    u=u,
-                )
-                ut2: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
-                    (), dtype=xp.uint64, device=device
-                )
-                ut2 = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2,
-                    lambda ut: (
-                        ((ut) * (ut))
-                        >> (xp.full((), 16, dtype=xp.uint64, device=device))
+                    (at)
+                    > (
+                        xp.full((), 4639515589252649013, dtype=xp.uint64, device=device)
                     ),
-                    ut2,
-                    ...,
-                    ut=ut,
+                ),
+                cond_0_0,
+                ...,
+                at=at,
+            )
+            if True:  # scope
+                cond_0_1_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
                 )
-                i = utils._apply_where_with_out(
+                cond_0_1_0_1 = utils._apply_where_with_out(
                     xp,
-                    cond_0_0_1_2,
-                    lambda c, i, ut, ut2: xp.astype(
-                        (
+                    cond,
+                    lambda cond_0_0: cond_0_0,
+                    cond_0_1_0_1,
+                    ...,
+                    cond_0_0=cond_0_0,
+                )
+                if xp.any(cond_0_1_0_1):
+                    if True:  # scope
+                        cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = (
+                            xp.zeros((), dtype=xp.bool, device=device)
+                        )
+                        cond_0_1_2 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1,
+                            lambda at: utils._cast_bool(
+                                xp,
+                                (at)
+                                >= (
+                                    xp.full(
+                                        (),
+                                        4847103760562505859,
+                                        dtype=xp.uint64,
+                                        device=device,
+                                    )
+                                ),
+                            ),
+                            cond_0_1_2,
+                            ...,
+                            at=at,
+                        )
+                        if xp.any(cond_0_1_2):
+                            if True:  # scope
+                                cond_0_1_2_3: utils.ShapedArray[
+                                    Shape, Device, utils.bool
+                                ] = xp.zeros((), dtype=xp.bool, device=device)
+                                cond_0_1_2_3 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2,
+                                    lambda at: utils._cast_bool(
+                                        xp,
+                                        (at)
+                                        >= (
+                                            xp.full(
+                                                (),
+                                                9218868437227405312,
+                                                dtype=xp.uint64,
+                                                device=device,
+                                            )
+                                        ),
+                                    ),
+                                    cond_0_1_2_3,
+                                    ...,
+                                    at=at,
+                                )
+                                if xp.any(cond_0_1_2_3):
+                                    if True:  # scope
+                                        cond_0_1_2_3_4: utils.ShapedArray[
+                                            Shape, Device, utils.bool
+                                        ] = xp.zeros((), dtype=xp.bool, device=device)
+                                        cond_0_1_2_3_4 = utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3,
+                                            lambda at: utils._cast_bool(
+                                                xp,
+                                                (at)
+                                                == (
+                                                    xp.full(
+                                                        (),
+                                                        9218868437227405312,
+                                                        dtype=xp.uint64,
+                                                        device=device,
+                                                    )
+                                                ),
+                                            ),
+                                            cond_0_1_2_3_4,
+                                            ...,
+                                            at=at,
+                                        )
+                                        if xp.any(cond_0_1_2_3_4):
+                                            if True:  # scope
+                                                out = utils._apply_where_with_out(
+                                                    xp,
+                                                    cond_0_1_2_3_4,
+                                                    lambda x: xp.copysign(
+                                                        xp.full(
+                                                            (),
+                                                            0.5,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        ),
+                                                        x,
+                                                    ),
+                                                    out,
+                                                    ...,
+                                                    x=x,
+                                                )
+                                                if True:  # scope
+                                                    r_return = (
+                                                        utils._apply_where_with_out(
+                                                            xp,
+                                                            cond_0_1_2_3_4,
+                                                            lambda: xp.full(
+                                                                (),
+                                                                True,
+                                                                dtype=xp.bool,
+                                                                device=device,
+                                                            ),
+                                                            r_return,
+                                                            ...,
+                                                        )
+                                                    )
+                                                    if xp.all(r_return):
+                                                        return out
+
+                                                    cond_0_1_2_3_4 = (
+                                                        utils._apply_where_with_out(
+                                                            xp,
+                                                            cond_0_1_2_3_4,
+                                                            lambda: xp.full(
+                                                                (),
+                                                                False,
+                                                                dtype=xp.bool,
+                                                                device=device,
+                                                            ),
+                                                            cond_0_1_2_3_4,
+                                                            ...,
+                                                        )
+                                                    )
+
+                                        cond_0_1_2_3 = utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3,
+                                            lambda cond_0_1_2_3, r_return: (
+                                                (cond_0_1_2_3) & (~(r_return))
+                                            ),
+                                            cond_0_1_2_3,
+                                            ...,
+                                            cond_0_1_2_3=cond_0_1_2_3,
+                                            r_return=r_return,
+                                        )
+
+                                    if True:  # scope
+                                        out = utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3,
+                                            lambda x: (x) + (x),
+                                            out,
+                                            ...,
+                                            x=x,
+                                        )
+                                        if True:  # scope
+                                            r_return = utils._apply_where_with_out(
+                                                xp,
+                                                cond_0_1_2_3,
+                                                lambda: xp.full(
+                                                    (),
+                                                    True,
+                                                    dtype=xp.bool,
+                                                    device=device,
+                                                ),
+                                                r_return,
+                                                ...,
+                                            )
+                                            if xp.all(r_return):
+                                                return out
+
+                                            cond_0_1_2_3 = utils._apply_where_with_out(
+                                                xp,
+                                                cond_0_1_2_3,
+                                                lambda: xp.full(
+                                                    (),
+                                                    False,
+                                                    dtype=xp.bool,
+                                                    device=device,
+                                                ),
+                                                cond_0_1_2_3,
+                                                ...,
+                                            )
+
+                                cond_0_1_2 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2,
+                                    lambda cond_0_1_2, r_return: (
+                                        (cond_0_1_2) & (~(r_return))
+                                    ),
+                                    cond_0_1_2,
+                                    ...,
+                                    cond_0_1_2=cond_0_1_2,
+                                    r_return=r_return,
+                                )
+
+                            if True:  # scope
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2,
+                                    lambda x: (
+                                        (
+                                            xp.copysign(
+                                                xp.full(
+                                                    (),
+                                                    0.5,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                ),
+                                                x,
+                                            )
+                                        )
+                                        - (
+                                            xp.copysign(
+                                                xp.full(
+                                                    (),
+                                                    0.000000000000000013877787807814457,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                ),
+                                                x,
+                                            )
+                                        )
+                                    ),
+                                    out,
+                                    ...,
+                                    x=x,
+                                )
+                                if True:  # scope
+                                    r_return = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2,
+                                        lambda: xp.full(
+                                            (), True, dtype=xp.bool, device=device
+                                        ),
+                                        r_return,
+                                        ...,
+                                    )
+                                    if xp.all(r_return):
+                                        return out
+
+                                    cond_0_1_2 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2,
+                                        ...,
+                                    )
+
+                        cond_0_1_0_1 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1,
+                            lambda cond_0_1_0_1, r_return: (
+                                (cond_0_1_0_1) & (~(r_return))
+                            ),
+                            cond_0_1_0_1,
+                            ...,
+                            cond_0_1_0_1=cond_0_1_0_1,
+                            r_return=r_return,
+                        )
+
+                    h_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1,
+                        lambda x: (
+                            (xp.full((), -1, dtype=xp.float64, device=device)) / (x)
+                        ),
+                        h_0,
+                        ...,
+                        x=x,
+                    )
+                    ah = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1,
+                        lambda x: xp.copysign(
+                            xp.full(
+                                (), 1.5707963267948966, dtype=xp.float64, device=device
+                            ),
+                            x,
+                        ),
+                        ah,
+                        ...,
+                        x=x,
+                    )
+                    al = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1,
+                        lambda x: xp.copysign(
+                            xp.full(
+                                (),
+                                0.00000000000000006123233995736766,
+                                dtype=xp.float64,
+                                device=device,
+                            ),
+                            x,
+                        ),
+                        al,
+                        ...,
+                        x=x,
+                    )
+
+                cond = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond, r_return: (cond) & (~(r_return)),
+                    cond,
+                    ...,
+                    cond=cond,
+                    r_return=r_return,
+                )
+
+            if True:  # scope
+                cond_0_1_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
+                )
+                cond_0_1_0_1_2 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda cond_0_0: ~(cond_0_0),
+                    cond_0_1_0_1_2,
+                    ...,
+                    cond_0_0=cond_0_0,
+                )
+                if xp.any(cond_0_1_0_1_2):
+                    if True:  # scope
+                        cond_0_1_2_0: utils.ShapedArray[Shape, Device, utils.bool] = (
+                            xp.zeros((), dtype=xp.bool, device=device)
+                        )
+                        cond_0_1_2_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2,
+                            lambda at: utils._cast_bool(
+                                xp,
+                                (at)
+                                == (
+                                    xp.full(
+                                        (),
+                                        4607182418800017408,
+                                        dtype=xp.uint64,
+                                        device=device,
+                                    )
+                                ),
+                            ),
+                            cond_0_1_2_0,
+                            ...,
+                            at=at,
+                        )
+                        if xp.any(cond_0_1_2_0):
+                            if True:  # scope
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_0,
+                                    lambda x: xp.copysign(
+                                        xp.full(
+                                            (), 0.25, dtype=xp.float64, device=device
+                                        ),
+                                        x,
+                                    ),
+                                    out,
+                                    ...,
+                                    x=x,
+                                )
+                                if True:  # scope
+                                    r_return = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_0,
+                                        lambda: xp.full(
+                                            (), True, dtype=xp.bool, device=device
+                                        ),
+                                        r_return,
+                                        ...,
+                                    )
+                                    if xp.all(r_return):
+                                        return out
+
+                                    cond_0_1_2_0 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_0,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2_0,
+                                        ...,
+                                    )
+
+                        cond_0_1_0_1_2 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2,
+                            lambda cond_0_1_0_1_2, r_return: (
+                                (cond_0_1_0_1_2) & (~(r_return))
+                            ),
+                            cond_0_1_0_1_2,
+                            ...,
+                            cond_0_1_0_1_2=cond_0_1_0_1_2,
+                            r_return=r_return,
+                        )
+
+                    u: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
+                        (), dtype=xp.uint64, device=device
+                    )
+                    u = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda t: (
+                            (utils._view_float64_as_uint64(xp, t))
+                            & (
+                                xp.full(
+                                    (), 2251799813685247, dtype=xp.uint64, device=device
+                                )
+                            )
+                        ),
+                        u,
+                        ...,
+                        t=t,
+                    )
+                    ut: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
+                        (), dtype=xp.uint64, device=device
+                    )
+                    ut = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda u: (
+                            (u) >> (xp.full((), 35, dtype=xp.uint64, device=device))
+                        ),
+                        ut,
+                        ...,
+                        u=u,
+                    )
+                    ut2: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
+                        (), dtype=xp.uint64, device=device
+                    )
+                    ut2 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda ut: (
+                            ((ut) * (ut))
+                            >> (xp.full((), 16, dtype=xp.uint64, device=device))
+                        ),
+                        ut2,
+                        ...,
+                        ut=ut,
+                    )
+                    i = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda i, ut, ut2: xp.astype(
                             (
                                 (
                                     (
-                                        xp.astype(
-                                            (
-                                                (utils.Constant.eval(xp, device, c))[
-                                                    xp.astype(i, xp.uint64)
-                                                ]
-                                            )[0],
-                                            xp.uint64,
+                                        (
+                                            xp.astype(
+                                                utils._index_flat(
+                                                    xp,
+                                                    utils._index_flat(
+                                                        xp,
+                                                        utils.Constant.eval(
+                                                            xp, device, c
+                                                        ),
+                                                        xp.astype(i, xp.uint64),
+                                                    ),
+                                                    0,
+                                                ),
+                                                xp.uint64,
+                                            )
+                                        )
+                                        << (
+                                            xp.full(
+                                                (), 16, dtype=xp.uint64, device=device
+                                            )
                                         )
                                     )
-                                    << (xp.full((), 16, dtype=xp.uint64, device=device))
+                                    + (
+                                        (ut)
+                                        * (
+                                            xp.astype(
+                                                utils._index_flat(
+                                                    xp,
+                                                    utils._index_flat(
+                                                        xp,
+                                                        utils.Constant.eval(
+                                                            xp, device, c
+                                                        ),
+                                                        xp.astype(i, xp.uint64),
+                                                    ),
+                                                    1,
+                                                ),
+                                                xp.uint64,
+                                            )
+                                        )
+                                    )
                                 )
-                                + (
-                                    (ut)
+                                - (
+                                    (ut2)
                                     * (
                                         xp.astype(
-                                            (
-                                                (utils.Constant.eval(xp, device, c))[
-                                                    xp.astype(i, xp.uint64)
-                                                ]
-                                            )[1],
+                                            utils._index_flat(
+                                                xp,
+                                                utils._index_flat(
+                                                    xp,
+                                                    utils.Constant.eval(xp, device, c),
+                                                    xp.astype(i, xp.uint64),
+                                                ),
+                                                2,
+                                            ),
                                             xp.uint64,
                                         )
                                     )
                                 )
                             )
-                            - (
-                                (ut2)
-                                * (
-                                    xp.astype(
-                                        (
-                                            (utils.Constant.eval(xp, device, c))[
-                                                xp.astype(i, xp.uint64)
-                                            ]
-                                        )[2],
-                                        xp.uint64,
-                                    )
-                                )
-                            )
-                        )
-                        >> (xp.full((), 25, dtype=xp.uint64, device=device)),
-                        xp.int64,
-                    ),
-                    i,
-                    ...,
-                    c=c,
-                    i=i,
-                    ut=ut,
-                    ut2=ut2,
-                )
-                ta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                ta = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2,
-                    lambda x, A, i: (
-                        (
-                            xp.copysign(
-                                xp.full((), 1, dtype=xp.float64, device=device), x
-                            )
-                        )
-                        * (
-                            (
-                                (utils.Constant.eval(xp, device, A))[
-                                    xp.astype(i, xp.uint64)
-                                ]
-                            )[0]
-                        )
-                    ),
-                    ta,
-                    ...,
-                    x=x,
-                    A=A,
-                    i=i,
-                )
-                id: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                id = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2,
-                    lambda x, i: (
-                        (
-                            xp.copysign(
-                                xp.full((), 1, dtype=xp.float64, device=device), x
-                            )
-                        )
-                        * (xp.astype(i, xp.float64))
-                    ),
-                    id,
-                    ...,
-                    x=x,
-                    i=i,
-                )
-                al = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2,
-                    lambda x, A, i, id: (
-                        (
+                            >> (xp.full((), 25, dtype=xp.uint64, device=device)),
+                            xp.int64,
+                        ),
+                        i,
+                        ...,
+                        i=i,
+                        ut=ut,
+                        ut2=ut2,
+                    )
+                    ta: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    ta = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda x, i: (
                             (
                                 xp.copysign(
                                     xp.full((), 1, dtype=xp.float64, device=device), x
                                 )
                             )
                             * (
-                                (
-                                    (utils.Constant.eval(xp, device, A))[
-                                        xp.astype(i, xp.uint64)
-                                    ]
-                                )[1]
+                                utils._index_flat(
+                                    xp,
+                                    utils._index_flat(
+                                        xp,
+                                        utils.Constant.eval(xp, device, A),
+                                        xp.astype(i, xp.uint64),
+                                    ),
+                                    0,
+                                )
                             )
-                        )
-                        + (
+                        ),
+                        ta,
+                        ...,
+                        x=x,
+                        i=i,
+                    )
+                    id: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    id = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda x, i: (
+                            (
+                                xp.copysign(
+                                    xp.full((), 1, dtype=xp.float64, device=device), x
+                                )
+                            )
+                            * (xp.astype(i, xp.float64))
+                        ),
+                        id,
+                        ...,
+                        x=x,
+                        i=i,
+                    )
+                    al = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda x, i, id: (
+                            (
+                                (
+                                    xp.copysign(
+                                        xp.full((), 1, dtype=xp.float64, device=device),
+                                        x,
+                                    )
+                                )
+                                * (
+                                    utils._index_flat(
+                                        xp,
+                                        utils._index_flat(
+                                            xp,
+                                            utils.Constant.eval(xp, device, A),
+                                            xp.astype(i, xp.uint64),
+                                        ),
+                                        1,
+                                    )
+                                )
+                            )
+                            + (
+                                (
+                                    xp.full(
+                                        (),
+                                        0.000000000000000042111741079360304,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                * (id)
+                            )
+                        ),
+                        al,
+                        ...,
+                        x=x,
+                        i=i,
+                        id=id,
+                    )
+                    h_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda x, ta: (
+                            ((x) - (ta))
+                            / (
+                                (xp.full((), 1, dtype=xp.float64, device=device))
+                                + ((x) * (ta))
+                            )
+                        ),
+                        h_0,
+                        ...,
+                        x=x,
+                        ta=ta,
+                    )
+                    ah = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_0_1_2,
+                        lambda id: (
                             (
                                 xp.full(
                                     (),
-                                    0.000000000000000042111741079360304,
+                                    0.012271846303085088,
                                     dtype=xp.float64,
                                     device=device,
                                 )
                             )
                             * (id)
-                        )
-                    ),
-                    al,
-                    ...,
-                    x=x,
-                    A=A,
-                    i=i,
-                    id=id,
-                )
-                h_0 = utils._apply_where_with_out(
+                        ),
+                        ah,
+                        ...,
+                        id=id,
+                    )
+
+                cond = utils._apply_where_with_out(
                     xp,
-                    cond_0_0_1_2,
-                    lambda x, ta: (
-                        ((x) - (ta))
-                        / (
-                            (xp.full((), 1, dtype=xp.float64, device=device))
-                            + ((x) * (ta))
-                        )
-                    ),
-                    h_0,
+                    cond,
+                    lambda cond, r_return: (cond) & (~(r_return)),
+                    cond,
                     ...,
-                    x=x,
-                    ta=ta,
-                )
-                ah = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1_2,
-                    lambda id: (
-                        (
-                            xp.full(
-                                (),
-                                0.012271846303085088,
-                                dtype=xp.float64,
-                                device=device,
-                            )
-                        )
-                        * (id)
-                    ),
-                    ah,
-                    ...,
-                    id=id,
+                    cond=cond,
+                    r_return=r_return,
                 )
 
-    h2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    h2 = (h_0) * (h_0)
-    h4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    h4 = (h2) * (h2)
-    f_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    f_0 = (((ch)[0]) + ((h2) * ((ch)[1]))) + ((h4) * (((ch)[2]) + ((h2) * ((ch)[3]))))
-    al = utils.mul_add_float64(xp, h_0, f_0, al)
-    e0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    e0 = (h_0) * (
-        xp.full((), 0.0000000000000008743006318923108, dtype=xp.float64, device=device)
-    )
-    ub0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    ub0 = ((al) + (e0)) + (ah)
-    if True:  # scope
-        tmp_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+        h2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
-        if True:  # scope
-            e_al: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            e_al = [al]
-            tmp_0_1 = fasttwosum(xp, device, ah, al, e_al)
-            al = e_al[0]
-
-        ah = tmp_0_1
-
-    if True:  # scope
-        tmp_0_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+        h2 = utils._apply_where_with_out(
+            xp, cond, lambda h_0: (h_0) * (h_0), h2, ..., h_0=h_0
+        )
+        h4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
+        h4 = utils._apply_where_with_out(
+            xp, cond, lambda h2: (h2) * (h2), h4, ..., h2=h2
+        )
+        f_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        f_0 = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda ch, h2, h4: (
+                (
+                    (utils._index_flat(xp, ch, 0))
+                    + ((h2) * (utils._index_flat(xp, ch, 1)))
+                )
+                + (
+                    (h4)
+                    * (
+                        (utils._index_flat(xp, ch, 2))
+                        + ((h2) * (utils._index_flat(xp, ch, 3)))
+                    )
+                )
+            ),
+            f_0,
+            ...,
+            ch=ch,
+            h2=h2,
+            h4=h4,
+        )
+        al = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda h_0, f_0, al: utils.mul_add_float64(xp, h_0, f_0, al),
+            al,
+            ...,
+            h_0=h_0,
+            f_0=f_0,
+            al=al,
+        )
+        e0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        e0 = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda h_0: (
+                (h_0)
+                * (
+                    xp.full(
+                        (),
+                        0.0000000000000008743006318923108,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                )
+            ),
+            e0,
+            ...,
+            h_0=h_0,
+        )
+        ub0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        ub0 = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda al, e0, ah: ((al) + (e0)) + (ah),
+            ub0,
+            ...,
+            al=al,
+            e0=e0,
+            ah=ah,
+        )
         if True:  # scope
-            l_al: list[utils.ShapedArray[Shape, Device, utils.float64]]
-            l_al = [al]
-            tmp_0_0_1 = muldd_acc(
-                xp,
-                device,
-                ah,
-                al,
-                xp.full((), 0.3183098861837907, dtype=xp.float64, device=device),
-                xp.full(
-                    (),
-                    -0.000000000000000019678676675182486,
-                    dtype=xp.float64,
-                    device=device,
-                ),
-                l_al,
+            tmp_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
             )
-            al = l_al[0]
+            if True:  # scope
+                e_al: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                e_al = [al]
+                tmp_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda ah, al, e_al: fasttwosum(xp, device, ah, al, e_al),
+                    tmp_0_1,
+                    ...,
+                    ah=ah,
+                    al=al,
+                    e_al=e_al,
+                )
+                al = utils._apply_where_with_out(
+                    xp, cond, lambda e_al: e_al[0], al, ..., e_al=e_al
+                )
 
-        ah = tmp_0_0_1
+            ah = utils._apply_where_with_out(
+                xp, cond, lambda tmp_0_1: tmp_0_1, ah, ..., tmp_0_1=tmp_0_1
+            )
 
-    e: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    e = (h_0) * (
-        xp.full((), 0.00000000000000027842311789427754, dtype=xp.float64, device=device)
-    )
-    ub_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    ub_0 = ((al) + (e)) + (ah)
-    lb_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    lb_0 = ((al) - (e)) + (ah)
-    if True:  # scope
-        cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            (), dtype=xp.bool, device=device
+        if True:  # scope
+            tmp_0_0_1: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            if True:  # scope
+                l_al: list[utils.ShapedArray[Shape, Device, utils.float64]]
+                l_al = [al]
+                tmp_0_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond,
+                    lambda ah, al, l_al: muldd_acc(
+                        xp,
+                        device,
+                        ah,
+                        al,
+                        xp.full(
+                            (), 0.3183098861837907, dtype=xp.float64, device=device
+                        ),
+                        xp.full(
+                            (),
+                            -0.000000000000000019678676675182486,
+                            dtype=xp.float64,
+                            device=device,
+                        ),
+                        l_al,
+                    ),
+                    tmp_0_0_1,
+                    ...,
+                    ah=ah,
+                    al=al,
+                    l_al=l_al,
+                )
+                al = utils._apply_where_with_out(
+                    xp, cond, lambda l_al: l_al[0], al, ..., l_al=l_al
+                )
+
+            ah = utils._apply_where_with_out(
+                xp, cond, lambda tmp_0_0_1: tmp_0_0_1, ah, ..., tmp_0_0_1=tmp_0_0_1
+            )
+
+        e: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
         )
-        cond_0_1_2_3_4 = utils._cast_bool(xp, (ub_0) == (lb_0))
-        if xp.any(cond_0_1_2_3_4):
+        e = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda h_0: (
+                (h_0)
+                * (
+                    xp.full(
+                        (),
+                        0.00000000000000027842311789427754,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                )
+            ),
+            e,
+            ...,
+            h_0=h_0,
+        )
+        ub_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        ub_0 = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda al, e, ah: ((al) + (e)) + (ah),
+            ub_0,
+            ...,
+            al=al,
+            e=e,
+            ah=ah,
+        )
+        lb_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+            (), dtype=xp.float64, device=device
+        )
+        lb_0 = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda al, e, ah: ((al) - (e)) + (ah),
+            lb_0,
+            ...,
+            al=al,
+            e=e,
+            ah=ah,
+        )
+        if True:  # scope
+            cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0_1 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda ub_0, lb_0: utils._cast_bool(xp, (ub_0) == (lb_0)),
+                cond_0_0_1,
+                ...,
+                ub_0=ub_0,
+                lb_0=lb_0,
+            )
+            if xp.any(cond_0_0_1):
+                if True:  # scope
+                    out = utils._apply_where_with_out(
+                        xp, cond_0_0_1, lambda ub_0: ub_0, out, ..., ub_0=ub_0
+                    )
+                    if True:  # scope
+                        r_return = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0_1,
+                            lambda: xp.full((), True, dtype=xp.bool, device=device),
+                            r_return,
+                            ...,
+                        )
+                        if xp.all(r_return):
+                            return out
+
+                        cond_0_0_1 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0_1,
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
+                            cond_0_0_1,
+                            ...,
+                        )
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda cond, r_return: (cond) & (~(r_return)),
+                cond,
+                ...,
+                cond=cond,
+                r_return=r_return,
+            )
+
+        if True:  # scope
+            tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                (), dtype=xp.float64, device=device
+            )
+            tmp_0_1_2 = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda x, ub0: as_atan_refine2(xp, device, x, ub0),
+                tmp_0_1_2,
+                ...,
+                x=x,
+                ub0=ub0,
+            )
             if True:  # scope
                 out = utils._apply_where_with_out(
-                    xp, cond_0_1_2_3_4, lambda ub_0: ub_0, out, ..., ub_0=ub_0
+                    xp, cond, lambda tmp_0_1_2: tmp_0_1_2, out, ..., tmp_0_1_2=tmp_0_1_2
                 )
                 if True:  # scope
                     r_return = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4,
+                        cond,
                         lambda: xp.full((), True, dtype=xp.bool, device=device),
                         r_return,
                         ...,
@@ -5868,21 +7041,29 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     if xp.all(r_return):
                         return out
 
-                    cond_0_1_2_3_4 = utils._apply_where_with_out(
+                    cond = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4,
+                        cond,
                         lambda: xp.full((), False, dtype=xp.bool, device=device),
-                        cond_0_1_2_3_4,
+                        cond,
                         ...,
                     )
 
-    if True:  # scope
-        tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        tmp_0_1_2 = as_atan_refine2(xp, device, x, ub0)
         if True:  # scope
-            out = tmp_0_1_2
-            return out
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+            )
+            if xp.all(r_return):
+                return out
 
-    return out
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+            )
