@@ -19139,19 +19139,43 @@ impl Mapper for ExplicitSeparateElse {
     }
 }
 
-// replace `if a { if b { ... } }` with `c1=a; if c1 { c2 = c1 & b; if c2 { ... } }`
+// replace `if a... { if b... { ... } }` with `c1=a...; if c1 { c2 = b...; if c2 { ... } }`
+// track control flow from `break` and `return`
 // does not support `else` branches
-pub struct ExplicitNestedCondition {
+pub struct ExplicitControlFlowConditions {
     frames: Vec<VecMap<String, String>>,
     conditions: Vec<String>,
+    breaks: Vec<String>,
+    r#return: ReturnState,
 }
 
-impl ExplicitNestedCondition {
+enum ReturnState {
+    Some(String),
+    None(String),
+}
+
+impl ReturnState {
+    pub fn move_into_some(&mut self) -> &String {
+        if let Self::None(r#return) = self {
+            *self = Self::Some(std::mem::take(r#return));
+        }
+
+        match self {
+            Self::Some(r#return) => r#return,
+            #[expect(clippy::unreachable)]
+            Self::None(_) => unreachable!(),
+        }
+    }
+}
+
+impl ExplicitControlFlowConditions {
     #[must_use]
     pub fn apply(port: Port) -> Port {
         Self {
             frames: Vec::new(),
             conditions: Vec::new(),
+            breaks: Vec::new(),
+            r#return: ReturnState::None(String::new()),
         }
         .map_port(port)
     }
@@ -19190,7 +19214,7 @@ impl ExplicitNestedCondition {
     }
 }
 
-impl Mapper for ExplicitNestedCondition {
+impl Mapper for ExplicitControlFlowConditions {
     fn map_constants(
         &mut self,
         constants: VecMap<String, ConstantExpression>,
@@ -19231,9 +19255,35 @@ impl Mapper for ExplicitNestedCondition {
         parameters: VecMap<String, Type>,
         statements: Vec<PortedStatement<T>>,
     ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.conditions.clear();
+        self.breaks.clear();
+
         self.frames.push(VecMap::new());
         let parameters = self.map_parameters(name, parameters);
-        let statements = self.map_scoped_statements(statements);
+
+        self.frames.push(VecMap::new());
+        self.r#return = ReturnState::None(self.define_variable(String::from("return")));
+        let mut new_statements = Vec::with_capacity(statements.len());
+        for statement in statements {
+            let no_return = matches!(self.r#return, ReturnState::None(_));
+            let statement = self.map_statement(statement);
+            if no_return && let ReturnState::Some(r#return) = &self.r#return {
+                new_statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                    name: r#return.clone(),
+                    ty: Type::Bool,
+                }));
+                new_statements.push(PortedStatement::VariableAssignment(
+                    VariableAssignment::Normal {
+                        name: r#return.clone(),
+                        expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(false))),
+                    },
+                ));
+            }
+            new_statements.push(statement);
+        }
+        let statements = new_statements;
+        self.frames.pop();
+
         self.frames.pop();
         (parameters, statements)
     }
@@ -19296,7 +19346,7 @@ impl Mapper for ExplicitNestedCondition {
         self.conditions.pop();
         self.frames.pop();
 
-        PortedStatement::Scope(vec![
+        let mut scope = vec![
             PortedStatement::VariableDeclaration(VariableDeclaration {
                 name: name.clone(),
                 ty: Type::Bool,
@@ -19310,7 +19360,167 @@ impl Mapper for ExplicitNestedCondition {
                 then,
                 r#else: None,
             },
+        ];
+
+        if let Some(cond) = self.conditions.last() {
+            if let Some(r#break) = self.breaks.last() {
+                scope.push(PortedStatement::VariableAssignment(
+                    VariableAssignment::Normal {
+                        name: cond.clone(),
+                        expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
+                            lhs: Box::new(ExpressionBool::Identifier(cond.clone())),
+                            rhs: Box::new(ExpressionBool::Not(Box::new(
+                                ExpressionBool::Identifier(r#break.clone()),
+                            ))),
+                        })),
+                    },
+                ));
+            } else if let ReturnState::Some(r#return) = &self.r#return {
+                scope.push(PortedStatement::VariableAssignment(
+                    VariableAssignment::Normal {
+                        name: cond.clone(),
+                        expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
+                            lhs: Box::new(ExpressionBool::Identifier(cond.clone())),
+                            rhs: Box::new(ExpressionBool::Not(Box::new(
+                                ExpressionBool::Identifier(r#return.clone()),
+                            ))),
+                        })),
+                    },
+                ));
+            }
+        }
+
+        PortedStatement::Scope(scope)
+    }
+
+    fn map_loop<T: TypedExpression>(
+        &mut self,
+        body: Vec<PortedStatement<T>>,
+    ) -> PortedStatement<T> {
+        self.frames.push(VecMap::new());
+        let name = self.define_variable(String::from("break"));
+
+        self.breaks.push(name.clone());
+
+        let body = self.map_scoped_statements(body);
+
+        self.breaks.pop();
+        self.frames.pop();
+
+        let mut scope = vec![
+            PortedStatement::VariableDeclaration(VariableDeclaration {
+                name: name.clone(),
+                ty: Type::Bool,
+            }),
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name,
+                #[expect(clippy::option_if_let_else)]
+                expr: Box::new(AnyExpression::Bool(
+                    if let Some(cond) = self.conditions.last() {
+                        ExpressionBool::Not(Box::new(ExpressionBool::Identifier(cond.clone())))
+                    } else {
+                        ExpressionBool::Constant(false)
+                    },
+                )),
+            }),
+            PortedStatement::Loop(body),
+        ];
+
+        if let Some(r#break) = self.breaks.last()
+            && let ReturnState::Some(r#return) = &self.r#return
+        {
+            scope.push(PortedStatement::VariableAssignment(
+                VariableAssignment::Normal {
+                    name: r#break.clone(),
+                    expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
+                        lhs: Box::new(ExpressionBool::Identifier(r#break.clone())),
+                        rhs: Box::new(ExpressionBool::Not(Box::new(ExpressionBool::Identifier(
+                            r#return.clone(),
+                        )))),
+                    })),
+                },
+            ));
+        }
+
+        if let Some(cond) = self.conditions.last()
+            && let ReturnState::Some(r#return) = &self.r#return
+        {
+            scope.push(PortedStatement::VariableAssignment(
+                VariableAssignment::Normal {
+                    name: cond.clone(),
+                    expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
+                        lhs: Box::new(ExpressionBool::Identifier(cond.clone())),
+                        rhs: Box::new(ExpressionBool::Not(Box::new(ExpressionBool::Identifier(
+                            r#return.clone(),
+                        )))),
+                    })),
+                },
+            ));
+        }
+
+        PortedStatement::Scope(scope)
+    }
+
+    fn map_break<T: TypedExpression>(&mut self) -> PortedStatement<T> {
+        let Some(cond) = self.conditions.last() else {
+            return PortedStatement::Break;
+        };
+
+        #[expect(clippy::unwrap_used)]
+        let r#break = self.breaks.last().unwrap();
+
+        PortedStatement::Scope(vec![
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: r#break.clone(),
+                expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(true))),
+            }),
+            PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(r#break.clone())),
+                then: vec![PortedStatement::Break],
+                r#else: None,
+            },
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: cond.clone(),
+                expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(false))),
+            }),
         ])
+    }
+
+    fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
+        let expression = expression.map(self);
+
+        let Some(cond) = self.conditions.last() else {
+            return PortedStatement::Return(Box::new(expression));
+        };
+
+        let r#return = self.r#return.move_into_some();
+
+        let mut scope = vec![
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: r#return.clone(),
+                expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(true))),
+            }),
+            PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(r#return.clone())),
+                then: vec![PortedStatement::Return(Box::new(expression))],
+                r#else: None,
+            },
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: cond.clone(),
+                expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(false))),
+            }),
+        ];
+
+        if let Some(r#break) = self.breaks.last() {
+            scope.push(PortedStatement::VariableAssignment(
+                VariableAssignment::Normal {
+                    name: r#break.clone(),
+                    expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(true))),
+                },
+            ));
+        }
+
+        PortedStatement::Scope(scope)
     }
 }
 
@@ -19423,6 +19633,11 @@ impl Mapper for ExplicitReturnVariable {
 
         if let Some(declaration) = declaration {
             statements.insert(0, PortedStatement::VariableDeclaration(declaration));
+        }
+
+        if let Some(out) = self.out.take() {
+            let out_identifier = T::identifier(out);
+            statements.push(PortedStatement::Return(Box::new(out_identifier)));
         }
 
         self.frames.pop();

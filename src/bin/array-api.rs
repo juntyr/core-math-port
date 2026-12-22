@@ -110,9 +110,9 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
         let port = ExplicitSeparateElse::apply(port);
-        let port = ExplicitNestedCondition::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
+        let port = ExplicitControlFlowConditions::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
@@ -237,9 +237,9 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
         let port = ExplicitSeparateElse::apply(port);
-        let port = ExplicitNestedCondition::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
+        let port = ExplicitControlFlowConditions::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
@@ -376,9 +376,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
         let port = ExplicitSeparateElse::apply(port);
-        let port = ExplicitNestedCondition::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
+        let port = ExplicitControlFlowConditions::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let mut ported = String::new();
@@ -2228,6 +2228,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     for var in variables {
                         self.writer.write_str(", ")?;
                         self.write_identifier(var)?;
+                        self.writer.write_char('=')?;
+                        self.write_identifier(var)?;
                     }
                     self.writer.write_char(')')?;
                 }
@@ -2380,6 +2382,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             self.writer.write_str(", ...")?;
             for var in variables {
                 self.writer.write_str(", ")?;
+                self.write_identifier(var)?;
+                self.writer.write_char('=')?;
                 self.write_identifier(var)?;
             }
             self.writer.write_char(')')?;

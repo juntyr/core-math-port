@@ -4,6 +4,7 @@ from types import EllipsisType
 from typing import Protocol, runtime_checkable
 
 from array_api.latest import Array, ArrayNamespace
+from array_api_compat import array_namespace as _array_namespace
 from array_api_extra import apply_where, at
 
 
@@ -48,9 +49,15 @@ class floating_exception(DType, Protocol): ...
 
 # FIXME: https://github.com/34j/types-array-api/issues/504
 @runtime_checkable
-class ShapedArray[*T, TDevice, TDtype](Array[TDtype, TDevice], Protocol):
+class ShapedArray[S: tuple[int, ...], D: Device, T: DType](Array[T, D], Protocol):
     @property
-    def shape(self) -> tuple[*T]: ...  # type: ignore[override]
+    def shape(self) -> S: ...
+
+
+def array_namespace[S: tuple[int, ...], D: Device](
+    *xs: ShapedArray[S, D, DType],
+) -> ArrayNamespace[ShapedArray, DType, D]:
+    return _array_namespace(*xs)
 
 
 class Constant[T]:
@@ -63,15 +70,15 @@ class Constant[T]:
         self._make = make
 
     @functools.cache  # noqa: B019
-    def __call__(
-        self, xp: ArrayNamespace[ShapedArray, DType, Device], device: Device
+    def __call__[D: Device](
+        self, xp: ArrayNamespace[ShapedArray, DType, D], device: D
     ) -> T:
-        return self._make(xp, device)
+        return self._make(xp, device)  # type: ignore
 
     @staticmethod
-    def eval(
-        xp: ArrayNamespace[ShapedArray, DType, Device],
-        device: Device,
+    def eval[D: Device](
+        xp: ArrayNamespace[ShapedArray, DType, D],
+        device: D,
         this: "Constant[T] | T",
     ) -> T:
         if isinstance(this, Constant):
@@ -94,8 +101,8 @@ def _apply_where[S: tuple[int, ...], D: Device, T: DType, **P](
 
 def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    cond: ShapedArray[S, D, bool],
-    then: Callable[P, ShapedArray[S, D, T]],
+    cond_: ShapedArray[S, D, bool],
+    then_: Callable[P, ShapedArray[S, D, T]],
     else_: ShapedArray[S, D, T],
     _ellipsis: EllipsisType,
     *args: P.args,
@@ -128,7 +135,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             for key, arg in kwargs.items()
         }
 
-        out = then(*args, **kwargs)  # type: ignore
+        out = then_(*args, **kwargs)  # type: ignore
 
         assert all(dtype == out.dtype for dtype in all_out_args)
 
@@ -140,7 +147,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             ]
         )
 
-    out, *outs = _apply_where(xp, cond, then_wrapped, else_, ..., *args_, **kwargs_)  # type: ignore
+    out, *outs = _apply_where(xp, cond_, then_wrapped, else_, ..., *args_, **kwargs_)  # type: ignore
 
     for i, arg in enumerate(args):
         if i in all_out_args:
