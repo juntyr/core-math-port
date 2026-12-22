@@ -601,7 +601,6 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                             cond_0_0_1_2=cond_0_0_1_2,
                         )
                         while True:
-                            print(xp.mean(xp.astype(r_break, xp.float64)))
                             if True:  # scope
                                 cond_0_1_0_1_2: utils.ShapedArray[
                                     Shape, Device, utils.bool

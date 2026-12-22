@@ -8257,10 +8257,10 @@ def sincos[Shape: tuple[int, ...], Device: utils.Device](
     """Correctly-rounded sincos of binary16 value."""
     xp = utils.array_namespace(x)
     device = x.device
-    s = xp.zeros_like(x, dtype=utils._float16(xp))
-    c = xp.zeros_like(x, dtype=utils._float16(xp))
+    s = [xp.zeros_like(x, dtype=utils._float16(xp))]
+    c = [xp.zeros_like(x, dtype=utils._float16(xp))]
     sincos_impl(xp, device, x, s, c)
-    return s, c
+    return s[0], c[0]
 
 
 def sincos_impl[Shape: tuple[int, ...], Device: utils.Device](

@@ -171,11 +171,65 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         .unwrap();
         writeln!(tests, "from core_math_array_api.float16 import {name}").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
-            // TODO-1
+            writeln!(tests, "from .utils import check_binary_float16, get_xp").unwrap();
+            writeln!(tests, "def test_{name}_exhaustive():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(
+                tests,
+                "    xs1 = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    xs2 = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    xs1, xs2 = xp.repeat(xs1, xs2.size), xp.tile(xs2, (xs1.size,))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    check_binary_float16(xp, xs1, xs2, {name}, pyo3.float16.{name}, {name:?})"
+            )
+            .unwrap();
         } else if ["sincos"].contains(&name.as_str()) {
-            // TODO-2
+            writeln!(
+                tests,
+                "from .utils import check_unary_binary_float16, get_xp"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_exhaustive():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(
+                tests,
+                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    check_unary_binary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})"
+            )
+            .unwrap();
         } else if ["lgamma"].contains(&name.as_str()) {
-            // TODO-3
+            writeln!(
+                tests,
+                "from .utils import check_unary_binary_float16_int32, get_xp"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_exhaustive():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(
+                tests,
+                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    check_unary_binary_float16_int32(xp, xs, {name}, pyo3.float16.{name}, {name:?})"
+            )
+            .unwrap();
         } else {
             writeln!(tests, "from .utils import check_unary_float16, get_xp").unwrap();
             writeln!(tests, "def test_{name}_exhaustive():").unwrap();
@@ -1005,11 +1059,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         .writer
                         .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(" = xp.zeros_like(")?;
+                    porter.writer.write_str(" = [xp.zeros_like(")?;
                     porter.write_identifier(reference_param)?;
                     porter.writer.write_str(", dtype=")?;
                     porter.write_dtype(ty)?;
-                    porter.writer.write_str(")\n")?;
+                    porter.writer.write_str(")]\n")?;
                 }
                 porter
                     .writer
@@ -1047,6 +1101,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         porter.writer.write_str(", ")?;
                     }
                     porter.write_identifier(name)?;
+                    if *name != "out" {
+                        porter.writer.write_str("[0]")?;
+                    }
                 }
                 if out_parameters.is_empty() {
                     porter.writer.write_str("None")?;

@@ -320,9 +320,9 @@ def lgamma[Shape: tuple[int, ...], Device: utils.Device](
     """Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value."""
     xp = utils.array_namespace(xf16)
     device = xf16.device
-    signgam = xp.zeros_like(xf16, dtype=xp.int32)
+    signgam = [xp.zeros_like(xf16, dtype=xp.int32)]
     out = lgamma_impl(xp, device, xf16, signgam)
-    return out, signgam
+    return out, signgam[0]
 
 
 def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
