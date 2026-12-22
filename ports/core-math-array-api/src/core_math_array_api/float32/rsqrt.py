@@ -31,7 +31,7 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     xd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    xd = xp.astype(x, utils.float64)
+    xd = xp.astype(x, xp.float64)
     ix: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -381,7 +381,7 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
 
     if True:  # scope
-        out = xp.astype((sq) * ((c) / (xd)), utils.float32)
+        out = xp.astype((sq) * ((c) / (xd)), xp.float32)
         return out
 
     return out

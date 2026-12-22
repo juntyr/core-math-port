@@ -186,7 +186,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond,
                 lambda au: (
-                    (xp.astype(utils.count_leading_zeros_uint32(xp, au), utils.int32))
+                    (xp.astype(utils.count_leading_zeros_uint32(xp, au), xp.int32))
                     - (xp.full((), 7, dtype=xp.int32, device=device))
                 ),
                 nz,
@@ -196,7 +196,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             au = utils._apply_where_with_out(
                 xp,
                 cond,
-                lambda au, nz: (au) << (xp.astype(nz, utils.uint32)),
+                lambda au, nz: (au) << (xp.astype(nz, xp.uint32)),
                 au,
                 ...,
                 au=au,
@@ -210,7 +210,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                     - (
                         xp.astype(
                             (nz) - (xp.full((), 1, dtype=xp.int32, device=device)),
-                            utils.uint32,
+                            xp.uint32,
                         )
                     )
                 ),
@@ -230,7 +230,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     cvt1 = utils._view_uint64_as_float64(
         xp,
         (
-            (xp.astype(mant, utils.uint64))
+            (xp.astype(mant, xp.uint64))
             << (xp.full((), 28, dtype=xp.uint64, device=device))
         )
         | (xp.full((), 4607182418800017408, dtype=xp.uint64, device=device)),
@@ -251,14 +251,13 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     isc = (isc) + (
         (
             xp.astype(
-                (et) - (xp.full((), 342, dtype=xp.uint32, device=device)), utils.uint64
+                (et) - (xp.full((), 342, dtype=xp.uint32, device=device)), xp.uint64
             )
         )
         << (xp.full((), 52, dtype=xp.uint64, device=device))
     )
     isc = (isc) | (
-        (xp.astype(sgn, utils.uint64))
-        << (xp.full((), 63, dtype=xp.uint64, device=device))
+        (xp.astype(sgn, xp.uint64)) << (xp.full((), 63, dtype=xp.uint64, device=device))
     )
     cvt2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -311,14 +310,14 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     ub: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    ub = xp.astype(r, utils.float32)
+    ub = xp.astype(r, xp.float32)
     lb: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
     lb = xp.astype(
         (r)
         - ((cvt2) * (xp.full((), 0.0000000014182, dtype=xp.float64, device=device))),
-        utils.float32,
+        xp.float32,
     )
     if True:  # scope
         cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -363,14 +362,14 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     f = (f) - ((((f) * (r0)) * (u0)) * (h))
     r = (f) * (cvt2)
     cvt1 = r
-    ub = xp.astype(r, utils.float32)
+    ub = xp.astype(r, xp.float32)
     m0: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
     m0 = xp.astype(
         (utils._view_float64_as_uint64(xp, cvt1))
         << (xp.full((), 19, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     m1: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
@@ -406,7 +405,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             ub = utils._apply_where_with_out(
                 xp,
                 cond_0_1_2,
-                lambda cvt1: xp.astype(cvt1, utils.float32),
+                lambda cvt1: xp.astype(cvt1, xp.float32),
                 ub,
                 ...,
                 cvt1=cvt1,

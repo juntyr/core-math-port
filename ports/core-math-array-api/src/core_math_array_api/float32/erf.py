@@ -1035,11 +1035,11 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
     s: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    s = xp.astype(x, utils.float64)
+    s = xp.astype(x, xp.float64)
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(ax, utils.float64)
+    z = xp.astype(ax, xp.float64)
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
     )
@@ -1217,9 +1217,7 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
     i: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    i = xp.astype(
-        (xp.full((), 16, dtype=xp.float32, device=device)) * (ax), utils.uint32
-    )
+    i = xp.astype((xp.full((), 16, dtype=xp.float32, device=device)) * (ax), xp.uint32)
     if True:  # scope
         cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -1348,7 +1346,7 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
                 out = utils._apply_where_with_out(
                     xp,
                     cond_0_1,
-                    lambda s, c0: xp.astype((s) * (c0), utils.float32),
+                    lambda s, c0: xp.astype((s) * (c0), xp.float32),
                     out,
                     ...,
                     s=s,
@@ -1408,7 +1406,7 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
     c4_0 = (c4_0) + ((z2_0) * (c6_0))
     c0_0 = (c0_0) + ((z4_0) * (c4_0))
     if True:  # scope
-        out = xp.astype(xp.copysign(c0_0, s), utils.float32)
+        out = xp.astype(xp.copysign(c0_0, s), xp.float32)
         return out
 
     return out

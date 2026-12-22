@@ -29,7 +29,7 @@ def sqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=utils._float16(xp), device=device
     )
     if True:  # scope
-        out = xp.astype(xp.sqrt(xp.astype(x, utils.float32)), utils._float16(xp))
+        out = xp.astype(xp.sqrt(xp.astype(x, xp.float32)), utils._float16(xp))
         return out
 
     return out

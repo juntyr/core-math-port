@@ -220,7 +220,7 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 23, dtype=xp.uint32, device=device))
         )
         & (xp.full((), 255, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -327,12 +327,12 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             & (xp.full((), 8388607, dtype=xp.uint32, device=device))
         )
         | (xp.full((), 8388608, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     sgn: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    sgn = xp.astype(utils._view_float32_as_uint32(xp, ix), utils.int32)
+    sgn = xp.astype(utils._view_float32_as_uint32(xp, ix), xp.int32)
     sgn = (sgn) >> (xp.full((), 31, dtype=xp.int32, device=device))
     m = ((m) ^ (sgn)) - (sgn)
     s: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
@@ -418,15 +418,15 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_0,
                     lambda m, s: xp.astype(
-                        (xp.astype(m, utils.uint32))
+                        (xp.astype(m, xp.uint32))
                         << (
                             xp.astype(
                                 (-(s))
                                 - (xp.full((), 1, dtype=xp.int32, device=device)),
-                                utils.uint32,
+                                xp.uint32,
                             )
                         ),
-                        utils.int32,
+                        xp.int32,
                     ),
                     iq,
                     ...,
@@ -518,7 +518,7 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_0,
                         lambda S, iq: xp.astype(
-                            (S)[xp.astype(iq, xp.uint64)], utils.float32
+                            (S)[xp.astype(iq, xp.uint64)], xp.float32
                         ),
                         out,
                         ...,
@@ -571,7 +571,7 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         z = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2,
-                            lambda x: xp.astype(x, utils.float64),
+                            lambda x: xp.astype(x, xp.float64),
                             z,
                             ...,
                             x=x,
@@ -609,7 +609,7 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         )
                                     ),
-                                    utils.float32,
+                                    xp.float32,
                                 ),
                                 out,
                                 ...,
@@ -664,7 +664,7 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         ) & (
             utils._cast_bool(
                 xp,
-                ((xp.astype(m, utils.uint32)) << (xp.astype(si, utils.uint32)))
+                ((xp.astype(m, xp.uint32)) << (xp.astype(si, xp.uint32)))
                 == (xp.full((), 0, dtype=xp.uint32, device=device)),
             )
         )
@@ -703,18 +703,16 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.int32, device=device
     )
     k = xp.astype(
-        (xp.astype(m, utils.uint32))
+        (xp.astype(m, xp.uint32))
         << (
-            xp.astype(
-                (xp.full((), 31, dtype=xp.int32, device=device)) - (s), utils.uint32
-            )
+            xp.astype((xp.full((), 31, dtype=xp.int32, device=device)) - (s), xp.uint32)
         ),
-        utils.int32,
+        xp.int32,
     )
     z_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z_0 = xp.astype(k, utils.float64)
+    z_0 = xp.astype(k, xp.float64)
     z2_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -730,7 +728,7 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
     iq_0: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    iq_0 = xp.astype((m) >> (s), utils.uint32)
+    iq_0 = xp.astype((m) >> (s), xp.uint32)
     iq_0 = ((iq_0) + (xp.full((), 1, dtype=xp.uint32, device=device))) >> (
         xp.full((), 1, dtype=xp.uint32, device=device)
     )
@@ -757,7 +755,7 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     r = ((ts) + (((ts) * (z2_0)) * (fc))) + (((tc) * (z_0)) * (fs))
     if True:  # scope
-        out = xp.astype(r, utils.float32)
+        out = xp.astype(r, xp.float32)
         return out
 
     return out

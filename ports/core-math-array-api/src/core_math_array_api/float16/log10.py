@@ -2156,16 +2156,15 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     i1 = xp.astype(
-        (xp.astype(u, utils.int32)) >> (xp.full((), 10, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) >> (xp.full((), 10, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     i2: utils.ShapedArray[Shape, Device, utils.uint16] = xp.zeros(
         (), dtype=xp.uint16, device=device
     )
     i2 = xp.astype(
-        (xp.astype(u, utils.int32))
-        & (xp.full((), 1023, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) & (xp.full((), 1023, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     nan: utils.ShapedArray[Shape, Device, utils.float16] = xp.zeros(
         (), dtype=utils._float16(xp), device=device
@@ -2190,7 +2189,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond = utils._cast_bool(
             xp,
             (
-                (xp.astype(u, utils.int32))
+                (xp.astype(u, xp.int32))
                 >> (xp.full((), 15, dtype=xp.int32, device=device))
             )
             != (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -2203,7 +2202,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda u, minus_inf, x, nan: xp.where(
                         utils._cast_bool(
                             xp,
-                            (xp.astype(u, utils.int32))
+                            (xp.astype(u, xp.int32))
                             == (xp.full((), 32768, dtype=xp.int32, device=device)),
                         ),
                         minus_inf,
@@ -2242,7 +2241,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0 = utils._cast_bool(
             xp,
             (
-                (xp.astype(u, utils.int32))
+                (xp.astype(u, xp.int32))
                 >> (xp.full((), 10, dtype=xp.int32, device=device))
             )
             == (xp.full((), 31, dtype=xp.int32, device=device)),
@@ -2277,7 +2276,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1 = utils._cast_bool(
             xp,
-            (xp.astype(i1, utils.int32))
+            (xp.astype(i1, xp.int32))
             == (xp.full((), 0, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1):

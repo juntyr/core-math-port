@@ -37,11 +37,11 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
     az: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    az = xp.astype(ax, utils.float64)
+    az = xp.astype(ax, xp.float64)
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -55,7 +55,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 23, dtype=xp.uint32, device=device))
         )
         & (xp.full((), 255, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -298,8 +298,8 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         | (xp.full((), 8388608, dtype=xp.uint32, device=device))
                     )
-                    >> (xp.astype(s, utils.uint32)),
-                    utils.int32,
+                    >> (xp.astype(s, xp.uint32)),
+                    xp.int32,
                 ),
                 i,
                 ...,
@@ -667,7 +667,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         lambda z, c0: xp.astype(
                             (xp.full((), 0.5, dtype=xp.float64, device=device))
                             - ((z) * (c0)),
-                            utils.float32,
+                            xp.float32,
                         ),
                         out,
                         ...,
@@ -816,7 +816,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                             ]
                         )
-                        + ((c0_0) * (xp.copysign(f, xp.astype(x, utils.float64))))
+                        + ((c0_0) * (xp.copysign(f, xp.astype(x, xp.float64))))
                     ),
                     r,
                     ...,
@@ -830,7 +830,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0_0_1_2_3,
-                        lambda r: xp.astype(r, utils.float32),
+                        lambda r: xp.astype(r, xp.float32),
                         out,
                         ...,
                         r=r,

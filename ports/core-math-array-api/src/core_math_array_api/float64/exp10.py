@@ -1781,7 +1781,7 @@ def as_ldexp[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         (utils._view_float64_as_uint64(xp, ix))
         + (
-            (xp.astype(i, utils.uint64))
+            (xp.astype(i, xp.uint64))
             << (xp.full((), 52, dtype=xp.uint64, device=device))
         ),
     )
@@ -2043,10 +2043,7 @@ def as_exp10_database[Shape: tuple[int, ...], Device: utils.Device](
                                             xp,
                                             (
                                                 (
-                                                    (
-                                                        (s)
-                                                        >> (xp.astype(m, utils.uint64))
-                                                    )
+                                                    ((s) >> (xp.astype(m, xp.uint64)))
                                                     & (
                                                         xp.full(
                                                             (),
@@ -2130,7 +2127,7 @@ def as_exp10_database[Shape: tuple[int, ...], Device: utils.Device](
                                                                 )
                                                             )
                                                         ),
-                                                        utils.uint64,
+                                                        xp.uint64,
                                                     )
                                                 )
                                             )
@@ -2267,7 +2264,7 @@ def as_exp10_database[Shape: tuple[int, ...], Device: utils.Device](
                                                                 )
                                                                 + (
                                                                     xp.astype(
-                                                                        k, utils.uint64
+                                                                        k, xp.uint64
                                                                     )
                                                                 ),
                                                             )
@@ -2587,7 +2584,7 @@ def as_exp10_accurate[Shape: tuple[int, ...], Device: utils.Device](
     jt: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    jt = xp.astype(t, utils.int64)
+    jt = xp.astype(t, xp.int64)
     i1: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -2922,7 +2919,7 @@ def as_exp10_accurate[Shape: tuple[int, ...], Device: utils.Device](
                                                         utils._view_float64_as_uint64(
                                                             xp, ix
                                                         ),
-                                                        utils.int64,
+                                                        xp.int64,
                                                     )
                                                 )
                                                 >> (
@@ -2940,7 +2937,7 @@ def as_exp10_accurate[Shape: tuple[int, ...], Device: utils.Device](
                                                         utils._view_float64_as_uint64(
                                                             xp, l
                                                         ),
-                                                        utils.int64,
+                                                        xp.int64,
                                                     )
                                                 )
                                                 >> (
@@ -2975,7 +2972,7 @@ def as_exp10_accurate[Shape: tuple[int, ...], Device: utils.Device](
                                                         )
                                                     )
                                                     ^ (sfh),
-                                                    utils.uint64,
+                                                    xp.uint64,
                                                 )
                                             ),
                                         ),
@@ -3281,7 +3278,7 @@ def as_exp10_accurate[Shape: tuple[int, ...], Device: utils.Device](
                         xp.astype(
                             ((xp.full((), 1, dtype=xp.int64, device=device)) - (ie))
                             << (xp.full((), 52, dtype=xp.int64, device=device)),
-                            utils.uint64,
+                            xp.uint64,
                         ),
                     ),
                     ix,
@@ -3863,7 +3860,7 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                             k = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_0,
-                                lambda kx: xp.astype(kx, utils.int64),
+                                lambda kx: xp.astype(kx, xp.int64),
                                 k,
                                 ...,
                                 kx=kx,
@@ -4166,7 +4163,7 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
     jt: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    jt = xp.astype(t, utils.int64)
+    jt = xp.astype(t, xp.int64)
     i1: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -4409,7 +4406,7 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp.astype(
                             ((xp.full((), 1, dtype=xp.int64, device=device)) - (ie))
                             << (xp.full((), 52, dtype=xp.int64, device=device)),
-                            utils.uint64,
+                            xp.uint64,
                         ),
                     ),
                     ix,

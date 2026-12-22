@@ -9783,9 +9783,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
     i: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    i = xp.astype(
-        (xp.full((), 16, dtype=xp.float64, device=device)) * (z), utils.uint32
-    )
+    i = xp.astype((xp.full((), 16, dtype=xp.float64, device=device)) * (z), xp.uint32)
     z = ((z) - (xp.full((), 0.03125, dtype=xp.float64, device=device))) - (
         (xp.full((), 0.0625, dtype=xp.float64, device=device)) * (v)
     )
@@ -13769,9 +13767,7 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
     i_0: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    i_0 = xp.astype(
-        (xp.full((), 8, dtype=xp.float64, device=device)) * (z), utils.uint32
-    )
+    i_0 = xp.astype((xp.full((), 8, dtype=xp.float64, device=device)) * (z), xp.uint32)
     z = ((z) - (xp.full((), 0.0625, dtype=xp.float64, device=device))) - (
         (xp.full((), 0.125, dtype=xp.float64, device=device)) * (v)
     )

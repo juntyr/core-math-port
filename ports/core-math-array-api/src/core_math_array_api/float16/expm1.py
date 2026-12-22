@@ -8334,9 +8334,8 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     au = xp.astype(
-        (xp.astype(u, utils.int32))
-        & (xp.full((), 32767, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) & (xp.full((), 32767, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -8348,7 +8347,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond = utils._cast_bool(
             xp,
-            (xp.astype(au, utils.int32))
+            (xp.astype(au, xp.int32))
             < (xp.full((), 9936, dtype=xp.int32, device=device)),
         )
         if xp.any(cond):
@@ -8361,7 +8360,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond,
                     lambda au: utils._cast_bool(
                         xp,
-                        (xp.astype(au, utils.int32))
+                        (xp.astype(au, xp.int32))
                         <= (xp.full((), 4520, dtype=xp.int32, device=device)),
                     ),
                     cond_0,
@@ -8378,7 +8377,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                             cond_0,
                             lambda u: utils._cast_bool(
                                 xp,
-                                (xp.astype(u, utils.int32))
+                                (xp.astype(u, xp.int32))
                                 == (xp.full((), 4520, dtype=xp.int32, device=device)),
                             ),
                             cond_0_1,
@@ -8441,7 +8440,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                             cond_0,
                             lambda au: utils._cast_bool(
                                 xp,
-                                (xp.astype(au, utils.int32))
+                                (xp.astype(au, xp.int32))
                                 == (xp.full((), 1, dtype=xp.int32, device=device)),
                             ),
                             cond_0_1_0,
@@ -8518,7 +8517,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                             cond_0,
                             lambda au: utils._cast_bool(
                                 xp,
-                                (xp.astype(au, utils.int32))
+                                (xp.astype(au, xp.int32))
                                 == (xp.full((), 2, dtype=xp.int32, device=device)),
                             ),
                             cond_0_1_0_1,
@@ -8600,7 +8599,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                 (), dtype=xp.float32, device=device
             )
             t = utils._apply_where_with_out(
-                xp, cond, lambda x: xp.astype(x, utils.float32), t, ..., x=x
+                xp, cond, lambda x: xp.astype(x, xp.float32), t, ..., x=x
             )
             c2: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
                 (), dtype=xp.float32, device=device
@@ -8626,10 +8625,10 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp.where(
                             utils._cast_bool(
                                 xp,
-                                (xp.astype(au, utils.int32))
+                                (xp.astype(au, xp.int32))
                                 == (xp.full((), 0, dtype=xp.int32, device=device)),
                             ),
-                            xp.astype(x, utils.float32),
+                            xp.astype(x, xp.float32),
                             utils.mul_add_float32(xp, (c2) * (t), t, t),
                         ),
                         utils._float16(xp),
@@ -8664,8 +8663,8 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     i1 = xp.astype(
-        (xp.astype(u, utils.int32)) >> (xp.full((), 5, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) >> (xp.full((), 5, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     i2: utils.ShapedArray[Shape, Device, utils.uint16] = xp.zeros(
         (), dtype=xp.uint16, device=device
@@ -8673,16 +8672,13 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
     i2 = xp.astype(
         (
             (
-                (xp.astype(u, utils.int32))
+                (xp.astype(u, xp.int32))
                 >> (xp.full((), 10, dtype=xp.int32, device=device))
             )
             << (xp.full((), 5, dtype=xp.int32, device=device))
         )
-        | (
-            (xp.astype(u, utils.int32))
-            & (xp.full((), 31, dtype=xp.int32, device=device))
-        ),
-        utils.uint16,
+        | ((xp.astype(u, xp.int32)) & (xp.full((), 31, dtype=xp.int32, device=device))),
+        xp.uint16,
     )
     if True:  # scope
         out = xp.astype(

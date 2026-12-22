@@ -8279,16 +8279,15 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     au = xp.astype(
-        (xp.astype(u, utils.int32))
-        & (xp.full((), 32767, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) & (xp.full((), 32767, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     i1: utils.ShapedArray[Shape, Device, utils.uint16] = xp.zeros(
         (), dtype=xp.uint16, device=device
     )
     i1 = xp.astype(
-        (xp.astype(u, utils.int32)) >> (xp.full((), 5, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) >> (xp.full((), 5, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     i2: utils.ShapedArray[Shape, Device, utils.uint16] = xp.zeros(
         (), dtype=xp.uint16, device=device
@@ -8296,16 +8295,13 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
     i2 = xp.astype(
         (
             (
-                (xp.astype(u, utils.int32))
+                (xp.astype(u, xp.int32))
                 >> (xp.full((), 10, dtype=xp.int32, device=device))
             )
             << (xp.full((), 5, dtype=xp.int32, device=device))
         )
-        | (
-            (xp.astype(u, utils.int32))
-            & (xp.full((), 31, dtype=xp.int32, device=device))
-        ),
-        utils.uint16,
+        | ((xp.astype(u, xp.int32)) & (xp.full((), 31, dtype=xp.int32, device=device))),
+        xp.uint16,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -8317,7 +8313,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond = utils._cast_bool(
             xp,
-            (xp.astype(au, utils.int32))
+            (xp.astype(au, xp.int32))
             <= (xp.full((), 10052, dtype=xp.int32, device=device)),
         )
         if xp.any(cond):
@@ -8325,7 +8321,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
                 (), dtype=xp.float32, device=device
             )
             t = utils._apply_where_with_out(
-                xp, cond, lambda x: xp.astype(x, utils.float32), t, ..., x=x
+                xp, cond, lambda x: xp.astype(x, xp.float32), t, ..., x=x
             )
             if True:  # scope
                 out = utils._apply_where_with_out(
@@ -8369,7 +8365,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0 = utils._cast_bool(
             xp,
-            (xp.astype(au, utils.int32))
+            (xp.astype(au, xp.int32))
             == (xp.full((), 21997, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0):
@@ -8415,7 +8411,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1 = utils._cast_bool(
             xp,
-            (xp.astype(au, utils.int32))
+            (xp.astype(au, xp.int32))
             == (xp.full((), 25996, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1):
@@ -8463,7 +8459,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2 = utils._cast_bool(
             xp,
-            (xp.astype(au, utils.int32))
+            (xp.astype(au, xp.int32))
             == (xp.full((), 25641, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2):
@@ -8511,7 +8507,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2_3 = utils._cast_bool(
             xp,
-            (xp.astype(u, utils.int32))
+            (xp.astype(u, xp.int32))
             == (xp.full((), 26654, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2_3):
@@ -8550,7 +8546,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2_3_4 = utils._cast_bool(
             xp,
-            (xp.astype(u, utils.int32))
+            (xp.astype(u, xp.int32))
             == (xp.full((), 59214, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2_3_4):
@@ -8589,7 +8585,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2_3_4_5 = utils._cast_bool(
             xp,
-            (xp.astype(u, utils.int32))
+            (xp.astype(u, xp.int32))
             == (xp.full((), 59399, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2_3_4_5):
@@ -8628,7 +8624,7 @@ def tan_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2_3_4_5_6 = utils._cast_bool(
             xp,
-            (xp.astype(u, utils.int32))
+            (xp.astype(u, xp.int32))
             == (xp.full((), 28493, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2_3_4_5_6):

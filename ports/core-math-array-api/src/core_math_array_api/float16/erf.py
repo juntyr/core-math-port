@@ -33,7 +33,7 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    x = xp.astype(xf16, utils.float32)
+    x = xp.astype(xf16, xp.float32)
     C: utils.ShapedArray[
         tuple[typing.Literal[56], typing.Literal[8]], Device, utils.float64
     ]
@@ -1039,11 +1039,11 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
     s: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    s = xp.astype(x, utils.float64)
+    s = xp.astype(x, xp.float64)
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(ax, utils.float64)
+    z = xp.astype(ax, xp.float64)
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
     )
@@ -1232,9 +1232,7 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
     i: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    i = xp.astype(
-        (xp.full((), 16, dtype=xp.float32, device=device)) * (ax), utils.uint32
-    )
+    i = xp.astype((xp.full((), 16, dtype=xp.float32, device=device)) * (ax), xp.uint32)
     if True:  # scope
         cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device

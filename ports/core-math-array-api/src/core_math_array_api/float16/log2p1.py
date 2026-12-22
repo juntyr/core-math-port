@@ -1650,7 +1650,7 @@ def log2p1_impl[Shape: tuple[int, ...], Device: utils.Device](
     v: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    v = xp.astype(x, utils.float32)
+    v = xp.astype(x, xp.float32)
     u: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -2346,7 +2346,7 @@ def log2p1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (au)
                                 == (xp.full((), 0, dtype=xp.uint32, device=device)),
                             ),
-                            xp.astype(x, utils.float32),
+                            xp.astype(x, xp.float32),
                             res,
                         ),
                         utils._float16(xp),
@@ -2403,7 +2403,7 @@ def log2p1_impl[Shape: tuple[int, ...], Device: utils.Device](
                             xp.astype(
                                 (u)
                                 >> (xp.full((), 23, dtype=xp.uint32, device=device)),
-                                utils.int32,
+                                xp.int32,
                             )
                         )
                         - (xp.full((), 127, dtype=xp.int32, device=device)),
@@ -2438,7 +2438,7 @@ def log2p1_impl[Shape: tuple[int, ...], Device: utils.Device](
     i = xp.astype(
         (utils._view_float32_as_uint32(xp, v))
         >> (xp.full((), 20, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     i = (i) - (xp.full((), 928, dtype=xp.int32, device=device))
     z: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(

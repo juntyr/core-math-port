@@ -177,9 +177,9 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda x: xp.astype(
                         xp.copysign(
                             xp.full((), 0, dtype=xp.float64, device=device),
-                            xp.astype(x, utils.float64),
+                            xp.astype(x, xp.float64),
                         ),
-                        utils.float32,
+                        xp.float32,
                     ),
                     out,
                     ...,
@@ -236,7 +236,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 (), dtype=xp.int32, device=device
             )
             k = utils._apply_where_with_out(
-                xp, cond_0_1_2, lambda x4: xp.astype(x4, utils.int32), k, ..., x4=x4
+                xp, cond_0_1_2, lambda x4: xp.astype(x4, xp.int32), k, ..., x4=x4
             )
             if True:  # scope
                 cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -627,7 +627,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(zf, utils.float64)
+    z = xp.astype(zf, xp.float64)
     z2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -667,7 +667,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         * ((xp.full((), 0.25, dtype=xp.float64, device=device)) - (z2))
     )
     if True:  # scope
-        out = xp.astype(r, utils.float32)
+        out = xp.astype(r, xp.float32)
         return out
 
     return out

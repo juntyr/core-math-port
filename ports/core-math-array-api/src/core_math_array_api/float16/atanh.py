@@ -1069,7 +1069,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
     v: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    v = xp.astype(x, utils.float32)
+    v = xp.astype(x, xp.float32)
     u: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -1252,9 +1252,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
     neg: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    neg = xp.astype(
-        (u) >> (xp.full((), 31, dtype=xp.uint32, device=device)), utils.int32
-    )
+    neg = xp.astype((u) >> (xp.full((), 31, dtype=xp.uint32, device=device)), xp.int32)
     Neg: utils.ShapedArray[tuple[typing.Literal[2]], Device, utils.float32]
     Neg = xp.stack(
         [
@@ -1284,7 +1282,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda au: xp.astype(
                     ((au) - (xp.full((), 1056964608, dtype=xp.uint32, device=device)))
                     >> (xp.full((), 13, dtype=xp.uint32, device=device)),
-                    utils.int32,
+                    xp.int32,
                 ),
                 i,
                 ...,

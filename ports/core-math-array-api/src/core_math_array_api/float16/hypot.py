@@ -24,11 +24,11 @@ def is_qnan[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 (xp.full((), 32256, dtype=xp.int32, device=device))
                 <= (
-                    (xp.astype(u, utils.int32))
+                    (xp.astype(u, xp.int32))
                     & (xp.full((), 32767, dtype=xp.int32, device=device))
                 ),
             ),
-            utils.uint32,
+            xp.uint32,
         )
         return out
 
@@ -49,18 +49,18 @@ def is_inf[Shape: tuple[int, ...], Device: utils.Device](
             (
                 utils._cast_bool(
                     xp,
-                    (xp.astype(u, utils.int32))
+                    (xp.astype(u, xp.int32))
                     == (xp.full((), 31744, dtype=xp.int32, device=device)),
                 )
             )
             | (
                 utils._cast_bool(
                     xp,
-                    (xp.astype(u, utils.int32))
+                    (xp.astype(u, xp.int32))
                     == (xp.full((), 64512, dtype=xp.int32, device=device)),
                 )
             ),
-            utils.uint32,
+            xp.uint32,
         )
         return out
 
@@ -100,11 +100,11 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
     tx: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    tx = xp.astype(x, utils.float64)
+    tx = xp.astype(x, xp.float64)
     ty: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    ty = xp.astype(y, utils.float64)
+    ty = xp.astype(y, xp.float64)
     ret: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )

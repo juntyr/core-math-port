@@ -128,7 +128,7 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 52, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 1023, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     c: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
     c = xp.stack(
@@ -199,7 +199,7 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 48, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 15, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     t = utils._view_uint64_as_float64(
         xp,
@@ -226,7 +226,7 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
     if True:  # scope
         out = (
             (
-                (xp.astype(e, utils.float64))
+                (xp.astype(e, xp.float64))
                 * (xp.full((), 0.6931471805599453, dtype=xp.float64, device=device))
             )
             + ((il)[xp.astype(i, xp.uint64)])
@@ -275,11 +275,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    x = xp.astype(xf16, utils.float32)
+    x = xp.astype(xf16, xp.float32)
     fx: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    fx = xp.astype(xp.floor(xp.astype(x, utils.float64)), utils.float32)
+    fx = xp.astype(xp.floor(xp.astype(x, xp.float64)), xp.float32)
     ax: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -461,7 +461,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         )
                                     ),
-                                    utils.int32,
+                                    xp.int32,
                                 ),
                                 signgam[0],
                                 ...,
@@ -601,7 +601,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     s: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    s = xp.astype(x, utils.float64)
+    s = xp.astype(x, xp.float64)
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -636,7 +636,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         (xp.full((), 1, dtype=xp.int32, device=device))
                         - (
                             (
-                                (xp.astype(fx, utils.int32))
+                                (xp.astype(fx, xp.int32))
                                 & (xp.full((), 1, dtype=xp.int32, device=device))
                             )
                             << (xp.full((), 1, dtype=xp.int32, device=device))
@@ -650,7 +650,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(ax, utils.float64)
+    z = xp.astype(ax, xp.float64)
     f: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -1850,7 +1850,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             lambda x, fx: as_sinpi(
                                                 xp,
                                                 device,
-                                                xp.astype((x) - (fx), utils.float64),
+                                                xp.astype((x) - (fx), xp.float64),
                                             ),
                                             tmp_0_0_1,
                                             ...,
@@ -3190,7 +3190,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                             - (
                                                                                                 fx
                                                                                             ),
-                                                                                            utils.float64,
+                                                                                            xp.float64,
                                                                                         ),
                                                                                     )
                                                                                 ),

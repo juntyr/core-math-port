@@ -8283,9 +8283,8 @@ def sincos_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     m = xp.astype(
-        (xp.astype(u, utils.int32))
-        & (xp.full((), 32767, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) & (xp.full((), 32767, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     i1: utils.ShapedArray[Shape, Device, utils.uint16] = xp.zeros(
         (), dtype=xp.uint16, device=device
@@ -8297,7 +8296,7 @@ def sincos_impl[Shape: tuple[int, ...], Device: utils.Device](
         expr: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
             (), dtype=xp.int32, device=device
         )
-        expr = xp.astype(m, utils.int32)
+        expr = xp.astype(m, xp.int32)
         if True:  # scope
             cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
@@ -8641,9 +8640,9 @@ def sincos_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_1_2_3_4_5_6,
                     lambda u: xp.astype(
-                        (xp.astype(u, utils.int32))
+                        (xp.astype(u, xp.int32))
                         >> (xp.full((), 5, dtype=xp.int32, device=device)),
-                        utils.uint16,
+                        xp.uint16,
                     ),
                     i1,
                     ...,
@@ -8655,16 +8654,16 @@ def sincos_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda u: xp.astype(
                         (
                             (
-                                (xp.astype(u, utils.int32))
+                                (xp.astype(u, xp.int32))
                                 >> (xp.full((), 10, dtype=xp.int32, device=device))
                             )
                             << (xp.full((), 5, dtype=xp.int32, device=device))
                         )
                         | (
-                            (xp.astype(u, utils.int32))
+                            (xp.astype(u, xp.int32))
                             & (xp.full((), 31, dtype=xp.int32, device=device))
                         ),
-                        utils.uint16,
+                        xp.uint16,
                     ),
                     i2,
                     ...,

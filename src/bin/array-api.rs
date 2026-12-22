@@ -152,6 +152,55 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
 
+        let mut tests = String::new();
+        write!(
+            tests,
+            "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
+        writeln!(
+            tests,
+            "from core_math_array_api.utils import _view_uint16_as_float16"
+        )
+        .unwrap();
+        writeln!(tests, "from core_math_array_api.float16 import {name}").unwrap();
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            // TODO-1
+        } else if ["sincos"].contains(&name.as_str()) {
+            // TODO-2
+        } else if ["lgamma"].contains(&name.as_str()) {
+            // TODO-3
+        } else {
+            writeln!(tests, "from .utils import check_unary_float16, get_xp").unwrap();
+            writeln!(tests, "def test_{name}_exhaustive():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(
+                tests,
+                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
+            )
+            .unwrap();
+            writeln!(
+                tests,
+                "    check_unary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})"
+            )
+            .unwrap();
+        }
+
+        fs::write(
+            port_path
+                .join("tests")
+                .join("float16")
+                .join(format!("test_{name}_float16.py")),
+            tests,
+        )
+        .unwrap();
+
         module_all.push(name);
     }
 
@@ -2563,35 +2612,35 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f16(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F32)?;
+                self.write_dtype(&Type::F32)?;
                 self.writer.write_char(')')
             }
             ExpressionF32::F64AsF32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F32)?;
+                self.write_dtype(&Type::F32)?;
                 self.writer.write_char(')')
             }
             ExpressionF32::U32AsF32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F32)?;
+                self.write_dtype(&Type::F32)?;
                 self.writer.write_char(')')
             }
             ExpressionF32::I32AsF32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F32)?;
+                self.write_dtype(&Type::F32)?;
                 self.writer.write_char(')')
             }
             ExpressionF32::I64AsF32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F32)?;
+                self.write_dtype(&Type::F32)?;
                 self.writer.write_char(')')
             }
             ExpressionF32::Conditional {
@@ -2750,35 +2799,35 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f16(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F64)?;
+                self.write_dtype(&Type::F64)?;
                 self.writer.write_char(')')
             }
             ExpressionF64::F64FromF32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F64)?;
+                self.write_dtype(&Type::F64)?;
                 self.writer.write_char(')')
             }
             ExpressionF64::F64FromI32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F64)?;
+                self.write_dtype(&Type::F64)?;
                 self.writer.write_char(')')
             }
             ExpressionF64::U64AsF64(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F64)?;
+                self.write_dtype(&Type::F64)?;
                 self.writer.write_char(')')
             }
             ExpressionF64::I64AsF64(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::F64)?;
+                self.write_dtype(&Type::F64)?;
                 self.writer.write_char(')')
             }
             ExpressionF64::Negate(expr) => {
@@ -2920,14 +2969,14 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U16)?;
+                self.write_dtype(&Type::U16)?;
                 self.writer.write_char(')')
             }
             ExpressionU16::I32AsU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U16)?;
+                self.write_dtype(&Type::U16)?;
                 self.writer.write_char(')')
             }
             ExpressionU16::F16ToBits(expr) => {
@@ -3015,21 +3064,21 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_bool(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U32)?;
+                self.write_dtype(&Type::U32)?;
                 self.writer.write_char(')')
             }
             ExpressionU32::U32FromU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u16(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U32)?;
+                self.write_dtype(&Type::U32)?;
                 self.writer.write_char(')')
             }
             ExpressionU32::I32AsU32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U32)?;
+                self.write_dtype(&Type::U32)?;
                 self.writer.write_char(')')
             }
             ExpressionU32::F32ToBits(expr) => {
@@ -3042,21 +3091,21 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U32)?;
+                self.write_dtype(&Type::U32)?;
                 self.writer.write_char(')')
             }
             ExpressionU32::F64AsU32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U32)?;
+                self.write_dtype(&Type::U32)?;
                 self.writer.write_char(')')
             }
             ExpressionU32::U64AsU32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U32)?;
+                self.write_dtype(&Type::U32)?;
                 self.writer.write_char(')')
             }
             ExpressionU32::BinaryNot(expr) => {
@@ -3270,21 +3319,21 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I32)?;
+                self.write_dtype(&Type::I32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::U64AsI32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I32)?;
+                self.write_dtype(&Type::I32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::I64AsI32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I32)?;
+                self.write_dtype(&Type::I32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::U128AsI32(expr) => {
@@ -3296,28 +3345,28 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_bool(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U32)?;
+                self.write_dtype(&Type::U32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::I32FromU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u16(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I32)?;
+                self.write_dtype(&Type::I32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::F32AsI32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I32)?;
+                self.write_dtype(&Type::I32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::F64AsI32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I32)?;
+                self.write_dtype(&Type::I32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::BinaryNot(expr) => {
@@ -3569,42 +3618,42 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U64)?;
+                self.write_dtype(&Type::U64)?;
                 self.writer.write_char(')')
             }
             ExpressionU64::I64AsU64(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U64)?;
+                self.write_dtype(&Type::U64)?;
                 self.writer.write_char(')')
             }
             ExpressionU64::F64AsU64(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U64)?;
+                self.write_dtype(&Type::U64)?;
                 self.writer.write_char(')')
             }
             ExpressionU64::U64FromBool(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_bool(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U64)?;
+                self.write_dtype(&Type::U64)?;
                 self.writer.write_char(')')
             }
             ExpressionU64::U64FromU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u16(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U64)?;
+                self.write_dtype(&Type::U64)?;
                 self.writer.write_char(')')
             }
             ExpressionU64::U64FromU32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::U64)?;
+                self.write_dtype(&Type::U64)?;
                 self.writer.write_char(')')
             }
             ExpressionU64::U128AsU64(expr) => {
@@ -3739,42 +3788,42 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_bool(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I64)?;
+                self.write_dtype(&Type::I64)?;
                 self.writer.write_char(')')
             }
             ExpressionI64::I64FromU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u16(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I64)?;
+                self.write_dtype(&Type::I64)?;
                 self.writer.write_char(')')
             }
             ExpressionI64::I64FromI32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I64)?;
+                self.write_dtype(&Type::I64)?;
                 self.writer.write_char(')')
             }
             ExpressionI64::I64FromU32(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u32(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I64)?;
+                self.write_dtype(&Type::I64)?;
                 self.writer.write_char(')')
             }
             ExpressionI64::U64AsI64(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I64)?;
+                self.write_dtype(&Type::I64)?;
                 self.writer.write_char(')')
             }
             ExpressionI64::F64AsI64(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_f64(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_type(&Type::I64)?;
+                self.write_dtype(&Type::I64)?;
                 self.writer.write_char(')')
             }
             ExpressionI64::BinaryAnd { left, right } => {
@@ -3995,23 +4044,31 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             ExpressionUsize::UsizeFromU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u16(expr)?;
-                self.writer.write_str(", xp.uint64)")
+                self.writer.write_str(", ")?;
+                self.write_dtype(&Type::U64)?;
+                self.writer.write_char(')')
             }
             ExpressionUsize::U32AsUsize(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u32(expr)?;
-                self.writer.write_str(", xp.uint64)")
+                self.writer.write_str(", ")?;
+                self.write_dtype(&Type::U64)?;
+                self.writer.write_char(')')
             }
             ExpressionUsize::I32AsUsize(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i32(expr)?;
-                self.writer.write_str(", xp.uint64)")
+                self.writer.write_str(", ")?;
+                self.write_dtype(&Type::U64)?;
+                self.writer.write_char(')')
             }
             ExpressionUsize::U64AsUsize(expr) => self.write_expression_u64(expr),
             ExpressionUsize::I64AsUsize(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_i64(expr)?;
-                self.writer.write_str(", xp.uint64)")
+                self.writer.write_str(", ")?;
+                self.write_dtype(&Type::U64)?;
+                self.writer.write_char(')')
             }
         }
     }

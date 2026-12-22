@@ -3212,7 +3212,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             << (xp.full((), 14, dtype=xp.uint64, device=device))
         )
         >> (xp.full((), 40, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     jl: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
@@ -3253,7 +3253,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         (
             xp.astype(
-                (xp.full((), 1022, dtype=xp.int64, device=device)) + (ie), utils.uint64
+                (xp.full((), 1022, dtype=xp.int64, device=device)) + (ie), xp.uint64
             )
         )
         << (xp.full((), 52, dtype=xp.uint64, device=device)),
@@ -3265,7 +3265,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         (
             xp.astype(
-                (xp.full((), 1022, dtype=xp.int64, device=device)) + (je), utils.uint64
+                (xp.full((), 1022, dtype=xp.int64, device=device)) + (je), xp.uint64
             )
         )
         << (xp.full((), 52, dtype=xp.uint64, device=device)),
@@ -3391,7 +3391,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         + (ie)
                                     )
                                     << (xp.full((), 52, dtype=xp.int64, device=device)),
-                                    utils.uint64,
+                                    xp.uint64,
                                 ),
                             ),
                             sp,
@@ -3629,7 +3629,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 & (
                                     xp.full((), 1048575, dtype=xp.uint64, device=device)
                                 ),
-                                utils.int64,
+                                xp.int64,
                             ),
                             ml,
                             ...,
@@ -4702,7 +4702,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             + (xp.full((), 8, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 1048575, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     rh = (rh) + (rl)
     if True:  # scope

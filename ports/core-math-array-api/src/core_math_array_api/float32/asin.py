@@ -151,7 +151,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
     xs: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    xs = xp.astype(x, utils.float64)
+    xs = xp.astype(x, xp.float64)
     r: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -382,7 +382,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                 (), dtype=xp.float32, device=device
             )
             ub = utils._apply_where_with_out(
-                xp, cond_0, lambda r: xp.astype(r, utils.float32), ub, ..., r=r
+                xp, cond_0, lambda r: xp.astype(r, xp.float32), ub, ..., r=r
             )
             lb: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
                 (), dtype=xp.float32, device=device
@@ -403,7 +403,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                         )
                     ),
-                    utils.float32,
+                    xp.float32,
                 ),
                 lb,
                 ...,
@@ -853,7 +853,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
 
     if True:  # scope
-        out = xp.astype(r, utils.float32)
+        out = xp.astype(r, xp.float32)
         return out
 
     return out

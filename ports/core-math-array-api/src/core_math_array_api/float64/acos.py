@@ -385,7 +385,7 @@ def as_acos_refine[Shape: tuple[int, ...], Device: utils.Device](
             )
             * (xp.full((), 20.371832715762604, dtype=xp.float64, device=device))
         ),
-        utils.int32,
+        xp.int32,
     )
     s: utils.ShapedArray[
         tuple[typing.Literal[33], typing.Literal[2]], Device, utils.float64
@@ -883,7 +883,7 @@ def as_acos_refine[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     jt = (xp.full((), 32, dtype=xp.float64, device=device)) - (
-        (xp.astype(jf, utils.float64)) * (sgn)
+        (xp.astype(jf, xp.float64)) * (sgn)
     )
     c: utils.ShapedArray[
         tuple[typing.Literal[5], typing.Literal[2]], Device, utils.float64
@@ -1118,7 +1118,7 @@ def as_acos_refine[Shape: tuple[int, ...], Device: utils.Device](
             & (xp.full((), 2047, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 1023, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     e = (xp.full((), 52, dtype=xp.int64, device=device)) - (
         (xp.full((), 107, dtype=xp.int64, device=device)) + (e)
@@ -1137,7 +1137,7 @@ def as_acos_refine[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint64, device=device
     )
     m = (xp.full((), 4503599627370496, dtype=xp.uint64, device=device)) - (
-        (xp.full((), 1, dtype=xp.uint64, device=device)) << (xp.astype(e, utils.uint64))
+        (xp.full((), 1, dtype=xp.uint64, device=device)) << (xp.astype(e, xp.uint64))
     )
     e = xp.where(
         utils._cast_bool(xp, (e) == (xp.full((), 0, dtype=xp.int64, device=device))),
@@ -1162,7 +1162,7 @@ def as_acos_refine[Shape: tuple[int, ...], Device: utils.Device](
                         << (
                             xp.astype(
                                 (e) - (xp.full((), 1, dtype=xp.int64, device=device)),
-                                utils.uint64,
+                                xp.uint64,
                             )
                         )
                     )
@@ -2308,7 +2308,7 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda ix: xp.astype(
                         (utils._view_float64_as_uint64(xp, ix))
                         >> (xp.full((), 63, dtype=xp.uint64, device=device)),
-                        utils.int64,
+                        xp.int64,
                     ),
                     k,
                     ...,
@@ -2985,7 +2985,7 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
     j: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    j = xp.astype(jd, utils.int64)
+    j = xp.astype(jd, xp.int64)
     c_0: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
     c_0 = (cc)[xp.astype(j, xp.uint64)]
     t2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(

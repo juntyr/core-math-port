@@ -2104,7 +2104,7 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 44, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 255, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -2478,7 +2478,7 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
                 id = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1_2,
-                    lambda i, x: xp.copysign(xp.astype(i, utils.float64), x),
+                    lambda i, x: xp.copysign(xp.astype(i, xp.float64), x),
                     id,
                     ...,
                     i=i,
@@ -3391,7 +3391,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
     i = xp.astype(
         ((at) >> (xp.full((), 51, dtype=xp.uint64, device=device)))
         - (xp.full((), 2030, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -3993,7 +3993,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     xp.astype(i, xp.uint64)
                                                 ]
                                             )[0],
-                                            utils.uint64,
+                                            xp.uint64,
                                         )
                                     )
                                     << (xp.full((), 16, dtype=xp.uint64, device=device))
@@ -4007,7 +4007,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     xp.astype(i, xp.uint64)
                                                 ]
                                             )[1],
-                                            utils.uint64,
+                                            xp.uint64,
                                         )
                                     )
                                 )
@@ -4021,13 +4021,13 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 xp.astype(i, xp.uint64)
                                             ]
                                         )[2],
-                                        utils.uint64,
+                                        xp.uint64,
                                     )
                                 )
                             )
                         )
                         >> (xp.full((), 25, dtype=xp.uint64, device=device)),
-                        utils.int64,
+                        xp.int64,
                     ),
                     i,
                     ...,
@@ -4074,7 +4074,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.full((), 1, dtype=xp.float64, device=device), x
                             )
                         )
-                        * (xp.astype(i, utils.float64))
+                        * (xp.astype(i, xp.float64))
                     ),
                     id,
                     ...,

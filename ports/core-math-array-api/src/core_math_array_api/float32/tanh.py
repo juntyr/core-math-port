@@ -33,7 +33,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -48,7 +48,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
     e = xp.astype(
         ((ux) >> (xp.full((), 23, dtype=xp.uint32, device=device)))
         & (xp.full((), 255, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -467,7 +467,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     r = ((z) * (n0)) / (d0)
     if True:  # scope
-        out = xp.astype(r, utils.float32)
+        out = xp.astype(r, xp.float32)
         return out
 
     return out

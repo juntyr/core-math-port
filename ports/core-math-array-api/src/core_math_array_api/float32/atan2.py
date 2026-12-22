@@ -232,11 +232,11 @@ def cr_atan2f_tiny[Shape: tuple[int, ...], Device: utils.Device](
     dy: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    dy = xp.astype(y, utils.float64)
+    dy = xp.astype(y, xp.float64)
     dx: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    dx = xp.astype(x, utils.float64)
+    dx = xp.astype(x, xp.float64)
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -245,7 +245,7 @@ def cr_atan2f_tiny[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     e = utils.mul_add_float64(
-        xp, -(z), xp.astype(x, utils.float64), xp.astype(y, utils.float64)
+        xp, -(z), xp.astype(x, xp.float64), xp.astype(y, xp.float64)
     )
     c: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -343,7 +343,7 @@ def cr_atan2f_tiny[Shape: tuple[int, ...], Device: utils.Device](
     res: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    res = xp.astype(t, utils.float32)
+    res = xp.astype(t, xp.float32)
     if True:  # scope
         out = res
         return out
@@ -613,7 +613,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                         (ay)
                         == (xp.full((), 2139095040, dtype=xp.uint32, device=device)),
                     ),
-                    utils.uint32,
+                    xp.uint32,
                 ),
                 yinf,
                 ...,
@@ -631,7 +631,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                         (ax)
                         == (xp.full((), 2139095040, dtype=xp.uint32, device=device)),
                     ),
-                    utils.uint32,
+                    xp.uint32,
                 ),
                 xinf,
                 ...,
@@ -716,7 +716,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     )
                                                 ]
                                             ),
-                                            utils.float32,
+                                            xp.float32,
                                         ),
                                         out,
                                         ...,
@@ -800,7 +800,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     )
                                                 ]
                                             ),
-                                            utils.float32,
+                                            xp.float32,
                                         ),
                                         out,
                                         ...,
@@ -928,7 +928,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     )
                                                 ]
                                             ),
-                                            utils.float32,
+                                            xp.float32,
                                         ),
                                         out,
                                         ...,
@@ -1012,7 +1012,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     )
                                                 ]
                                             ),
-                                            utils.float32,
+                                            xp.float32,
                                         ),
                                         out,
                                         ...,
@@ -1108,7 +1108,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         )
                                     ]
                                 ),
-                                utils.float32,
+                                xp.float32,
                             ),
                             out,
                             ...,
@@ -1235,7 +1235,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         lambda off, i, offl: xp.astype(
                                             ((off)[xp.astype(i, xp.uint64)])
                                             + ((offl)[xp.astype(i, xp.uint64)]),
-                                            utils.float32,
+                                            xp.float32,
                                         ),
                                         out,
                                         ...,
@@ -1301,8 +1301,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         xp,
                                         cond_0_1_2_0_1_2_3_4,
                                         lambda off, i: xp.astype(
-                                            (off)[xp.astype(i, xp.uint64)],
-                                            utils.float32,
+                                            (off)[xp.astype(i, xp.uint64)], xp.float32
                                         ),
                                         out,
                                         ...,
@@ -1398,7 +1397,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         )
                                     ]
                                 ),
-                                utils.float32,
+                                xp.float32,
                             ),
                             out,
                             ...,
@@ -1439,7 +1438,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
     gt: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    gt = xp.astype(utils._cast_bool(xp, (ay) > (ax)), utils.uint32)
+    gt = xp.astype(utils._cast_bool(xp, (ay) > (ax)), xp.uint32)
     i_0: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -1456,11 +1455,11 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
     zx: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    zx = xp.astype(x, utils.float64)
+    zx = xp.astype(x, xp.float64)
     zy: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    zy = xp.astype(y, utils.float64)
+    zy = xp.astype(y, xp.float64)
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -1497,7 +1496,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
     d: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    d = (xp.astype(ax, utils.int32)) - (xp.astype(ay, utils.int32))
+    d = (xp.astype(ax, xp.int32)) - (xp.astype(ay, xp.int32))
     if True:  # scope
         cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -2881,7 +2880,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     )
                                                 ),
                                             ),
-                                            utils.uint64,
+                                            xp.uint64,
                                         )
                                     ),
                                 ),
@@ -2964,7 +2963,7 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
     rf: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    rf = xp.astype(r, utils.float32)
+    rf = xp.astype(r, xp.float32)
     if True:  # scope
         out = rf
         return out

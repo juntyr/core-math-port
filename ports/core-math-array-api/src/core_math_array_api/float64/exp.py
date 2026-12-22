@@ -2155,7 +2155,7 @@ def as_ldexp[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         (utils._view_float64_as_uint64(xp, ix))
         + (
-            (xp.astype(i, utils.uint64))
+            (xp.astype(i, xp.uint64))
             << (xp.full((), 52, dtype=xp.uint64, device=device))
         ),
     )
@@ -2458,7 +2458,7 @@ def as_exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
     jt: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    jt = xp.astype(t, utils.int64)
+    jt = xp.astype(t, xp.int64)
     i0: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -2637,7 +2637,7 @@ def as_exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
                         xp.astype(
                             ((xp.full((), 1, dtype=xp.int64, device=device)) - (ie))
                             << (xp.full((), 52, dtype=xp.int64, device=device)),
-                            utils.uint64,
+                            xp.uint64,
                         ),
                     ),
                     ix,
@@ -3287,7 +3287,7 @@ def exp_impl[Shape: tuple[int, ...], Device: utils.Device](
     jt: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    jt = xp.astype(t, utils.int64)
+    jt = xp.astype(t, xp.int64)
     i0: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -3407,7 +3407,7 @@ def exp_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp.astype(
                             ((xp.full((), 1, dtype=xp.int64, device=device)) - (ie))
                             << (xp.full((), 52, dtype=xp.int64, device=device)),
-                            utils.uint64,
+                            xp.uint64,
                         ),
                     ),
                     ix,

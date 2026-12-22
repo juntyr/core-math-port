@@ -312,7 +312,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
     xs: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    xs = xp.astype(x, utils.float64)
+    xs = xp.astype(x, xp.float64)
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
     )
@@ -546,7 +546,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 if True:  # scope
                     out = utils._apply_where_with_out(
-                        xp, cond_0, lambda r: xp.astype(r, utils.float32), out, ..., r=r
+                        xp, cond_0, lambda r: xp.astype(r, xp.float32), out, ..., r=r
                     )
                     if True:  # scope
                         r_return = utils._apply_where_with_out(
@@ -695,7 +695,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                         )
                         >> (xp.full((), 45, dtype=xp.uint64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     j,
                     ...,
@@ -713,7 +713,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             >> (xp.full((), 52, dtype=xp.uint64, device=device))
                         )
                         - (xp.full((), 1023, dtype=xp.uint64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     e,
                     ...,
@@ -784,7 +784,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda lix, e, j, z, c_0, z2: (
                         (
                             (
-                                (((lix)[128]) * (xp.astype(e, utils.float64)))
+                                (((lix)[128]) * (xp.astype(e, xp.float64)))
                                 + ((lix)[xp.astype(j, xp.uint64)])
                             )
                             + ((z) * ((c_0)[0]))
@@ -950,7 +950,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         Lh = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1,
-                            lambda ln2h, e: (ln2h) * (xp.astype(e, utils.float64)),
+                            lambda ln2h, e: (ln2h) * (xp.astype(e, xp.float64)),
                             Lh,
                             ...,
                             ln2h=ln2h,
@@ -962,7 +962,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         Ll = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1,
-                            lambda ln2l, e: (ln2l) * (xp.astype(e, utils.float64)),
+                            lambda ln2l, e: (ln2l) * (xp.astype(e, xp.float64)),
                             Ll,
                             ...,
                             ln2l=ln2l,
@@ -1086,7 +1086,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0_0,
-                        lambda r_0, xs: xp.astype(xp.copysign(r_0, xs), utils.float32),
+                        lambda r_0, xs: xp.astype(xp.copysign(r_0, xs), xp.float32),
                         out,
                         ...,
                         r_0=r_0,

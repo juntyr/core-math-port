@@ -451,7 +451,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0,
                 lambda ux: (
-                    (xp.astype(utils.count_leading_zeros_uint32(xp, ux), utils.int32))
+                    (xp.astype(utils.count_leading_zeros_uint32(xp, ux), xp.int32))
                     - (xp.full((), 8, dtype=xp.int32, device=device))
                 ),
                 n,
@@ -461,7 +461,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
             ux = utils._apply_where_with_out(
                 xp,
                 cond_0,
-                lambda ux, n: (ux) << (xp.astype(n, utils.uint32)),
+                lambda ux, n: (ux) << (xp.astype(n, xp.uint32)),
                 ux,
                 ...,
                 ux=ux,
@@ -475,7 +475,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
                     - (
                         xp.astype(
                             (n) << (xp.full((), 23, dtype=xp.int32, device=device)),
-                            utils.uint32,
+                            xp.uint32,
                         )
                     )
                 ),
@@ -489,7 +489,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.int32, device=device
     )
     e = (
-        (xp.astype(ux, utils.int32)) >> (xp.full((), 23, dtype=xp.int32, device=device))
+        (xp.astype(ux, xp.int32)) >> (xp.full((), 23, dtype=xp.int32, device=device))
     ) - (xp.full((), 127, dtype=xp.int32, device=device))
     m: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
@@ -505,7 +505,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
         if xp.any(cond_0_1):
             if True:  # scope
                 out = utils._apply_where_with_out(
-                    xp, cond_0_1, lambda e: xp.astype(e, utils.float32), out, ..., e=e
+                    xp, cond_0_1, lambda e: xp.astype(e, xp.float32), out, ..., e=e
                 )
                 if True:  # scope
                     r_return = utils._apply_where_with_out(
@@ -532,17 +532,14 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
     j = xp.astype(
         ((m) + (xp.full((), 65536, dtype=xp.uint32, device=device)))
         >> (xp.full((), 17, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     xd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
     xd = utils._view_uint64_as_float64(
         xp,
-        (
-            (xp.astype(m, utils.uint64))
-            << (xp.full((), 29, dtype=xp.uint64, device=device))
-        )
+        ((xp.astype(m, xp.uint64)) << (xp.full((), 29, dtype=xp.uint64, device=device)))
         | (xp.full((), 4607182418800017408, dtype=xp.uint64, device=device)),
     )
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -558,7 +555,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
     el: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    el = (xp.astype(e, utils.float64)) - ((lix)[xp.astype(j, xp.uint64)])
+    el = (xp.astype(e, xp.float64)) - ((lix)[xp.astype(j, xp.uint64)])
     f: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -566,14 +563,14 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
     lb: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    lb = xp.astype(f, utils.float32)
+    lb = xp.astype(f, xp.float32)
     ub: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
     ub = xp.astype(
         (f)
         + (xp.full((), 0.0000000003256559466535691, dtype=xp.float64, device=device)),
-        utils.float32,
+        xp.float32,
     )
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -618,7 +615,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
     c4 = ((c)[4]) + ((z) * ((c)[5]))
     c0 = (c0) + ((z2) * ((c2) + ((z2) * (c4))))
     if True:  # scope
-        out = xp.astype((el) + ((z) * (c0)), utils.float32)
+        out = xp.astype((el) + ((z) * (c0)), xp.float32)
         return out
 
     return out

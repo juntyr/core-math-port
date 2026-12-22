@@ -1805,7 +1805,7 @@ def as_ldexp[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         (utils._view_float64_as_uint64(xp, ix))
         + (
-            (xp.astype(i, utils.uint64))
+            (xp.astype(i, xp.uint64))
             << (xp.full((), 52, dtype=xp.uint64, device=device))
         ),
     )
@@ -2108,7 +2108,7 @@ def as_exp2_database[Shape: tuple[int, ...], Device: utils.Device](
                                                                 device=device,
                                                             )
                                                         ),
-                                                        utils.uint64,
+                                                        xp.uint64,
                                                     )
                                                 )
                                             )
@@ -2153,11 +2153,7 @@ def as_exp2_database[Shape: tuple[int, ...], Device: utils.Device](
                                                     | (
                                                         (
                                                             (k)
-                                                            >> (
-                                                                xp.astype(
-                                                                    m, utils.int64
-                                                                )
-                                                            )
+                                                            >> (xp.astype(m, xp.int64))
                                                         )
                                                         << (
                                                             xp.full(
@@ -2168,7 +2164,7 @@ def as_exp2_database[Shape: tuple[int, ...], Device: utils.Device](
                                                             )
                                                         )
                                                     ),
-                                                    utils.uint64,
+                                                    xp.uint64,
                                                 )
                                             )
                                             << (
@@ -2304,7 +2300,7 @@ def as_exp2_database[Shape: tuple[int, ...], Device: utils.Device](
                                                                 )
                                                                 + (
                                                                     xp.astype(
-                                                                        i, utils.uint64
+                                                                        i, xp.uint64
                                                                     )
                                                                 ),
                                                             )
@@ -2550,7 +2546,7 @@ def as_exp2_accurate[Shape: tuple[int, ...], Device: utils.Device](
     k: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    k = xp.astype(fx, utils.int64)
+    k = xp.astype(fx, xp.int64)
     i1: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -3086,7 +3082,7 @@ def as_exp2_accurate[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 xp, v
                                                                             )
                                                                         ),
-                                                                        utils.int64,
+                                                                        xp.int64,
                                                                     )
                                                                 )
                                                                 >> (
@@ -3132,11 +3128,7 @@ def as_exp2_accurate[Shape: tuple[int, ...], Device: utils.Device](
                                                                     xp, ix
                                                                 )
                                                             )
-                                                            + (
-                                                                xp.astype(
-                                                                    d, utils.uint64
-                                                                )
-                                                            ),
+                                                            + (xp.astype(d, xp.uint64)),
                                                         )
                                                     ),
                                                     ix,
@@ -3459,7 +3451,7 @@ def as_exp2_accurate[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         (
                             (xp.full((), 1, dtype=xp.uint64, device=device))
-                            - (xp.astype(ie, utils.uint64))
+                            - (xp.astype(ie, xp.uint64))
                         )
                         << (xp.full((), 52, dtype=xp.uint64, device=device)),
                     ),
@@ -4115,7 +4107,7 @@ def exp2_impl[Shape: tuple[int, ...], Device: utils.Device](
     k: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    k = xp.astype(fx, utils.int64)
+    k = xp.astype(fx, xp.int64)
     i1: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -4376,7 +4368,7 @@ def exp2_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         (
                             (xp.full((), 1, dtype=xp.uint64, device=device))
-                            - (xp.astype(ie, utils.uint64))
+                            - (xp.astype(ie, xp.uint64))
                         )
                         << (xp.full((), 52, dtype=xp.uint64, device=device)),
                     ),
@@ -4566,7 +4558,7 @@ def exp2_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (frac)
                                     == (xp.full((), 0, dtype=xp.uint64, device=device)),
                                 ),
-                                utils.uint32,
+                                xp.uint32,
                             ),
                         ),
                         tmp_0_1_0,

@@ -96,7 +96,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                             == (xp.full((), 0, dtype=xp.uint32, device=device)),
                         )
                     ),
-                    utils.uint32,
+                    xp.uint32,
                 ),
                 snan_x,
                 ...,
@@ -129,7 +129,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                             == (xp.full((), 0, dtype=xp.uint32, device=device)),
                         )
                     ),
-                    utils.uint32,
+                    xp.uint32,
                 ),
                 snan_y,
                 ...,
@@ -337,11 +337,11 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
     xd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    xd = xp.astype(at, utils.float64)
+    xd = xp.astype(at, xp.float64)
     yd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    yd = xp.astype(ay, utils.float64)
+    yd = xp.astype(ay, xp.float64)
     x2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -412,7 +412,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     t = r
-    c = xp.astype(r, utils.float32)
+    c = xp.astype(r, xp.float32)
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -488,7 +488,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
     cd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    cd = xp.astype(c, utils.float64)
+    cd = xp.astype(c, xp.float64)
     if True:  # scope
         cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -645,7 +645,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
 
     if True:  # scope
-        out = xp.astype(t, utils.float32)
+        out = xp.astype(t, xp.float32)
         return out
 
     return out

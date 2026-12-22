@@ -5861,9 +5861,9 @@ def u128_tod[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                 ),
             ),
-            utils.int32,
+            xp.int32,
         ),
-        utils.uint64,
+        xp.uint64,
     )
     h: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         (), dtype=xp.uint64, device=device
@@ -5931,7 +5931,7 @@ def u128_tod[Shape: tuple[int, ...], Device: utils.Device](
     a: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    a = (xp.astype(h, utils.float64)) * (v)
+    a = (xp.astype(h, xp.float64)) * (v)
     b: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -6170,7 +6170,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 52, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 2047, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     m: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         (), dtype=xp.uint64, device=device
@@ -6252,7 +6252,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                                     xp.astype(i, xp.uint64)
                                 ]
                             )
-                            << (xp.astype(f, utils.uint64))
+                            << (xp.astype(f, xp.uint64))
                         )
                         | (
                             (
@@ -6272,7 +6272,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.astype(
                                     (xp.full((), 64, dtype=xp.int32, device=device))
                                     - (f),
-                                    utils.uint64,
+                                    xp.uint64,
                                 )
                             )
                         )
@@ -6301,7 +6301,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                                     )
                                 ]
                             )
-                            << (xp.astype(f, utils.uint64))
+                            << (xp.astype(f, xp.uint64))
                         )
                         | (
                             (
@@ -6321,7 +6321,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.astype(
                                     (xp.full((), 64, dtype=xp.int32, device=device))
                                     - (f),
-                                    utils.uint64,
+                                    xp.uint64,
                                 )
                             )
                         )
@@ -6378,7 +6378,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
                 ),
             ),
         ),
-        utils.float64,
+        xp.float64,
     )
     r[0] = (
         (t)
@@ -6533,7 +6533,7 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 52, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 2047, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     m: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         (), dtype=xp.uint64, device=device
@@ -6587,13 +6587,13 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond,
                 lambda V0, f, V1: (
-                    ((V0) << (xp.astype(f, utils.uint64)))
+                    ((V0) << (xp.astype(f, xp.uint64)))
                     | (
                         (V1)
                         >> (
                             xp.astype(
                                 (xp.full((), 64, dtype=xp.int32, device=device)) - (f),
-                                utils.uint64,
+                                xp.uint64,
                             )
                         )
                     )
@@ -6608,13 +6608,13 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond,
                 lambda V1, f, V2: (
-                    ((V1) << (xp.astype(f, utils.uint64)))
+                    ((V1) << (xp.astype(f, xp.uint64)))
                     | (
                         (V2)
                         >> (
                             xp.astype(
                                 (xp.full((), 64, dtype=xp.int32, device=device)) - (f),
-                                utils.uint64,
+                                xp.uint64,
                             )
                         )
                     )
@@ -6629,7 +6629,7 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond,
                 lambda V2, f, _T, i: (
-                    ((V2) << (xp.astype(f, utils.uint64)))
+                    ((V2) << (xp.astype(f, xp.uint64)))
                     | (
                         (
                             (utils.Constant.eval(xp, device, _T))[
@@ -6643,7 +6643,7 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
                         >> (
                             xp.astype(
                                 (xp.full((), 64, dtype=xp.int32, device=device)) - (f),
-                                utils.uint64,
+                                xp.uint64,
                             )
                         )
                     )
@@ -6854,9 +6854,9 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
         xp.full((), 1, dtype=xp.int32, device=device),
     )
     sbit = xp.astype(
-        (xp.astype(sbit, utils.uint64))
+        (xp.astype(sbit, xp.uint64))
         ^ ((k) >> (xp.full((), 12, dtype=xp.uint64, device=device))),
-        utils.int32,
+        xp.int32,
     )
     i1: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
@@ -6864,12 +6864,12 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
     i1 = xp.astype(
         ((k) >> (xp.full((), 6, dtype=xp.uint64, device=device)))
         & (xp.full((), 63, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     i2: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    i2 = xp.astype((k) & (xp.full((), 63, dtype=xp.uint64, device=device)), utils.int32)
+    i2 = xp.astype((k) & (xp.full((), 63, dtype=xp.uint64, device=device)), xp.int32)
     s1u: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
         xp, device
     )
@@ -7005,7 +7005,7 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
                         utils._cast_bool(
                             xp, (i1) < (xp.full((), 32, dtype=xp.int32, device=device))
                         ),
-                        utils.uint32,
+                        xp.uint32,
                     )
                 )
                 ^ (neg)
@@ -7264,12 +7264,12 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
     j: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    j = xp.astype(k, utils.int64)
+    j = xp.astype(k, xp.int64)
     sbit = (sbit) ^ (
         xp.astype(
             ((j) >> (xp.full((), 14, dtype=xp.int64, device=device)))
             & (xp.full((), 1, dtype=xp.int64, device=device)),
-            utils.int32,
+            xp.int32,
         )
     )
     i1: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
@@ -7278,12 +7278,12 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
     i1 = xp.astype(
         ((j) >> (xp.full((), 7, dtype=xp.int64, device=device)))
         & (xp.full((), 127, dtype=xp.int64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     i2: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    i2 = xp.astype((j) & (xp.full((), 127, dtype=xp.int64, device=device)), utils.int32)
+    i2 = xp.astype((j) & (xp.full((), 127, dtype=xp.int64, device=device)), xp.int32)
     s1h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -7544,9 +7544,9 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
     )
     r2 = (r) * (r)
     sbit = xp.astype(
-        (xp.astype(sbit, utils.uint64))
+        (xp.astype(sbit, xp.uint64))
         ^ ((j) >> (xp.full((), 14, dtype=xp.uint64, device=device))),
-        utils.int32,
+        xp.int32,
     )
     i1: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
@@ -7554,14 +7554,12 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
     i1 = xp.astype(
         ((j) >> (xp.full((), 7, dtype=xp.uint64, device=device)))
         & (xp.full((), 127, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     i2: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    i2 = xp.astype(
-        (j) & (xp.full((), 127, dtype=xp.uint64, device=device)), utils.int32
-    )
+    i2 = xp.astype((j) & (xp.full((), 127, dtype=xp.uint64, device=device)), xp.int32)
     s1h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -7765,7 +7763,7 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 52, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 2047, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -7909,7 +7907,7 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp.astype(
                             (utils._view_float64_as_uint64(xp, t))
                             >> (xp.full((), 63, dtype=xp.uint64, device=device)),
-                            utils.int32,
+                            xp.int32,
                         ),
                     ),
                     tmp,

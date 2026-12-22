@@ -3079,7 +3079,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 27, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 63, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     i0: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
@@ -3090,7 +3090,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 33, dtype=xp.uint64, device=device))
         )
         & (xp.full((), 63, dtype=xp.uint64, device=device)),
-        utils.int64,
+        xp.int64,
     )
     ie: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
@@ -3099,7 +3099,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         xp.astype(
             (utils._view_float64_as_uint64(xp, jt))
             << (xp.full((), 13, dtype=xp.uint64, device=device)),
-            utils.int64,
+            xp.int64,
         )
     ) >> (xp.full((), 52, dtype=xp.int64, device=device))
     sp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -3109,7 +3109,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         (
             xp.astype(
-                (xp.full((), 1023, dtype=xp.int64, device=device)) + (ie), utils.uint64
+                (xp.full((), 1023, dtype=xp.int64, device=device)) + (ie), xp.uint64
             )
         )
         << (xp.full((), 52, dtype=xp.uint64, device=device)),

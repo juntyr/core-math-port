@@ -3345,7 +3345,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                             )
                         ),
-                        utils.int64,
+                        xp.int64,
                     ),
                     j,
                     ...,
@@ -3371,7 +3371,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                     lambda i: xp.astype(
                         ((i) >> (xp.full((), 12, dtype=xp.int64, device=device)))
                         & (xp.full((), 15, dtype=xp.int64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     j1,
                     ...,
@@ -3386,7 +3386,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                     lambda i: xp.astype(
                         ((i) >> (xp.full((), 8, dtype=xp.int64, device=device)))
                         & (xp.full((), 15, dtype=xp.int64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     j2,
                     ...,
@@ -3401,7 +3401,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                     lambda i: xp.astype(
                         ((i) >> (xp.full((), 4, dtype=xp.int64, device=device)))
                         & (xp.full((), 15, dtype=xp.int64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     j3,
                     ...,
@@ -3414,8 +3414,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_0,
                     lambda i: xp.astype(
-                        (i) & (xp.full((), 15, dtype=xp.int64, device=device)),
-                        utils.int32,
+                        (i) & (xp.full((), 15, dtype=xp.int64, device=device)), xp.int32
                     ),
                     j4,
                     ...,
@@ -3429,7 +3428,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0,
                     lambda i: xp.astype(
                         (i) >> (xp.full((), 16, dtype=xp.int64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     je,
                     ...,
@@ -3557,7 +3556,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float64_as_uint64(xp, ix),
-                                            utils.int64,
+                                            xp.int64,
                                         )
                                     )
                                     < (
@@ -3734,7 +3733,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                                         (
                                             xp.astype(
                                                 utils._view_float64_as_uint64(xp, ix),
-                                                utils.int64,
+                                                xp.int64,
                                             )
                                         )
                                         >= (
@@ -3848,7 +3847,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         (utils._view_float64_as_uint64(xp, t))
                         - (
-                            (xp.astype(je, utils.uint64))
+                            (xp.astype(je, xp.uint64))
                             << (xp.full((), 52, dtype=xp.uint64, device=device))
                         ),
                     ),
@@ -4074,7 +4073,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 (utils._view_float64_as_uint64(xp, dt))
                                 - (
-                                    (xp.astype(je, utils.uint64))
+                                    (xp.astype(je, xp.uint64))
                                     << (xp.full((), 52, dtype=xp.uint64, device=device))
                                 ),
                             ),
@@ -4302,7 +4301,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                                             device=device,
                                         )
                                     )
-                                    * (xp.astype(je, utils.float64))
+                                    * (xp.astype(je, xp.float64))
                                 ),
                                 ln22,
                                 ...,
@@ -4320,7 +4319,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                                             device=device,
                                         )
                                     )
-                                    * (xp.astype(je, utils.float64))
+                                    * (xp.astype(je, xp.float64))
                                 ),
                                 ln21,
                                 ...,
@@ -4338,7 +4337,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
                                             device=device,
                                         )
                                     )
-                                    * (xp.astype(je, utils.float64))
+                                    * (xp.astype(je, xp.float64))
                                 ),
                                 ln20,
                                 ...,
@@ -5346,7 +5345,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float64_as_uint64(xp, ix),
-                                            utils.int64,
+                                            xp.int64,
                                         )
                                     )
                                     < (
@@ -5972,7 +5971,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (), 4604543590893355008, dtype=xp.uint64, device=device
                             )
                         ),
-                        utils.int64,
+                        xp.int64,
                     ),
                     j,
                     ...,
@@ -6010,9 +6009,9 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_0_1,
                     lambda je: xp.astype(
-                        (xp.astype(je, utils.uint64))
+                        (xp.astype(je, xp.uint64))
                         << (xp.full((), 52, dtype=xp.uint64, device=device)),
-                        utils.int64,
+                        xp.int64,
                     ),
                     eoff,
                     ...,
@@ -6066,7 +6065,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 lambda rs, eoff: utils._view_uint64_as_float64(
                                     xp,
                                     (utils._view_float64_as_uint64(xp, rs))
-                                    - (xp.astype(eoff, utils.uint64)),
+                                    - (xp.astype(eoff, xp.uint64)),
                                 ),
                                 rs,
                                 ...,
@@ -6301,7 +6300,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (), 0.6931471805601177, dtype=xp.float64, device=device
                             )
                         )
-                        * (xp.astype(je, utils.float64))
+                        * (xp.astype(je, xp.float64))
                     ),
                     L1,
                     ...,
@@ -6322,7 +6321,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 device=device,
                             )
                         )
-                        * (xp.astype(je, utils.float64))
+                        * (xp.astype(je, xp.float64))
                     ),
                     L0,
                     ...,

@@ -1177,7 +1177,7 @@ def as_tanpi_database[Shape: tuple[int, ...], Device: utils.Device](
     e = xp.astype(
         ((aix) >> (xp.full((), 52, dtype=xp.uint64, device=device)))
         - (xp.full((), 1022, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     if True:  # scope
         cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -1210,7 +1210,7 @@ def as_tanpi_database[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.astype(
                                     (xp.full((), 12, dtype=xp.int32, device=device))
                                     + (e),
-                                    utils.uint64,
+                                    xp.uint64,
                                 )
                             )
                         )
@@ -1240,7 +1240,7 @@ def as_tanpi_database[Shape: tuple[int, ...], Device: utils.Device](
                         >> (
                             xp.astype(
                                 (xp.full((), 52, dtype=xp.int32, device=device)) - (e),
-                                utils.uint64,
+                                xp.uint64,
                             )
                         )
                     )
@@ -2224,7 +2224,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             lambda ax: xp.astype(
                                 (ax)
                                 >> (xp.full((), 52, dtype=xp.uint64, device=device)),
-                                utils.int32,
+                                xp.int32,
                             ),
                             e,
                             ...,
@@ -2313,7 +2313,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         m = utils._apply_where_with_out(
                             xp,
                             cond_0_1,
-                            lambda ax: xp.astype(ax, utils.int64),
+                            lambda ax: xp.astype(ax, xp.int64),
                             m,
                             ...,
                             ax=ax,
@@ -2327,8 +2327,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             lambda ix: (
                                 (
                                     xp.astype(
-                                        utils._view_float64_as_uint64(xp, ix),
-                                        utils.int64,
+                                        utils._view_float64_as_uint64(xp, ix), xp.int64
                                     )
                                 )
                                 >> (xp.full((), 63, dtype=xp.int64, device=device))
@@ -2345,8 +2344,8 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             cond_0_1,
                             lambda m, sgn, s: (
                                 (
-                                    (xp.astype(((m) ^ (sgn)) - (sgn), utils.uint64))
-                                    << (xp.astype(s, utils.uint64))
+                                    (xp.astype(((m) ^ (sgn)) - (sgn), xp.uint64))
+                                    << (xp.astype(s, xp.uint64))
                                 )
                                 & (xp.full((), 127, dtype=xp.uint64, device=device))
                             ),
@@ -2408,7 +2407,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     device=device,
                                                 )
                                             ),
-                                            utils.int64,
+                                            xp.int64,
                                         ),
                                         jq,
                                         ...,
@@ -3193,7 +3192,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0,
                     lambda ax: xp.astype(
                         (ax) >> (xp.full((), 52, dtype=xp.uint64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     e_0,
                     ...,
@@ -3245,7 +3244,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (), 4503599627370496, dtype=xp.uint64, device=device
                             )
                         ),
-                        utils.int64,
+                        xp.int64,
                     ),
                     m_0,
                     ...,
@@ -3260,9 +3259,9 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda m_0, s1: (
                         (
                             xp.astype(
-                                (xp.astype(m_0, utils.uint64))
-                                << (xp.astype(s1, utils.uint64)),
-                                utils.int64,
+                                (xp.astype(m_0, xp.uint64))
+                                << (xp.astype(s1, xp.uint64)),
+                                xp.int64,
                             )
                         )
                         >> (xp.full((), 63, dtype=xp.int64, device=device))
@@ -3279,7 +3278,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0,
                     lambda ix: (
-                        (xp.astype(utils._view_float64_as_uint64(xp, ix), utils.int64))
+                        (xp.astype(utils._view_float64_as_uint64(xp, ix), xp.int64))
                         >> (xp.full((), 63, dtype=xp.int64, device=device))
                     ),
                     sgn_0,
@@ -3293,9 +3292,9 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0,
                     lambda m_0, ms, s_0: xp.astype(
-                        (((m_0) ^ (ms)) >> (xp.astype(s_0, utils.int64)))
+                        (((m_0) ^ (ms)) >> (xp.astype(s_0, xp.int64)))
                         & (xp.full((), 63, dtype=xp.int64, device=device)),
-                        utils.uint64,
+                        xp.uint64,
                     ),
                     iq_0,
                     ...,
@@ -3342,15 +3341,15 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0,
                     lambda sm, e_0: xp.astype(
-                        (xp.astype(sm, utils.uint64))
+                        (xp.astype(sm, xp.uint64))
                         << (
                             xp.astype(
                                 (e_0)
                                 - (xp.full((), 1005, dtype=xp.int32, device=device)),
-                                utils.uint64,
+                                xp.uint64,
                             )
                         ),
-                        utils.int64,
+                        xp.int64,
                     ),
                     k,
                     ...,
@@ -3361,7 +3360,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (), dtype=xp.float64, device=device
                 )
                 z = utils._apply_where_with_out(
-                    xp, cond_0, lambda k: xp.astype(k, utils.float64), z, ..., k=k
+                    xp, cond_0, lambda k: xp.astype(k, xp.float64), z, ..., k=k
                 )
                 if True:  # scope
                     cond_0_1_0_1: utils.ShapedArray[Shape, Device, utils.bool] = (
@@ -3373,7 +3372,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         lambda k: utils._cast_bool(
                             xp,
                             (
-                                (xp.astype(k, utils.uint64))
+                                (xp.astype(k, xp.uint64))
                                 << (xp.full((), 1, dtype=xp.uint64, device=device))
                             )
                             == (xp.full((), 0, dtype=xp.uint64, device=device)),
@@ -3455,7 +3454,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                 device=device,
                                                             )
                                                         ),
-                                                        utils.int64,
+                                                        xp.int64,
                                                     )
                                                 )
                                             ),
@@ -4009,8 +4008,8 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     cond_0_1_2_0_1_2_3,
                                     lambda m_0, s1: (
                                         (
-                                            (xp.astype(m_0, utils.uint64))
-                                            << (xp.astype(s1, utils.uint64))
+                                            (xp.astype(m_0, xp.uint64))
+                                            << (xp.astype(s1, xp.uint64))
                                         )
                                         >> (
                                             xp.full(
@@ -5727,7 +5726,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         device=device,
                                                     )
                                                 ),
-                                                utils.int32,
+                                                xp.int32,
                                             ),
                                             e_0_1,
                                             ...,
@@ -5753,12 +5752,8 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                 device=device,
                                                             )
                                                         )
-                                                        - (
-                                                            xp.astype(
-                                                                e_0_1, utils.int64
-                                                            )
-                                                        ),
-                                                        utils.uint64,
+                                                        - (xp.astype(e_0_1, xp.int64)),
+                                                        xp.uint64,
                                                     )
                                                 )
                                                 << (
@@ -5794,12 +5789,8 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                 device=device,
                                                             )
                                                         )
-                                                        + (
-                                                            xp.astype(
-                                                                e_0_1, utils.int64
-                                                            )
-                                                        ),
-                                                        utils.uint64,
+                                                        + (xp.astype(e_0_1, xp.int64)),
+                                                        xp.uint64,
                                                     )
                                                 )
                                                 << (

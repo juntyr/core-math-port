@@ -596,7 +596,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         z = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0,
-                            lambda x: xp.astype(x, utils.float64),
+                            lambda x: xp.astype(x, xp.float64),
                             z,
                             ...,
                             x=x,
@@ -634,7 +634,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1_0,
                                 lambda z, z2, r: xp.astype(
-                                    (z) + (((z) * (z2)) * (r)), utils.float32
+                                    (z) + (((z) * (z2)) * (r)), xp.float32
                                 ),
                                 out,
                                 ...,
@@ -699,10 +699,10 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
     nz: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    nz = (xp.astype(utils.count_leading_zeros_uint32(xp, mn), utils.int32)) + (
+    nz = (xp.astype(utils.count_leading_zeros_uint32(xp, mn), xp.int32)) + (
         xp.full((), 1, dtype=xp.int32, device=device)
     )
-    mn = (mn) << (xp.astype(nz, utils.uint32))
+    mn = (mn) << (xp.astype(nz, xp.uint32))
     jn: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -718,11 +718,11 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         xp.astype(
             (
-                (xp.astype(mn, utils.int64))
+                (xp.astype(mn, xp.int64))
                 << (xp.full((), 20, dtype=xp.int64, device=device))
             )
             | (xp.full((), 4607182418800017408, dtype=xp.int64, device=device)),
-            utils.uint64,
+            xp.uint64,
         ),
     )
     td: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -732,11 +732,11 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         xp.astype(
             (
-                (xp.astype(md, utils.int64))
+                (xp.astype(md, xp.int64))
                 << (xp.full((), 20, dtype=xp.int64, device=device))
             )
             | (xp.full((), 4607182418800017408, dtype=xp.int64, device=device)),
-            utils.uint64,
+            xp.uint64,
         ),
     )
     zn: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -789,14 +789,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
     ub: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    ub = xp.astype(r_0, utils.float32)
+    ub = xp.astype(r_0, xp.float32)
     lb: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
     lb = xp.astype(
         (r_0)
         + ((sgn) * (xp.full((), 0.000000000226, dtype=xp.float64, device=device))),
-        utils.float32,
+        xp.float32,
     )
     if True:  # scope
         cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -872,7 +872,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 device=device,
                             )
                         )
-                        * (xp.astype(nz, utils.float64))
+                        * (xp.astype(nz, xp.float64))
                     )
                 ),
                 fn,
@@ -897,7 +897,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_2_3,
                 lambda nz: (
-                    (xp.astype(nz, utils.float64))
+                    (xp.astype(nz, xp.float64))
                     * (xp.full((), 0.3465735902799736, dtype=xp.float64, device=device))
                 ),
                 en,
@@ -956,7 +956,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             ub = utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3,
-                lambda sgn, r_0: xp.astype((sgn) * (r_0), utils.float32),
+                lambda sgn, r_0: xp.astype((sgn) * (r_0), xp.float32),
                 ub,
                 ...,
                 sgn=sgn,

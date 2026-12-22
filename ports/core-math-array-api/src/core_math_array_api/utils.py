@@ -96,7 +96,7 @@ def _apply_where[S: tuple[int, ...], D: Device, T: DType, **P](
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond, args, then, **kwargs, fill_value=else_, xp=xp)  # type: ignore
+    return apply_where(cond, args, then, fill_value=else_, kwargs=kwargs, xp=xp)  # type: ignore
 
 
 def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
@@ -171,7 +171,7 @@ def _apply_where_else[S: tuple[int, ...], D: Device, T: DType, **P](
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond, args, then, else_, **kwargs, xp=xp)  # type: ignore
+    return apply_where(cond, args, then, else_, kwargs=kwargs, xp=xp)  # type: ignore
 
 
 def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
@@ -183,7 +183,7 @@ def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond, args, then, **kwargs, fill_value=fill, xp=xp)  # type: ignore
+    return apply_where(cond, args, then, fill_value=fill, kwargs=kwargs, xp=xp)  # type: ignore
 
 
 def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
@@ -287,7 +287,7 @@ def _assign_pre_increment[S: tuple[int, ...], D: Device, T: DType](
 def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, T]
 ) -> ShapedArray[S, D, bool]:
-    assert xp.isdtype(x, xp.bool)
+    assert xp.isdtype(x.dtype, xp.bool)
     return x  # type: ignore
 
 
@@ -382,43 +382,43 @@ def _float16(xp: ArrayNamespace) -> float16:
 def _view_uint16_as_float16[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, uint16]
 ) -> ShapedArray[S, D, float16]:
-    view = xp.view  # type: ignore
-    return view(x, _float16(xp))
+    view = x.view  # type: ignore
+    return view(_float16(xp))
 
 
 def _view_float16_as_uint16[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float16]
 ) -> ShapedArray[S, D, uint16]:
-    view = xp.view  # type: ignore
-    return view(x, xp.uint16)
+    view = x.view  # type: ignore
+    return view(xp.uint16)
 
 
 def _view_float32_as_uint32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float32]
 ) -> ShapedArray[S, D, uint32]:
-    view = xp.view  # type: ignore
-    return view(x, xp.uint32)
+    view = x.view  # type: ignore
+    return view(xp.uint32)
 
 
 def _view_uint32_as_float32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, uint32]
 ) -> ShapedArray[S, D, float32]:
-    view = xp.view  # type: ignore
-    return view(x, xp.float32)
+    view = x.view  # type: ignore
+    return view(xp.float32)
 
 
 def _view_float64_as_uint64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float64]
 ) -> ShapedArray[S, D, uint64]:
-    view = xp.view  # type: ignore
-    return view(x, xp.uint64)
+    view = x.view  # type: ignore
+    return view(xp.uint64)
 
 
 def _view_uint64_as_float64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, uint64]
 ) -> ShapedArray[S, D, float64]:
-    view = xp.view  # type: ignore
-    return view(x, xp.float64)
+    view = x.view  # type: ignore
+    return view(xp.float64)
 
 
 def _fmin[S: tuple[int, ...], D: Device, T: DType](

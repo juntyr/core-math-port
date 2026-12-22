@@ -8275,9 +8275,9 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     u = xp.astype(
-        (xp.astype(utils._view_float16_as_uint16(xp, v), utils.int32))
+        (xp.astype(utils._view_float16_as_uint16(xp, v), xp.int32))
         & (xp.full((), 32767, dtype=xp.int32, device=device)),
-        utils.uint16,
+        xp.uint16,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -8289,7 +8289,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond = utils._cast_bool(
             xp,
-            (xp.astype(u, utils.int32))
+            (xp.astype(u, xp.int32))
             >= (xp.full((), 24576, dtype=xp.int32, device=device)),
         )
         if xp.any(cond):
@@ -8302,7 +8302,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond,
                     lambda u: utils._cast_bool(
                         xp,
-                        (xp.astype(u, utils.int32))
+                        (xp.astype(u, xp.int32))
                         >= (xp.full((), 31744, dtype=xp.int32, device=device)),
                     ),
                     cond_0,
@@ -8327,13 +8327,13 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     device=device,
                                                 )
                                             )
-                                            < (xp.astype(u, utils.int32)),
+                                            < (xp.astype(u, xp.int32)),
                                         )
                                     )
                                     & (
                                         utils._cast_bool(
                                             xp,
-                                            (xp.astype(u, utils.int32))
+                                            (xp.astype(u, xp.int32))
                                             < (
                                                 xp.full(
                                                     (),
@@ -8344,7 +8344,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ),
                                         )
                                     ),
-                                    xp.astype((x) + (x), utils.float32),
+                                    xp.astype((x) + (x), xp.float32),
                                     xp.full(
                                         (),
                                         float("nan"),
@@ -8398,14 +8398,14 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp.where(
                             utils._cast_bool(
                                 xp,
-                                (xp.astype(u, utils.int32))
+                                (xp.astype(u, xp.int32))
                                 < (xp.full((), 25600, dtype=xp.int32, device=device)),
                             ),
                             xp.where(
                                 utils._cast_bool(
                                     xp,
                                     (
-                                        (xp.astype(u, utils.int32))
+                                        (xp.astype(u, xp.int32))
                                         & (
                                             xp.full(
                                                 (), 1, dtype=xp.int32, device=device
@@ -8419,7 +8419,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     utils._cast_bool(
                                         xp,
                                         (
-                                            (xp.astype(u, utils.int32))
+                                            (xp.astype(u, xp.int32))
                                             & (
                                                 xp.full(
                                                     (), 3, dtype=xp.int32, device=device
@@ -8440,7 +8440,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (
                                     utils._cast_bool(
                                         xp,
-                                        (xp.astype(u, utils.int32))
+                                        (xp.astype(u, xp.int32))
                                         < (
                                             xp.full(
                                                 (), 26624, dtype=xp.int32, device=device
@@ -8452,7 +8452,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     utils._cast_bool(
                                         xp,
                                         (
-                                            (xp.astype(u, utils.int32))
+                                            (xp.astype(u, xp.int32))
                                             & (
                                                 xp.full(
                                                     (), 1, dtype=xp.int32, device=device
@@ -8501,7 +8501,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1 = utils._cast_bool(
             xp,
-            (xp.astype(u, utils.int32))
+            (xp.astype(u, xp.int32))
             <= (xp.full((), 7988, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1):
@@ -8513,8 +8513,8 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         utils.mul_add_float32(
                             xp,
                             (xp.full((), -4.934802, dtype=xp.float32, device=device))
-                            * (xp.astype(x, utils.float32)),
-                            xp.astype(x, utils.float32),
+                            * (xp.astype(x, xp.float32)),
+                            xp.astype(x, xp.float32),
                             xp.full((), 1, dtype=xp.float32, device=device),
                         ),
                         utils._float16(xp),
@@ -8546,8 +8546,8 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     i1 = xp.astype(
-        (xp.astype(u, utils.int32)) >> (xp.full((), 5, dtype=xp.int32, device=device)),
-        utils.uint16,
+        (xp.astype(u, xp.int32)) >> (xp.full((), 5, dtype=xp.int32, device=device)),
+        xp.uint16,
     )
     i2: utils.ShapedArray[Shape, Device, utils.uint16] = xp.zeros(
         (), dtype=xp.uint16, device=device
@@ -8555,16 +8555,13 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
     i2 = xp.astype(
         (
             (
-                (xp.astype(u, utils.int32))
+                (xp.astype(u, xp.int32))
                 >> (xp.full((), 10, dtype=xp.int32, device=device))
             )
             << (xp.full((), 5, dtype=xp.int32, device=device))
         )
-        | (
-            (xp.astype(u, utils.int32))
-            & (xp.full((), 31, dtype=xp.int32, device=device))
-        ),
-        utils.uint16,
+        | ((xp.astype(u, xp.int32)) & (xp.full((), 31, dtype=xp.int32, device=device))),
+        xp.uint16,
     )
     res: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device

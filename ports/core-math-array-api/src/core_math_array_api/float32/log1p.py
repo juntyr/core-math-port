@@ -264,7 +264,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -592,12 +592,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
 
                 if True:  # scope
                     out = utils._apply_where_with_out(
-                        xp,
-                        cond_0_0,
-                        lambda r: xp.astype(r, utils.float32),
-                        out,
-                        ...,
-                        r=r,
+                        xp, cond_0_0, lambda r: xp.astype(r, xp.float32), out, ..., r=r
                     )
                     if True:  # scope
                         r_return = utils._apply_where_with_out(
@@ -647,7 +642,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                             >> (xp.full((), 52, dtype=xp.uint64, device=device))
                         )
                         - (xp.full((), 1023, dtype=xp.uint64, device=device)),
-                        utils.int32,
+                        xp.int32,
                     ),
                     e,
                     ...,
@@ -683,7 +678,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                             >> (xp.full((), 47, dtype=xp.uint64, device=device))
                         )
                         & (xp.full((), 31, dtype=xp.uint64, device=device)),
-                        utils.uint32,
+                        xp.uint32,
                     ),
                     j,
                     ...,
@@ -747,7 +742,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0_1,
                     lambda ln2, e, lix, j, z, c, z2_0: (
                         (
-                            ((ln2) * (xp.astype(e, utils.float64)))
+                            ((ln2) * (xp.astype(e, xp.float64)))
                             + ((lix)[xp.astype(j, xp.uint64)])
                         )
                         + (
@@ -786,7 +781,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                 ub = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda r_0: xp.astype(r_0, utils.float32),
+                    lambda r_0: xp.astype(r_0, xp.float32),
                     ub,
                     ...,
                     r_0=r_0,
@@ -797,7 +792,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lb = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda r_0, eps: xp.astype((r_0) - (eps), utils.float32),
+                    lambda r_0, eps: xp.astype((r_0) - (eps), xp.float32),
                     lb,
                     ...,
                     r_0=r_0,
@@ -912,7 +907,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                         Lh = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2,
-                            lambda ln2h, e: (ln2h) * (xp.astype(e, utils.float64)),
+                            lambda ln2h, e: (ln2h) * (xp.astype(e, xp.float64)),
                             Lh,
                             ...,
                             ln2h=ln2h,
@@ -924,7 +919,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                         Ll = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2,
-                            lambda ln2l, e: (ln2l) * (xp.astype(e, utils.float64)),
+                            lambda ln2l, e: (ln2l) * (xp.astype(e, xp.float64)),
                             Ll,
                             ...,
                             ln2l=ln2l,
@@ -974,7 +969,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                         fh = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2,
-                            lambda rh, rl: xp.astype((rh) + (rl), utils.float32),
+                            lambda rh, rl: xp.astype((rh) + (rl), xp.float32),
                             fh,
                             ...,
                             rh=rh,
@@ -987,7 +982,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                             xp,
                             cond_0_1_0_1_2,
                             lambda rh, fh, rl: (
-                                ((rh) - (xp.astype(fh, utils.float64))) + (rl)
+                                ((rh) - (xp.astype(fh, xp.float64))) + (rl)
                             ),
                             Fl,
                             ...,
@@ -1001,7 +996,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                         fl = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2,
-                            lambda Fl: xp.astype(Fl, utils.float32),
+                            lambda Fl: xp.astype(Fl, xp.float32),
                             fl,
                             ...,
                             Fl=Fl,
@@ -1051,10 +1046,8 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     ),
                                                     xp.astype(
                                                         (Fl)
-                                                        - (
-                                                            xp.astype(fl, utils.float64)
-                                                        ),
-                                                        utils.float32,
+                                                        - (xp.astype(fl, xp.float64)),
+                                                        xp.float32,
                                                     ),
                                                 )
                                             )

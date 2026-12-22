@@ -104,7 +104,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     ax: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -394,7 +394,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 + ((z4) * (((cp)[2]) + ((z2) * ((cp)[3]))))
                             )
                         ),
-                        utils.float32,
+                        xp.float32,
                     ),
                     out,
                     ...,
@@ -444,7 +444,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
     jp: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    jp = xp.astype(utils._view_float64_as_uint64(xp, ja), utils.int64)
+    jp = xp.astype(utils._view_float64_as_uint64(xp, ja), xp.int64)
     jm: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -464,8 +464,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         + (
             (
                 xp.astype(
-                    (jp) >> (xp.full((), 5, dtype=xp.int64, device=device)),
-                    utils.uint64,
+                    (jp) >> (xp.full((), 5, dtype=xp.int64, device=device)), xp.uint64
                 )
             )
             << (xp.full((), 52, dtype=xp.uint64, device=device))
@@ -486,8 +485,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         + (
             (
                 xp.astype(
-                    (jm) >> (xp.full((), 5, dtype=xp.int64, device=device)),
-                    utils.uint64,
+                    (jm) >> (xp.full((), 5, dtype=xp.int64, device=device)), xp.uint64
                 )
             )
             << (xp.full((), 52, dtype=xp.uint64, device=device))
@@ -516,14 +514,14 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
     ub: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    ub = xp.astype(r_0, utils.float32)
+    ub = xp.astype(r_0, xp.float32)
     lb: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
     lb = xp.astype(
         (r_0)
         - ((xp.full((), 0.000000000145, dtype=xp.float64, device=device)) * (r_0)),
-        utils.float32,
+        xp.float32,
     )
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -603,12 +601,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 sm=sm,
             )
             ub = utils._apply_where_with_out(
-                xp,
-                cond_0_1_2,
-                lambda r_0: xp.astype(r_0, utils.float32),
-                ub,
-                ...,
-                r_0=r_0,
+                xp, cond_0_1_2, lambda r_0: xp.astype(r_0, xp.float32), ub, ..., r_0=r_0
             )
 
     if True:  # scope

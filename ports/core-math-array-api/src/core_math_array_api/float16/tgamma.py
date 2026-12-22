@@ -33,7 +33,7 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    x = xp.astype(xf16, utils.float32)
+    x = xp.astype(xf16, xp.float32)
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -206,7 +206,7 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -339,7 +339,7 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     k: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    k = xp.astype(fx, utils.int32)
+    k = xp.astype(fx, xp.int32)
     if True:  # scope
         cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -781,7 +781,7 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     jm: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    jm = xp.astype(xp.abs(i_0), utils.int32)
+    jm = xp.astype(xp.abs(i_0), xp.int32)
     w: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )

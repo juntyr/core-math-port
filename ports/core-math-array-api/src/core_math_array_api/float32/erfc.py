@@ -177,7 +177,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
     axd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    axd = xp.astype(ax, utils.float64)
+    axd = xp.astype(ax, xp.float64)
     x2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -205,7 +205,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         utils._cast_bool(
             xp, (at) > (xp.full((), 1074073600, dtype=xp.uint32, device=device))
         ),
-        utils.int64,
+        xp.int64,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -736,7 +736,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_2_3,
                 lambda x, c, x2: (
-                    (xp.astype(x, utils.float64))
+                    (xp.astype(x, xp.float64))
                     * (
                         ((c)[0])
                         + (
@@ -766,7 +766,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda f0: xp.astype(
                         (xp.full((), 1, dtype=xp.float64, device=device)) - (f0),
-                        utils.float32,
+                        xp.float32,
                     ),
                     out,
                     ...,
@@ -816,7 +816,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         xp.astype(
             (utils._view_float64_as_uint64(xp, jt))
             << (xp.full((), 12, dtype=xp.uint64, device=device)),
-            utils.int64,
+            xp.int64,
         )
     ) >> (xp.full((), 48, dtype=xp.int64, device=device))
     S: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -831,10 +831,10 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp.astype(
                         (xp.full((), 1023, dtype=xp.uint32, device=device))
                         | ((sgn) << (xp.full((), 11, dtype=xp.uint32, device=device))),
-                        utils.int64,
+                        xp.int64,
                     )
                 ),
-                utils.uint64,
+                xp.uint64,
             )
         )
         << (xp.full((), 52, dtype=xp.uint64, device=device)),
@@ -852,8 +852,8 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
     d_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    d_0 = ((x2) + ((ln2h) * (xp.astype(j, utils.float64)))) + (
-        (ln2l) * (xp.astype(j, utils.float64))
+    d_0 = ((x2) + ((ln2h) * (xp.astype(j, xp.float64)))) + (
+        (ln2l) * (xp.astype(j, xp.float64))
     )
     d2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -999,7 +999,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     y = ((off)[xp.astype(sgn, xp.uint64)]) + (r)
     if True:  # scope
-        out = xp.astype(y, utils.float32)
+        out = xp.astype(y, xp.float32)
         return out
 
     return out

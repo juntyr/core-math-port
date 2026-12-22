@@ -47,14 +47,14 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 23, dtype=xp.uint32, device=device))
         )
         & (xp.full((), 255, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     gt: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
     gt = xp.astype(
         utils._cast_bool(xp, (e) >= (xp.full((), 127, dtype=xp.int32, device=device))),
-        utils.uint32,
+        xp.uint32,
     )
     ta: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
@@ -131,7 +131,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond,
                     lambda pi2, x: xp.astype(
-                        xp.copysign(pi2, xp.astype(x, utils.float64)), utils.float32
+                        xp.copysign(pi2, xp.astype(x, xp.float64)), xp.float32
                     ),
                     out,
                     ...,
@@ -320,7 +320,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -429,12 +429,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
         if xp.any(cond_0_1_2_3):
             if True:  # scope
                 out = utils._apply_where_with_out(
-                    xp,
-                    cond_0_1_2_3,
-                    lambda r: xp.astype(r, utils.float32),
-                    out,
-                    ...,
-                    r=r,
+                    xp, cond_0_1_2_3, lambda r: xp.astype(r, xp.float32), out, ..., r=r
                 )
                 if True:  # scope
                     r_return = utils._apply_where_with_out(
@@ -464,7 +459,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
         - (r)
     ) + (xp.copysign(xp.full((), 1.5625, dtype=xp.float64, device=device), z))
     if True:  # scope
-        out = xp.astype(r, utils.float32)
+        out = xp.astype(r, xp.float32)
         return out
 
     return out

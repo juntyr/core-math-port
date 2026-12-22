@@ -82,7 +82,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
     v: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    v = xp.astype(x, utils.float32)
+    v = xp.astype(x, xp.float32)
     u: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )

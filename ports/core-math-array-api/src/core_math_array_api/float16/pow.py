@@ -60,7 +60,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond = utils._cast_bool(
             xp,
-            (xp.astype(v, utils.float32))
+            (xp.astype(v, xp.float32))
             == (xp.full((), 0, dtype=xp.float32, device=device)),
         )
         if xp.any(cond):
@@ -97,7 +97,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 (
                     (
-                        (xp.astype(utils._view_float16_as_uint16(xp, v), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, v), xp.int32))
                         & (xp.full((), 32767, dtype=xp.int32, device=device))
                     )
                     >> (xp.full((), 10, dtype=xp.int32, device=device))
@@ -113,18 +113,18 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
                                     | (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, v),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     ),
-                                    utils.uint32,
+                                    xp.uint32,
                                 ),
                             ),
-                            utils.int32,
+                            xp.int32,
                         )
                     )
                 ),
             ),
-            utils.uint32,
+            xp.uint32,
         )
         return out
 
@@ -150,7 +150,7 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond = utils._cast_bool(
             xp,
-            (xp.astype(v, utils.float32))
+            (xp.astype(v, xp.float32))
             == (xp.full((), 0, dtype=xp.float32, device=device)),
         )
         if xp.any(cond):
@@ -187,7 +187,7 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 (
                     (
-                        (xp.astype(utils._view_float16_as_uint16(xp, v), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, v), xp.int32))
                         & (xp.full((), 32767, dtype=xp.int32, device=device))
                     )
                     >> (xp.full((), 10, dtype=xp.int32, device=device))
@@ -203,18 +203,18 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
                                     | (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, v),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     ),
-                                    utils.uint32,
+                                    xp.uint32,
                                 ),
                             ),
-                            utils.int32,
+                            xp.int32,
                         )
                     )
                 ),
             ),
-            utils.uint32,
+            xp.uint32,
         )
         return out
 
@@ -243,7 +243,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
         cond = utils._cast_bool(
             xp,
             (
-                (xp.astype(utils._view_float16_as_uint16(xp, x), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, x), xp.int32))
                 & (xp.full((), 1023, dtype=xp.int32, device=device))
             )
             == (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -262,11 +262,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0,
                     lambda x: (
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, x), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, x), xp.int32))
                             >> (xp.full((), 10, dtype=xp.int32, device=device))
                         )
                         - (xp.full((), 15, dtype=xp.int32, device=device))
@@ -282,8 +278,8 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0,
                     lambda E, y: xp.astype(
-                        (xp.astype(E, utils.float32)) * (xp.astype(y, utils.float32)),
-                        utils.int32,
+                        (xp.astype(E, xp.float32)) * (xp.astype(y, xp.float32)),
+                        xp.int32,
                     ),
                     yE,
                     ...,
@@ -311,7 +307,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                                 utils._view_float16_as_uint16(
                                                                     xp, y
                                                                 ),
-                                                                utils.int32,
+                                                                xp.int32,
                                                             )
                                                         )
                                                         >> (
@@ -342,7 +338,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                                         utils._view_float16_as_uint16(
                                                                             xp, y
                                                                         ),
-                                                                        utils.int32,
+                                                                        xp.int32,
                                                                     )
                                                                 )
                                                                 | (
@@ -353,19 +349,19 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                                         device=device,
                                                                     )
                                                                 ),
-                                                                utils.uint32,
+                                                                xp.uint32,
                                                             ),
                                                         ),
-                                                        utils.int32,
+                                                        xp.int32,
                                                     )
                                                 )
                                             )
                                             + (
                                                 xp.astype(
                                                     utils.count_trailing_zeros_uint32(
-                                                        xp, xp.astype(E, utils.uint32)
+                                                        xp, xp.astype(E, xp.uint32)
                                                     ),
-                                                    utils.int32,
+                                                    xp.int32,
                                                 )
                                             )
                                         )
@@ -414,7 +410,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                 (), 1023, dtype=xp.uint64, device=device
                                             )
                                         )
-                                        + (xp.astype(yE, utils.uint64))
+                                        + (xp.astype(yE, xp.uint64))
                                     )
                                     << (xp.full((), 52, dtype=xp.uint64, device=device))
                                 ),
@@ -477,10 +473,10 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                             xp,
                                             xp.astype(
                                                 utils._view_float16_as_uint16(xp, x),
-                                                utils.uint32,
+                                                xp.uint32,
                                             ),
                                         ),
-                                        utils.int32,
+                                        xp.int32,
                                     )
                                 )
                                 + (
@@ -489,10 +485,10 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                             xp,
                                             xp.astype(
                                                 utils._view_float16_as_uint16(xp, x),
-                                                utils.uint32,
+                                                xp.uint32,
                                             ),
                                         ),
-                                        utils.int32,
+                                        xp.int32,
                                     )
                                 )
                             )
@@ -517,10 +513,10 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                             xp,
                                             xp.astype(
                                                 utils._view_float16_as_uint16(xp, x),
-                                                utils.uint32,
+                                                xp.uint32,
                                             ),
                                         ),
-                                        utils.int32,
+                                        xp.int32,
                                     )
                                 )
                             ),
@@ -535,9 +531,9 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                             xp,
                             cond_0_1_0,
                             lambda E_0, y: xp.astype(
-                                (xp.astype(E_0, utils.float32))
-                                * (xp.astype(y, utils.float32)),
-                                utils.int32,
+                                (xp.astype(E_0, xp.float32))
+                                * (xp.astype(y, xp.float32)),
+                                xp.int32,
                             ),
                             yE_0,
                             ...,
@@ -565,7 +561,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                                         utils._view_float16_as_uint16(
                                                                             xp, y
                                                                         ),
-                                                                        utils.int32,
+                                                                        xp.int32,
                                                                     )
                                                                 )
                                                                 >> (
@@ -597,7 +593,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                                                     xp,
                                                                                     y,
                                                                                 ),
-                                                                                utils.int32,
+                                                                                xp.int32,
                                                                             )
                                                                         )
                                                                         | (
@@ -608,10 +604,10 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 device=device,
                                                                             )
                                                                         ),
-                                                                        utils.uint32,
+                                                                        xp.uint32,
                                                                     ),
                                                                 ),
-                                                                utils.int32,
+                                                                xp.int32,
                                                             )
                                                         )
                                                     )
@@ -620,10 +616,10 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                             utils.count_trailing_zeros_uint32(
                                                                 xp,
                                                                 xp.astype(
-                                                                    E_0, utils.uint32
+                                                                    E_0, xp.uint32
                                                                 ),
                                                             ),
-                                                            utils.int32,
+                                                            xp.int32,
                                                         )
                                                     )
                                                 )
@@ -688,7 +684,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                                         device=device,
                                                     )
                                                 )
-                                                + (xp.astype(yE_0, utils.uint64))
+                                                + (xp.astype(yE_0, xp.uint64))
                                             )
                                             << (
                                                 xp.full(
@@ -755,7 +751,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3 = utils._cast_bool(
             xp,
             (
-                (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                 & (xp.full((), 255, dtype=xp.int32, device=device))
             )
             == (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -770,7 +766,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 13312, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1,
@@ -826,7 +822,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 14336, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2,
@@ -882,7 +878,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 14848, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3,
@@ -938,7 +934,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 15360, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4,
@@ -994,7 +990,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 15616, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5,
@@ -1050,7 +1046,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 15872, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6,
@@ -1106,7 +1102,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 16128, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7,
@@ -1162,7 +1158,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 16384, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7_8,
@@ -1218,7 +1214,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 16640, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7_8_9,
@@ -1274,7 +1270,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 16896, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7_8_9_10,
@@ -1330,7 +1326,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 17152, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7_8_9_10_11,
@@ -1388,7 +1384,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 17408, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7_8_9_10_11_12,
@@ -1446,7 +1442,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 17664, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7_8_9_10_11_12_13,
@@ -1504,7 +1500,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda y: utils._cast_bool(
                         xp,
-                        (xp.astype(utils._view_float16_as_uint16(xp, y), utils.int32))
+                        (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                         == (xp.full((), 17920, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14,
@@ -1563,11 +1559,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_2_3,
                         lambda y: utils._cast_bool(
                             xp,
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, y), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, y), xp.int32))
                             == (xp.full((), 18176, dtype=xp.int32, device=device)),
                         ),
                         cond_0_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15,
@@ -2008,7 +2000,7 @@ def log_in_pow[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 52, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 1023, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     i: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
@@ -2019,13 +2011,13 @@ def log_in_pow[Shape: tuple[int, ...], Device: utils.Device](
             & (xp.full((), 4433230883192832, dtype=xp.uint64, device=device))
         )
         >> (xp.full((), 46, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     xd = (
         xp.astype(
             (utils._view_float64_as_uint64(xp, xd))
             & (xp.full((), 70368744177663, dtype=xp.uint64, device=device)),
-            utils.float64,
+            xp.float64,
         )
     ) * ((tl)[xp.astype(i, xp.uint64)])
     xd = (xd) * (
@@ -2055,7 +2047,7 @@ def log_in_pow[Shape: tuple[int, ...], Device: utils.Device](
         out = utils.mul_add_float64(
             xp,
             log2,
-            xp.astype(expo, utils.float64),
+            xp.astype(expo, xp.float64),
             ((tb)[xp.astype(i, xp.uint64)]) + (xd),
         )
         return out
@@ -2497,13 +2489,11 @@ def exp_in_pow[Shape: tuple[int, ...], Device: utils.Device](
     jint: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    jint = xp.astype(j, utils.int64)
+    jint = xp.astype(j, xp.int64)
     i: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    i = xp.astype(
-        (jint) & (xp.full((), 63, dtype=xp.int64, device=device)), utils.int32
-    )
+    i = xp.astype((jint) & (xp.full((), 63, dtype=xp.int64, device=device)), xp.int32)
     r_xp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -2534,8 +2524,7 @@ def exp_in_pow[Shape: tuple[int, ...], Device: utils.Device](
         + (
             (
                 xp.astype(
-                    (jint) >> (xp.full((), 6, dtype=xp.int64, device=device)),
-                    utils.uint64,
+                    (jint) >> (xp.full((), 6, dtype=xp.int64, device=device)), xp.uint64
                 )
             )
             * (xp.full((), 4503599627370496, dtype=xp.uint64, device=device))
@@ -2603,7 +2592,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond = utils._cast_bool(
             xp,
             (
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 & (xp.full((), 32767, dtype=xp.int32, device=device))
             )
             == (xp.full((), 15360, dtype=xp.int32, device=device)),
@@ -2619,11 +2608,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda vx: utils._cast_bool(
                         xp,
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, vx), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                             >> (xp.full((), 15, dtype=xp.int32, device=device))
                         )
                         != (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -2646,7 +2631,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, vy),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     )
                                     & (
@@ -2946,7 +2931,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, vy),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     )
                                     & (
@@ -2965,7 +2950,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, vy),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     )
                                     & (xp.full((), 512, dtype=xp.int32, device=device))
@@ -3008,7 +2993,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4 = utils._cast_bool(
             xp,
             (
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 & (xp.full((), 32767, dtype=xp.int32, device=device))
             )
             == (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -3026,7 +3011,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, vx),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     )
                                     & (
@@ -3045,7 +3030,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, vx),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     )
                                     & (xp.full((), 512, dtype=xp.int32, device=device))
@@ -3088,7 +3073,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5 = utils._cast_bool(
             xp,
             (
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 & (xp.full((), 32767, dtype=xp.int32, device=device))
             )
             >= (xp.full((), 31744, dtype=xp.int32, device=device)),
@@ -3104,11 +3089,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda vx: utils._cast_bool(
                         xp,
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, vx), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                             & (xp.full((), 32767, dtype=xp.int32, device=device))
                         )
                         > (xp.full((), 31744, dtype=xp.int32, device=device)),
@@ -3165,11 +3146,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda vy: utils._cast_bool(
                         xp,
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, vy), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                             & (xp.full((), 32767, dtype=xp.int32, device=device))
                         )
                         == (xp.full((), 31744, dtype=xp.int32, device=device)),
@@ -3199,7 +3176,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                             utils._view_float16_as_uint16(
                                                                 xp, vx
                                                             ),
-                                                            utils.int32,
+                                                            xp.int32,
                                                         )
                                                     )
                                                     & (
@@ -3220,14 +3197,14 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     )
                                                 ),
                                             ),
-                                            utils.uint32,
+                                            xp.uint32,
                                         )
                                     )
                                     ^ (
                                         (
                                             xp.astype(
                                                 utils._view_float16_as_uint16(xp, vy),
-                                                utils.int32,
+                                                xp.int32,
                                             )
                                         )
                                         >> (
@@ -3404,7 +3381,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6 = utils._cast_bool(
             xp,
             (
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 & (xp.full((), 32767, dtype=xp.int32, device=device))
             )
             == (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -3420,11 +3397,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda vy: utils._cast_bool(
                         xp,
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, vy), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                             >> (xp.full((), 15, dtype=xp.int32, device=device))
                         )
                         != (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -3470,7 +3443,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         (
                                             xp.astype(
                                                 utils._view_float16_as_uint16(xp, vx),
-                                                utils.int32,
+                                                xp.int32,
                                             )
                                         )
                                         >> (
@@ -3697,7 +3670,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         (
                                             xp.astype(
                                                 utils._view_float16_as_uint16(xp, vx),
-                                                utils.int32,
+                                                xp.int32,
                                             )
                                         )
                                         >> (
@@ -3895,7 +3868,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2_3_4_5_6_7 = utils._cast_bool(
             xp,
-            (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+            (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
             >= (xp.full((), 31744, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2_3_4_5_6_7):
@@ -3909,11 +3882,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda vx: utils._cast_bool(
                         xp,
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, vx), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                             & (xp.full((), 32767, dtype=xp.int32, device=device))
                         )
                         == (xp.full((), 31744, dtype=xp.int32, device=device)),
@@ -3997,7 +3966,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, vy),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     )
                                     >> (xp.full((), 15, dtype=xp.int32, device=device))
@@ -4085,11 +4054,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda vx: utils._cast_bool(
                         xp,
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, vx), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                             & (xp.full((), 32767, dtype=xp.int32, device=device))
                         )
                         > (xp.full((), 31744, dtype=xp.int32, device=device)),
@@ -4335,13 +4300,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 7316, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 12732, dtype=xp.int32, device=device)),
             )
         )
@@ -4382,13 +4347,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 21371, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 9663, dtype=xp.int32, device=device)),
             )
         )
@@ -4427,13 +4392,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 30059, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 4398, dtype=xp.int32, device=device)),
             )
         )
@@ -4472,13 +4437,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 3382, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 8982, dtype=xp.int32, device=device)),
             )
         )
@@ -4519,13 +4484,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 10043, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 14515, dtype=xp.int32, device=device)),
             )
         )
@@ -4566,13 +4531,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 12987, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 16962, dtype=xp.int32, device=device)),
             )
         )
@@ -4613,13 +4578,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 19783, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 40287, dtype=xp.int32, device=device)),
             )
         )
@@ -4662,13 +4627,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 11815, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 49415, dtype=xp.int32, device=device)),
             )
         )
@@ -4709,13 +4674,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15_16 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 5323, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 48710, dtype=xp.int32, device=device)),
             )
         )
@@ -4756,13 +4721,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15_16_17 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 31423, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 36037, dtype=xp.int32, device=device)),
             )
         )
@@ -4803,13 +4768,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15_16_17_18 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 25868, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 39917, dtype=xp.int32, device=device)),
             )
         )
@@ -4852,13 +4817,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15_16_17_18_19 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 10656, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 46543, dtype=xp.int32, device=device)),
             )
         )
@@ -4899,13 +4864,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15_16_17_18_19_20 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 6121, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 45519, dtype=xp.int32, device=device)),
             )
         )
@@ -4946,13 +4911,13 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
         cond_0_1_2_3_4_5_6_7_8_9_10_11_12_13_14_15_16_17_18_19_20_21 = (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vx), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vx), xp.int32))
                 == (xp.full((), 22920, dtype=xp.int32, device=device)),
             )
         ) & (
             utils._cast_bool(
                 xp,
-                (xp.astype(utils._view_float16_as_uint16(xp, vy), utils.int32))
+                (xp.astype(utils._view_float16_as_uint16(xp, vy), xp.int32))
                 == (xp.full((), 37955, dtype=xp.int32, device=device)),
             )
         )
@@ -5069,7 +5034,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     xp,
                                     cond_0_1_0_1_2_3_4_5_6_7_8,
                                     lambda vx: log_in_pow(
-                                        xp, device, xp.astype(vx, utils.float64)
+                                        xp, device, xp.astype(vx, xp.float64)
                                     ),
                                     tmp_0_1_2_3,
                                     ...,
@@ -5081,7 +5046,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 tmp_0_1_0_1_2_3 = utils._apply_where_with_out(
                                     xp,
                                     cond_0_1_0_1_2_3_4_5_6_7_8,
-                                    lambda vy: xp.astype(vy, utils.float64),
+                                    lambda vy: xp.astype(vy, xp.float64),
                                     tmp_0_1_0_1_2_3,
                                     ...,
                                     vy=vy,
@@ -5126,7 +5091,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     lambda vx, isex: fast_pow(
                                         xp,
                                         device,
-                                        xp.astype(vx, utils.float64),
+                                        xp.astype(vx, xp.float64),
                                         (isex)
                                         >> (
                                             xp.full(
@@ -5325,7 +5290,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     xp,
                                     cond_0_1_0_1_2_3_4_5_6_7_8_9,
                                     lambda vx: log_in_pow(
-                                        xp, device, xp.astype(vx, utils.float64)
+                                        xp, device, xp.astype(vx, xp.float64)
                                     ),
                                     tmp_0_1_2_3_4_5,
                                     ...,
@@ -5337,7 +5302,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 tmp_0_1_0_1_2_3_4_5 = utils._apply_where_with_out(
                                     xp,
                                     cond_0_1_0_1_2_3_4_5_6_7_8_9,
-                                    lambda vy: xp.astype(vy, utils.float64),
+                                    lambda vy: xp.astype(vy, xp.float64),
                                     tmp_0_1_0_1_2_3_4_5,
                                     ...,
                                     vy=vy,

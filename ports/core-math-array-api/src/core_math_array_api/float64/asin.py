@@ -300,7 +300,7 @@ def as_asin_refine[Shape: tuple[int, ...], Device: utils.Device](
     j: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    j = xp.astype(jf, utils.int64)
+    j = xp.astype(jf, xp.int64)
     s: utils.ShapedArray[
         tuple[typing.Literal[33], typing.Literal[2]], Device, utils.float64
     ]
@@ -1066,7 +1066,7 @@ def as_asin_refine[Shape: tuple[int, ...], Device: utils.Device](
                 > (xp.full((), 47, dtype=xp.uint64, device=device)),
             )
         ),
-        utils.uint32,
+        xp.uint32,
     )
     res: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -2356,7 +2356,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                     lambda ix: xp.astype(
                         (utils._view_float64_as_uint64(xp, ix))
                         >> (xp.full((), 63, dtype=xp.uint64, device=device)),
-                        utils.int64,
+                        xp.int64,
                     ),
                     k,
                     ...,
@@ -2818,7 +2818,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
     j: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    j = xp.astype(jd, utils.int64)
+    j = xp.astype(jd, xp.int64)
     c: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
     c = (cc)[xp.astype(j, xp.uint64)]
     t2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(

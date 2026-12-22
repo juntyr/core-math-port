@@ -107,7 +107,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     ux: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -318,7 +318,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
             if True:  # scope
                 out = utils._apply_where_with_out(
-                    xp, cond, lambda r: xp.astype(r, utils.float32), out, ..., r=r
+                    xp, cond, lambda r: xp.astype(r, xp.float32), out, ..., r=r
                 )
                 if True:  # scope
                     r_return = utils._apply_where_with_out(
@@ -670,7 +670,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
     ub: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    ub = xp.astype(r_0, utils.float32)
+    ub = xp.astype(r_0, xp.float32)
     lb: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -684,7 +684,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
             )
         ),
-        utils.float32,
+        xp.float32,
     )
     if True:  # scope
         cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -826,7 +826,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
             ub = utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3,
-                lambda r_0: xp.astype(r_0, utils.float32),
+                lambda r_0: xp.astype(r_0, xp.float32),
                 ub,
                 ...,
                 r_0=r_0,

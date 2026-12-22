@@ -76,11 +76,11 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
     af: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    af = xp.astype(xp.astype(a, utils.int64), utils.float64)
+    af = xp.astype(xp.astype(a, xp.int64), xp.float64)
     bf: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    bf = xp.astype(xp.astype(b, utils.int64), utils.float64)
+    bf = xp.astype(xp.astype(b, xp.int64), xp.float64)
     underflow: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
@@ -90,20 +90,18 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
     rm: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         (), dtype=xp.uint64, device=device
     )
-    rm = xp.astype(xp.sqrt(((af) * (af)) + ((bf) * (bf))), utils.uint64)
+    rm = xp.astype(xp.sqrt(((af) * (af)) + ((bf) * (bf))), xp.uint64)
     tm: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    tm = xp.astype(
-        (rm) << (xp.full((), 1, dtype=xp.uint64, device=device)), utils.int64
-    )
+    tm = xp.astype((rm) << (xp.full((), 1, dtype=xp.uint64, device=device)), xp.int64)
     D: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
     D = xp.astype(
         (((a) * (a)) + ((b) * (b)))
-        - ((xp.astype(tm, utils.uint64)) * (xp.astype(tm, utils.uint64))),
-        utils.int64,
+        - ((xp.astype(tm, xp.uint64)) * (xp.astype(tm, xp.uint64))),
+        xp.int64,
     )
     if True:  # scope
         r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -203,26 +201,24 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
     rb: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    rb = xp.astype((tm) & (xp.full((), 1, dtype=xp.int64, device=device)), utils.int32)
+    rb = xp.astype((tm) & (xp.full((), 1, dtype=xp.int64, device=device)), xp.int32)
     rb2: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    rb2 = xp.astype(utils._cast_bool(xp, (D) >= (tm)), utils.uint32)
+    rb2 = xp.astype(utils._cast_bool(xp, (D) >= (tm)), xp.uint32)
     sb: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
     sb = xp.astype(
         utils._cast_bool(xp, (D) != (xp.full((), 0, dtype=xp.int64, device=device))),
-        utils.uint32,
+        xp.uint32,
     )
-    rm = xp.astype(
-        (tm) >> (xp.full((), 1, dtype=xp.int64, device=device)), utils.uint64
-    )
+    rm = xp.astype((tm) >> (xp.full((), 1, dtype=xp.int64, device=device)), xp.uint64)
     underflow = xp.astype(
         utils._cast_bool(
             xp, (rm) < (xp.full((), 4503599627370496, dtype=xp.uint64, device=device))
         ),
-        utils.uint32,
+        xp.uint32,
     )
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -281,7 +277,7 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
                         rm = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0,
-                            lambda rm, rb: (rm) + (xp.astype(rb, utils.uint64)),
+                            lambda rm, rb: (rm) + (xp.astype(rb, xp.uint64)),
                             rm,
                             ...,
                             rm=rm,
@@ -564,7 +560,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
     be = xp.astype(
         (utils._view_float64_as_uint64(xp, xi))
         >> (xp.full((), 52, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     le: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
@@ -572,7 +568,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
     le = xp.astype(
         (utils._view_float64_as_uint64(xp, yi))
         >> (xp.full((), 52, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     ri: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -597,7 +593,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 52, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 1023, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     rm = (rm) | (xp.full((), 4503599627370496, dtype=xp.uint64, device=device))
     if True:  # scope
@@ -712,7 +708,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
 
                 i = (i) + (xp.full((), 1, dtype=xp.int32, device=device))
 
-    bm = (bm) << (xp.astype(bs, utils.uint64))
+    bm = (bm) << (xp.astype(bs, xp.uint64))
     m2: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         (), dtype=xp.uint64, device=device
     )
@@ -741,7 +737,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                 lm = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1_2,
-                    lambda lm, ls: (lm) << (xp.astype(ls, utils.uint64)),
+                    lambda lm, ls: (lm) << (xp.astype(ls, xp.uint64)),
                     lm,
                     ...,
                     lm=lm,
@@ -847,7 +843,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                         ),
                                     ),
                                 ),
-                                utils.uint64,
+                                xp.uint64,
                             )
                         )
                     ),
@@ -888,21 +884,21 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                     )
                                 ),
                             ),
-                            utils.uint32,
+                            xp.uint32,
                         )
                     ),
-                    utils.uint64,
+                    xp.uint64,
                 )
             )
             tm: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
                 (), dtype=xp.uint64, device=device
             )
-            tm = (rm) << (xp.astype(k, utils.uint64))
+            tm = (rm) << (xp.astype(k, xp.uint64))
             rm2: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
                 (), dtype=xp.uint64, device=device
             )
             rm2 = (tm) * (tm)
-            D = xp.astype((m2) - (rm2), utils.int64)
+            D = xp.astype((m2) - (rm2), xp.int64)
             if True:  # scope
                 cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                     (), dtype=xp.bool, device=device
@@ -991,7 +987,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1_0,
                                 lambda rm, k: (
-                                    ((rm) << (xp.astype(k, utils.uint64)))
+                                    ((rm) << (xp.astype(k, xp.uint64)))
                                     - (
                                         xp.astype(
                                             (
@@ -1015,11 +1011,11 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                                                 )
                                                             ),
                                                         ),
-                                                        utils.uint32,
+                                                        xp.uint32,
                                                     )
                                                 )
                                             ),
-                                            utils.uint64,
+                                            xp.uint64,
                                         )
                                     )
                                 ),
@@ -1032,7 +1028,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1_0,
                                 lambda m2, tm_0: xp.astype(
-                                    (m2) - ((tm_0) * (tm_0)), utils.int64
+                                    (m2) - ((tm_0) * (tm_0)), xp.int64
                                 ),
                                 D,
                                 ...,
@@ -1088,7 +1084,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                                                 device=device,
                                                             )
                                                         ),
-                                                        utils.uint64,
+                                                        xp.uint64,
                                                     )
                                                 )
                                             ),
@@ -1151,11 +1147,11 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 )
                                                                             ),
                                                                         ),
-                                                                        utils.uint32,
+                                                                        xp.uint32,
                                                                     )
                                                                 )
                                                             ),
-                                                            utils.uint64,
+                                                            xp.uint64,
                                                         )
                                                     )
                                                 )
@@ -1199,7 +1195,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                                             )
                                                         ),
                                                     ),
-                                                    utils.uint32,
+                                                    xp.uint32,
                                                 )
                                             )
                                             << (
@@ -1216,10 +1212,10 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                                                             )
                                                         ),
                                                     ),
-                                                    utils.uint32,
+                                                    xp.uint32,
                                                 )
                                             ),
-                                            utils.uint64,
+                                            xp.uint64,
                                         )
                                     )
                                 ),
@@ -1258,14 +1254,14 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.int64, device=device
     )
     e = xp.astype(
-        ((be) - (xp.full((), 1, dtype=xp.int32, device=device))) + (re), utils.int64
+        ((be) - (xp.full((), 1, dtype=xp.int32, device=device))) + (re), xp.int64
     )
     xi = utils._view_uint64_as_float64(
         xp,
         xp.astype(
             ((e) << (xp.full((), 52, dtype=xp.int64, device=device)))
-            + (xp.astype(rm, utils.int64)),
-            utils.uint64,
+            + (xp.astype(rm, xp.int64)),
+            xp.uint64,
         ),
     )
     if True:  # scope
@@ -1415,7 +1411,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda wx, wm, wy: xp.astype(
                     (utils._cast_bool(xp, (wx) == (wm)))
                     ^ (utils._cast_bool(xp, (wy) == (wm))),
-                    utils.uint32,
+                    xp.uint32,
                 ),
                 ninf,
                 ...,
@@ -1444,7 +1440,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                             == (xp.full((), 4095, dtype=xp.uint64, device=device)),
                         )
                     ),
-                    utils.uint32,
+                    xp.uint32,
                 ),
                 nqnn,
                 ...,
@@ -1715,7 +1711,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1,
                 lambda ey: xp.astype(
-                    utils.count_leading_zeros_uint64(xp, ey), utils.int32
+                    utils.count_leading_zeros_uint64(xp, ey), xp.int32
                 ),
                 nz,
                 ...,
@@ -1729,7 +1725,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                     << (
                         xp.astype(
                             (nz) - (xp.full((), 11, dtype=xp.int32, device=device)),
-                            utils.uint64,
+                            xp.uint64,
                         )
                     )
                 ),
@@ -1757,11 +1753,11 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                     - (
                         xp.astype(
                             (
-                                (xp.astype(nz, utils.int64))
+                                (xp.astype(nz, xp.int64))
                                 - (xp.full((), 12, dtype=xp.int64, device=device))
                             )
                             << (xp.full((), 52, dtype=xp.int64, device=device)),
-                            utils.uint64,
+                            xp.uint64,
                         )
                     )
                 ),
@@ -1845,13 +1841,13 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
     off = xp.astype(
         (xp.full((), 4607182418800017408, dtype=xp.uint64, device=device))
         - ((utils._view_float64_as_uint64(xp, xd)) & (emsk)),
-        utils.int64,
+        xp.int64,
     )
     xd = utils._view_uint64_as_float64(
-        xp, (utils._view_float64_as_uint64(xp, xd)) + (xp.astype(off, utils.uint64))
+        xp, (utils._view_float64_as_uint64(xp, xd)) + (xp.astype(off, xp.uint64))
     )
     yd = utils._view_uint64_as_float64(
-        xp, (utils._view_float64_as_uint64(xp, yd)) + (xp.astype(off, utils.uint64))
+        xp, (utils._view_float64_as_uint64(xp, yd)) + (xp.astype(off, xp.uint64))
     )
     x = xd
     y = yd
@@ -1995,7 +1991,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
 
     thd = utils._view_uint64_as_float64(
-        xp, (utils._view_float64_as_uint64(xp, thd)) - (xp.astype(off, utils.uint64))
+        xp, (utils._view_float64_as_uint64(xp, thd)) - (xp.astype(off, xp.uint64))
     )
     if True:  # scope
         cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(

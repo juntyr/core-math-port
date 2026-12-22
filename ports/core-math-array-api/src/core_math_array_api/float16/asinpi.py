@@ -64,7 +64,7 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
     v: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    v = xp.astype(x, utils.float32)
+    v = xp.astype(x, xp.float32)
     u: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -288,7 +288,7 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         utils._cast_bool(
             xp, (au) >= (xp.full((), 1056964608, dtype=xp.uint32, device=device))
         ),
-        utils.uint32,
+        xp.uint32,
     )
     if True:  # scope
         cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(

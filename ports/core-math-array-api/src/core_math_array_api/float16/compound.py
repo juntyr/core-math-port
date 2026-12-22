@@ -1119,12 +1119,12 @@ def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
             utils._cast_bool(
                 xp,
                 (
-                    (xp.astype(utils._view_float16_as_uint16(xp, u), utils.int32))
+                    (xp.astype(utils._view_float16_as_uint16(xp, u), xp.int32))
                     & (xp.full((), 32767, dtype=xp.int32, device=device))
                 )
                 > (xp.full((), 32256, dtype=xp.int32, device=device)),
             ),
-            utils.uint32,
+            xp.uint32,
         )
         return out
 
@@ -1156,7 +1156,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
             & (xp.full((), 255, dtype=xp.uint32, device=device))
         )
         - (xp.full((), 127, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     s: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
@@ -1237,11 +1237,11 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
                             xp,
                             (
                                 (utils._view_float32_as_uint32(xp, wy))
-                                << (xp.astype(s, utils.uint32))
+                                << (xp.astype(s, xp.uint32))
                             )
                             == (xp.full((), 0, dtype=xp.uint32, device=device)),
                         ),
-                        utils.uint32,
+                        xp.uint32,
                     ),
                     out,
                     ...,
@@ -1779,10 +1779,10 @@ def _log2p1[Shape: tuple[int, ...], Device: utils.Device](
                     (m)
                     >= (xp.full((), 1865452045155277, dtype=xp.uint64, device=device)),
                 ),
-                utils.uint64,
+                xp.uint64,
             )
         ),
-        utils.int64,
+        xp.int64,
     )
     v = utils._view_uint64_as_float64(
         xp,
@@ -1790,7 +1790,7 @@ def _log2p1[Shape: tuple[int, ...], Device: utils.Device](
         - (
             xp.astype(
                 (e) * (xp.full((), 4503599627370496, dtype=xp.int64, device=device)),
-                utils.uint64,
+                xp.uint64,
             )
         ),
     )
@@ -1808,7 +1808,7 @@ def _log2p1[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 45, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 131117, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     r: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -1831,7 +1831,7 @@ def _log2p1[Shape: tuple[int, ...], Device: utils.Device](
         p = tmp
 
     if True:  # scope
-        out = (xp.astype(e, utils.float64)) + (
+        out = (xp.astype(e, xp.float64)) + (
             (((utils.Constant.eval(xp, device, log2inv))[xp.astype(i, xp.uint64)])[0])
             + (p)
         )
@@ -1911,7 +1911,7 @@ def exp2_1[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 46, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 65552, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     r = (r) - ((utils.Constant.eval(xp, device, exp2_T))[xp.astype(i, xp.uint64)])
     if True:  # scope
@@ -1934,9 +1934,9 @@ def exp2_1[Shape: tuple[int, ...], Device: utils.Device](
         (utils._view_float64_as_uint64(xp, v))
         + (
             xp.astype(
-                (xp.astype(k, utils.int64))
+                (xp.astype(k, xp.int64))
                 * (xp.full((), 4503599627370496, dtype=xp.int64, device=device)),
-                utils.uint64,
+                xp.uint64,
             )
         ),
     )
@@ -1989,9 +1989,9 @@ def exp2_1[Shape: tuple[int, ...], Device: utils.Device](
         (utils._view_float64_as_uint64(xp, err))
         + (
             xp.astype(
-                (xp.astype(k, utils.int64))
+                (xp.astype(k, xp.int64))
                 * (xp.full((), 4503599627370496, dtype=xp.int64, device=device)),
-                utils.uint64,
+                xp.uint64,
             )
         ),
     )
@@ -2119,7 +2119,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 24, dtype=xp.uint32, device=device))
         )
         - (xp.full((), 150, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     if True:  # scope
         cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -2170,7 +2170,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 24, dtype=xp.uint32, device=device))
         )
         - (xp.full((), 150, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     xmax: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.uint32]
     xmax = xp.stack(
@@ -2238,7 +2238,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_1,
                     lambda m: xp.astype(
-                        utils.count_trailing_zeros_uint32(xp, m), utils.int32
+                        utils.count_trailing_zeros_uint32(xp, m), xp.int32
                     ),
                     t,
                     ...,
@@ -2247,7 +2247,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                 m = utils._apply_where_with_out(
                     xp,
                     cond_0_1,
-                    lambda m, t: (m) >> (xp.astype(t, utils.uint32)),
+                    lambda m, t: (m) >> (xp.astype(t, xp.uint32)),
                     m,
                     ...,
                     m=m,
@@ -2343,13 +2343,13 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                                     device=device,
                                                 )
                                             )
-                                            <= ((y) * (xp.astype(e, utils.float32))),
+                                            <= ((y) * (xp.astype(e, xp.float32))),
                                         )
                                     )
                                     & (
                                         utils._cast_bool(
                                             xp,
-                                            ((y) * (xp.astype(e, utils.float32)))
+                                            ((y) * (xp.astype(e, xp.float32)))
                                             < (
                                                 xp.full(
                                                     (),
@@ -2360,7 +2360,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                             ),
                                         )
                                     ),
-                                    utils.uint32,
+                                    xp.uint32,
                                 ),
                                 out,
                                 ...,
@@ -2473,7 +2473,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                     (), dtype=xp.int32, device=device
                 )
                 y_int = utils._apply_where_with_out(
-                    xp, cond_0_1, lambda y: xp.astype(y, utils.int32), y_int, ..., y=y
+                    xp, cond_0_1, lambda y: xp.astype(y, xp.int32), y_int, ..., y=y
                 )
                 if True:  # scope
                     cond_0_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = (
@@ -2537,7 +2537,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                     (), dtype=xp.uint64, device=device
                 )
                 my = utils._apply_where_with_out(
-                    xp, cond_0_1, lambda m: xp.astype(m, utils.uint64), my, ..., m=m
+                    xp, cond_0_1, lambda m: xp.astype(m, xp.uint64), my, ..., m=m
                 )
                 if True:  # scope
                     i: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
@@ -2615,7 +2615,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                             my = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1,
-                                lambda my, m: (my) * (xp.astype(m, utils.uint64)),
+                                lambda my, m: (my) * (xp.astype(m, xp.uint64)),
                                 my,
                                 ...,
                                 my=my,
@@ -2651,9 +2651,9 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         - (
                             xp.astype(
                                 utils.count_leading_zeros_uint32(
-                                    xp, xp.astype(my, utils.uint32)
+                                    xp, xp.astype(my, xp.uint32)
                                 ),
-                                utils.int32,
+                                xp.int32,
                             )
                         )
                     ),
@@ -2789,7 +2789,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                 ((e) * (y_int))
                                 >= (xp.full((), -24, dtype=xp.int32, device=device)),
                             ),
-                            utils.uint32,
+                            xp.uint32,
                         ),
                         out,
                         ...,
@@ -2833,7 +2833,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 24, dtype=xp.uint32, device=device))
         )
         - (xp.full((), 150, dtype=xp.uint32, device=device)),
-        utils.int32,
+        xp.int32,
     )
     if True:  # scope
         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -2877,8 +2877,8 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
     t_0: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
-    t_0 = xp.astype(utils.count_trailing_zeros_uint32(xp, n), utils.int32)
-    n = (n) >> (xp.astype(t_0, utils.uint32))
+    t_0 = xp.astype(utils.count_trailing_zeros_uint32(xp, n), xp.int32)
+    n = (n) >> (xp.astype(t_0, xp.uint32))
     f = (f) + (t_0)
     m_0: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
@@ -2925,8 +2925,8 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                     e=e,
                 )
 
-    t_0 = xp.astype(utils.count_trailing_zeros_uint32(xp, m_0), utils.int32)
-    m_0 = (m_0) >> (xp.astype(t_0, utils.uint32))
+    t_0 = xp.astype(utils.count_trailing_zeros_uint32(xp, m_0), xp.int32)
+    m_0 = (m_0) >> (xp.astype(t_0, xp.uint32))
     e = (e) + (t_0)
     if True:  # scope
         cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -2996,8 +2996,8 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_2_3_4,
                 lambda e: xp.astype(
-                    utils.count_trailing_zeros_uint32(xp, xp.astype(e, utils.uint32)),
-                    utils.int32,
+                    utils.count_trailing_zeros_uint32(xp, xp.astype(e, xp.uint32)),
+                    xp.int32,
                 ),
                 t_0,
                 ...,
@@ -3112,11 +3112,11 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                             -((e) << (f)),
                                             -((e) >> (-(f))),
                                         ),
-                                        utils.uint32,
+                                        xp.uint32,
                                     )
                                 )
                                 * (n),
-                                utils.int32,
+                                xp.int32,
                             ),
                             ez_0,
                             ...,
@@ -3174,11 +3174,11 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                             (-(e)) << (f),
                                             (-(e)) >> (-(f)),
                                         ),
-                                        utils.uint32,
+                                        xp.uint32,
                                     )
                                 )
                                 * (n),
-                                utils.int32,
+                                xp.int32,
                             ),
                             ez_0,
                             ...,
@@ -3218,7 +3218,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                 < (xp.full((), 16, dtype=xp.int32, device=device)),
                             )
                         ),
-                        utils.uint32,
+                        xp.uint32,
                     ),
                     out,
                     ...,
@@ -3333,7 +3333,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             dm: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
                 (), dtype=xp.float32, device=device
             )
-            dm = xp.astype(m_0, utils.float32)
+            dm = xp.astype(m_0, xp.float32)
             s: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
                 (), dtype=xp.float32, device=device
             )
@@ -3380,7 +3380,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
 
-            m_0 = xp.astype(s, utils.uint32)
+            m_0 = xp.astype(s, xp.uint32)
 
     if True:  # scope
         cond_0_1_2_3_4_5_6_7_8: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
@@ -3562,13 +3562,13 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             my_0 = (my_0) * (m_0)
 
     t_0 = (xp.full((), 32, dtype=xp.int32, device=device)) - (
-        xp.astype(utils.count_leading_zeros_uint32(xp, my_0), utils.int32)
+        xp.astype(utils.count_leading_zeros_uint32(xp, my_0), xp.int32)
     )
     midpoint[0] = xp.astype(
         utils._cast_bool(
             xp, (my_0) >= (xp.full((), 2048, dtype=xp.uint32, device=device))
         ),
-        utils.uint32,
+        xp.uint32,
     )
     if True:  # scope
         out = xp.astype(
@@ -3576,17 +3576,17 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                 utils._cast_bool(
                     xp,
                     (xp.full((), -24, dtype=xp.int32, device=device))
-                    <= ((e) * (xp.astype(n, utils.int32))),
+                    <= ((e) * (xp.astype(n, xp.int32))),
                 )
             )
             & (
                 utils._cast_bool(
                     xp,
-                    (((e) * (xp.astype(n, utils.int32))) + (t_0))
+                    (((e) * (xp.astype(n, xp.int32))) + (t_0))
                     <= (xp.full((), 16, dtype=xp.int32, device=device)),
                 )
             ),
-            utils.uint32,
+            xp.uint32,
         )
         return out
 
@@ -3743,7 +3743,7 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 46, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 65552, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     h = (h) - ((utils.Constant.eval(xp, device, exp2_T))[xp.astype(i, xp.uint64)])
     if True:  # scope
@@ -3850,13 +3850,13 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
                     (utils._view_float64_as_uint64(xp, v))
                     + (
                         xp.astype(
-                            (xp.astype(k, utils.int64))
+                            (xp.astype(k, xp.int64))
                             * (
                                 xp.full(
                                     (), 4503599627370496, dtype=xp.int64, device=device
                                 )
                             ),
-                            utils.uint64,
+                            xp.uint64,
                         )
                     ),
                 ),
@@ -3883,13 +3883,13 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
                     (utils._view_float64_as_uint64(xp, w))
                     + (
                         xp.astype(
-                            (xp.astype(k, utils.int64))
+                            (xp.astype(k, xp.int64))
                             * (
                                 xp.full(
                                     (), 4503599627370496, dtype=xp.int64, device=device
                                 )
                             ),
-                            utils.uint64,
+                            xp.uint64,
                         )
                     ),
                 ),
@@ -3940,7 +3940,7 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
                             utils.count_trailing_zeros_uint64(
                                 xp, utils._view_float64_as_uint64(xp, v)
                             ),
-                            utils.int32,
+                            xp.int32,
                         ),
                         vtz,
                         ...,
@@ -3956,7 +3956,7 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
                             utils.count_trailing_zeros_uint64(
                                 xp, utils._view_float64_as_uint64(xp, w)
                             ),
-                            utils.int32,
+                            xp.int32,
                         ),
                         wtz,
                         ...,
@@ -4103,7 +4103,7 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.full((), 1, dtype=xp.int32, device=device),
                                 xp.full((), -1, dtype=xp.int32, device=device),
                             ),
-                            utils.uint64,
+                            xp.uint64,
                         )
                     ),
                 ),
@@ -4118,9 +4118,9 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
         (utils._view_float64_as_uint64(xp, v))
         + (
             xp.astype(
-                (xp.astype(k, utils.int64))
+                (xp.astype(k, xp.int64))
                 * (xp.full((), 4503599627370496, dtype=xp.int64, device=device)),
-                utils.uint64,
+                xp.uint64,
             )
         ),
     )
@@ -4286,10 +4286,10 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     (m)
                     >= (xp.full((), 1865452045155277, dtype=xp.uint64, device=device)),
                 ),
-                utils.uint64,
+                xp.uint64,
             )
         ),
-        utils.int64,
+        xp.int64,
     )
     scale: utils.ShapedArray[tuple[typing.Literal[158]], Device, utils.float64]
     scale = xp.stack(
@@ -4872,7 +4872,7 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
             >> (xp.full((), 45, dtype=xp.uint64, device=device))
         )
         - (xp.full((), 131117, dtype=xp.uint64, device=device)),
-        utils.int32,
+        xp.int32,
     )
     r: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -4917,7 +4917,7 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
         device,
         h,
         l,
-        xp.astype(e, utils.float64),
+        xp.astype(e, xp.float64),
         ((utils.Constant.eval(xp, device, log2inv))[xp.astype(i, xp.uint64)])[0],
     )
     l[0] = (
@@ -4961,7 +4961,7 @@ def accurate_path[Shape: tuple[int, ...], Device: utils.Device](
         h_h = [h]
         l_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
         l_l = [l]
-        log2p1_accurate(xp, device, h_h, l_l, xp.astype(x, utils.float64))
+        log2p1_accurate(xp, device, h_h, l_l, xp.astype(x, xp.float64))
         h = h_h[0]
         l = l_l[0]
 
@@ -4970,7 +4970,7 @@ def accurate_path[Shape: tuple[int, ...], Device: utils.Device](
         hi_h = [h]
         lo_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_l = [l]
-        s_mul(xp, device, hi_h, lo_l, xp.astype(y, utils.float64), h, l)
+        s_mul(xp, device, hi_h, lo_l, xp.astype(y, xp.float64), h, l)
         h = hi_h[0]
         l = lo_l[0]
 
@@ -4980,7 +4980,7 @@ def accurate_path[Shape: tuple[int, ...], Device: utils.Device](
         )
         tmp = exp2_2(xp, device, h, l, x, y, exact, flag)
         if True:  # scope
-            out = xp.astype(tmp, utils.float64)
+            out = xp.astype(tmp, xp.float64)
             return out
 
     return out
@@ -5009,17 +5009,17 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.uint16, device=device
     )
     ax = xp.astype(
-        (xp.astype(utils._view_float16_as_uint16(xp, nx), utils.int32))
+        (xp.astype(utils._view_float16_as_uint16(xp, nx), xp.int32))
         << (xp.full((), 1, dtype=xp.int32, device=device)),
-        utils.uint16,
+        xp.uint16,
     )
     ay: utils.ShapedArray[Shape, Device, utils.uint16] = xp.zeros(
         (), dtype=xp.uint16, device=device
     )
     ay = xp.astype(
-        (xp.astype(utils._view_float16_as_uint16(xp, ny), utils.int32))
+        (xp.astype(utils._view_float16_as_uint16(xp, ny), xp.int32))
         << (xp.full((), 1, dtype=xp.int32, device=device)),
-        utils.uint16,
+        xp.uint16,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
@@ -5032,13 +5032,13 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
         cond = (
             utils._cast_bool(
                 xp,
-                (xp.astype(ax, utils.int32))
+                (xp.astype(ax, xp.int32))
                 == (xp.full((), 0, dtype=xp.int32, device=device)),
             )
         ) | (
             utils._cast_bool(
                 xp,
-                (xp.astype(ay, utils.int32))
+                (xp.astype(ay, xp.int32))
                 == (xp.full((), 0, dtype=xp.int32, device=device)),
             )
         )
@@ -5052,7 +5052,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                     cond,
                     lambda ax: utils._cast_bool(
                         xp,
-                        (xp.astype(ax, utils.int32))
+                        (xp.astype(ax, xp.int32))
                         == (xp.full((), 0, dtype=xp.int32, device=device)),
                     ),
                     cond_0,
@@ -5186,7 +5186,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                     cond,
                     lambda ay: utils._cast_bool(
                         xp,
-                        (xp.astype(ay, utils.int32))
+                        (xp.astype(ay, xp.int32))
                         == (xp.full((), 0, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0,
@@ -5424,7 +5424,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2_3 = utils._cast_bool(
             xp,
-            (xp.astype(ay, utils.int32))
+            (xp.astype(ay, xp.int32))
             >= (xp.full((), 63488, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2_3):
@@ -5437,7 +5437,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda ax: utils._cast_bool(
                         xp,
-                        (xp.astype(ax, utils.int32))
+                        (xp.astype(ax, xp.int32))
                         > (xp.full((), 63488, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1,
@@ -5489,7 +5489,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3,
                     lambda ay: utils._cast_bool(
                         xp,
-                        (xp.astype(ay, utils.int32))
+                        (xp.astype(ay, xp.int32))
                         == (xp.full((), 63488, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2,
@@ -5570,11 +5570,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_0_1_2,
                         lambda ny: (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, ny), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, ny), xp.int32))
                             >> (xp.full((), 15, dtype=xp.int32, device=device))
                         ),
                         sy,
@@ -6231,7 +6227,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
         )
         cond_0_1_2_3_4 = utils._cast_bool(
             xp,
-            (xp.astype(utils._view_float16_as_uint16(xp, nx), utils.int32))
+            (xp.astype(utils._view_float16_as_uint16(xp, nx), xp.int32))
             >= (xp.full((), 31744, dtype=xp.int32, device=device)),
         )
         if xp.any(cond_0_1_2_3_4):
@@ -6244,7 +6240,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3_4,
                     lambda ax: utils._cast_bool(
                         xp,
-                        (xp.astype(ax, utils.int32))
+                        (xp.astype(ax, xp.int32))
                         == (xp.full((), 63488, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3,
@@ -6265,7 +6261,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.astype(
                                             utils._view_float16_as_uint16(xp, nx),
-                                            utils.int32,
+                                            xp.int32,
                                         )
                                     )
                                     >> (xp.full((), 15, dtype=xp.int32, device=device))
@@ -6338,7 +6334,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                                         (
                                             xp.astype(
                                                 utils._view_float16_as_uint16(xp, ny),
-                                                utils.int32,
+                                                xp.int32,
                                             )
                                         )
                                         >> (
@@ -6402,7 +6398,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_3_4,
                     lambda ax: utils._cast_bool(
                         xp,
-                        (xp.astype(ax, utils.int32))
+                        (xp.astype(ax, xp.int32))
                         > (xp.full((), 63488, dtype=xp.int32, device=device)),
                     ),
                     cond_0_0_1_2_3_4,
@@ -6523,11 +6519,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
                     lambda ny: utils._cast_bool(
                         xp,
                         (
-                            (
-                                xp.astype(
-                                    utils._view_float16_as_uint16(xp, ny), utils.int32
-                                )
-                            )
+                            (xp.astype(utils._view_float16_as_uint16(xp, ny), xp.int32))
                             >> (xp.full((), 15, dtype=xp.int32, device=device))
                         )
                         != (xp.full((), 0, dtype=xp.int32, device=device)),
@@ -6689,11 +6681,11 @@ def compound_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    x = xp.astype(xf16, utils.float32)
+    x = xp.astype(xf16, xp.float32)
     y: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    y = xp.astype(yf16, utils.float32)
+    y = xp.astype(yf16, xp.float32)
     mone: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -6837,11 +6829,11 @@ def compound_impl[Shape: tuple[int, ...], Device: utils.Device](
     xd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    xd = xp.astype(x, utils.float64)
+    xd = xp.astype(x, xp.float64)
     yd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    yd = xp.astype(y, utils.float64)
+    yd = xp.astype(y, xp.float64)
     tx: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )

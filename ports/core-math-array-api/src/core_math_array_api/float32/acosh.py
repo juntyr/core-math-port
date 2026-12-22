@@ -542,7 +542,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             z = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1,
-                                lambda zf: xp.astype(zf, utils.float64),
+                                lambda zf: xp.astype(zf, xp.float64),
                                 z,
                                 ...,
                                 zf=zf,
@@ -672,7 +672,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 out = utils._apply_where_with_out(
                                     xp,
                                     cond_0_1,
-                                    lambda r: xp.astype(r, utils.float32),
+                                    lambda r: xp.astype(r, xp.float32),
                                     out,
                                     ...,
                                     r=r,
@@ -767,7 +767,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         xd = utils._apply_where_with_out(
                                             xp,
                                             cond_0_1_2,
-                                            lambda x: xp.astype(x, utils.float64),
+                                            lambda x: xp.astype(x, xp.float64),
                                             xd,
                                             ...,
                                             x=x,
@@ -861,7 +861,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         device=device,
                                                     )
                                                 ),
-                                                utils.int32,
+                                                xp.int32,
                                             ),
                                             j,
                                             ...,
@@ -897,7 +897,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         device=device,
                                                     )
                                                 ),
-                                                utils.int32,
+                                                xp.int32,
                                             ),
                                             e,
                                             ...,
@@ -1006,11 +1006,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     (
                                                         (
                                                             ((lix)[128])
-                                                            * (
-                                                                xp.astype(
-                                                                    e, utils.float64
-                                                                )
-                                                            )
+                                                            * (xp.astype(e, xp.float64))
                                                         )
                                                         + (
                                                             (lix)[
@@ -1250,7 +1246,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     cond_0_1_2_3,
                                                     lambda ln2h, e: (
                                                         (ln2h)
-                                                        * (xp.astype(e, utils.float64))
+                                                        * (xp.astype(e, xp.float64))
                                                     ),
                                                     Lh,
                                                     ...,
@@ -1267,7 +1263,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     cond_0_1_2_3,
                                                     lambda ln2l, e: (
                                                         (ln2l)
-                                                        * (xp.astype(e, utils.float64))
+                                                        * (xp.astype(e, xp.float64))
                                                     ),
                                                     Ll,
                                                     ...,
@@ -1431,9 +1427,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             out = utils._apply_where_with_out(
                                                 xp,
                                                 cond_0_1_2,
-                                                lambda r_0: xp.astype(
-                                                    r_0, utils.float32
-                                                ),
+                                                lambda r_0: xp.astype(r_0, xp.float32),
                                                 out,
                                                 ...,
                                                 r_0=r_0,

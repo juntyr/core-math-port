@@ -86,7 +86,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = xp.astype(x, utils.float64)
+    z = xp.astype(x, xp.float64)
     ux: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
@@ -346,7 +346,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             == (((q)[1])[0]),
                                         )
                                     ),
-                                    utils.uint32,
+                                    xp.uint32,
                                 ),
                                 special,
                                 ...,
@@ -2355,7 +2355,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             out = utils._apply_where_with_out(
                                                 xp,
                                                 cond_0_1_2_0,
-                                                lambda r: xp.astype(r, utils.float32),
+                                                lambda r: xp.astype(r, xp.float32),
                                                 out,
                                                 ...,
                                                 r=r,
@@ -2637,7 +2637,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         i = utils._apply_where_with_out(
                                             xp,
                                             cond_0_1_2_0_1,
-                                            lambda ia: xp.astype(ia, utils.int64),
+                                            lambda ia: xp.astype(ia, xp.int64),
                                             i,
                                             ...,
                                             ia=ia,
@@ -2737,7 +2737,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                             device=device,
                                                         )
                                                     ),
-                                                    utils.uint64,
+                                                    xp.uint64,
                                                 ),
                                             ),
                                             su,
@@ -2848,7 +2848,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         )
                                                     )
                                                     + ((w) * (c0)),
-                                                    utils.float32,
+                                                    xp.float32,
                                                 ),
                                                 out,
                                                 ...,

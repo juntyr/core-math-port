@@ -12237,9 +12237,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
     i: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    i = xp.astype(
-        (xp.full((), 16, dtype=xp.float64, device=device)) * (z), utils.uint32
-    )
+    i = xp.astype((xp.full((), 16, dtype=xp.float64, device=device)) * (z), xp.uint32)
     z = ((z) - (xp.full((), 0.03125, dtype=xp.float64, device=device))) - (
         (xp.full((), 0.0625, dtype=xp.float64, device=device)) * (v)
     )
@@ -12694,7 +12692,7 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
     i: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
         (), dtype=xp.uint32, device=device
     )
-    i = xp.astype((xp.full((), 8, dtype=xp.float64, device=device)) * (z), utils.uint32)
+    i = xp.astype((xp.full((), 8, dtype=xp.float64, device=device)) * (z), xp.uint32)
     z = ((z) - (xp.full((), 0.0625, dtype=xp.float64, device=device))) - (
         (xp.full((), 0.125, dtype=xp.float64, device=device)) * (v)
     )
@@ -13056,7 +13054,7 @@ def exp_1[Shape: tuple[int, ...], Device: utils.Device](
     K: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
-    K = xp.astype(k, utils.int64)
+    K = xp.astype(k, xp.int64)
     M: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
         (), dtype=xp.int64, device=device
     )
@@ -13111,9 +13109,7 @@ def exp_1[Shape: tuple[int, ...], Device: utils.Device](
     )
     _d = utils._view_uint64_as_float64(
         xp,
-        xp.astype(
-            (M) << (xp.full((), 52, dtype=xp.int64, device=device)), utils.uint64
-        ),
+        xp.astype((M) << (xp.full((), 52, dtype=xp.int64, device=device)), xp.uint64),
     )
     hi[0] = (hi[0]) * (_d)
     lo[0] = (lo[0]) * (_d)
@@ -13149,11 +13145,11 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
         xp.round(
             (xh) * (xp.full((), 1.4426950408889634, dtype=xp.float64, device=device))
         ),
-        utils.int32,
+        xp.int32,
     )
     yh = utils.mul_add_float64(
         xp,
-        xp.astype(-(k), utils.float64),
+        xp.astype(-(k), xp.float64),
         xp.full((), 0.6931471805599453, dtype=xp.float64, device=device),
         xh,
     )
@@ -13167,7 +13163,7 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
             device,
             hi_th,
             lo_tl,
-            (-(xp.astype(k, utils.float64)))
+            (-(xp.astype(k, xp.float64)))
             * (
                 xp.full(
                     (),
@@ -13192,7 +13188,7 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
 
     yl = utils.mul_add_float64(
         xp,
-        xp.astype(-(k), utils.float64),
+        xp.astype(-(k), xp.float64),
         xp.full(
             (),
             0.000000000000000000000000000000194704509238075,
