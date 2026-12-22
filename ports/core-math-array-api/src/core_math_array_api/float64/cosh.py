@@ -331,7 +331,7 @@ def as_cosh_database[Shape: tuple[int, ...], Device: utils.Device](
     )
     ax = xp.abs(x)
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -659,7 +659,7 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
         utils._index_flat(xp, utils._index_flat(xp, c, xp.astype(i, xp.uint64)), 1)
     )
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)

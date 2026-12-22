@@ -39,7 +39,7 @@ classifiers = [
 
 [dependency-groups]
 dev = ["ruff~=0.17"]
-test = ["array-api-strict~=2.5", "pytest~=9.1"]
+test = ["array-api-strict~=2.5", "pytest~=9.1", "tqdm~=4.70"]
 typecheck = ["mypy~=2.3"]
 
 [tool.setuptools.packages.find]

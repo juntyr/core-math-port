@@ -153,7 +153,7 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
         utils._index_flat(xp, utils._index_flat(xp, c, xp.astype(i, xp.uint64)), 1)
     ) + (l[0])
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -1591,7 +1591,7 @@ def as_asin_database[Shape: tuple[int, ...], Device: utils.Device](
     )
     b = xp.full((), 29, dtype=xp.int32, device=device)
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)

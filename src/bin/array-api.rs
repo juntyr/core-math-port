@@ -170,28 +170,26 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         )
         .unwrap();
         writeln!(tests, "from core_math_array_api.float16 import {name}").unwrap();
+        writeln!(tests, "from tqdm import tqdm").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            // TODO: maybe use some internal blocking?
             writeln!(tests, "from .utils import check_binary_float16, get_xp").unwrap();
             writeln!(tests, "def test_{name}_exhaustive():").unwrap();
             writeln!(tests, "    xp = get_xp()").unwrap();
             writeln!(
                 tests,
-                "    xs1 = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
+                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
             )
             .unwrap();
             writeln!(
                 tests,
-                "    xs2 = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
+                "    for x in tqdm(xs, total=xs.size, desc={name:?}):"
             )
             .unwrap();
+            writeln!(tests, "        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)").unwrap();
             writeln!(
                 tests,
-                "    xs1, xs2 = xp.repeat(xs1, xs2.size), xp.tile(xs2, (xs1.size,))"
-            )
-            .unwrap();
-            writeln!(
-                tests,
-                "    check_binary_float16(xp, xs1, xs2, {name}, pyo3.float16.{name}, {name:?})"
+                "        check_binary_float16(xp, xs1, xs2, {name}, pyo3.float16.{name}, {name:?})"
             )
             .unwrap();
         } else if ["sincos"].contains(&name.as_str()) {
@@ -379,6 +377,76 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
                 .join("float32")
                 .join(format!("{name}.py")),
             ported,
+        )
+        .unwrap();
+
+        let mut tests = String::new();
+        write!(
+            tests,
+            "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        writeln!(tests, "from pathlib import Path").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
+        writeln!(
+            tests,
+            "from core_math_array_api.utils import _view_uint32_as_float32"
+        )
+        .unwrap();
+        writeln!(tests, "from core_math_array_api.float32 import {name}").unwrap();
+        writeln!(tests, "from tqdm import tqdm").unwrap();
+        if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
+            writeln!(
+                tests,
+                "from .utils import check_binary_float32, get_xp, parse_worst_cases_binary_float32, samples_float32"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_sample():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(tests, "    xs = samples_float32(xp)").unwrap();
+            writeln!(
+                tests,
+                "    for x in tqdm(xs, total=xs.size, desc={name:?}):"
+            )
+            .unwrap();
+            writeln!(tests, "        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)").unwrap();
+            writeln!(
+                tests,
+                "        check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_worst_cases():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(tests, "    xs1, xs2 = parse_worst_cases_binary_float32(xp, Path(\"core-math-src\", \"core-math\", \"src\", \"binary32\", {name:?}, \"{name}f.wc\").read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})"
+            )
+            .unwrap();
+        } else {
+            writeln!(tests, "from .utils import check_unary_float32, get_xp").unwrap();
+            writeln!(tests, "def test_{name}_exhaustive():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(tests, "    for i in tqdm(range(2**16), desc={name:?}):").unwrap();
+            writeln!(tests, "        xs = _view_uint32_as_float32(xp, xp.arange((i)*(2**16), (i+1)*(2**16), dtype=xp.uint32))").unwrap();
+            writeln!(
+                tests,
+                "        check_unary_float32(xp, xs, {name}, pyo3.float32.{name}, {name:?})"
+            )
+            .unwrap();
+        }
+
+        fs::write(
+            port_path
+                .join("tests")
+                .join("float32")
+                .join(format!("test_{name}_float32.py")),
+            tests,
         )
         .unwrap();
 
@@ -2410,6 +2478,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     Ok(())
                 } else if matches!(ty, Type::U128) {
                     self.writer.write_str(" = utils.uint128_zero(xp, device)")
+                } else if matches!(ty, Type::Bool) && name.starts_with("break") {
+                    // TODO: this needs to be initialised to true
+                    self.writer.write_str(" = xp.ones((), dtype=")?;
+                    self.write_dtype(ty)?;
+                    self.writer.write_str(", device=device)")
                 } else {
                     self.writer.write_str(" = xp.zeros((), dtype=")?;
                     self.write_dtype(ty)?;

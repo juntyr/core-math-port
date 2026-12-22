@@ -2555,7 +2555,7 @@ def opolydd[Shape: tuple[int, ...], Device: utils.Device](
     )
     cl = utils._index_flat(xp, utils._index_flat(xp, c, xp.astype(i, xp.uint64)), 1)
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -2681,7 +2681,7 @@ def opolyddd[Shape: tuple[int, ...], Device: utils.Device](
         utils._index_flat(xp, utils._index_flat(xp, c, xp.astype(i, xp.uint64)), 1)
     ) + (l[0])
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -2836,11 +2836,15 @@ def as_expm1_database[Shape: tuple[int, ...], Device: utils.Device](
     cond = xp.full((), True, dtype=xp.bool, device=device)
     if xp.any(cond):
         if True:  # scope
-            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             r_break = utils._apply_where_with_out(
-                xp, cond, lambda cond: ~(cond), r_break, ..., cond=cond
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                r_break,
+                ...,
             )
             while True:
                 if True:  # scope
@@ -3206,16 +3210,20 @@ def as_expm1_database[Shape: tuple[int, ...], Device: utils.Device](
                                             if True:  # scope
                                                 break_0: utils.ShapedArray[
                                                     Shape, Device, utils.bool
-                                                ] = xp.zeros(
+                                                ] = xp.ones(
                                                     (), dtype=xp.bool, device=device
                                                 )
                                                 break_0 = utils._apply_where_with_out(
                                                     xp,
                                                     cond_0_1_2,
-                                                    lambda cond_0_1_2: ~(cond_0_1_2),
+                                                    lambda: xp.full(
+                                                        (),
+                                                        False,
+                                                        dtype=xp.bool,
+                                                        device=device,
+                                                    ),
                                                     break_0,
                                                     ...,
-                                                    cond_0_1_2=cond_0_1_2,
                                                 )
                                                 while True:
                                                     if True:  # scope

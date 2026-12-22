@@ -1964,7 +1964,7 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
         + (l[0])
     ) + (utils._index_flat(xp, utils._index_flat(xp, c_0, xp.astype(i, xp.uint64)), 1))
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -3120,16 +3120,15 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                     )
                     if True:  # scope
-                        r_break: utils.ShapedArray[Shape, Device, utils.bool] = (
-                            xp.zeros((), dtype=xp.bool, device=device)
+                        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
+                            (), dtype=xp.bool, device=device
                         )
                         r_break = utils._apply_where_with_out(
                             xp,
                             cond_0_0_1_2_3,
-                            lambda cond_0_0_1_2_3: ~(cond_0_0_1_2_3),
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
                             r_break,
                             ...,
-                            cond_0_0_1_2_3=cond_0_0_1_2_3,
                         )
                         while True:
                             if True:  # scope

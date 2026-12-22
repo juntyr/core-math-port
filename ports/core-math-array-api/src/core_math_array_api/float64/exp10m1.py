@@ -5581,7 +5581,7 @@ def exp10m1_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
         a = xp.full((), 0, dtype=xp.int32, device=device)
         b = xp.full((), 145, dtype=xp.int32, device=device)
         if True:  # scope
-            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -8109,11 +8109,15 @@ def exp10m1_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 xp, cond, lambda: xp.full((), 81, dtype=xp.int32, device=device), b, ...
             )
             if True:  # scope
-                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 r_break = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), r_break, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    r_break,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -11339,7 +11343,7 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                 Shape,
                                                                 Device,
                                                                 utils.bool,
-                                                            ] = xp.zeros(
+                                                            ] = xp.ones(
                                                                 (),
                                                                 dtype=xp.bool,
                                                                 device=device,
@@ -11347,12 +11351,14 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                             r_break = utils._apply_where_with_out(
                                                                 xp,
                                                                 cond_0_1_2_3_4_0,
-                                                                lambda cond_0_1_2_3_4_0: (
-                                                                    ~(cond_0_1_2_3_4_0)
+                                                                lambda: xp.full(
+                                                                    (),
+                                                                    False,
+                                                                    dtype=xp.bool,
+                                                                    device=device,
                                                                 ),
                                                                 r_break,
                                                                 ...,
-                                                                cond_0_1_2_3_4_0=cond_0_1_2_3_4_0,
                                                             )
                                                             while True:
                                                                 if True:  # scope

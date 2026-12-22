@@ -589,16 +589,15 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                     )
                     if True:  # scope
-                        r_break: utils.ShapedArray[Shape, Device, utils.bool] = (
-                            xp.zeros((), dtype=xp.bool, device=device)
+                        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
+                            (), dtype=xp.bool, device=device
                         )
                         r_break = utils._apply_where_with_out(
                             xp,
                             cond_0_0_1_2,
-                            lambda cond_0_0_1_2: ~(cond_0_0_1_2),
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
                             r_break,
                             ...,
-                            cond_0_0_1_2=cond_0_0_1_2,
                         )
                         while True:
                             if True:  # scope
@@ -1055,16 +1054,15 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         jm=jm,
                     )
                     if True:  # scope
-                        break_0: utils.ShapedArray[Shape, Device, utils.bool] = (
-                            xp.zeros((), dtype=xp.bool, device=device)
+                        break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
+                            (), dtype=xp.bool, device=device
                         )
                         break_0 = utils._apply_where_with_out(
                             xp,
                             cond_0_0_1_2_3_4,
-                            lambda cond_0_0_1_2_3_4: ~(cond_0_0_1_2_3_4),
+                            lambda: xp.full((), False, dtype=xp.bool, device=device),
                             break_0,
                             ...,
-                            cond_0_0_1_2_3_4=cond_0_0_1_2_3_4,
                         )
                         while True:
                             if True:  # scope

@@ -19147,7 +19147,8 @@ impl Mapper for ExplicitSeparateElse {
 pub struct ExplicitControlFlowConditions {
     frames: Vec<VecMap<String, String>>,
     conditions: Vec<String>,
-    breaks: Vec<String>,
+    in_loop_conditions: Vec<usize>,
+    loop_breaks: Vec<String>,
     r#return: ReturnState,
 }
 
@@ -19176,7 +19177,8 @@ impl ExplicitControlFlowConditions {
         Self {
             frames: Vec::new(),
             conditions: Vec::new(),
-            breaks: Vec::new(),
+            in_loop_conditions: Vec::new(),
+            loop_breaks: Vec::new(),
             r#return: ReturnState::None(String::new()),
         }
         .map_port(port)
@@ -19258,7 +19260,7 @@ impl Mapper for ExplicitControlFlowConditions {
         statements: Vec<PortedStatement<T>>,
     ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
         self.conditions.clear();
-        self.breaks.clear();
+        self.loop_breaks.clear();
 
         self.frames.push(VecMap::new());
         let parameters = self.map_parameters(name, parameters);
@@ -19402,7 +19404,7 @@ impl Mapper for ExplicitControlFlowConditions {
         ];
 
         if let Some(cond) = self.conditions.last() {
-            if let Some(r#break) = self.breaks.last() {
+            if let Some(r#break) = self.loop_breaks.last() {
                 scope.push(PortedStatement::VariableAssignment(
                     VariableAssignment::Normal {
                         name: cond.clone(),
@@ -19439,7 +19441,8 @@ impl Mapper for ExplicitControlFlowConditions {
         self.frames.push(VecMap::new());
         let name = self.define_variable(String::from("break"));
 
-        self.breaks.push(name.clone());
+        self.loop_breaks.push(name.clone());
+        self.in_loop_conditions.push(self.conditions.len());
 
         let mut body = self.map_scoped_statements(body);
         body.push(PortedStatement::If {
@@ -19448,29 +19451,24 @@ impl Mapper for ExplicitControlFlowConditions {
             r#else: None,
         });
 
-        self.breaks.pop();
+        self.in_loop_conditions.pop();
+        self.loop_breaks.pop();
         self.frames.pop();
 
         let mut scope = vec![
+            // TODO: this needs to be initialised to true
             PortedStatement::VariableDeclaration(VariableDeclaration {
                 name: name.clone(),
                 ty: Type::Bool,
             }),
             PortedStatement::VariableAssignment(VariableAssignment::Normal {
                 name,
-                #[expect(clippy::option_if_let_else)]
-                expr: Box::new(AnyExpression::Bool(
-                    if let Some(cond) = self.conditions.last() {
-                        ExpressionBool::Not(Box::new(ExpressionBool::Identifier(cond.clone())))
-                    } else {
-                        ExpressionBool::Constant(false)
-                    },
-                )),
+                expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(false))),
             }),
             PortedStatement::Loop(body),
         ];
 
-        if let Some(r#break) = self.breaks.last()
+        if let Some(r#break) = self.loop_breaks.last()
             && let ReturnState::Some(r#return) = &self.r#return
         {
             scope.push(PortedStatement::VariableAssignment(
@@ -19506,12 +19504,16 @@ impl Mapper for ExplicitControlFlowConditions {
     }
 
     fn map_break<T: TypedExpression>(&mut self) -> PortedStatement<T> {
-        let Some(cond) = self.conditions.last() else {
+        #[expect(clippy::unwrap_used)]
+        let in_loop_conditions = *self.in_loop_conditions.last().unwrap();
+
+        #[expect(clippy::indexing_slicing)]
+        let Some(cond) = self.conditions[in_loop_conditions..].last() else {
             return PortedStatement::Break;
         };
 
         #[expect(clippy::unwrap_used)]
-        let r#break = self.breaks.last().unwrap();
+        let r#break = self.loop_breaks.last().unwrap();
 
         PortedStatement::Scope(vec![
             PortedStatement::VariableAssignment(VariableAssignment::Normal {
@@ -19555,7 +19557,7 @@ impl Mapper for ExplicitControlFlowConditions {
             }),
         ];
 
-        if let Some(r#break) = self.breaks.last() {
+        if let Some(r#break) = self.loop_breaks.last() {
             scope.push(PortedStatement::VariableAssignment(
                 VariableAssignment::Normal {
                     name: r#break.clone(),

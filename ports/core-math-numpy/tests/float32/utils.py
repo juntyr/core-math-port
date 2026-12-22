@@ -43,7 +43,7 @@ def samples_float32() -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float32]]:
     return numpy.array(xs)
 
 
-def _range_around_float32(x: numpy.float32, n: int, out: list[numpy.float32]):
+def _range_around_float32(x: numpy.float32, n: int, out: list[numpy.float32]) -> None:
     spacing_up = numpy.nextafter(x, numpy.float32(numpy.inf)) - x
     for i in range(n):
         out.append(

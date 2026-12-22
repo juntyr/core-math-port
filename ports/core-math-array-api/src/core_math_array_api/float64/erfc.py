@@ -12804,7 +12804,7 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
         )
         j = xp.full((), 19, dtype=xp.int32, device=device)
         if True:  # scope
-            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -12863,7 +12863,7 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
         )
         j_0 = xp.full((), 11, dtype=xp.int32, device=device)
         if True:  # scope
-            break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             break_0 = xp.full((), False, dtype=xp.bool, device=device)
@@ -12950,7 +12950,7 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
         )
         j_0_1 = xp.full((), 7, dtype=xp.int32, device=device)
         if True:  # scope
-            break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             break_0_1 = xp.full((), False, dtype=xp.bool, device=device)
@@ -13168,11 +13168,15 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 xp, cond, lambda: xp.full((), 17, dtype=xp.int32, device=device), j, ...
             )
             if True:  # scope
-                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 r_break = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), r_break, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    r_break,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -13284,11 +13288,15 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
             )
             if True:  # scope
-                break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 break_0 = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), break_0, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    break_0,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -13443,11 +13451,15 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
             )
             if True:  # scope
-                break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 break_0_1 = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), break_0_1, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    break_0_1,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -13980,7 +13992,7 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
         )
         i = xp.full((), 18, dtype=xp.int32, device=device)
         if True:  # scope
-            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -14056,7 +14068,7 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
         )
         i_0 = xp.full((), 14, dtype=xp.int32, device=device)
         if True:  # scope
-            break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             break_0 = xp.full((), False, dtype=xp.bool, device=device)
@@ -14129,7 +14141,7 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
         )
         i_0_1 = xp.full((), 7, dtype=xp.int32, device=device)
         if True:  # scope
-            break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             break_0_1 = xp.full((), False, dtype=xp.bool, device=device)
@@ -14423,11 +14435,15 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                 xp, cond, lambda: xp.full((), 0, dtype=xp.int32, device=device), i, ...
             )
             if True:  # scope
-                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 r_break = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), r_break, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    r_break,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -14628,11 +14644,15 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                 xp, cond, lambda: xp.full((), 15, dtype=xp.int32, device=device), j, ...
             )
             if True:  # scope
-                break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 break_0 = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), break_0, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    break_0,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -15935,11 +15955,15 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 xp, cond, lambda: xp.full((), 0, dtype=xp.int32, device=device), i, ...
             )
             if True:  # scope
-                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 r_break = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), r_break, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    r_break,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -16307,11 +16331,15 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
             )
             if True:  # scope
-                break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 break_0 = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), break_0, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    break_0,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -16473,11 +16501,15 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 i_0=i_0,
             )
             if True:  # scope
-                break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 break_0_1 = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), break_0_1, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    break_0_1,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -16675,11 +16707,15 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
             )
             if True:  # scope
-                break_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                break_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                     (), dtype=xp.bool, device=device
                 )
                 break_0_1_2 = utils._apply_where_with_out(
-                    xp, cond, lambda cond: ~(cond), break_0_1_2, ..., cond=cond
+                    xp,
+                    cond,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    break_0_1_2,
+                    ...,
                 )
                 while True:
                     if True:  # scope
@@ -17594,15 +17630,16 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         if True:  # scope
                             r_break: utils.ShapedArray[Shape, Device, utils.bool] = (
-                                xp.zeros((), dtype=xp.bool, device=device)
+                                xp.ones((), dtype=xp.bool, device=device)
                             )
                             r_break = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1,
-                                lambda cond_0_1: ~(cond_0_1),
+                                lambda: xp.full(
+                                    (), False, dtype=xp.bool, device=device
+                                ),
                                 r_break,
                                 ...,
-                                cond_0_1=cond_0_1,
                             )
                             while True:
                                 if True:  # scope
@@ -18631,14 +18668,15 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                                 if True:  # scope
                                     break_0: utils.ShapedArray[
                                         Shape, Device, utils.bool
-                                    ] = xp.zeros((), dtype=xp.bool, device=device)
+                                    ] = xp.ones((), dtype=xp.bool, device=device)
                                     break_0 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1,
-                                        lambda cond_0_1_2_0_1: ~(cond_0_1_2_0_1),
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
                                         break_0,
                                         ...,
-                                        cond_0_1_2_0_1=cond_0_1_2_0_1,
                                     )
                                     while True:
                                         if True:  # scope

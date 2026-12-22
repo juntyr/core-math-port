@@ -1592,7 +1592,7 @@ def p2[Shape: tuple[int, ...], Device: utils.Device](
         )
         i = xp.full((), 12, dtype=xp.int32, device=device)
         if True:  # scope
-            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -3081,15 +3081,16 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         if True:  # scope
                             r_break: utils.ShapedArray[Shape, Device, utils.bool] = (
-                                xp.zeros((), dtype=xp.bool, device=device)
+                                xp.ones((), dtype=xp.bool, device=device)
                             )
                             r_break = utils._apply_where_with_out(
                                 xp,
                                 cond_0_0_1_2,
-                                lambda cond_0_0_1_2: ~(cond_0_0_1_2),
+                                lambda: xp.full(
+                                    (), False, dtype=xp.bool, device=device
+                                ),
                                 r_break,
                                 ...,
-                                cond_0_0_1_2=cond_0_0_1_2,
                             )
                             while True:
                                 if True:  # scope
@@ -3967,11 +3968,15 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             )
 
         if True:  # scope
-            break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             break_0 = utils._apply_where_with_out(
-                xp, cond, lambda cond: ~(cond), break_0, ..., cond=cond
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                break_0,
+                ...,
             )
             while True:
                 if True:  # scope
@@ -4382,11 +4387,15 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
         )
         n0 = utils._apply_where_with_out(xp, cond, lambda n: n, n0, ..., n=n)
         if True:  # scope
-            break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            break_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             break_0_1 = utils._apply_where_with_out(
-                xp, cond, lambda cond: ~(cond), break_0_1, ..., cond=cond
+                xp,
+                cond,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                break_0_1,
+                ...,
             )
             while True:
                 if True:  # scope

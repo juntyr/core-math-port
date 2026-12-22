@@ -104,7 +104,7 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
         xp.int64,
     )
     if True:  # scope
-        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -145,7 +145,7 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
                 break
 
     if True:  # scope
-        break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         break_0 = xp.full((), False, dtype=xp.bool, device=device)
@@ -606,7 +606,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
         )
         i = xp.full((), 0, dtype=xp.int32, device=device)
         if True:  # scope
-            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            r_break: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
                 (), dtype=xp.bool, device=device
             )
             r_break = xp.full((), False, dtype=xp.bool, device=device)
@@ -868,7 +868,7 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.int64, device=device
     )
     if True:  # scope
-        break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
             (), dtype=xp.bool, device=device
         )
         break_0 = xp.full((), False, dtype=xp.bool, device=device)
