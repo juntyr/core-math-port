@@ -1,8 +1,10 @@
 from collections.abc import Callable
 from types import ModuleType
+from typing import Final, Literal, assert_never
 
 import numpy
 from array_api.latest import ArrayNamespace
+from array_api_compat import array_namespace
 
 from core_math_array_api.utils import (
     Device,
@@ -14,9 +16,20 @@ from core_math_array_api.utils import (
     int32,
 )
 
+type Backend = Literal["strict", "numpy"]
+BACKENDS: Final[tuple[Backend, ...]] = ("strict", "numpy")
 
-def get_xp() -> ArrayNamespace[ShapedArray, DType, Device]:
-    return _get_xp()  # type: ignore
+
+def get_xp(backend: Backend) -> ArrayNamespace[ShapedArray, DType, Device]:
+    match backend:
+        case "strict":
+            xp = _setup_array_api_strict()
+            return array_namespace(xp.zeros(()))  # type: ignore
+        case "numpy":
+            return array_namespace(numpy.zeros(()))  # type: ignore
+        case _:
+            assert_never(backend)
+            raise ValueError(f"unsupported {backend} backend")
 
 
 def _patch(
@@ -35,7 +48,7 @@ def _patch(
             _patch(entry, name, value, patched)
 
 
-def _get_xp():
+def _setup_array_api_strict():
     import array_api_strict as xp_
 
     if getattr(xp_, "_patched", False):
