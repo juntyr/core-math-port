@@ -6,8 +6,6 @@
 //
 // DO NOT EDIT
 
-const P0: &[f32; 4] = &[1.0_f32, 0.16666782_f32, 0.074875385_f32, 0.04830135_f32];
-const P1: &[f32; 4] = &[1.0000001_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_f32];
 /// Correctly-rounded half-revolution arc-sine for binary16 value.
 #[must_use]
 pub fn asinpi(x: f16) -> f16 {
@@ -81,8 +79,8 @@ pub fn asinpi(x: f16) -> f16 {
                 -0.039932255_f32
             }) as f16;
         }
-        c5 = f32::mul_add((P0)[3_usize], tt, (P0)[2_usize]);
-        c3 = f32::mul_add(c5, tt, (P0)[1_usize]);
+        c5 = f32::mul_add(0.04830135_f32, tt, 0.074875385_f32);
+        c3 = f32::mul_add(c5, tt, 0.16666782_f32);
         y = f32::mul_add(c3, (tt) * (t), t);
     } else {
         if (au) == (1052221440_u32) {
@@ -99,8 +97,8 @@ pub fn asinpi(x: f16) -> f16 {
                 -0.12554936_f32
             }) as f16;
         }
-        c5 = f32::mul_add((P1)[3_usize], tt, (P1)[2_usize]);
-        c1 = f32::mul_add((P1)[1_usize], tt, (P1)[0_usize]);
+        c5 = f32::mul_add(0.0646708_f32, tt, 0.07166894_f32);
+        c1 = f32::mul_add(0.1668241_f32, tt, 1.0000001_f32);
         y = f32::mul_add(c5, (tt) * (tt), c1);
         y *= t;
     }

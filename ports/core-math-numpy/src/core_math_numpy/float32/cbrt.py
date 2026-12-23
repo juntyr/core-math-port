@@ -12,6 +12,16 @@ import numpy
 
 from .. import utils
 
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(1.0),
+        numpy.float64(1.2599210498948732),
+        numpy.float64(1.5874010519681996),
+    ]
+)
+
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def cbrt(
@@ -23,14 +33,6 @@ def cbrt(
 
 def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    escale: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-    escale = numpy.array(
-        [
-            numpy.float64(1.0),
-            numpy.float64(1.2599210498948732),
-            numpy.float64(1.5874010519681996),
-        ]
-    )
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -94,7 +96,7 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         (), dtype=numpy.uint64
     )
     isc = numpy.array(
-        ((escale)[(it).astype(numpy.uintp, casting="safe")]).view(numpy.uint64)
+        ((lut)[(it).astype(numpy.uintp, casting="safe")]).view(numpy.uint64)
     )
     isc = numpy.array(
         (isc)
@@ -110,19 +112,6 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         (), dtype=numpy.float64
     )
     cvt2 = numpy.array((isc).view(numpy.float64))
-    c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-    c = numpy.array(
-        [
-            numpy.float64(0.5685564078059381),
-            numpy.float64(0.7024960185339382),
-            numpy.float64(-0.39381000363475277),
-            numpy.float64(0.21397507019181075),
-            numpy.float64(-0.08593966563932363),
-            numpy.float64(0.023134567971640832),
-            numpy.float64(-0.003702862366439682),
-            numpy.float64(0.00026571366637555694),
-        ]
-    )
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -145,14 +134,32 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     f = numpy.array(
         (
             (
-                (((c)[numpy.uintp(0)]) + ((z) * ((c)[numpy.uintp(1)])))
-                + ((z2) * (((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)]))))
+                (
+                    (numpy.float64(0.5685564078059381))
+                    + ((z) * (numpy.float64(0.7024960185339382)))
+                )
+                + (
+                    (z2)
+                    * (
+                        (numpy.float64(-0.39381000363475277))
+                        + ((z) * (numpy.float64(0.21397507019181075)))
+                    )
+                )
             )
             + (
                 (z4)
                 * (
-                    (((c)[numpy.uintp(4)]) + ((z) * ((c)[numpy.uintp(5)])))
-                    + ((z2) * (((c)[numpy.uintp(6)]) + ((z) * ((c)[numpy.uintp(7)]))))
+                    (
+                        (numpy.float64(-0.08593966563932363))
+                        + ((z) * (numpy.float64(0.023134567971640832)))
+                    )
+                    + (
+                        (z2)
+                        * (
+                            (numpy.float64(-0.003702862366439682))
+                            + ((z) * (numpy.float64(0.00026571366637555694)))
+                        )
+                    )
                 )
             )
         )
@@ -178,15 +185,11 @@ def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         cvt2 = numpy.array(r)
         return numpy.array(ub)
 
-    u0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    u0 = numpy.array(numpy.float64(-13.34654827009379))
     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     h = numpy.array((((f) * (f)) * (f)) - (z))
-    f = numpy.array((f) - ((((f) * (r0)) * (u0)) * (h)))
+    f = numpy.array((f) - ((((f) * (r0)) * (numpy.float64(-13.34654827009379))) * (h)))
     r = numpy.array((f) * (cvt2))
     cvt1 = numpy.array(r)
     ub = numpy.array((r).astype(numpy.float32, casting="unsafe"))

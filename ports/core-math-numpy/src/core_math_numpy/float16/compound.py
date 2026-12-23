@@ -12,6 +12,30 @@ import numpy
 
 from .. import utils
 
+lut_0: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[18]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(1.4426950408889634),
+        numpy.float64(2.0355273740931317e-17),
+        numpy.float64(-0.7213475204444817),
+        numpy.float64(-1.0177636800051583e-17),
+        numpy.float64(0.4808983469629878),
+        numpy.float64(2.5288808125554186e-17),
+        numpy.float64(-0.36067376022224085),
+        numpy.float64(-5.096856780843964e-18),
+        numpy.float64(0.28853900817779266),
+        numpy.float64(2.6289836446187457e-17),
+        numpy.float64(-0.24044917348149364),
+        numpy.float64(0.20609929155556583),
+        numpy.float64(-0.180336880114796),
+        numpy.float64(0.16029944899207862),
+        numpy.float64(-0.14426947904986057),
+        numpy.float64(0.13115406763151405),
+        numpy.float64(-0.12030649210107214),
+        numpy.float64(0.11105797113583867),
+    ]
+)
 inv: typing.Final[
     numpy.ndarray[tuple[typing.Literal[46]], numpy.dtype[numpy.float64]]
 ] = numpy.array(
@@ -359,6 +383,184 @@ exp2_U: typing.Final[
         ),
     ]
 )
+lut_0_1_2_3: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.uint32]]
+] = numpy.array(
+    [
+        numpy.uint32(0),
+        numpy.uint32(4095),
+        numpy.uint32(63),
+        numpy.uint32(15),
+        numpy.uint32(7),
+        numpy.uint32(5),
+        numpy.uint32(3),
+        numpy.uint32(3),
+    ]
+)
+lut_0_1_2_3_4: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[158]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(536870912.0),
+        numpy.float64(268435456.0),
+        numpy.float64(134217728.0),
+        numpy.float64(67108864.0),
+        numpy.float64(33554432.0),
+        numpy.float64(16777216.0),
+        numpy.float64(8388608.0),
+        numpy.float64(4194304.0),
+        numpy.float64(2097152.0),
+        numpy.float64(1048576.0),
+        numpy.float64(524288.0),
+        numpy.float64(262144.0),
+        numpy.float64(131072.0),
+        numpy.float64(65536.0),
+        numpy.float64(32768.0),
+        numpy.float64(16384.0),
+        numpy.float64(8192.0),
+        numpy.float64(4096.0),
+        numpy.float64(2048.0),
+        numpy.float64(1024.0),
+        numpy.float64(512.0),
+        numpy.float64(256.0),
+        numpy.float64(128.0),
+        numpy.float64(64.0),
+        numpy.float64(32.0),
+        numpy.float64(16.0),
+        numpy.float64(8.0),
+        numpy.float64(4.0),
+        numpy.float64(2.0),
+        numpy.float64(1.0),
+        numpy.float64(0.5),
+        numpy.float64(0.25),
+        numpy.float64(0.125),
+        numpy.float64(0.0625),
+        numpy.float64(0.03125),
+        numpy.float64(0.015625),
+        numpy.float64(0.0078125),
+        numpy.float64(0.00390625),
+        numpy.float64(0.001953125),
+        numpy.float64(0.0009765625),
+        numpy.float64(0.00048828125),
+        numpy.float64(0.000244140625),
+        numpy.float64(0.0001220703125),
+        numpy.float64(6.103515625e-5),
+        numpy.float64(3.0517578125e-5),
+        numpy.float64(1.52587890625e-5),
+        numpy.float64(7.62939453125e-6),
+        numpy.float64(3.814697265625e-6),
+        numpy.float64(1.9073486328125e-6),
+        numpy.float64(9.5367431640625e-7),
+        numpy.float64(4.76837158203125e-7),
+        numpy.float64(2.384185791015625e-7),
+        numpy.float64(1.1920928955078125e-7),
+        numpy.float64(5.960464477539063e-8),
+        numpy.float64(2.9802322387695313e-8),
+        numpy.float64(1.4901161193847656e-8),
+        numpy.float64(7.450580596923828e-9),
+        numpy.float64(3.725290298461914e-9),
+        numpy.float64(1.862645149230957e-9),
+        numpy.float64(9.313225746154785e-10),
+        numpy.float64(4.656612873077393e-10),
+        numpy.float64(2.3283064365386963e-10),
+        numpy.float64(1.1641532182693481e-10),
+        numpy.float64(5.820766091346741e-11),
+        numpy.float64(2.9103830456733704e-11),
+        numpy.float64(1.4551915228366852e-11),
+        numpy.float64(7.275957614183426e-12),
+        numpy.float64(3.637978807091713e-12),
+        numpy.float64(1.8189894035458565e-12),
+        numpy.float64(9.094947017729282e-13),
+        numpy.float64(4.547473508864641e-13),
+        numpy.float64(2.2737367544323206e-13),
+        numpy.float64(1.1368683772161603e-13),
+        numpy.float64(5.684341886080802e-14),
+        numpy.float64(2.842170943040401e-14),
+        numpy.float64(1.4210854715202004e-14),
+        numpy.float64(7.105427357601002e-15),
+        numpy.float64(3.552713678800501e-15),
+        numpy.float64(1.7763568394002505e-15),
+        numpy.float64(8.881784197001252e-16),
+        numpy.float64(4.440892098500626e-16),
+        numpy.float64(2.220446049250313e-16),
+        numpy.float64(1.1102230246251565e-16),
+        numpy.float64(5.551115123125783e-17),
+        numpy.float64(2.7755575615628914e-17),
+        numpy.float64(1.3877787807814457e-17),
+        numpy.float64(6.938893903907228e-18),
+        numpy.float64(3.469446951953614e-18),
+        numpy.float64(1.734723475976807e-18),
+        numpy.float64(8.673617379884035e-19),
+        numpy.float64(4.336808689942018e-19),
+        numpy.float64(2.168404344971009e-19),
+        numpy.float64(1.0842021724855044e-19),
+        numpy.float64(5.421010862427522e-20),
+        numpy.float64(2.710505431213761e-20),
+        numpy.float64(1.3552527156068805e-20),
+        numpy.float64(6.776263578034403e-21),
+        numpy.float64(3.3881317890172014e-21),
+        numpy.float64(1.6940658945086007e-21),
+        numpy.float64(8.470329472543003e-22),
+        numpy.float64(4.235164736271502e-22),
+        numpy.float64(2.117582368135751e-22),
+        numpy.float64(1.0587911840678754e-22),
+        numpy.float64(5.293955920339377e-23),
+        numpy.float64(2.6469779601696886e-23),
+        numpy.float64(1.3234889800848443e-23),
+        numpy.float64(6.617444900424222e-24),
+        numpy.float64(3.308722450212111e-24),
+        numpy.float64(1.6543612251060553e-24),
+        numpy.float64(8.271806125530277e-25),
+        numpy.float64(4.1359030627651384e-25),
+        numpy.float64(2.0679515313825692e-25),
+        numpy.float64(1.0339757656912846e-25),
+        numpy.float64(5.169878828456423e-26),
+        numpy.float64(2.5849394142282115e-26),
+        numpy.float64(1.2924697071141057e-26),
+        numpy.float64(6.462348535570529e-27),
+        numpy.float64(3.2311742677852644e-27),
+        numpy.float64(1.6155871338926322e-27),
+        numpy.float64(8.077935669463161e-28),
+        numpy.float64(4.0389678347315804e-28),
+        numpy.float64(2.0194839173657902e-28),
+        numpy.float64(1.0097419586828951e-28),
+        numpy.float64(5.048709793414476e-29),
+        numpy.float64(2.524354896707238e-29),
+        numpy.float64(1.262177448353619e-29),
+        numpy.float64(6.310887241768095e-30),
+        numpy.float64(3.1554436208840472e-30),
+        numpy.float64(1.5777218104420236e-30),
+        numpy.float64(7.888609052210118e-31),
+        numpy.float64(3.944304526105059e-31),
+        numpy.float64(1.9721522630525295e-31),
+        numpy.float64(9.860761315262648e-32),
+        numpy.float64(4.930380657631324e-32),
+        numpy.float64(2.465190328815662e-32),
+        numpy.float64(1.232595164407831e-32),
+        numpy.float64(6.162975822039155e-33),
+        numpy.float64(3.0814879110195774e-33),
+        numpy.float64(1.5407439555097887e-33),
+        numpy.float64(7.703719777548943e-34),
+        numpy.float64(3.851859888774472e-34),
+        numpy.float64(1.925929944387236e-34),
+        numpy.float64(9.62964972193618e-35),
+        numpy.float64(4.81482486096809e-35),
+        numpy.float64(2.407412430484045e-35),
+        numpy.float64(1.2037062152420224e-35),
+        numpy.float64(6.018531076210112e-36),
+        numpy.float64(3.009265538105056e-36),
+        numpy.float64(1.504632769052528e-36),
+        numpy.float64(7.52316384526264e-37),
+        numpy.float64(3.76158192263132e-37),
+        numpy.float64(1.88079096131566e-37),
+        numpy.float64(9.4039548065783e-38),
+        numpy.float64(4.70197740328915e-38),
+        numpy.float64(2.350988701644575e-38),
+        numpy.float64(1.1754943508222875e-38),
+        numpy.float64(5.877471754111438e-39),
+        numpy.float64(2.938735877055719e-39),
+    ]
+)
 
 
 def get_flag() -> None:
@@ -495,19 +697,6 @@ def d_mul(
 
 def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     z = numpy.array(z, copy=True)
-    P: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-    P = numpy.array(
-        [
-            numpy.float64(0.0),
-            numpy.float64(1.4426950408889634),
-            numpy.float64(-0.721347520444768),
-            numpy.float64(0.4808983469640691),
-            numpy.float64(-0.36067375082452474),
-            numpy.float64(0.28853899226737745),
-            numpy.float64(-0.24052620964966426),
-            numpy.float64(0.2061866781489112),
-        ]
-    )
     z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -517,9 +706,9 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     c5 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((P)[numpy.uintp(6)]),
+            numpy.array(numpy.float64(-0.24052620964966426)),
             numpy.array(z),
-            numpy.array((P)[numpy.uintp(5)]),
+            numpy.array(numpy.float64(0.28853899226737745)),
         )
     )
     c3: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -527,9 +716,9 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     c3 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((P)[numpy.uintp(4)]),
+            numpy.array(numpy.float64(-0.36067375082452474)),
             numpy.array(z),
-            numpy.array((P)[numpy.uintp(3)]),
+            numpy.array(numpy.float64(0.4808983469640691)),
         )
     )
     c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -537,9 +726,9 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     c1 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((P)[numpy.uintp(2)]),
+            numpy.array(numpy.float64(-0.721347520444768)),
             numpy.array(z),
-            numpy.array((P)[numpy.uintp(1)]),
+            numpy.array(numpy.float64(1.4426950408889634)),
         )
     )
     z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -548,7 +737,9 @@ def p1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     z4 = numpy.array((z2) * (z2))
     c5 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((P)[numpy.uintp(7)]), numpy.array(z2), numpy.array(c5)
+            numpy.array(numpy.float64(0.2061866781489112)),
+            numpy.array(z2),
+            numpy.array(c5),
         )
     )
     c1 = numpy.array(
@@ -568,33 +759,10 @@ def p2(
 ) -> None:
     zh = numpy.array(zh, copy=True)
     zl = numpy.array(zl, copy=True)
-    P2: numpy.ndarray[tuple[typing.Literal[18]], numpy.dtype[numpy.float64]]
-    P2 = numpy.array(
-        [
-            numpy.float64(1.4426950408889634),
-            numpy.float64(2.0355273740931317e-17),
-            numpy.float64(-0.7213475204444817),
-            numpy.float64(-1.0177636800051583e-17),
-            numpy.float64(0.4808983469629878),
-            numpy.float64(2.5288808125554186e-17),
-            numpy.float64(-0.36067376022224085),
-            numpy.float64(-5.096856780843964e-18),
-            numpy.float64(0.28853900817779266),
-            numpy.float64(2.6289836446187457e-17),
-            numpy.float64(-0.24044917348149364),
-            numpy.float64(0.20609929155556583),
-            numpy.float64(-0.180336880114796),
-            numpy.float64(0.16029944899207862),
-            numpy.float64(-0.14426947904986057),
-            numpy.float64(0.13115406763151405),
-            numpy.float64(-0.12030649210107214),
-            numpy.float64(0.11105797113583867),
-        ]
-    )
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    h[()] = (P2)[numpy.uintp(17)]
+    h[()] = numpy.float64(0.11105797113583867)
     if True:  # scope
         i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
@@ -608,44 +776,36 @@ def p2(
                 numpy.array(h),
                 numpy.array(zh),
                 numpy.array(
-                    (P2)[((numpy.int32(4)) + (i)).astype(numpy.uintp, casting="unsafe")]
+                    (lut_0)[
+                        ((numpy.int32(4)) + (i)).astype(numpy.uintp, casting="unsafe")
+                    ]
                 ),
             )
             i = numpy.array((i) - (numpy.int32(1)))
 
     s_mul(h, l, numpy.array(h), zh, zl)
-    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(10)]), numpy.array(h))
+    fast_two_sum(h, t, numpy.array(numpy.float64(-0.24044917348149364)), numpy.array(h))
     l[()] = (l) + (t)
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(8)]), numpy.array(h))
-    l[()] = (l) + ((t) + ((P2)[numpy.uintp(9)]))
+    fast_two_sum(h, t, numpy.array(numpy.float64(0.28853900817779266)), numpy.array(h))
+    l[()] = (l) + ((t) + (numpy.float64(2.6289836446187457e-17)))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(6)]), numpy.array(h))
-    l[()] = (l) + ((t) + ((P2)[numpy.uintp(7)]))
+    fast_two_sum(h, t, numpy.array(numpy.float64(-0.36067376022224085)), numpy.array(h))
+    l[()] = (l) + ((t) + (numpy.float64(-5.096856780843964e-18)))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(4)]), numpy.array(h))
-    l[()] = (l) + ((t) + ((P2)[numpy.uintp(5)]))
+    fast_two_sum(h, t, numpy.array(numpy.float64(0.4808983469629878)), numpy.array(h))
+    l[()] = (l) + ((t) + (numpy.float64(2.5288808125554186e-17)))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(2)]), numpy.array(h))
-    l[()] = (l) + ((t) + ((P2)[numpy.uintp(3)]))
+    fast_two_sum(h, t, numpy.array(numpy.float64(-0.7213475204444817)), numpy.array(h))
+    l[()] = (l) + ((t) + (numpy.float64(-1.0177636800051583e-17)))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
-    fast_two_sum(h, t, numpy.array((P2)[numpy.uintp(0)]), numpy.array(h))
-    l[()] = (l) + ((t) + ((P2)[numpy.uintp(1)]))
+    fast_two_sum(h, t, numpy.array(numpy.float64(1.4426950408889634)), numpy.array(h))
+    l[()] = (l) + ((t) + (numpy.float64(2.0355273740931317e-17)))
     d_mul(h, l, numpy.array(h), numpy.array(l), zh, zl)
 
 
 def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     z = numpy.array(z, copy=True)
-    Q: numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float64]]
-    Q = numpy.array(
-        [
-            numpy.float64(1.0),
-            numpy.float64(0.6931471805351095),
-            numpy.float64(0.24022650695393627),
-            numpy.float64(0.055504515574106836),
-            numpy.float64(0.009618187397453178),
-        ]
-    )
     z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -655,9 +815,9 @@ def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     c3 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((Q)[numpy.uintp(4)]),
+            numpy.array(numpy.float64(0.009618187397453178)),
             numpy.array(z),
-            numpy.array((Q)[numpy.uintp(3)]),
+            numpy.array(numpy.float64(0.055504515574106836)),
         )
     )
     c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -665,9 +825,9 @@ def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     c0 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((Q)[numpy.uintp(1)]),
+            numpy.array(numpy.float64(0.6931471805351095)),
             numpy.array(z),
-            numpy.array((Q)[numpy.uintp(0)]),
+            numpy.array(numpy.float64(1.0)),
         )
     )
     c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -675,7 +835,9 @@ def q1(z: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     )
     c2 = numpy.array(
         utils.mul_add_float64(
-            numpy.array(c3), numpy.array(z), numpy.array((Q)[numpy.uintp(2)])
+            numpy.array(c3),
+            numpy.array(z),
+            numpy.array(numpy.float64(0.24022650695393627)),
         )
     )
     return numpy.array(
@@ -691,23 +853,6 @@ def q2(
 ) -> None:
     h = numpy.array(h, copy=True)
     l = numpy.array(l, copy=True)
-    Q2: numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
-    Q2 = numpy.array(
-        [
-            numpy.float64(1.0),
-            numpy.float64(0.6931471805599453),
-            numpy.float64(2.3190455425771328e-17),
-            numpy.float64(0.24022650695910072),
-            numpy.float64(-9.493917425934395e-18),
-            numpy.float64(0.05550410866482158),
-            numpy.float64(-2.4715450854778426e-18),
-            numpy.float64(0.009618129107628477),
-            numpy.float64(0.0013333558146326069),
-            numpy.float64(0.00015403530393530196),
-            numpy.float64(1.5252789714172188e-5),
-            numpy.float64(1.321548082021043e-6),
-        ]
-    )
     h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -717,9 +862,9 @@ def q2(
     )
     c7 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((Q2)[numpy.uintp(11)]),
+            numpy.array(numpy.float64(1.321548082021043e-6)),
             numpy.array(h),
-            numpy.array((Q2)[numpy.uintp(10)]),
+            numpy.array(numpy.float64(1.5252789714172188e-5)),
         )
     )
     c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -727,30 +872,36 @@ def q2(
     )
     c5 = numpy.array(
         utils.mul_add_float64(
-            numpy.array((Q2)[numpy.uintp(9)]),
+            numpy.array(numpy.float64(0.00015403530393530196)),
             numpy.array(h),
-            numpy.array((Q2)[numpy.uintp(8)]),
+            numpy.array(numpy.float64(0.0013333558146326069)),
         )
     )
     c5 = numpy.array(
         utils.mul_add_float64(numpy.array(c7), numpy.array(h2), numpy.array(c5))
     )
     qh[()] = (c5) * (h)
-    fast_two_sum(qh, ql, numpy.array((Q2)[numpy.uintp(7)]), numpy.array(qh))
+    fast_two_sum(
+        qh, ql, numpy.array(numpy.float64(0.009618129107628477)), numpy.array(qh)
+    )
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(5)]), numpy.array(qh))
-    ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(6)]))
+    fast_two_sum(
+        qh, t, numpy.array(numpy.float64(0.05550410866482158)), numpy.array(qh)
+    )
+    ql[()] = (ql) + ((t) + (numpy.float64(-2.4715450854778426e-18)))
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(3)]), numpy.array(qh))
-    ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(4)]))
+    fast_two_sum(
+        qh, t, numpy.array(numpy.float64(0.24022650695910072)), numpy.array(qh)
+    )
+    ql[()] = (ql) + ((t) + (numpy.float64(-9.493917425934395e-18)))
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(1)]), numpy.array(qh))
-    ql[()] = (ql) + ((t) + ((Q2)[numpy.uintp(2)]))
+    fast_two_sum(qh, t, numpy.array(numpy.float64(0.6931471805599453)), numpy.array(qh))
+    ql[()] = (ql) + ((t) + (numpy.float64(2.3190455425771328e-17)))
     d_mul(qh, ql, numpy.array(qh), numpy.array(ql), h, l)
-    fast_two_sum(qh, t, numpy.array((Q2)[numpy.uintp(0)]), numpy.array(qh))
+    fast_two_sum(qh, t, numpy.array(numpy.float64(1.0)), numpy.array(qh))
     ql[()] = (ql) + (t)
 
 
@@ -874,7 +1025,7 @@ def exp2_1(
 
     err = numpy.array(
         (
-            ((err).view(numpy.uint64))
+            (numpy.uint64(4423045007473115136))
             + (
                 (
                     ((k).astype(numpy.int64, casting="unsafe"))
@@ -934,19 +1085,6 @@ def is_exact_or_midpoint(
             - (numpy.uint32(150))
         ).view(numpy.int32)
     )
-    xmax: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.uint32]]
-    xmax = numpy.array(
-        [
-            numpy.uint32(0),
-            numpy.uint32(4095),
-            numpy.uint32(63),
-            numpy.uint32(15),
-            numpy.uint32(7),
-            numpy.uint32(5),
-            numpy.uint32(3),
-            numpy.uint32(3),
-        ]
-    )
     if ((y) >= (numpy.float32(0.0))) and ((isint(y)) != (numpy.int32(0))):
         m: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
             (), dtype=numpy.uint32
@@ -985,7 +1123,7 @@ def is_exact_or_midpoint(
             (), dtype=numpy.int32
         )
         y_int = numpy.array((y).astype(numpy.int32, casting="unsafe"))
-        if (m) > ((xmax)[(y_int).astype(numpy.uintp, casting="unsafe")]):
+        if (m) > ((lut_0_1_2_3)[(y_int).astype(numpy.uintp, casting="unsafe")]):
             return numpy.array(numpy.int32(0))
 
         my: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
@@ -1139,7 +1277,7 @@ def is_exact_or_midpoint(
         if (numpy.uint32(7)) < (n):
             return numpy.array(numpy.int32(0))
 
-        if (m_0) > ((xmax)[(n).astype(numpy.uintp, casting="safe")]):
+        if (m_0) > ((lut_0_1_2_3)[(n).astype(numpy.uintp, casting="safe")]):
             return numpy.array(numpy.int32(0))
 
     my_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
@@ -1251,11 +1389,7 @@ def exp2_2(
     if ((((w).view(numpy.uint64)) + (numpy.uint64(1))) & (numpy.uint64(268435455))) <= (
         numpy.uint64(2)
     ):
-        err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-            (), dtype=numpy.float64
-        )
-        err = numpy.array(numpy.float64(8.744365362193872e-26))
-        v = numpy.array((qh) + ((ql) - (err)))
+        v = numpy.array((qh) + ((ql) - (numpy.float64(8.744365362193872e-26))))
         v = numpy.array(
             (
                 ((v).view(numpy.uint64))
@@ -1267,7 +1401,7 @@ def exp2_2(
                 )
             ).view(numpy.float64)
         )
-        w = numpy.array((qh) + ((ql) + (err)))
+        w = numpy.array((qh) + ((ql) + (numpy.float64(8.744365362193872e-26))))
         w = numpy.array(
             (
                 ((w).view(numpy.uint64))
@@ -1382,174 +1516,11 @@ def log2p1_accurate(
             + (numpy.uint64((m) >= (numpy.uint64(1865452045155277))))
         ).view(numpy.int64)
     )
-    scale: numpy.ndarray[tuple[typing.Literal[158]], numpy.dtype[numpy.float64]]
-    scale = numpy.array(
-        [
-            numpy.float64(536870912.0),
-            numpy.float64(268435456.0),
-            numpy.float64(134217728.0),
-            numpy.float64(67108864.0),
-            numpy.float64(33554432.0),
-            numpy.float64(16777216.0),
-            numpy.float64(8388608.0),
-            numpy.float64(4194304.0),
-            numpy.float64(2097152.0),
-            numpy.float64(1048576.0),
-            numpy.float64(524288.0),
-            numpy.float64(262144.0),
-            numpy.float64(131072.0),
-            numpy.float64(65536.0),
-            numpy.float64(32768.0),
-            numpy.float64(16384.0),
-            numpy.float64(8192.0),
-            numpy.float64(4096.0),
-            numpy.float64(2048.0),
-            numpy.float64(1024.0),
-            numpy.float64(512.0),
-            numpy.float64(256.0),
-            numpy.float64(128.0),
-            numpy.float64(64.0),
-            numpy.float64(32.0),
-            numpy.float64(16.0),
-            numpy.float64(8.0),
-            numpy.float64(4.0),
-            numpy.float64(2.0),
-            numpy.float64(1.0),
-            numpy.float64(0.5),
-            numpy.float64(0.25),
-            numpy.float64(0.125),
-            numpy.float64(0.0625),
-            numpy.float64(0.03125),
-            numpy.float64(0.015625),
-            numpy.float64(0.0078125),
-            numpy.float64(0.00390625),
-            numpy.float64(0.001953125),
-            numpy.float64(0.0009765625),
-            numpy.float64(0.00048828125),
-            numpy.float64(0.000244140625),
-            numpy.float64(0.0001220703125),
-            numpy.float64(6.103515625e-5),
-            numpy.float64(3.0517578125e-5),
-            numpy.float64(1.52587890625e-5),
-            numpy.float64(7.62939453125e-6),
-            numpy.float64(3.814697265625e-6),
-            numpy.float64(1.9073486328125e-6),
-            numpy.float64(9.5367431640625e-7),
-            numpy.float64(4.76837158203125e-7),
-            numpy.float64(2.384185791015625e-7),
-            numpy.float64(1.1920928955078125e-7),
-            numpy.float64(5.960464477539063e-8),
-            numpy.float64(2.9802322387695313e-8),
-            numpy.float64(1.4901161193847656e-8),
-            numpy.float64(7.450580596923828e-9),
-            numpy.float64(3.725290298461914e-9),
-            numpy.float64(1.862645149230957e-9),
-            numpy.float64(9.313225746154785e-10),
-            numpy.float64(4.656612873077393e-10),
-            numpy.float64(2.3283064365386963e-10),
-            numpy.float64(1.1641532182693481e-10),
-            numpy.float64(5.820766091346741e-11),
-            numpy.float64(2.9103830456733704e-11),
-            numpy.float64(1.4551915228366852e-11),
-            numpy.float64(7.275957614183426e-12),
-            numpy.float64(3.637978807091713e-12),
-            numpy.float64(1.8189894035458565e-12),
-            numpy.float64(9.094947017729282e-13),
-            numpy.float64(4.547473508864641e-13),
-            numpy.float64(2.2737367544323206e-13),
-            numpy.float64(1.1368683772161603e-13),
-            numpy.float64(5.684341886080802e-14),
-            numpy.float64(2.842170943040401e-14),
-            numpy.float64(1.4210854715202004e-14),
-            numpy.float64(7.105427357601002e-15),
-            numpy.float64(3.552713678800501e-15),
-            numpy.float64(1.7763568394002505e-15),
-            numpy.float64(8.881784197001252e-16),
-            numpy.float64(4.440892098500626e-16),
-            numpy.float64(2.220446049250313e-16),
-            numpy.float64(1.1102230246251565e-16),
-            numpy.float64(5.551115123125783e-17),
-            numpy.float64(2.7755575615628914e-17),
-            numpy.float64(1.3877787807814457e-17),
-            numpy.float64(6.938893903907228e-18),
-            numpy.float64(3.469446951953614e-18),
-            numpy.float64(1.734723475976807e-18),
-            numpy.float64(8.673617379884035e-19),
-            numpy.float64(4.336808689942018e-19),
-            numpy.float64(2.168404344971009e-19),
-            numpy.float64(1.0842021724855044e-19),
-            numpy.float64(5.421010862427522e-20),
-            numpy.float64(2.710505431213761e-20),
-            numpy.float64(1.3552527156068805e-20),
-            numpy.float64(6.776263578034403e-21),
-            numpy.float64(3.3881317890172014e-21),
-            numpy.float64(1.6940658945086007e-21),
-            numpy.float64(8.470329472543003e-22),
-            numpy.float64(4.235164736271502e-22),
-            numpy.float64(2.117582368135751e-22),
-            numpy.float64(1.0587911840678754e-22),
-            numpy.float64(5.293955920339377e-23),
-            numpy.float64(2.6469779601696886e-23),
-            numpy.float64(1.3234889800848443e-23),
-            numpy.float64(6.617444900424222e-24),
-            numpy.float64(3.308722450212111e-24),
-            numpy.float64(1.6543612251060553e-24),
-            numpy.float64(8.271806125530277e-25),
-            numpy.float64(4.1359030627651384e-25),
-            numpy.float64(2.0679515313825692e-25),
-            numpy.float64(1.0339757656912846e-25),
-            numpy.float64(5.169878828456423e-26),
-            numpy.float64(2.5849394142282115e-26),
-            numpy.float64(1.2924697071141057e-26),
-            numpy.float64(6.462348535570529e-27),
-            numpy.float64(3.2311742677852644e-27),
-            numpy.float64(1.6155871338926322e-27),
-            numpy.float64(8.077935669463161e-28),
-            numpy.float64(4.0389678347315804e-28),
-            numpy.float64(2.0194839173657902e-28),
-            numpy.float64(1.0097419586828951e-28),
-            numpy.float64(5.048709793414476e-29),
-            numpy.float64(2.524354896707238e-29),
-            numpy.float64(1.262177448353619e-29),
-            numpy.float64(6.310887241768095e-30),
-            numpy.float64(3.1554436208840472e-30),
-            numpy.float64(1.5777218104420236e-30),
-            numpy.float64(7.888609052210118e-31),
-            numpy.float64(3.944304526105059e-31),
-            numpy.float64(1.9721522630525295e-31),
-            numpy.float64(9.860761315262648e-32),
-            numpy.float64(4.930380657631324e-32),
-            numpy.float64(2.465190328815662e-32),
-            numpy.float64(1.232595164407831e-32),
-            numpy.float64(6.162975822039155e-33),
-            numpy.float64(3.0814879110195774e-33),
-            numpy.float64(1.5407439555097887e-33),
-            numpy.float64(7.703719777548943e-34),
-            numpy.float64(3.851859888774472e-34),
-            numpy.float64(1.925929944387236e-34),
-            numpy.float64(9.62964972193618e-35),
-            numpy.float64(4.81482486096809e-35),
-            numpy.float64(2.407412430484045e-35),
-            numpy.float64(1.2037062152420224e-35),
-            numpy.float64(6.018531076210112e-36),
-            numpy.float64(3.009265538105056e-36),
-            numpy.float64(1.504632769052528e-36),
-            numpy.float64(7.52316384526264e-37),
-            numpy.float64(3.76158192263132e-37),
-            numpy.float64(1.88079096131566e-37),
-            numpy.float64(9.4039548065783e-38),
-            numpy.float64(4.70197740328915e-38),
-            numpy.float64(2.350988701644575e-38),
-            numpy.float64(1.1754943508222875e-38),
-            numpy.float64(5.877471754111438e-39),
-            numpy.float64(2.938735877055719e-39),
-        ]
-    )
     h[()] = (h) * (
-        (scale)[((e) + (numpy.int64(29))).astype(numpy.uintp, casting="unsafe")]
+        (lut_0_1_2_3_4)[((e) + (numpy.int64(29))).astype(numpy.uintp, casting="unsafe")]
     )
     l[()] = (l) * (
-        (scale)[((e) + (numpy.int64(29))).astype(numpy.uintp, casting="unsafe")]
+        (lut_0_1_2_3_4)[((e) + (numpy.int64(29))).astype(numpy.uintp, casting="unsafe")]
     )
     v = numpy.array((numpy.float64(2.0)) + (h))
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
@@ -1674,16 +1645,12 @@ def as_compoundf_special_f16(
             else:
                 return numpy.array(numpy.float16(1.0))
 
-    mone: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
-        (), dtype=numpy.float16
-    )
-    mone = numpy.array(numpy.float16(-1.0))
     if ((ay).astype(numpy.int32, casting="safe")) >= (numpy.int32(63488)):
         if ((ax).astype(numpy.int32, casting="safe")) > (numpy.int32(63488)):
             return numpy.array((x) + (y))
 
         if ((ay).astype(numpy.int32, casting="safe")) == (numpy.int32(63488)):
-            if ((nx).view(numpy.uint16)) > ((mone).view(numpy.uint16)):
+            if ((nx).view(numpy.uint16)) > (numpy.uint16(48128)):
                 return numpy.array(numpy.uint16(32256).view(numpy.float16))
 
             sy: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
@@ -1693,7 +1660,7 @@ def as_compoundf_special_f16(
                 (((ny).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
                 >> (numpy.int32(15))
             )
-            if ((nx).view(numpy.uint16)) == ((mone).view(numpy.uint16)):
+            if ((nx).view(numpy.uint16)) == (numpy.uint16(48128)):
                 if (sy) == (numpy.int32(0)):
                     return numpy.array(numpy.float16(0.0))
                 else:
@@ -1740,7 +1707,7 @@ def as_compoundf_special_f16(
         if ((ax).astype(numpy.int32, casting="safe")) > (numpy.int32(63488)):
             return numpy.array((x) + (y))
 
-        if ((nx).view(numpy.uint16)) > ((mone).view(numpy.uint16)):
+        if ((nx).view(numpy.uint16)) > (numpy.uint16(48128)):
             return numpy.array(numpy.uint16(32256).view(numpy.float16))
 
         if (
@@ -1776,10 +1743,6 @@ def compound_scalar(
         (), dtype=numpy.float32
     )
     y = numpy.array((yf16).astype(numpy.float32, casting="safe"))
-    mone: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-        (), dtype=numpy.float32
-    )
-    mone = numpy.array(numpy.float32(-1.0))
     nx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -1788,7 +1751,7 @@ def compound_scalar(
         (), dtype=numpy.float32
     )
     ny = numpy.array(y)
-    if ((nx).view(numpy.uint32)) >= ((mone).view(numpy.uint32)):
+    if ((nx).view(numpy.uint32)) >= (numpy.uint32(3212836864)):
         return numpy.array(as_compoundf_special_f16(xf16, yf16))
 
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(

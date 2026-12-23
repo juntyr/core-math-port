@@ -6,8 +6,6 @@
 #
 # DO NOT EDIT
 
-import typing
-
 import numpy
 
 from .. import utils
@@ -111,24 +109,6 @@ def tanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         (), dtype=numpy.float64
     )
     z2 = numpy.array((z) * (z))
-    cn: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
-    cn = numpy.array(
-        [
-            numpy.float64(0.7853981633974484),
-            numpy.float64(-0.2805387264887832),
-            numpy.float64(0.02201158908691473),
-            numpy.float64(-0.00023103959012326923),
-        ]
-    )
-    cd: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
-    cd = numpy.array(
-        [
-            numpy.float64(1.0),
-            numpy.float64(-0.6470611340915767),
-            numpy.float64(0.0973140255480054),
-            numpy.float64(-0.0032269805489163333),
-        ]
-    )
     z4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -140,14 +120,29 @@ def tanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         (
             ((z) - ((z) * (z2)))
             * (
-                (((cn)[numpy.uintp(0)]) + ((z2) * ((cn)[numpy.uintp(1)])))
-                + ((z4) * (((cn)[numpy.uintp(2)]) + ((z2) * ((cn)[numpy.uintp(3)]))))
+                (
+                    (numpy.float64(0.7853981633974484))
+                    + ((z2) * (numpy.float64(-0.2805387264887832)))
+                )
+                + (
+                    (z4)
+                    * (
+                        (numpy.float64(0.02201158908691473))
+                        + ((z2) * (numpy.float64(-0.00023103959012326923)))
+                    )
+                )
             )
         )
         / (
             (
-                (((cd)[numpy.uintp(0)]) + ((z2) * ((cd)[numpy.uintp(1)])))
-                + ((z4) * (((cd)[numpy.uintp(2)]) + ((z2) * ((cd)[numpy.uintp(3)]))))
+                ((numpy.float64(1.0)) + ((z2) * (numpy.float64(-0.6470611340915767))))
+                + (
+                    (z4)
+                    * (
+                        (numpy.float64(0.0973140255480054))
+                        + ((z2) * (numpy.float64(-0.0032269805489163333)))
+                    )
+                )
             )
             * ((numpy.float64(0.25)) - (z2))
         )

@@ -6,27 +6,6 @@
 //
 // DO NOT EDIT
 
-const P0: &[f32; 5] = &[
-    1.5707963_f32,
-    -0.9999639_f32,
-    -0.0011211443_f32,
-    -0.15466514_f32,
-    -0.051801268_f32,
-];
-const P1: &[f32; 5] = &[
-    1.56919_f32,
-    -0.97868186_f32,
-    -0.10864661_f32,
-    0.09330497_f32,
-    -0.27444467_f32,
-];
-const P2: &[f32; 5] = &[
-    1.5702226_f32,
-    -0.21013711_f32,
-    0.0745583_f32,
-    -0.024903178_f32,
-    0.004472453_f32,
-];
 /// Correctly-rounded half-revolution arc-cosine for binary16 value.
 #[must_use]
 pub fn acospi(x: f16) -> f16 {
@@ -83,20 +62,20 @@ pub fn acospi(x: f16) -> f16 {
         if (u) == (1035182080_u32) {
             return 0.4722_f16;
         }
-        c1 = f32::mul_add((P0)[2_usize], t, (P0)[1_usize]);
-        c3 = f32::mul_add((P0)[4_usize], t, (P0)[3_usize]);
+        c1 = f32::mul_add(-0.0011211443_f32, t, -0.9999639_f32);
+        c3 = f32::mul_add(-0.051801268_f32, t, -0.15466514_f32);
         y = f32::mul_add(c3, tt, c1);
-        y = f32::mul_add(y, t, (P0)[0_usize]);
+        y = f32::mul_add(y, t, 1.5707963_f32);
         y *= 0.31830987_f32;
         if ((u) >> (31_u32)) != (0_u32) {
             y = (1.0_f32) - (y);
         }
     } else {
         if (au) < (1056964608_u32) {
-            c1 = f32::mul_add((P1)[2_usize], t, (P1)[1_usize]);
-            c3 = f32::mul_add((P1)[4_usize], t, (P1)[3_usize]);
+            c1 = f32::mul_add(-0.10864661_f32, t, -0.97868186_f32);
+            c3 = f32::mul_add(-0.27444467_f32, t, 0.09330497_f32);
             y = f32::mul_add(c3, tt, c1);
-            y = f32::mul_add(y, t, (P1)[0_usize]);
+            y = f32::mul_add(y, t, 1.56919_f32);
             y *= 0.31830987_f32;
             if ((u) >> (31_u32)) != (0_u32) {
                 y = (1.0_f32) - (y);
@@ -109,10 +88,10 @@ pub fn acospi(x: f16) -> f16 {
                     0.7636718_f32
                 }) as f16;
             }
-            c1 = f32::mul_add((P2)[2_usize], t, (P2)[1_usize]);
-            c3 = f32::mul_add((P2)[4_usize], t, (P2)[3_usize]);
+            c1 = f32::mul_add(0.0745583_f32, t, -0.21013711_f32);
+            c3 = f32::mul_add(0.004472453_f32, t, -0.024903178_f32);
             y = f32::mul_add(c3, tt, c1);
-            y = f32::mul_add(y, t, (P2)[0_usize]);
+            y = f32::mul_add(y, t, 1.5702226_f32);
             y *= f32::sqrt((1.0_f32) - (t));
             y *= 0.31830987_f32;
             if ((u) >> (31_u32)) != (0_u32) {

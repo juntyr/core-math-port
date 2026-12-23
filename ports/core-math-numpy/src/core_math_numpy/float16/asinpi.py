@@ -6,32 +6,9 @@
 #
 # DO NOT EDIT
 
-import typing
-
 import numpy
 
 from .. import utils
-
-p0: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float32]]
-] = numpy.array(
-    [
-        numpy.float32(1.0),
-        numpy.float32(0.16666782),
-        numpy.float32(0.074875385),
-        numpy.float32(0.04830135),
-    ]
-)
-p1: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float32]]
-] = numpy.array(
-    [
-        numpy.float32(1.0000001),
-        numpy.float32(0.1668241),
-        numpy.float32(0.07166894),
-        numpy.float32(0.0646708),
-    ]
-)
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -158,14 +135,14 @@ def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
 
         c5 = numpy.array(
             utils.mul_add_float32(
-                numpy.array((p0)[numpy.uintp(3)]),
+                numpy.array(numpy.float32(0.04830135)),
                 numpy.array(tt),
-                numpy.array((p0)[numpy.uintp(2)]),
+                numpy.array(numpy.float32(0.074875385)),
             )
         )
         c3 = numpy.array(
             utils.mul_add_float32(
-                numpy.array(c5), numpy.array(tt), numpy.array((p0)[numpy.uintp(1)])
+                numpy.array(c5), numpy.array(tt), numpy.array(numpy.float32(0.16666782))
             )
         )
         y = numpy.array(
@@ -194,16 +171,16 @@ def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
 
         c5 = numpy.array(
             utils.mul_add_float32(
-                numpy.array((p1)[numpy.uintp(3)]),
+                numpy.array(numpy.float32(0.0646708)),
                 numpy.array(tt),
-                numpy.array((p1)[numpy.uintp(2)]),
+                numpy.array(numpy.float32(0.07166894)),
             )
         )
         c1 = numpy.array(
             utils.mul_add_float32(
-                numpy.array((p1)[numpy.uintp(1)]),
+                numpy.array(numpy.float32(0.1668241)),
                 numpy.array(tt),
-                numpy.array((p1)[numpy.uintp(0)]),
+                numpy.array(numpy.float32(1.0000001)),
             )
         )
         y = numpy.array(

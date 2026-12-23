@@ -12,6 +12,84 @@ import numpy
 
 from .. import utils
 
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
+] = numpy.array(
+    [
+        numpy.uint16(0),
+        numpy.uint16(255),
+        numpy.uint16(255),
+        numpy.uint16(255),
+        numpy.uint16(51),
+        numpy.uint16(28),
+        numpy.uint16(50),
+        numpy.uint16(255),
+        numpy.uint16(255),
+        numpy.uint16(255),
+        numpy.uint16(255),
+        numpy.uint16(0),
+        numpy.uint16(255),
+        numpy.uint16(255),
+        numpy.uint16(255),
+        numpy.uint16(16),
+    ]
+)
+lut_0: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.int32]]
+] = numpy.array(
+    [
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(1),
+        numpy.int32(2),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(1),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(0),
+        numpy.int32(0),
+    ]
+)
+lut_0_1: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
+] = numpy.array(
+    [
+        numpy.uint16(15360),
+        numpy.uint16(0),
+        numpy.uint16(0),
+        numpy.uint16(0),
+        numpy.uint16(15744),
+        numpy.uint16(16128),
+        numpy.uint16(15488),
+        numpy.uint16(0),
+        numpy.uint16(0),
+        numpy.uint16(0),
+        numpy.uint16(0),
+        numpy.uint16(15872),
+        numpy.uint16(0),
+        numpy.uint16(0),
+        numpy.uint16(0),
+        numpy.uint16(15616),
+    ]
+)
+lut_0_1_2: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
+lut_0_1_2_3: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(1.0),
+        numpy.float64(1.2599210739135742),
+        numpy.float64(1.5874011516571045),
+    ]
+)
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
@@ -112,30 +190,9 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     if (xf) == (numpy.float32(0.0)):
         return numpy.array(x)
 
-    tm: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
-    tm = numpy.array(
-        [
-            numpy.uint16(0),
-            numpy.uint16(255),
-            numpy.uint16(255),
-            numpy.uint16(255),
-            numpy.uint16(51),
-            numpy.uint16(28),
-            numpy.uint16(50),
-            numpy.uint16(255),
-            numpy.uint16(255),
-            numpy.uint16(255),
-            numpy.uint16(255),
-            numpy.uint16(0),
-            numpy.uint16(255),
-            numpy.uint16(255),
-            numpy.uint16(255),
-            numpy.uint16(16),
-        ]
-    )
     if (
         (
-            (tm)[
+            (lut)[
                 (
                     (((xf).view(numpy.uint32)) >> (numpy.uint32(19)))
                     % (numpy.uint32(16))
@@ -152,50 +209,8 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                 >> (numpy.uint32(23))
             ).view(numpy.int32)
         )
-        te: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.int32]]
-        te = numpy.array(
-            [
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(1),
-                numpy.int32(2),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(1),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(0),
-                numpy.int32(0),
-            ]
-        )
-        tf: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
-        tf = numpy.array(
-            [
-                numpy.uint16(15360),
-                numpy.uint16(0),
-                numpy.uint16(0),
-                numpy.uint16(0),
-                numpy.uint16(15744),
-                numpy.uint16(16128),
-                numpy.uint16(15488),
-                numpy.uint16(0),
-                numpy.uint16(0),
-                numpy.uint16(0),
-                numpy.uint16(0),
-                numpy.uint16(15872),
-                numpy.uint16(0),
-                numpy.uint16(0),
-                numpy.uint16(0),
-                numpy.uint16(15616),
-            ]
-        )
         if (
-            (te)[
+            (lut_0)[
                 (
                     (((xf).view(numpy.uint32)) >> (numpy.uint32(19)))
                     % (numpy.uint32(16))
@@ -222,7 +237,7 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                                         (
                                             ((expo) - (numpy.int32(127)))
                                             - (
-                                                (te)[
+                                                (lut_0)[
                                                     (
                                                         (
                                                             ((xf).view(numpy.uint32))
@@ -243,7 +258,7 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                         )
                         + (
                             (
-                                (tf)[
+                                (lut_0_1)[
                                     (
                                         (
                                             ((xf).view(numpy.uint32))
@@ -259,13 +274,11 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             )
             return numpy.array(t)
 
-    S: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-    S = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
     sgn: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
     sgn = numpy.array(
-        (S)[
+        (lut_0_1_2)[
             (((xf).view(numpy.uint32)) >> (numpy.uint32(31))).astype(
                 numpy.uintp, casting="safe"
             )
@@ -275,14 +288,6 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
         (((xf).view(numpy.uint32)) & (numpy.uint32(2147483647))).view(numpy.float32)
     )
     e = numpy.array(((e) & (numpy.int32(255))) + (numpy.int32(2)))
-    T0: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-    T0 = numpy.array(
-        [
-            numpy.float64(1.0),
-            numpy.float64(1.2599210739135742),
-            numpy.float64(1.5874011516571045),
-        ]
-    )
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
         (), dtype=numpy.uint32
     )
@@ -340,7 +345,7 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             (
                 (
                     ((sgn).astype(numpy.float64, casting="safe"))
-                    * ((T0)[(i).astype(numpy.uintp, casting="unsafe")])
+                    * ((lut_0_1_2_3)[(i).astype(numpy.uintp, casting="unsafe")])
                 )
                 * (
                     ((T1)[(j).astype(numpy.uintp, casting="unsafe")]).astype(

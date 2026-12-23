@@ -6,6 +6,7 @@
 //
 // DO NOT EDIT
 
+const LUT: &[f32; 2] = &[1.0_f32, -1.0_f32];
 const P0: &[f32; 4] = &[
     0.9999999_f32,
     -0.33332986_f32,
@@ -56,9 +57,8 @@ pub fn atan(x: f16) -> f16 {
     t = v;
     let mut neg: i32 = 0_i32;
     neg = u32::cast_signed((u) >> (31_u32));
-    let Neg: &[f32; 2] = &[1.0_f32, -1.0_f32];
     let mut s: f32 = 0_f32;
-    s = (Neg)[(neg) as usize];
+    s = (LUT)[(neg) as usize];
     t *= s;
     let mut reduce: i32 = 0_i32;
     reduce = i32::from((au) > (1065353216_u32));
@@ -103,8 +103,8 @@ pub fn atan(x: f16) -> f16 {
             }) as f16;
         }
         p = P0;
-        c5 = f32::mul_add((p)[3_usize], tt, (p)[2_usize]);
-        c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
+        c5 = f32::mul_add(-0.13109651_f32, tt, 0.19961715_f32);
+        c1 = f32::mul_add(-0.33332986_f32, tt, 0.9999999_f32);
         c1 = f32::mul_add(c5, (tt) * (tt), c1);
         y = (t) * (c1);
     } else {

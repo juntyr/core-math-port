@@ -6,45 +6,9 @@
 #
 # DO NOT EDIT
 
-import typing
-
 import numpy
 
 from .. import utils
-
-p0: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float32]]
-] = numpy.array(
-    [
-        numpy.float32(1.5707963),
-        numpy.float32(-0.9999639),
-        numpy.float32(-0.0011211443),
-        numpy.float32(-0.15466514),
-        numpy.float32(-0.051801268),
-    ]
-)
-p1: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float32]]
-] = numpy.array(
-    [
-        numpy.float32(1.56919),
-        numpy.float32(-0.97868186),
-        numpy.float32(-0.10864661),
-        numpy.float32(0.09330497),
-        numpy.float32(-0.27444467),
-    ]
-)
-p2: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float32]]
-] = numpy.array(
-    [
-        numpy.float32(1.5702226),
-        numpy.float32(-0.21013711),
-        numpy.float32(0.0745583),
-        numpy.float32(-0.024903178),
-        numpy.float32(0.004472453),
-    ]
-)
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -136,16 +100,16 @@ def acospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
 
         c1 = numpy.array(
             utils.mul_add_float32(
-                numpy.array((p0)[numpy.uintp(2)]),
+                numpy.array(numpy.float32(-0.0011211443)),
                 numpy.array(t),
-                numpy.array((p0)[numpy.uintp(1)]),
+                numpy.array(numpy.float32(-0.9999639)),
             )
         )
         c3 = numpy.array(
             utils.mul_add_float32(
-                numpy.array((p0)[numpy.uintp(4)]),
+                numpy.array(numpy.float32(-0.051801268)),
                 numpy.array(t),
-                numpy.array((p0)[numpy.uintp(3)]),
+                numpy.array(numpy.float32(-0.15466514)),
             )
         )
         y = numpy.array(
@@ -153,7 +117,7 @@ def acospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
         )
         y = numpy.array(
             utils.mul_add_float32(
-                numpy.array(y), numpy.array(t), numpy.array((p0)[numpy.uintp(0)])
+                numpy.array(y), numpy.array(t), numpy.array(numpy.float32(1.5707963))
             )
         )
         y = numpy.array((y) * (numpy.float32(0.31830987)))
@@ -164,16 +128,16 @@ def acospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
         if (au) < (numpy.uint32(1056964608)):
             c1 = numpy.array(
                 utils.mul_add_float32(
-                    numpy.array((p1)[numpy.uintp(2)]),
+                    numpy.array(numpy.float32(-0.10864661)),
                     numpy.array(t),
-                    numpy.array((p1)[numpy.uintp(1)]),
+                    numpy.array(numpy.float32(-0.97868186)),
                 )
             )
             c3 = numpy.array(
                 utils.mul_add_float32(
-                    numpy.array((p1)[numpy.uintp(4)]),
+                    numpy.array(numpy.float32(-0.27444467)),
                     numpy.array(t),
-                    numpy.array((p1)[numpy.uintp(3)]),
+                    numpy.array(numpy.float32(0.09330497)),
                 )
             )
             y = numpy.array(
@@ -181,7 +145,7 @@ def acospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
             )
             y = numpy.array(
                 utils.mul_add_float32(
-                    numpy.array(y), numpy.array(t), numpy.array((p1)[numpy.uintp(0)])
+                    numpy.array(y), numpy.array(t), numpy.array(numpy.float32(1.56919))
                 )
             )
             y = numpy.array((y) * (numpy.float32(0.31830987)))
@@ -200,16 +164,16 @@ def acospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
 
             c1 = numpy.array(
                 utils.mul_add_float32(
-                    numpy.array((p2)[numpy.uintp(2)]),
+                    numpy.array(numpy.float32(0.0745583)),
                     numpy.array(t),
-                    numpy.array((p2)[numpy.uintp(1)]),
+                    numpy.array(numpy.float32(-0.21013711)),
                 )
             )
             c3 = numpy.array(
                 utils.mul_add_float32(
-                    numpy.array((p2)[numpy.uintp(4)]),
+                    numpy.array(numpy.float32(0.004472453)),
                     numpy.array(t),
-                    numpy.array((p2)[numpy.uintp(3)]),
+                    numpy.array(numpy.float32(-0.024903178)),
                 )
             )
             y = numpy.array(
@@ -217,7 +181,9 @@ def acospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
             )
             y = numpy.array(
                 utils.mul_add_float32(
-                    numpy.array(y), numpy.array(t), numpy.array((p2)[numpy.uintp(0)])
+                    numpy.array(y),
+                    numpy.array(t),
+                    numpy.array(numpy.float32(1.5702226)),
                 )
             )
             y = numpy.array((numpy.sqrt((numpy.float32(1.0)) - (t))) * (y))

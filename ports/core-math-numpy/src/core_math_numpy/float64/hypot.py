@@ -52,10 +52,6 @@ def as_hypot_denorm(
         (), dtype=numpy.float64
     )
     bf = numpy.array(((b).view(numpy.int64)).astype(numpy.float64, casting="unsafe"))
-    underflow: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-        (), dtype=numpy.int32
-    )
-    underflow = numpy.array(numpy.int32(0))
     a = numpy.array((a) << (numpy.uint64(1)))
     b = numpy.array((b) << (numpy.uint64(1)))
     rm: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
@@ -109,37 +105,9 @@ def as_hypot_denorm(
     )
     sb = numpy.array(numpy.uint32((D) != (numpy.int64(0))))
     rm = numpy.array(((tm) >> (numpy.int64(1))).view(numpy.uint64))
-    underflow = numpy.array(numpy.uint32((rm) < (numpy.uint64(4503599627370496))))
     if (sb) != (numpy.int32(0)):
-        op: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-            (), dtype=numpy.float64
-        )
-        op = numpy.array(numpy.float64(1.0))
-        om: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-            (), dtype=numpy.float64
-        )
-        om = numpy.array(numpy.float64(1.0))
-        if (op) == (om):
+        if True:  # scope
             rm = numpy.array((rm) + ((rb).astype(numpy.uint64, casting="unsafe")))
-            if (((rm) >> (numpy.uint64(52))) != (numpy.uint64(0))) and (
-                (rb2) != (numpy.int32(0))
-            ):
-                underflow = numpy.array(numpy.int32(0))
-
-        else:
-            if (op) > (numpy.float64(1.0)):
-                rm = numpy.array((rm) + (numpy.uint64(1)))
-                if (((rm) >> (numpy.uint64(52))) != (numpy.uint64(0))) and (
-                    ((tm) & (numpy.int64(1))) != (numpy.int64(0))
-                ):
-                    underflow = numpy.array(numpy.int32(0))
-
-        if (underflow) != (numpy.int32(0)):
-            trig_uf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-                (), dtype=numpy.float64
-            )
-            trig_uf = numpy.array(numpy.float64(2.2250738585072014e-308))
-            trig_uf = numpy.array((trig_uf) * (trig_uf))
 
     xi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -153,14 +121,6 @@ def as_hypot_hard(
 ) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
-    op: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    op = numpy.array(numpy.float64(1.0))
-    om: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    om = numpy.array(numpy.float64(1.0))
     xi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -203,10 +163,6 @@ def as_hypot_hard(
         (), dtype=numpy.float64
     )
     ri = numpy.array(numpy.sqrt(((x) * (x)) + ((y) * (y))))
-    bs: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-        (), dtype=numpy.int32
-    )
-    bs = numpy.array(numpy.int32(2))
     rm: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
         (), dtype=numpy.uint64
     )
@@ -238,7 +194,7 @@ def as_hypot_hard(
 
             i = numpy.array((i) + (numpy.int32(1)))
 
-    bm = numpy.array((bm) << ((bs).astype(numpy.uint64, casting="unsafe")))
+    bm = numpy.array((bm) << (numpy.uint64(2)))
     m2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
         (), dtype=numpy.uint64
     )
@@ -250,7 +206,7 @@ def as_hypot_hard(
     ls: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    ls = numpy.array((bs) - (de))
+    ls = numpy.array((numpy.int32(2)) - (de))
     if (ls) >= (numpy.int32(0)):
         lm = numpy.array((lm) << ((ls).astype(numpy.uint64, casting="unsafe")))
         m2 = numpy.array((m2) + ((lm) * (lm)))
@@ -307,7 +263,7 @@ def as_hypot_hard(
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    k = numpy.array((bs) + (re))
+    k = numpy.array((numpy.int32(2)) + (re))
     D: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
         (), dtype=numpy.int64
     )
@@ -336,7 +292,7 @@ def as_hypot_hard(
     if (D) == (numpy.int64(0)):
         set_flags(flag)
     else:
-        if (op) == (om):
+        if True:  # scope
             tm_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
                 (), dtype=numpy.uint64
             )
@@ -376,17 +332,6 @@ def as_hypot_hard(
                     )
                 )
 
-        else:
-            rm = numpy.array(
-                (rm)
-                - (
-                    (
-                        (numpy.uint32((op) == (numpy.float64(1.0))))
-                        << (numpy.uint32((rm) > (numpy.uint64(9007199254740992))))
-                    ).astype(numpy.uint64, casting="unsafe")
-                )
-            )
-
     if (rm) >= (numpy.uint64(9007199254740992)):
         rm = numpy.array((rm) >> (numpy.uint64(1)))
         re = numpy.array((re) + (numpy.int32(1)))
@@ -406,15 +351,7 @@ def as_hypot_hard(
 
 
 def as_hypot_overflow() -> utils.Scalar[numpy.float64]:
-    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    z = numpy.array(numpy.float64(1.7976931348623157e308))
-    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    f = numpy.array((z) + (z))
-    return numpy.array(f)
+    return numpy.array(numpy.float64(numpy.inf))
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -441,21 +378,19 @@ def hypot_scalar(
         (), dtype=numpy.float64
     )
     yi = numpy.array(y)
-    emsk: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
-        (), dtype=numpy.uint64
-    )
-    emsk = numpy.array(numpy.uint64(9218868437227405312))
     ex: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
         (), dtype=numpy.uint64
     )
-    ex = numpy.array(((xi).view(numpy.uint64)) & (emsk))
+    ex = numpy.array(((xi).view(numpy.uint64)) & (numpy.uint64(9218868437227405312)))
     ey: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
         (), dtype=numpy.uint64
     )
-    ey = numpy.array(((yi).view(numpy.uint64)) & (emsk))
+    ey = numpy.array(((yi).view(numpy.uint64)) & (numpy.uint64(9218868437227405312)))
     x = numpy.array(numpy.abs(x))
     y = numpy.array(numpy.abs(y))
-    if ((ex) == (emsk)) or ((ey) == (emsk)):
+    if ((ex) == (numpy.uint64(9218868437227405312))) or (
+        (ey) == (numpy.uint64(9218868437227405312))
+    ):
         wx: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
             (), dtype=numpy.uint64
         )
@@ -464,14 +399,15 @@ def hypot_scalar(
             (), dtype=numpy.uint64
         )
         wy = numpy.array(((yi).view(numpy.uint64)) << (numpy.uint64(1)))
-        wm: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
-            (), dtype=numpy.uint64
-        )
-        wm = numpy.array((emsk) << (numpy.uint64(1)))
         ninf: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
         )
-        ninf = numpy.array(numpy.uint32(((wx) == (wm)) ^ ((wy) == (wm))))
+        ninf = numpy.array(
+            numpy.uint32(
+                ((wx) == (numpy.uint64(18437736874454810624)))
+                ^ ((wy) == (numpy.uint64(18437736874454810624)))
+            )
+        )
         nqnn: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
         )
@@ -482,7 +418,11 @@ def hypot_scalar(
             )
         )
         if ((ninf) != (numpy.int32(0))) and ((nqnn) != (numpy.int32(0))):
-            return numpy.array(((x) * (x)) if ((wx) == (wm)) else ((y) * (y)))
+            return numpy.array(
+                ((x) * (x))
+                if ((wx) == (numpy.uint64(18437736874454810624)))
+                else ((y) * (y))
+            )
 
         return numpy.array((x) + (y))
 
@@ -558,7 +498,8 @@ def hypot_scalar(
     )
     off = numpy.array(
         (
-            (numpy.uint64(4607182418800017408)) - (((xd).view(numpy.uint64)) & (emsk))
+            (numpy.uint64(4607182418800017408))
+            - (((xd).view(numpy.uint64)) & (numpy.uint64(9218868437227405312)))
         ).view(numpy.int64)
     )
     xd = numpy.array(

@@ -25,7 +25,7 @@ use lang_c::{
     visit::Visit,
 };
 use ndarray::{ArrayViewMut, Axis, IxDyn};
-use vecmap::{VecMap, VecSet};
+use vecmap::{VecMap, VecSet, map::Entry::Occupied};
 
 // see https://alexanderobregon.substack.com/p/integer-types-and-overflow-rules
 
@@ -81,6 +81,7 @@ pub enum Function {
     },
 }
 
+#[derive(Clone)]
 pub enum ConstantExpression {
     F16(f16),
     F32(f32),
@@ -99,6 +100,31 @@ pub enum ConstantExpression {
     TableF16(ndarray::Array<f16, IxDyn>),
     TableF32(ndarray::Array<f32, IxDyn>),
     TableF64(ndarray::Array<f64, IxDyn>),
+}
+
+impl PartialEq for ConstantExpression {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::F16(a), Self::F16(b)) => a.to_bits() == b.to_bits(),
+            (Self::F32(a), Self::F32(b)) => a.to_bits() == b.to_bits(),
+            (Self::F64(a), Self::F64(b)) => a.to_bits() == b.to_bits(),
+            (Self::U16(a), Self::U16(b)) => a == b,
+            (Self::U32(a), Self::U32(b)) => a == b,
+            (Self::I32(a), Self::I32(b)) => a == b,
+            (Self::U64(a), Self::U64(b)) => a == b,
+            (Self::I64(a), Self::I64(b)) => a == b,
+            (Self::U128(a), Self::U128(b)) => a == b,
+            (Self::TableF16(a), Self::TableF16(b)) => a.mapv(f16::to_bits) == b.mapv(f16::to_bits),
+            (Self::TableF32(a), Self::TableF32(b)) => a.mapv(f32::to_bits) == b.mapv(f32::to_bits),
+            (Self::TableF64(a), Self::TableF64(b)) => a.mapv(f64::to_bits) == b.mapv(f64::to_bits),
+            (Self::TableU16(a), Self::TableU16(b)) => a == b,
+            (Self::TableU32(a), Self::TableU32(b)) => a == b,
+            (Self::TableI32(a), Self::TableI32(b)) => a == b,
+            (Self::TableU64(a), Self::TableU64(b)) => a == b,
+            (Self::TableU128(a), Self::TableU128(b)) => a == b,
+            _ => false,
+        }
+    }
 }
 
 impl Port {
@@ -6722,6 +6748,7 @@ impl From<ExpressionTableU128> for AnyExpression {
 
 #[derive(Clone)]
 pub enum PortedStatement<T: TypedExpression> {
+    Noop,
     VariableDeclaration(VariableDeclaration),
     VariableAssignment(VariableAssignment),
     Scope(Vec<Self>),
@@ -13070,6 +13097,10 @@ impl TypedExpression for ExpressionBool {
             }
             Self::LogicalAnd { lhs, rhs } => match (lhs.constant_fold(), rhs.constant_fold()) {
                 (Self::Constant(lhs), Self::Constant(rhs)) => Self::Constant(lhs && rhs),
+                (Self::Constant(true), rhs) => rhs,
+                (Self::Constant(false), _rhs) => Self::Constant(false),
+                (lhs, Self::Constant(true)) => lhs,
+                (_lhs, Self::Constant(false)) => Self::Constant(false),
                 (Self::Not(lhs), Self::Not(rhs)) => {
                     Self::Not(Box::new(Self::LogicalOr { lhs, rhs }))
                 }
@@ -13080,6 +13111,10 @@ impl TypedExpression for ExpressionBool {
             },
             Self::LogicalOr { lhs, rhs } => match (lhs.constant_fold(), rhs.constant_fold()) {
                 (Self::Constant(lhs), Self::Constant(rhs)) => Self::Constant(lhs || rhs),
+                (Self::Constant(true), _rhs) => Self::Constant(true),
+                (Self::Constant(false), rhs) => rhs,
+                (_lhs, Self::Constant(true)) => Self::Constant(true),
+                (lhs, Self::Constant(false)) => lhs,
                 (Self::Not(lhs), Self::Not(rhs)) => {
                     Self::Not(Box::new(Self::LogicalAnd { lhs, rhs }))
                 }
@@ -13090,6 +13125,11 @@ impl TypedExpression for ExpressionBool {
             },
             Self::LogicalXor { lhs, rhs } => match (lhs.constant_fold(), rhs.constant_fold()) {
                 (Self::Constant(lhs), Self::Constant(rhs)) => Self::Constant(lhs ^ rhs),
+                (Self::Constant(true), rhs) => Self::Not(Box::new(rhs)).constant_fold(),
+                (Self::Constant(false), rhs) => rhs,
+                (lhs, Self::Constant(true)) => Self::Not(Box::new(lhs)).constant_fold(),
+                (lhs, Self::Constant(false)) => lhs,
+                (Self::Not(lhs), Self::Not(rhs)) => Self::LogicalXor { lhs, rhs },
                 (lhs, rhs) => Self::LogicalXor {
                     lhs: Box::new(lhs),
                     rhs: Box::new(rhs),
@@ -15171,6 +15211,7 @@ pub trait Mapper: Sized {
         statement: PortedStatement<T>,
     ) -> PortedStatement<T> {
         match statement {
+            PortedStatement::Noop => self.map_noop(),
             PortedStatement::VariableDeclaration(declaration) => {
                 self.map_variable_declaration(declaration)
             }
@@ -15195,6 +15236,10 @@ pub trait Mapper: Sized {
             PortedStatement::Break => self.map_break(),
             PortedStatement::Panic => self.map_panic(),
         }
+    }
+
+    fn map_noop<T: TypedExpression>(&mut self) -> PortedStatement<T> {
+        PortedStatement::Noop
     }
 
     fn map_variable_declaration<T: TypedExpression>(
@@ -17810,7 +17855,7 @@ pub trait Mapper: Sized {
                 self.map_expression_table_u64_identifier(name, shape)
             }
             ExpressionTableU64::TableF64ToBits(table) => {
-                self.map_expression_table_f16_to_bits(*table)
+                self.map_expression_table_f64_to_bits(*table)
             }
             ExpressionTableU64::Index { table, index } => {
                 self.map_expression_table_u64_index(*table, *index)
@@ -17836,7 +17881,7 @@ pub trait Mapper: Sized {
         }
     }
 
-    fn map_expression_table_f16_to_bits(
+    fn map_expression_table_f64_to_bits(
         &mut self,
         table: ExpressionTableF64,
     ) -> ExpressionTableU64 {
@@ -18043,7 +18088,7 @@ pub trait Mapper: Sized {
         &mut self,
         mut value: ndarray::Array<ExpressionF64, IxDyn>,
     ) -> ExpressionTableF64 {
-        value.mapv_inplace(ExpressionF64::constant_fold);
+        value.mapv_inplace(|expr| self.map_expression_f64(expr));
         ExpressionTableF64::Dynamic(value)
     }
 
@@ -23578,5 +23623,1763 @@ impl Mapper for MatchIntoIfs {
         }
 
         PortedStatement::Scope(statements)
+    }
+}
+
+pub struct ConstantFolder {
+    constants: VecMap<String, ConstantExpression>,
+    frames: Vec<VecMap<String, (bool, Option<ConstantExpression>)>>,
+    tainted: Vec<VecSet<String>>,
+}
+
+impl ConstantFolder {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            constants: VecMap::new(),
+            frames: Vec::new(),
+            tainted: Vec::new(),
+        }
+        .map_port(port)
+    }
+
+    fn define_variable(&mut self, name: String, ty: &Type) {
+        #[expect(clippy::unwrap_used)]
+        self.frames
+            .last_mut()
+            .unwrap()
+            .insert(name, (matches!(ty, Type::Out(_)), None));
+    }
+
+    fn assign_variable(&mut self, name: String, value: Option<ConstantExpression>) {
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()).rev() {
+            if let Some((_out, x)) = frame.get_mut(&name) {
+                *x = value;
+                tainted.insert(name);
+                return;
+            }
+        }
+        #[expect(clippy::panic)]
+        {
+            panic!("assignment variable {name} not found")
+        }
+    }
+
+    fn resolve_variable(&self, name: &str) -> Option<&ConstantExpression> {
+        for frame in self.frames.iter().rev() {
+            if let Some((out, x)) = frame.get(name) {
+                if *out {
+                    return None;
+                }
+                return x.as_ref();
+            }
+        }
+        if let Some(x) = self.constants.get(name) {
+            return Some(x);
+        }
+        #[expect(clippy::panic)]
+        {
+            panic!("normal variable {name} not found")
+        }
+    }
+
+    fn resolve_variable_deref(&self, name: &str) -> Option<&ConstantExpression> {
+        for frame in self.frames.iter().rev() {
+            if let Some((out, x)) = frame.get(name) {
+                assert!(*out);
+                return x.as_ref();
+            }
+        }
+        if let Some(x) = self.constants.get(name) {
+            return Some(x);
+        }
+        #[expect(clippy::panic)]
+        {
+            panic!("variable deref {name} not found")
+        }
+    }
+
+    fn taint_variable(&mut self, name: String) {
+        for (frame, tainted) in self.frames.iter().zip(self.tainted.iter_mut()).rev() {
+            if frame.contains_key(&name) {
+                tainted.insert(name);
+                return;
+            }
+        }
+        #[expect(clippy::panic)]
+        {
+            panic!("tainted variable {name} not found")
+        }
+    }
+}
+
+impl Mapper for ConstantFolder {
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        let constants: VecMap<String, ConstantExpression> = constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect();
+        self.constants = constants.clone();
+        constants
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.clear();
+        self.tainted.clear();
+        self.frames.push(VecMap::new());
+        self.tainted.push(VecSet::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.tainted.pop();
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| {
+                let r#type = self.map_type(r#type);
+                self.define_variable(name.clone(), &r#type);
+                (name, r#type)
+            })
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        self.tainted.push(VecSet::new());
+        let statements = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+        self.tainted.pop();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        let VariableDeclaration { name, ty } = declaration;
+        self.define_variable(name.clone(), &ty);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
+    }
+
+    fn map_any_assignment(
+        &mut self,
+        name: String,
+        expression: AnyExpression,
+    ) -> (String, AnyExpression) {
+        let name = self.map_any_identifier(name);
+        let expression = self.map_any_expression(expression).constant_fold();
+
+        let value = match expression {
+            AnyExpression::F16(ExpressionF16::Constant(x)) => Some(ConstantExpression::F16(x)),
+            AnyExpression::F32(ExpressionF32::Constant(x)) => Some(ConstantExpression::F32(x)),
+            AnyExpression::F64(ExpressionF64::Constant(x)) => Some(ConstantExpression::F64(x)),
+            AnyExpression::U16(ExpressionU16::Constant(x)) => Some(ConstantExpression::U16(x)),
+            AnyExpression::U32(ExpressionU32::Constant(x)) => Some(ConstantExpression::U32(x)),
+            AnyExpression::I32(ExpressionI32::Constant(x)) => Some(ConstantExpression::I32(x)),
+            AnyExpression::U64(ExpressionU64::Constant(x)) => Some(ConstantExpression::U64(x)),
+            AnyExpression::I64(ExpressionI64::Constant(x)) => Some(ConstantExpression::I64(x)),
+            AnyExpression::U128(ExpressionU128::Constant(x)) => Some(ConstantExpression::U128(x)),
+            AnyExpression::TableF16(ExpressionTableF16::Constant(ref x)) => {
+                Some(ConstantExpression::TableF16(x.clone()))
+            }
+            AnyExpression::TableF32(ExpressionTableF32::Constant(ref x)) => {
+                Some(ConstantExpression::TableF32(x.clone()))
+            }
+            AnyExpression::TableF64(ExpressionTableF64::Constant(ref x)) => {
+                Some(ConstantExpression::TableF64(x.clone()))
+            }
+            AnyExpression::TableU16(ExpressionTableU16::Constant(ref x)) => {
+                Some(ConstantExpression::TableU16(x.clone()))
+            }
+            AnyExpression::TableU32(ExpressionTableU32::Constant(ref x)) => {
+                Some(ConstantExpression::TableU32(x.clone()))
+            }
+            AnyExpression::TableI32(ExpressionTableI32::Constant(ref x)) => {
+                Some(ConstantExpression::TableI32(x.clone()))
+            }
+            AnyExpression::TableU64(ExpressionTableU64::Constant(ref x)) => {
+                Some(ConstantExpression::TableU64(x.clone()))
+            }
+            AnyExpression::TableU128(ExpressionTableU128::Constant(ref x)) => {
+                Some(ConstantExpression::TableU128(x.clone()))
+            }
+            _ => None,
+        };
+
+        self.assign_variable(name.clone(), value);
+
+        (name, expression)
+    }
+
+    fn map_loop<T: TypedExpression>(
+        &mut self,
+        body: Vec<PortedStatement<T>>,
+    ) -> PortedStatement<T> {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_body = self.map_scoped_statements(body.clone());
+
+        if self.tainted.iter().all(VecSet::is_empty) {
+            self.tainted = old_tainted;
+            return PortedStatement::Loop(new_body);
+        }
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        self.tainted = old_tainted;
+
+        let new_body = self.map_scoped_statements(body);
+
+        PortedStatement::Loop(new_body)
+    }
+
+    fn map_if_statement<T: TypedExpression>(
+        &mut self,
+        condition: ExpressionBool,
+        then: Vec<PortedStatement<T>>,
+        r#else: Option<Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_scoped_statements(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = r#else.map(|r#else| self.map_scoped_statements(r#else));
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        match new_condition.constant_fold() {
+            ExpressionBool::Constant(true) => PortedStatement::Scope(new_then),
+            ExpressionBool::Constant(false) => new_else.map_or(PortedStatement::Noop, |new_else| {
+                PortedStatement::Scope(new_else)
+            }),
+            new_condition => PortedStatement::If {
+                condition: Box::new(new_condition),
+                then: new_then,
+                r#else: new_else,
+            },
+        }
+    }
+
+    fn map_match_i32<T: TypedExpression>(
+        &mut self,
+        expression: ExpressionI32,
+        cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_expression = self.map_expression_i32(expression);
+
+        let old_frames = self.frames.clone();
+
+        let mut new_cases: VecMap<Option<i32>, Vec<PortedStatement<T>>> = cases
+            .into_iter()
+            .map(|(case, statements)| {
+                let statements = self.map_scoped_statements(statements);
+                self.frames.clone_from(&old_frames);
+                (case, statements)
+            })
+            .collect();
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        match new_expression.constant_fold() {
+            #[expect(clippy::option_if_let_else)]
+            ExpressionI32::Constant(x) => match new_cases.remove(&Some(x)) {
+                Some(case) => PortedStatement::Scope(case),
+                None => match new_cases.remove(&None) {
+                    Some(case) => PortedStatement::Scope(case),
+                    None => PortedStatement::Noop,
+                },
+            },
+            new_expression => PortedStatement::MatchI32 {
+                expression: Box::new(new_expression),
+                cases: new_cases,
+            },
+        }
+    }
+
+    fn map_expression_f16_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF16,
+        r#else: ExpressionF16,
+    ) -> ExpressionF16 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_f16(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_f16(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionF16::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_f32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF32,
+        r#else: ExpressionF32,
+    ) -> ExpressionF32 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_f32(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_f32(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionF32::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_f64_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionF64,
+        r#else: ExpressionF64,
+    ) -> ExpressionF64 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_f64(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_f64(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionF64::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_u32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionU32,
+        r#else: ExpressionU32,
+    ) -> ExpressionU32 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_u32(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_u32(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionU32::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_i32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionI32,
+        r#else: ExpressionI32,
+    ) -> ExpressionI32 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_i32(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_i32(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionI32::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_u64_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionU64,
+        r#else: ExpressionU64,
+    ) -> ExpressionU64 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_u64(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_u64(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionU64::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_i64_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionI64,
+        r#else: ExpressionI64,
+    ) -> ExpressionI64 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_i64(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_i64(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionI64::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_u128_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionU128,
+        r#else: ExpressionU128,
+    ) -> ExpressionU128 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_u128(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_u128(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionU128::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_table_f16_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionTableF16,
+        r#else: ExpressionTableF16,
+    ) -> ExpressionTableF16 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_table_f16(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_table_f16(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionTableF16::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_expression_table_f32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionTableF32,
+        r#else: ExpressionTableF32,
+    ) -> ExpressionTableF32 {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let new_condition = self.map_expression_bool(condition);
+
+        let old_frames = self.frames.clone();
+
+        let new_then = self.map_expression_table_f32(then);
+        self.frames.clone_from(&old_frames);
+
+        let new_else = self.map_expression_table_f32(r#else);
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        ExpressionTableF32::Conditional {
+            condition: Box::new(new_condition),
+            then: Box::new(new_then),
+            r#else: Box::new(new_else),
+        }
+    }
+
+    fn map_any_function_call(
+        &mut self,
+        name: String,
+        arguments: Vec<AnyExpression>,
+    ) -> (String, Vec<AnyExpression>) {
+        let new_tainted = vec![VecSet::new(); self.tainted.len()];
+        let old_tainted = std::mem::replace(&mut self.tainted, new_tainted);
+
+        let old_frames = self.frames.clone();
+
+        let new_arguments = arguments
+            .into_iter()
+            .map(|argument| self.map_any_expression(argument).constant_fold())
+            .collect();
+        self.frames = old_frames;
+
+        for (frame, tainted) in self.frames.iter_mut().zip(self.tainted.iter_mut()) {
+            #[expect(clippy::unwrap_used)]
+            for tainted in tainted.iter() {
+                frame.get_mut(tainted).unwrap().1 = None;
+            }
+        }
+
+        for (tainted, mut old_tainted) in self.tainted.iter_mut().zip(old_tainted) {
+            tainted.append(&mut old_tainted);
+        }
+
+        (name, new_arguments)
+    }
+
+    fn map_expression_f16_identifier(&mut self, name: String) -> ExpressionF16 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionF16::Identifier(name),
+            Some(ConstantExpression::F16(x)) => ExpressionF16::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_f32_identifier(&mut self, name: String) -> ExpressionF32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionF32::Identifier(name),
+            Some(ConstantExpression::F32(x)) => ExpressionF32::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_f64_identifier(&mut self, name: String) -> ExpressionF64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionF64::Identifier(name),
+            Some(ConstantExpression::F64(x)) => ExpressionF64::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_u16_identifier(&mut self, name: String) -> ExpressionU16 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionU16::Identifier(name),
+            Some(ConstantExpression::U16(x)) => ExpressionU16::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_u32_identifier(&mut self, name: String) -> ExpressionU32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionU32::Identifier(name),
+            Some(ConstantExpression::U32(x)) => ExpressionU32::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_i32_identifier(&mut self, name: String) -> ExpressionI32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionI32::Identifier(name),
+            Some(ConstantExpression::I32(x)) => ExpressionI32::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_u64_identifier(&mut self, name: String) -> ExpressionU64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionU64::Identifier(name),
+            Some(ConstantExpression::U64(x)) => ExpressionU64::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_i64_identifier(&mut self, name: String) -> ExpressionI64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionI64::Identifier(name),
+            Some(ConstantExpression::I64(x)) => ExpressionI64::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_u128_identifier(&mut self, name: String) -> ExpressionU128 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionU128::Identifier(name),
+            Some(ConstantExpression::U128(x)) => ExpressionU128::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_f16_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF16 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableF16::Identifier { name, shape },
+            Some(ConstantExpression::TableF16(x)) => ExpressionTableF16::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_f32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableF32::Identifier { name, shape },
+            Some(ConstantExpression::TableF32(x)) => ExpressionTableF32::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_f64_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableF64::Identifier { name, shape },
+            Some(ConstantExpression::TableF64(x)) => ExpressionTableF64::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_u16_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU16 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableU16::Identifier { name, shape },
+            Some(ConstantExpression::TableU16(x)) => ExpressionTableU16::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_u32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableU32::Identifier { name, shape },
+            Some(ConstantExpression::TableU32(x)) => ExpressionTableU32::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_i32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableI32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableI32::Identifier { name, shape },
+            Some(ConstantExpression::TableI32(x)) => ExpressionTableI32::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_u64_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableU64::Identifier { name, shape },
+            Some(ConstantExpression::TableU64(x)) => ExpressionTableU64::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_table_u128_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU128 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => ExpressionTableU128::Identifier { name, shape },
+            Some(ConstantExpression::TableU128(x)) => ExpressionTableU128::Constant(x.clone()),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_f64_deref(&mut self, name: String) -> ExpressionF64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable_deref(&name) {
+            None => ExpressionF64::Deref(name),
+            Some(ConstantExpression::F64(x)) => ExpressionF64::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_i32_deref(&mut self, name: String) -> ExpressionI32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable_deref(&name) {
+            None => ExpressionI32::Deref(name),
+            Some(ConstantExpression::I32(x)) => ExpressionI32::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_i64_deref(&mut self, name: String) -> ExpressionI64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable_deref(&name) {
+            None => ExpressionI64::Deref(name),
+            Some(ConstantExpression::I64(x)) => ExpressionI64::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_u64_deref(&mut self, name: String) -> ExpressionU64 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable_deref(&name) {
+            None => ExpressionU64::Deref(name),
+            Some(ConstantExpression::U64(x)) => ExpressionU64::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_u128_deref(&mut self, name: String) -> ExpressionU128 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable_deref(&name) {
+            None => ExpressionU128::Deref(name),
+            Some(ConstantExpression::U128(x)) => ExpressionU128::Constant(*x),
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    // pre/post in/de-crement have side-effects that need to be preserved
+    fn map_expression_u32_post_decrement(&mut self, name: String) -> ExpressionU32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => {
+                self.assign_variable(name.clone(), None);
+                ExpressionU32::PostDecrement(name)
+            }
+            Some(ConstantExpression::U32(x)) => {
+                let x = *x;
+                self.assign_variable(name.clone(), Some(ConstantExpression::U32(x - 1)));
+                ExpressionU32::PostDecrement(name)
+            }
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_i32_pre_decrement(&mut self, name: String) -> ExpressionI32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => {
+                self.assign_variable(name.clone(), None);
+                ExpressionI32::PreDecrement(name)
+            }
+            Some(ConstantExpression::I32(x)) => {
+                let x = *x;
+                self.assign_variable(name.clone(), Some(ConstantExpression::I32(x - 1)));
+                ExpressionI32::PreDecrement(name)
+            }
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_i32_post_decrement(&mut self, name: String) -> ExpressionI32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => {
+                self.assign_variable(name.clone(), None);
+                ExpressionI32::PostDecrement(name)
+            }
+            Some(ConstantExpression::I32(x)) => {
+                let x = *x;
+                self.assign_variable(name.clone(), Some(ConstantExpression::I32(x - 1)));
+                ExpressionI32::PostDecrement(name)
+            }
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_i32_post_increment(&mut self, name: String) -> ExpressionI32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => {
+                self.assign_variable(name.clone(), None);
+                ExpressionI32::PostIncrement(name)
+            }
+            Some(ConstantExpression::I32(x)) => {
+                let x = *x;
+                self.assign_variable(name.clone(), Some(ConstantExpression::I32(x + 1)));
+                ExpressionI32::PostIncrement(name)
+            }
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
+    fn map_expression_f64_as_mut(&mut self, name: String) -> ExpressionF64 {
+        let name = self.map_any_identifier(name);
+        self.taint_variable(name.clone());
+        ExpressionF64::AsMut(name)
+    }
+
+    fn map_expression_i32_as_mut(&mut self, name: String) -> ExpressionI32 {
+        let name = self.map_any_identifier(name);
+        self.taint_variable(name.clone());
+        ExpressionI32::AsMut(name)
+    }
+
+    fn map_expression_u64_as_mut(&mut self, name: String) -> ExpressionU64 {
+        let name = self.map_any_identifier(name);
+        self.taint_variable(name.clone());
+        ExpressionU64::AsMut(name)
+    }
+
+    fn map_expression_i64_as_mut(&mut self, name: String) -> ExpressionI64 {
+        let name = self.map_any_identifier(name);
+        self.taint_variable(name.clone());
+        ExpressionI64::AsMut(name)
+    }
+
+    fn map_expression_u128_as_mut(&mut self, name: String) -> ExpressionU128 {
+        let name = self.map_any_identifier(name);
+        self.taint_variable(name.clone());
+        ExpressionU128::AsMut(name)
+    }
+
+    fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
+        PortedStatement::Return(Box::new(expression.map(self).constant_fold()))
+    }
+
+    fn map_print<T: TypedExpression>(
+        &mut self,
+        format: Vec<String>,
+        arguments: Vec<AnyExpression>,
+    ) -> PortedStatement<T> {
+        PortedStatement::Print {
+            format,
+            arguments: arguments
+                .into_iter()
+                .map(|argument| self.map_any_expression(argument).constant_fold())
+                .collect(),
+        }
+    }
+}
+
+pub struct LiftConstantTables {
+    frames: Vec<VecMap<String, String>>,
+    new_constants: VecMap<String, ConstantExpression>,
+}
+
+impl LiftConstantTables {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            frames: Vec::new(),
+            new_constants: VecMap::new(),
+        }
+        .map_port(port)
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_constant(&mut self, name: String, value: ConstantExpression) -> String {
+        for (name, constant) in &self.new_constants {
+            if &value == constant {
+                return name.clone();
+            }
+        }
+
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .first_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                self.new_constants.insert(new.clone(), value);
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable(&self, name: &str) -> String {
+        for frame in self.frames.iter().rev() {
+            if let Some(new) = frame.get(name) {
+                return String::from(new);
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+}
+
+impl Mapper for LiftConstantTables {
+    fn map_port(&mut self, port: Port) -> Port {
+        let Port {
+            constants,
+            functions,
+        } = port;
+
+        let mut constants = self.map_constants(constants);
+        let functions = self.map_functions(functions);
+        constants.append(&mut self.new_constants);
+
+        Port {
+            constants,
+            functions,
+        }
+    }
+
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.frames.push(VecMap::new());
+
+        let constants: VecMap<String, ConstantExpression> = constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect();
+
+        for (name, value) in constants {
+            self.define_constant(name, value);
+        }
+
+        VecMap::new()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(VecMap::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (self.define_variable(name), self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        let statements = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name)
+    }
+
+    fn map_expression_table_f16_constant(
+        &mut self,
+        value: ndarray::Array<f16, IxDyn>,
+    ) -> ExpressionTableF16 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableF16(value));
+        ExpressionTableF16::Identifier { name, shape }
+    }
+
+    fn map_expression_table_f32_constant(
+        &mut self,
+        value: ndarray::Array<f32, IxDyn>,
+    ) -> ExpressionTableF32 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableF32(value));
+        ExpressionTableF32::Identifier { name, shape }
+    }
+
+    fn map_expression_table_f64_constant(
+        &mut self,
+        value: ndarray::Array<f64, IxDyn>,
+    ) -> ExpressionTableF64 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableF64(value));
+        ExpressionTableF64::Identifier { name, shape }
+    }
+
+    fn map_expression_table_u16_constant(
+        &mut self,
+        value: ndarray::Array<u16, IxDyn>,
+    ) -> ExpressionTableU16 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableU16(value));
+        ExpressionTableU16::Identifier { name, shape }
+    }
+
+    fn map_expression_table_u32_constant(
+        &mut self,
+        value: ndarray::Array<u32, IxDyn>,
+    ) -> ExpressionTableU32 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableU32(value));
+        ExpressionTableU32::Identifier { name, shape }
+    }
+
+    fn map_expression_table_i32_constant(
+        &mut self,
+        value: ndarray::Array<i32, IxDyn>,
+    ) -> ExpressionTableI32 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableI32(value));
+        ExpressionTableI32::Identifier { name, shape }
+    }
+
+    fn map_expression_table_u64_constant(
+        &mut self,
+        value: ndarray::Array<u64, IxDyn>,
+    ) -> ExpressionTableU64 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableU64(value));
+        ExpressionTableU64::Identifier { name, shape }
+    }
+
+    fn map_expression_table_u128_constant(
+        &mut self,
+        value: ndarray::Array<u128, IxDyn>,
+    ) -> ExpressionTableU128 {
+        let shape = TableShapeVec::Array(Vec::from(value.shape()));
+        let name = self.define_constant(String::from("lut"), ConstantExpression::TableU128(value));
+        ExpressionTableU128::Identifier { name, shape }
+    }
+}
+
+pub struct DeadCodeElimination {
+    frames: Vec<VecMap<String, String>>,
+    found: Vec<VecSet<String>>,
+    find: bool,
+}
+
+impl DeadCodeElimination {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            frames: Vec::new(),
+            found: Vec::new(),
+            find: false,
+        }
+        .map_port(port)
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable(&mut self, name: &str, r#use: bool) -> String {
+        for (frame, found) in self.frames.iter_mut().zip(self.found.iter_mut()).rev() {
+            if let Some(new) = frame.get_mut(name) {
+                if r#use {
+                    found.insert(new.clone());
+                }
+                return new.clone();
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable_used(&self, name: &str) -> bool {
+        for (frame, found) in self.frames.iter().zip(self.found.iter()).rev() {
+            for frame in frame.values() {
+                if frame == name {
+                    return found.contains(name);
+                }
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+}
+
+impl Mapper for DeadCodeElimination {
+    fn map_port(&mut self, port: Port) -> Port {
+        let Port {
+            constants,
+            functions,
+        } = port;
+
+        let mut constants = self.map_constants(constants);
+        let functions = self.map_functions(functions);
+
+        #[expect(clippy::unreachable)]
+        let [found] = self.found.as_slice() else {
+            unreachable!()
+        };
+
+        let mut new_constants = VecMap::new();
+        #[expect(clippy::unwrap_used)]
+        for name in found {
+            new_constants.insert(name.clone(), constants.remove(name).unwrap());
+        }
+
+        Port {
+            constants: new_constants,
+            functions,
+        }
+    }
+
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.frames.push(
+            constants
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+        self.found.push(VecSet::new());
+
+        constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+        self.found.push(VecSet::new());
+
+        let functions = functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect();
+
+        self.found.pop();
+        self.frames.pop();
+
+        functions
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(VecMap::new());
+        self.found.push(VecSet::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.found.pop();
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| {
+                let name = self.define_variable(name);
+                let r#type = self.map_type(r#type);
+                #[expect(clippy::unwrap_used)]
+                if matches!(r#type, Type::Out(_)) {
+                    self.found.last_mut().unwrap().insert(name.clone());
+                }
+                (name, r#type)
+            })
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        self.found.push(VecSet::new());
+
+        self.find = true;
+
+        for statement in &statements {
+            self.map_statement(statement.clone());
+        }
+
+        self.frames.pop();
+        self.frames.push(VecMap::new());
+
+        self.find = false;
+
+        let statements = statements
+            .into_iter()
+            .filter_map(|statement| match self.map_statement(statement) {
+                PortedStatement::Noop => None,
+                statement => Some(statement),
+            })
+            .collect();
+
+        self.found.pop();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_scope<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> PortedStatement<T> {
+        let statements = self.map_scoped_statements(statements);
+
+        if statements.is_empty() {
+            PortedStatement::Noop
+        } else {
+            PortedStatement::Scope(statements)
+        }
+    }
+
+    fn map_loop<T: TypedExpression>(
+        &mut self,
+        body: Vec<PortedStatement<T>>,
+    ) -> PortedStatement<T> {
+        let body = self.map_scoped_statements(body);
+
+        if body.is_empty() {
+            PortedStatement::Loop(vec![
+                PortedStatement::Print {
+                    format: vec![String::from("endless loop")],
+                    arguments: vec![],
+                },
+                PortedStatement::Panic,
+            ])
+        } else {
+            PortedStatement::Loop(body)
+        }
+    }
+
+    fn map_if_statement<T: TypedExpression>(
+        &mut self,
+        condition: ExpressionBool,
+        then: Vec<PortedStatement<T>>,
+        r#else: Option<Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        let condition = self.map_expression_bool(condition).constant_fold();
+        let then = self.map_scoped_statements(then);
+        let r#else = r#else.map(|r#else| self.map_scoped_statements(r#else));
+
+        match condition {
+            ExpressionBool::Constant(true) => {
+                if then.is_empty() {
+                    PortedStatement::Noop
+                } else {
+                    PortedStatement::Scope(then)
+                }
+            }
+            #[expect(clippy::option_if_let_else)]
+            ExpressionBool::Constant(false) => {
+                if let Some(r#else) = r#else {
+                    if r#else.is_empty() {
+                        PortedStatement::Noop
+                    } else {
+                        PortedStatement::Scope(r#else)
+                    }
+                } else {
+                    PortedStatement::Noop
+                }
+            }
+            #[expect(clippy::option_if_let_else)]
+            condition => {
+                if then.is_empty() {
+                    if let Some(r#else) = r#else {
+                        if r#else.is_empty() {
+                            PortedStatement::Noop
+                        } else {
+                            PortedStatement::If {
+                                condition: Box::new(ExpressionBool::Not(Box::new(condition))),
+                                then: r#else,
+                                r#else: None,
+                            }
+                        }
+                    } else {
+                        PortedStatement::Noop
+                    }
+                } else {
+                    PortedStatement::If {
+                        condition: Box::new(condition),
+                        then,
+                        r#else: r#else.filter(|r#else| !r#else.is_empty()),
+                    }
+                }
+            }
+        }
+    }
+
+    fn map_match_i32<T: TypedExpression>(
+        &mut self,
+        expression: ExpressionI32,
+        cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        let expression = self.map_expression_i32(expression).constant_fold();
+        let mut cases: VecMap<Option<i32>, Vec<PortedStatement<T>>> = cases
+            .into_iter()
+            .map(|(case, statements)| (case, self.map_scoped_statements(statements)))
+            .collect();
+
+        match expression {
+            #[expect(clippy::option_if_let_else)]
+            ExpressionI32::Constant(x) => match cases.remove(&Some(x)) {
+                Some(case) => {
+                    if case.is_empty() {
+                        PortedStatement::Noop
+                    } else {
+                        PortedStatement::Scope(case)
+                    }
+                }
+                None => match cases.remove(&None) {
+                    Some(case) => {
+                        if case.is_empty() {
+                            PortedStatement::Noop
+                        } else {
+                            PortedStatement::Scope(case)
+                        }
+                    }
+                    None => PortedStatement::Noop,
+                },
+            },
+            expression => {
+                if let Occupied(entry) = cases.entry(None)
+                    && entry.get().is_empty()
+                {
+                    entry.remove();
+                }
+
+                let has_fallback = cases.contains_key(&None);
+
+                let cases = cases
+                    .into_iter()
+                    .filter(|(_case, statements)| !statements.is_empty() || has_fallback)
+                    .collect();
+
+                PortedStatement::MatchI32 {
+                    expression: Box::new(expression),
+                    cases,
+                }
+            }
+        }
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        #[expect(clippy::unwrap_used)]
+        if self.find || self.found.last().unwrap().contains(&name) {
+            PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
+        } else {
+            PortedStatement::Noop
+        }
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name, true)
+    }
+
+    fn map_variable_assignment<T: TypedExpression>(
+        &mut self,
+        assignment: VariableAssignment,
+    ) -> PortedStatement<T> {
+        let assignment = match assignment {
+            VariableAssignment::Normal { name, expr } => {
+                let (name, expr) = self.map_any_assignment(name, *expr);
+                VariableAssignment::Normal {
+                    name,
+                    expr: Box::new(expr),
+                }
+            }
+            VariableAssignment::Out { name, expr } => {
+                let (name, expr) = self.map_any_assignment(name, *expr);
+                VariableAssignment::Out {
+                    name,
+                    expr: Box::new(expr),
+                }
+            }
+        };
+
+        let (VariableAssignment::Normal { name, .. } | VariableAssignment::Out { name, .. }) =
+            &assignment;
+
+        if self.find || self.resolve_variable_used(name) {
+            PortedStatement::VariableAssignment(assignment)
+        } else {
+            PortedStatement::Noop
+        }
+    }
+
+    fn map_any_assignment(
+        &mut self,
+        name: String,
+        expression: AnyExpression,
+    ) -> (String, AnyExpression) {
+        (
+            self.resolve_variable(&name, false),
+            self.map_any_expression(expression),
+        )
     }
 }

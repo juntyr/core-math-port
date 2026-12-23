@@ -563,6 +563,37 @@ t1: typing.Final[
         ),
     ]
 )
+lut: typing.Final[
+    numpy.ndarray[
+        tuple[typing.Literal[7], typing.Literal[2]], numpy.dtype[numpy.float64]
+    ]
+] = numpy.array(
+    [
+        numpy.array([numpy.float64(1.0), numpy.float64(0.0)]),
+        numpy.array([numpy.float64(0.5), numpy.float64(2.2752803697148587e-30)]),
+        numpy.array(
+            [numpy.float64(0.16666666666666666), numpy.float64(9.251858538539695e-18)]
+        ),
+        numpy.array(
+            [numpy.float64(0.041666666666666664), numpy.float64(2.311375602431149e-18)]
+        ),
+        numpy.array(
+            [numpy.float64(0.008333333333333333), numpy.float64(1.1645814375470794e-19)]
+        ),
+        numpy.array(
+            [
+                numpy.float64(0.0013888888892440137),
+                numpy.float64(-7.022792706270539e-20),
+            ]
+        ),
+        numpy.array(
+            [
+                numpy.float64(0.0001984126983733902),
+                numpy.float64(-1.0602991841308864e-20),
+            ]
+        ),
+    ]
+)
 
 
 def fasttwosum(
@@ -784,57 +815,14 @@ def as_exp_database(
 
 def as_exp_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    ch: numpy.ndarray[
-        tuple[typing.Literal[7], typing.Literal[2]], numpy.dtype[numpy.float64]
-    ]
-    ch = numpy.array(
-        [
-            numpy.array([numpy.float64(1.0), numpy.float64(0.0)]),
-            numpy.array([numpy.float64(0.5), numpy.float64(2.2752803697148587e-30)]),
-            numpy.array(
-                [
-                    numpy.float64(0.16666666666666666),
-                    numpy.float64(9.251858538539695e-18),
-                ]
-            ),
-            numpy.array(
-                [
-                    numpy.float64(0.041666666666666664),
-                    numpy.float64(2.311375602431149e-18),
-                ]
-            ),
-            numpy.array(
-                [
-                    numpy.float64(0.008333333333333333),
-                    numpy.float64(1.1645814375470794e-19),
-                ]
-            ),
-            numpy.array(
-                [
-                    numpy.float64(0.0013888888892440137),
-                    numpy.float64(-7.022792706270539e-20),
-                ]
-            ),
-            numpy.array(
-                [
-                    numpy.float64(0.0001984126983733902),
-                    numpy.float64(-1.0602991841308864e-20),
-                ]
-            ),
-        ]
-    )
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     ix = numpy.array(x)
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    s = numpy.array(numpy.float64(5909.278887481194))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    t = numpy.array(numpy.rint((x) * (s)))
+    t = numpy.array(numpy.rint((x) * (numpy.float64(5909.278887481194))))
     jt: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
         (), dtype=numpy.int64
     )
@@ -882,32 +870,26 @@ def as_exp_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
         (), dtype=numpy.float64
     )
     th = numpy.array(muldd(t0h, t0l, t1h, t1l, tl))
-    l2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    l2h = numpy.array(numpy.float64(0.00016922538588914904))
-    l2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    l2l = numpy.array(numpy.float64(1.0256140314162804e-14))
-    l2ll: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    l2ll = numpy.array(numpy.float64(3.2042720746546034e-31))
     dx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    dx = numpy.array((x) - ((l2h) * (t)))
+    dx = numpy.array((x) - ((numpy.float64(0.00016922538588914904)) * (t)))
     dxl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    dxl = numpy.array((l2l) * (t))
+    dxl = numpy.array((numpy.float64(1.0256140314162804e-14)) * (t))
     dxll: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     dxll = numpy.array(
-        ((l2ll) * (t))
-        + (utils.mul_add_float64(numpy.array(l2l), numpy.array(t), numpy.array(-(dxl))))
+        ((numpy.float64(3.2042720746546034e-31)) * (t))
+        + (
+            utils.mul_add_float64(
+                numpy.array(numpy.float64(1.0256140314162804e-14)),
+                numpy.array(t),
+                numpy.array(-(dxl)),
+            )
+        )
     )
     dxh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -920,7 +902,7 @@ def as_exp_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     fh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    fh = numpy.array(opolydd(dxh, dxl, numpy.array(numpy.int32(7)), ch, fl))
+    fh = numpy.array(opolydd(dxh, dxl, numpy.array(numpy.int32(7)), lut, fl))
     fh = numpy.array(muldd(dxh, dxl, fh, fl, fl))
     fh = numpy.array(muldd(fh, fl, th, tl, fl))
     fh = numpy.array(fastsum(th, tl, fh, fl, fl))
@@ -986,27 +968,15 @@ def exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                 return numpy.array(x)
 
         if (((ix).view(numpy.uint64)) >> (numpy.uint64(63))) == (numpy.uint64(0)):
-            z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-                (), dtype=numpy.float64
-            )
-            z = numpy.array(numpy.float64(8.98846567431158e307))
-            return numpy.array((z) * (z))
+            return numpy.array(numpy.float64(numpy.inf))
 
         if (aix) >= (numpy.uint64(4649765476928139346)):
-            z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-                (), dtype=numpy.float64
-            )
-            z_0 = numpy.array(numpy.float64(2.2250738585072014e-308))
-            return numpy.array((z_0) * (z_0))
+            return numpy.array(numpy.float64(0.0))
 
-    s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    s = numpy.array(numpy.float64(5909.278887481194))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    t = numpy.array(numpy.rint((x) * (s)))
+    t = numpy.array(numpy.rint((x) * (numpy.float64(5909.278887481194))))
     jt: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
         (), dtype=numpy.int64
     )
@@ -1054,37 +1024,29 @@ def exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         (), dtype=numpy.float64
     )
     th = numpy.array(muldd(t0h, t0l, t1h, t1l, tl))
-    l2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    l2h = numpy.array(numpy.float64(0.00016922538588914904))
-    l2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    l2l = numpy.array(numpy.float64(1.0256140314162804e-14))
     dx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    dx = numpy.array(((x) - ((l2h) * (t))) + ((l2l) * (t)))
+    dx = numpy.array(
+        ((x) - ((numpy.float64(0.00016922538588914904)) * (t)))
+        + ((numpy.float64(1.0256140314162804e-14)) * (t))
+    )
     dx2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     dx2 = numpy.array((dx) * (dx))
-    ch: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
-    ch = numpy.array(
-        [
-            numpy.float64(1.0),
-            numpy.float64(0.5),
-            numpy.float64(0.16666666674124284),
-            numpy.float64(0.04166666665427057),
-        ]
-    )
     p: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     p = numpy.array(
-        (((ch)[numpy.uintp(0)]) + ((dx) * ((ch)[numpy.uintp(1)])))
-        + ((dx2) * (((ch)[numpy.uintp(2)]) + ((dx) * ((ch)[numpy.uintp(3)]))))
+        ((numpy.float64(1.0)) + ((dx) * (numpy.float64(0.5))))
+        + (
+            (dx2)
+            * (
+                (numpy.float64(0.16666666674124284))
+                + ((dx) * (numpy.float64(0.04166666665427057)))
+            )
+        )
     )
     fh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -1098,10 +1060,6 @@ def exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         (), dtype=numpy.float64
     )
     fl = numpy.array((tl) + ((tx) * (p)))
-    eps: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    eps = numpy.array(numpy.float64(2.498747194400186e-19))
     if ((ix).view(numpy.uint64)) > (numpy.uint64(13872814373467765970)):
         ix = numpy.array(
             ((((numpy.int64(1)) - (ie)) << (numpy.int64(52))).view(numpy.uint64)).view(
@@ -1116,11 +1074,11 @@ def exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
         )
-        ub = numpy.array((fh) + ((fl) + (eps)))
+        ub = numpy.array((fh) + ((fl) + (numpy.float64(2.498747194400186e-19))))
         lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
         )
-        lb = numpy.array((fh) + ((fl) - (eps)))
+        lb = numpy.array((fh) + ((fl) - (numpy.float64(2.498747194400186e-19))))
         if (ub) != (lb):
             return numpy.array(as_exp_accurate(x))
 
@@ -1129,11 +1087,11 @@ def exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         ub_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
         )
-        ub_0 = numpy.array((fh) + ((fl) + (eps)))
+        ub_0 = numpy.array((fh) + ((fl) + (numpy.float64(2.498747194400186e-19))))
         lb_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
         )
-        lb_0 = numpy.array((fh) + ((fl) - (eps)))
+        lb_0 = numpy.array((fh) + ((fl) - (numpy.float64(2.498747194400186e-19))))
         if (ub_0) != (lb_0):
             return numpy.array(as_exp_accurate(x))
 

@@ -12,6 +12,14 @@ import numpy
 
 from .. import utils
 
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [numpy.float64(1.1102230246251565e-16), numpy.float64(-1.1102230246251565e-16)]
+)
+lut_0: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
+] = numpy.array([numpy.float64(0.375), numpy.float64(0.75)])
 _T: typing.Final[
     numpy.ndarray[tuple[typing.Literal[20]], numpy.dtype[numpy.uint64]]
 ] = numpy.array(
@@ -38,30 +46,146 @@ _T: typing.Final[
         numpy.uint64(1549462648408431338),
     ]
 )
-PS: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[utils.uint128]]
+S1u: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[33]], numpy.dtype[utils.uint128]]
 ] = numpy.array(
     [
         utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xC90FDAA22168C234)),
-            numpy.array(numpy.uint64(0xC4C6628B80DBED80)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x14ABBCE625BE52BE)),
-            numpy.array(numpy.uint64(0xABB8E5506CA45B03)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xA335E33BAD570E)),
-            numpy.array(numpy.uint64(0x44C54995BB97635)),
-        ),
-        utils.uint128_from_high_low(
             numpy.array(numpy.uint64(0x00000000000000)),
-            numpy.array(numpy.uint64(0x0265A5999D06C4)),
+            numpy.array(numpy.uint64(0x00000000000000)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xC8FB2F886EC09F3)),
+            numpy.array(numpy.uint64(0x76A17954B2B7C517)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x1917A6BC29B42BE1)),
+            numpy.array(numpy.uint64(0xD8E72D912977EE71)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x259020DD1CC27444)),
+            numpy.array(numpy.uint64(0xC002A2684781F080)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x31F17078D34C156C)),
+            numpy.array(numpy.uint64(0x9732300393F33614)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x3E33F2F642BE355E)),
+            numpy.array(numpy.uint64(0x90887712E9DC9663)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x4A5018BB567C16A2)),
+            numpy.array(numpy.uint64(0xD725D3B9ED35FBAA)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x563E69D6AC7F73F8)),
+            numpy.array(numpy.uint64(0x408FCA9CC277FC1F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x61F78A9ABAA58B46)),
+            numpy.array(numpy.uint64(0x98916152CF7EEE1C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x6D744027857300AD)),
+            numpy.array(numpy.uint64(0x9B165CBA0C171818)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x78AD74E01BD8EC78)),
+            numpy.array(numpy.uint64(0x362474F1A105878F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x839C3CC917FF6CB4)),
+            numpy.array(numpy.uint64(0xBFD79717F2880ABF)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x8E39D9CD73464364)),
+            numpy.array(numpy.uint64(0xBBA4CFECBFF54867)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x987FBFE70B81A708)),
+            numpy.array(numpy.uint64(0x19CEC845AC87A5C6)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xA267992848EEB0C0)),
+            numpy.array(numpy.uint64(0x3B5167EE359A234E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xABEB49A46764FD15)),
+            numpy.array(numpy.uint64(0x1BECDA8089C1A94C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xB504F333F9DE6484)),
+            numpy.array(numpy.uint64(0x597D89B3754ABE9F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xBDAEF913557D76F0)),
+            numpy.array(numpy.uint64(0xAC85320F528D6D5D)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xC5E40358A8BA05A7)),
+            numpy.array(numpy.uint64(0x43DA25D99267326B)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xCD9F023F9C3A059E)),
+            numpy.array(numpy.uint64(0x23AF31DB7179A4AA)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xD4DB3148750D1819)),
+            numpy.array(numpy.uint64(0xF630E8B6DAC83E69)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xDB941A28CB71EC87)),
+            numpy.array(numpy.uint64(0x2C19B63253DA43FC)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xE1C5978C05ED8691)),
+            numpy.array(numpy.uint64(0xF4E8A8372F8C5810)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xE76BD7A1E63B9786)),
+            numpy.array(numpy.uint64(0x125129529D48A92F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xEC835E79946A3145)),
+            numpy.array(numpy.uint64(0x7E610231AC1D6181)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xF1090827B43725FD)),
+            numpy.array(numpy.uint64(0x67127DB35B287316)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xF4FA0AB6316ED2EC)),
+            numpy.array(numpy.uint64(0x163C5C7F03B718C5)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xF853F7DC9186B952)),
+            numpy.array(numpy.uint64(0xC7ADC6B4988891BB)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFB14BE7FBAE58156)),
+            numpy.array(numpy.uint64(0x2172A361FD2A722F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFD3AABF84528B50B)),
+            numpy.array(numpy.uint64(0xEAE6BD951C1DABBE)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFEC46D1E89292CF0)),
+            numpy.array(numpy.uint64(0x41390EFDC726E9EF)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFB10F1BCB6BEF1D)),
+            numpy.array(numpy.uint64(0x421E8EDAAF59453E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
+            numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
         ),
     ]
 )
-PC: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[utils.uint128]]
+C2u: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[utils.uint128]]
 ] = numpy.array(
     [
         utils.uint128_from_high_low(
@@ -69,20 +193,518 @@ PC: typing.Final[
             numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
         ),
         utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x4EF4F326F9177969)),
-            numpy.array(numpy.uint64(0x2B71366CBCF0B096)),
+            numpy.array(numpy.uint64(0xFFFFFB10B0D19F76)),
+            numpy.array(numpy.uint64(0x491A703231E0A12E)),
         ),
         utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x40F07C206D6B0EC)),
-            numpy.array(numpy.uint64(0xD4C9076E3DB78FED)),
+            numpy.array(numpy.uint64(0xFFFFEC42C3773235)),
+            numpy.array(numpy.uint64(0xEC9E2E75CB525F2C)),
         ),
         utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x155D3C7E3CBEF9)),
-            numpy.array(numpy.uint64(0xEEC6962368FB7C41)),
+            numpy.array(numpy.uint64(0xFFFFD3963882D553)),
+            numpy.array(numpy.uint64(0x6276B75B91DE105E)),
         ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFFB10B10E80E95)),
+            numpy.array(numpy.uint64(0x3031437D7ECCB9DF)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFF84A14DFBCC6A)),
+            numpy.array(numpy.uint64(0x858425D8B397DEE6)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFF4E58F17465DE)),
+            numpy.array(numpy.uint64(0x177338053FD93920)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFF0E31FD699A85)),
+            numpy.array(numpy.uint64(0x3A11D60588D8B96E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFEC42C7454926B)),
+            numpy.array(numpy.uint64(0x38E310779EDFEC68)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFE7048590FDDF8)),
+            numpy.array(numpy.uint64(0xEDD8E1034213F22B)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFE1285AED775D8)),
+            numpy.array(numpy.uint64(0x96F351EFC65556CF)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFDAAE47948BAD5)),
+            numpy.array(numpy.uint64(0xEA80AEDD6A19710F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFD3964BC6275BA)),
+            numpy.array(numpy.uint64(0x69FFF9AE0DEDB047)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFCBE067C84D725)),
+            numpy.array(numpy.uint64(0xF3A703B987ECA44A)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFC38C9BE717763)),
+            numpy.array(numpy.uint64(0x928DB07A0E70BA36)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFBA9AE874B563A)),
+            numpy.array(numpy.uint64(0x8D800BED6653DCBA)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFB10B4DC96DABB)),
+            numpy.array(numpy.uint64(0xB47903F7A19F8EE2)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFFA6DDCC439D30A)),
+            numpy.array(numpy.uint64(0xECC7B9244A48EB19)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF9C126447B7424)),
+            numpy.array(numpy.uint64(0xFBE18032D0016082)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF90A91640459A1)),
+            numpy.array(numpy.uint64(0x90E2D2EAF6DA4D1E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF84A1E29DE8571)),
+            numpy.array(numpy.uint64(0x8CC193C5D508E13F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF77FCC9D755F99)),
+            numpy.array(numpy.uint64(0x89332D07A713477E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF6AB9CC695B5E8)),
+            numpy.array(numpy.uint64(0x9E4938F661AA140C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF5CD8EAD6DBBAB)),
+            numpy.array(numpy.uint64(0x66C785E86DFBB75F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF4E5A25A8D095B)),
+            numpy.array(numpy.uint64(0x43366DF666FD54FF)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF3F3D7D6E49C49)),
+            numpy.array(numpy.uint64(0xDBB49F29FA872A83)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF2F82F2BC6D648)),
+            numpy.array(numpy.uint64(0xE08B96133ECCE0BD)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF1F2A862E77D4E)),
+            numpy.array(numpy.uint64(0x98A31BCDA3DEF20)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFF0E343865BBB13)),
+            numpy.array(numpy.uint64(0x5428ED0647C9E5D1)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFEFCA00A09A1CB3)),
+            numpy.array(numpy.uint64(0x807B6E7A4A723DAE)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFEEA6DFBC7A9242)),
+            numpy.array(numpy.uint64(0xCCF344C647917821)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFED79E0E5366E63)),
+            numpy.array(numpy.uint64(0xF0F7CB05BDE024F1)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFEC4304266865D9)),
+            numpy.array(numpy.uint64(0x5657552366961732)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFEB02498C0C8F12)),
+            numpy.array(numpy.uint64(0x9195E99FBCA2F10A)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFE9B7B1228061B6)),
+            numpy.array(numpy.uint64(0x191DF31AAA6F7F45)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFE8633AF682B627)),
+            numpy.array(numpy.uint64(0x3B57790BF77B6B2D)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFE704E71533C508)),
+            numpy.array(numpy.uint64(0x53AA9423BB0ADC21)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFE59CB58C1526B9)),
+            numpy.array(numpy.uint64(0x3E71F7D99688082A)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFE42AA66909D2D2)),
+            numpy.array(numpy.uint64(0xBE28FBEC7CFB8A6)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFE2AEB9BA561F99)),
+            numpy.array(numpy.uint64(0xF1ED54343FE7BE24)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFE128EF8E9FC17A)),
+            numpy.array(numpy.uint64(0x7D209F32D42D864E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFDF9947F4EDCA6F)),
+            numpy.array(numpy.uint64(0x8E6EE05573D420)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFDDFFC2FCA8A970)),
+            numpy.array(numpy.uint64(0x44BD28B8D85B530A)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFDC5C60B59A29DC)),
+            numpy.array(numpy.uint64(0x75A8951FC304B914)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFDAAF212FED72DB)),
+            numpy.array(numpy.uint64(0x4FD8F038449EC436)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFD8F8047C2F06BE)),
+            numpy.array(numpy.uint64(0x8C9611F0B1D8F023)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFD7370AAB4CC25E)),
+            numpy.array(numpy.uint64(0x8D3CD437DC7FA9D2)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFD56C33CE95DC73)),
+            numpy.array(numpy.uint64(0x45BD035EDB0A65F5)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFD3977FF7BAE4E9)),
+            numpy.array(numpy.uint64(0x664649B4D541B9C5)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFD1B8EF38CDC433)),
+            numpy.array(numpy.uint64(0xC42AAC754BEDCFDE)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFCFD081A441BA99)),
+            numpy.array(numpy.uint64(0x1FD552BF146B4A6)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFCDDE374CEB5F7D)),
+            numpy.array(numpy.uint64(0x76F487BB853A6989)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFCBE2104600A0A9)),
+            numpy.array(numpy.uint64(0x5595CA3F421AE09C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFC9DC0CA318C18B)),
+            numpy.array(numpy.uint64(0x11B369083A7A62E5)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFC7CC2C782C5A76)),
+            numpy.array(numpy.uint64(0x5C2A6019679E41F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFC5B26FD99557DD)),
+            numpy.array(numpy.uint64(0x579207CFE424DCB7)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFC38ED6DC0EF98B)),
+            numpy.array(numpy.uint64(0x1C676208AA3BE545)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFC1616194B5D1D3)),
+            numpy.array(numpy.uint64(0xBC8D54E81D94F831)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFBF2A101907C4C5)),
+            numpy.array(numpy.uint64(0x965827F33D906C7C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFBCE8E27EE40754)),
+            numpy.array(numpy.uint64(0xE0AA07FCB29EEF39)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFBA9DD8DC8B1E83)),
+            numpy.array(numpy.uint64(0xCCFED60A91097C48)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFB848F3489EDE86)),
+            numpy.array(numpy.uint64(0xE907D9A298AB1FEB)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFB5EA31DA2269E5)),
+            numpy.array(numpy.uint64(0xBFDFCE09AEA7AC02)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFFB38194A87A3097)),
+            numpy.array(numpy.uint64(0xBADFE70A1EF51116)),
+        ),
+    ]
+)
+S2u: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[utils.uint128]]
+] = numpy.array(
+    [
         utils.uint128_from_high_low(
             numpy.array(numpy.uint64(0x00000000000000)),
-            numpy.array(numpy.uint64(0x003C3E845B5510)),
+            numpy.array(numpy.uint64(0x00000000000000)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x3243F655D966C0)),
+            numpy.array(numpy.uint64(0xC3B0ABF2B35A62F8)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x6487EABB991CB6)),
+            numpy.array(numpy.uint64(0x11AD1D7B5620834A)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x96CBDB41258434)),
+            numpy.array(numpy.uint64(0xC4A32C4560D01E70)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xC90FC5F66525D2)),
+            numpy.array(numpy.uint64(0x57480F7956B64707)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xFB53A8EB3EC385)),
+            numpy.array(numpy.uint64(0x328421CF8014D698)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x12D97822F996BC4)),
+            numpy.array(numpy.uint64(0xF96857B5AA8F6208)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x15FDB4FD35C8CAA)),
+            numpy.array(numpy.uint64(0xD230A30592F25049)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x1921F0FE6700711)),
+            numpy.array(numpy.uint64(0xAB967FE6B7A9B037)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x1C462C078BC41B6)),
+            numpy.array(numpy.uint64(0x7DB6E69AB68F0D10)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x1F6A65F9A2A3C58)),
+            numpy.array(numpy.uint64(0x85CEDE1F0314607B)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x228E9EB5AA3A2D9)),
+            numpy.array(numpy.uint64(0x7C11EBC1B33CAFB5)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x25B2D61CA12E05D)),
+            numpy.array(numpy.uint64(0xC2DD9C015A46E767)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x28D70C0F863326C)),
+            numpy.array(numpy.uint64(0x8E8D6151676AE94D)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x2BFB406F580BC10)),
+            numpy.array(numpy.uint64(0x53205A54588F0AB)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x2F1F731D15898F5)),
+            numpy.array(numpy.uint64(0x556FEBF4862DA970)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x3243A3F9BD8F08C)),
+            numpy.array(numpy.uint64(0xC3C75F41B6CE7AA8)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x3567D2E64F10929)),
+            numpy.array(numpy.uint64(0xAD8A2D0C1A9E3A8C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x388BFFC3C915B22)),
+            numpy.array(numpy.uint64(0x80C1C97A65CF2291)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x3BB02A732ABA3F0)),
+            numpy.array(numpy.uint64(0xA8493BF9C07F7765)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x3ED452D5732F950)),
+            numpy.array(numpy.uint64(0x6B5E1380C7E6BDDB)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x41F878CBA1BDC60)),
+            numpy.array(numpy.uint64(0xBFEBA221FB9D05BE)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x451C9C36B5C4CC3)),
+            numpy.array(numpy.uint64(0xED3C01C030008BB)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x4840BCF7AEBDBBA)),
+            numpy.array(numpy.uint64(0xE97857207BC589DA)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x4B64DAEF8C3BF4D)),
+            numpy.array(numpy.uint64(0xAFC8F71B8EB233EE)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x4E88F5FF4DEE562)),
+            numpy.array(numpy.uint64(0x2617B65F5A2A8F5A)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x51AD0E07F3A06DF)),
+            numpy.array(numpy.uint64(0xF9F89FB65BE2A455)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x54D122EA7D3BACF)),
+            numpy.array(numpy.uint64(0x356EF187634A531D)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x57F53487EAC8977)),
+            numpy.array(numpy.uint64(0x9FAB71E43D71E2B7)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x5B1942C13C6FF80)),
+            numpy.array(numpy.uint64(0xA9F1C1238FD05D5)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x5E3D4D77727C10D)),
+            numpy.array(numpy.uint64(0x8CA56CD8D54B97F0)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x6161548B8D59CE2)),
+            numpy.array(numpy.uint64(0xA58993A76B3F4FFE)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x648557DE8D99F7E)),
+            numpy.array(numpy.uint64(0x4E29CF6E5FED0679)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x67A9575173F263A)),
+            numpy.array(numpy.uint64(0xF1FC3EDB7A0F1757)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x6ACD52C5413F26D)),
+            numpy.array(numpy.uint64(0x51B86C83422CBAB4)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x6DF14A1AF683C83)),
+            numpy.array(numpy.uint64(0x4E68E062EB177E2D)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x71153D3394EC722)),
+            numpy.array(numpy.uint64(0x9C28010F1C93A252)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x74392BF01DCF247)),
+            numpy.array(numpy.uint64(0x5BCB8FD41CB1096F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x775D163192ACE62)),
+            numpy.array(numpy.uint64(0x9AC20C033D7F5CC3)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x7A80FBD8F532F78)),
+            numpy.array(numpy.uint64(0xB8654AA824578975)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x7DA4DCC7473C03F)),
+            numpy.array(numpy.uint64(0xB00590E675E4E556)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x80C8B8DD8AD153D)),
+            numpy.array(numpy.uint64(0x46F0804DAE5F13BA)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x83EC8FFCC22BFE5)),
+            numpy.array(numpy.uint64(0x1DB725856FF8C284)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x87106205EFB61B6)),
+            numpy.array(numpy.uint64(0xA3F67AD05A5BE69E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x8A342EDA160BF5A)),
+            numpy.array(numpy.uint64(0xEDE5B1068D174BEA)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x8D57F65A37FD3C2)),
+            numpy.array(numpy.uint64(0x6AED92D34C17DF54)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x907BB867588E342)),
+            numpy.array(numpy.uint64(0x7C8C5732D89E910B)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x939F74E27AF8EB2)),
+            numpy.array(numpy.uint64(0xECC93966728E412D)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x96C32BACA2AE68B)),
+            numpy.array(numpy.uint64(0x437B2DD49D5FCA3C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x99E6DCA6D357DFF)),
+            numpy.array(numpy.uint64(0xF9A60C93317892C4)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0x9D0A87B210D7E1F)),
+            numpy.array(numpy.uint64(0x8A318BA775FD7B04)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xA02E2CAF5F4B8EF)),
+            numpy.array(numpy.uint64(0x5F3D645E787B94F2)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xA351CB7FC30BC88)),
+            numpy.array(numpy.uint64(0x9B56007D16D4AD5A)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xA675640440AE634)),
+            numpy.array(numpy.uint64(0xBDCD0D6BB4B9CD3E)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xA998F61DDD0758A)),
+            numpy.array(numpy.uint64(0x217954ED6093C44C)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xACBC81AD9D29F88)),
+            numpy.array(numpy.uint64(0x55213C653BFB79B7)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xAFE00694866A1B4)),
+            numpy.array(numpy.uint64(0x4CD34D2751C2E1DA)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xB30384B39E5D534)),
+            numpy.array(numpy.uint64(0x6B7029D39EFD7682)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xB626FBEBEADC1EC)),
+            numpy.array(numpy.uint64(0x63A95642F565102F)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xB94A6C1E7203198)),
+            numpy.array(numpy.uint64(0xEFB8391D83D6DA18)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xBC6DD52C3A342EB)),
+            numpy.array(numpy.uint64(0x5F10BFCA3D646401)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xBF9136F64A17CA4)),
+            numpy.array(numpy.uint64(0xF9530F050886D756)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xC2B4915DA89E0B2)),
+            numpy.array(numpy.uint64(0x35BFAC0F965612E2)),
+        ),
+        utils.uint128_from_high_low(
+            numpy.array(numpy.uint64(0xC5D7E4435CFFF45)),
+            numpy.array(numpy.uint64(0xC6718C1DFD2AA612)),
         ),
     ]
 )
@@ -2150,674 +2772,9 @@ U2: typing.Final[
         ),
     ]
 )
-pih: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]]] = numpy.array(
-    numpy.float64(-0.00019174759848570515)
-)
-pil: typing.Final[numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]]] = numpy.array(
-    numpy.float64(-7.474650873702107e-21)
-)
-S1u: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[33]], numpy.dtype[utils.uint128]]
-] = numpy.array(
-    [
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x00000000000000)),
-            numpy.array(numpy.uint64(0x00000000000000)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xC8FB2F886EC09F3)),
-            numpy.array(numpy.uint64(0x76A17954B2B7C517)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x1917A6BC29B42BE1)),
-            numpy.array(numpy.uint64(0xD8E72D912977EE71)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x259020DD1CC27444)),
-            numpy.array(numpy.uint64(0xC002A2684781F080)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x31F17078D34C156C)),
-            numpy.array(numpy.uint64(0x9732300393F33614)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x3E33F2F642BE355E)),
-            numpy.array(numpy.uint64(0x90887712E9DC9663)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x4A5018BB567C16A2)),
-            numpy.array(numpy.uint64(0xD725D3B9ED35FBAA)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x563E69D6AC7F73F8)),
-            numpy.array(numpy.uint64(0x408FCA9CC277FC1F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x61F78A9ABAA58B46)),
-            numpy.array(numpy.uint64(0x98916152CF7EEE1C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x6D744027857300AD)),
-            numpy.array(numpy.uint64(0x9B165CBA0C171818)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x78AD74E01BD8EC78)),
-            numpy.array(numpy.uint64(0x362474F1A105878F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x839C3CC917FF6CB4)),
-            numpy.array(numpy.uint64(0xBFD79717F2880ABF)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x8E39D9CD73464364)),
-            numpy.array(numpy.uint64(0xBBA4CFECBFF54867)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x987FBFE70B81A708)),
-            numpy.array(numpy.uint64(0x19CEC845AC87A5C6)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xA267992848EEB0C0)),
-            numpy.array(numpy.uint64(0x3B5167EE359A234E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xABEB49A46764FD15)),
-            numpy.array(numpy.uint64(0x1BECDA8089C1A94C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xB504F333F9DE6484)),
-            numpy.array(numpy.uint64(0x597D89B3754ABE9F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xBDAEF913557D76F0)),
-            numpy.array(numpy.uint64(0xAC85320F528D6D5D)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xC5E40358A8BA05A7)),
-            numpy.array(numpy.uint64(0x43DA25D99267326B)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xCD9F023F9C3A059E)),
-            numpy.array(numpy.uint64(0x23AF31DB7179A4AA)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xD4DB3148750D1819)),
-            numpy.array(numpy.uint64(0xF630E8B6DAC83E69)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xDB941A28CB71EC87)),
-            numpy.array(numpy.uint64(0x2C19B63253DA43FC)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xE1C5978C05ED8691)),
-            numpy.array(numpy.uint64(0xF4E8A8372F8C5810)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xE76BD7A1E63B9786)),
-            numpy.array(numpy.uint64(0x125129529D48A92F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xEC835E79946A3145)),
-            numpy.array(numpy.uint64(0x7E610231AC1D6181)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xF1090827B43725FD)),
-            numpy.array(numpy.uint64(0x67127DB35B287316)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xF4FA0AB6316ED2EC)),
-            numpy.array(numpy.uint64(0x163C5C7F03B718C5)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xF853F7DC9186B952)),
-            numpy.array(numpy.uint64(0xC7ADC6B4988891BB)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFB14BE7FBAE58156)),
-            numpy.array(numpy.uint64(0x2172A361FD2A722F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFD3AABF84528B50B)),
-            numpy.array(numpy.uint64(0xEAE6BD951C1DABBE)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFEC46D1E89292CF0)),
-            numpy.array(numpy.uint64(0x41390EFDC726E9EF)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFB10F1BCB6BEF1D)),
-            numpy.array(numpy.uint64(0x421E8EDAAF59453E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
-            numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
-        ),
-    ]
-)
-S2u: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[utils.uint128]]
-] = numpy.array(
-    [
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x00000000000000)),
-            numpy.array(numpy.uint64(0x00000000000000)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x3243F655D966C0)),
-            numpy.array(numpy.uint64(0xC3B0ABF2B35A62F8)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x6487EABB991CB6)),
-            numpy.array(numpy.uint64(0x11AD1D7B5620834A)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x96CBDB41258434)),
-            numpy.array(numpy.uint64(0xC4A32C4560D01E70)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xC90FC5F66525D2)),
-            numpy.array(numpy.uint64(0x57480F7956B64707)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFB53A8EB3EC385)),
-            numpy.array(numpy.uint64(0x328421CF8014D698)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x12D97822F996BC4)),
-            numpy.array(numpy.uint64(0xF96857B5AA8F6208)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x15FDB4FD35C8CAA)),
-            numpy.array(numpy.uint64(0xD230A30592F25049)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x1921F0FE6700711)),
-            numpy.array(numpy.uint64(0xAB967FE6B7A9B037)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x1C462C078BC41B6)),
-            numpy.array(numpy.uint64(0x7DB6E69AB68F0D10)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x1F6A65F9A2A3C58)),
-            numpy.array(numpy.uint64(0x85CEDE1F0314607B)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x228E9EB5AA3A2D9)),
-            numpy.array(numpy.uint64(0x7C11EBC1B33CAFB5)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x25B2D61CA12E05D)),
-            numpy.array(numpy.uint64(0xC2DD9C015A46E767)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x28D70C0F863326C)),
-            numpy.array(numpy.uint64(0x8E8D6151676AE94D)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x2BFB406F580BC10)),
-            numpy.array(numpy.uint64(0x53205A54588F0AB)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x2F1F731D15898F5)),
-            numpy.array(numpy.uint64(0x556FEBF4862DA970)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x3243A3F9BD8F08C)),
-            numpy.array(numpy.uint64(0xC3C75F41B6CE7AA8)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x3567D2E64F10929)),
-            numpy.array(numpy.uint64(0xAD8A2D0C1A9E3A8C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x388BFFC3C915B22)),
-            numpy.array(numpy.uint64(0x80C1C97A65CF2291)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x3BB02A732ABA3F0)),
-            numpy.array(numpy.uint64(0xA8493BF9C07F7765)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x3ED452D5732F950)),
-            numpy.array(numpy.uint64(0x6B5E1380C7E6BDDB)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x41F878CBA1BDC60)),
-            numpy.array(numpy.uint64(0xBFEBA221FB9D05BE)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x451C9C36B5C4CC3)),
-            numpy.array(numpy.uint64(0xED3C01C030008BB)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x4840BCF7AEBDBBA)),
-            numpy.array(numpy.uint64(0xE97857207BC589DA)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x4B64DAEF8C3BF4D)),
-            numpy.array(numpy.uint64(0xAFC8F71B8EB233EE)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x4E88F5FF4DEE562)),
-            numpy.array(numpy.uint64(0x2617B65F5A2A8F5A)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x51AD0E07F3A06DF)),
-            numpy.array(numpy.uint64(0xF9F89FB65BE2A455)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x54D122EA7D3BACF)),
-            numpy.array(numpy.uint64(0x356EF187634A531D)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x57F53487EAC8977)),
-            numpy.array(numpy.uint64(0x9FAB71E43D71E2B7)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x5B1942C13C6FF80)),
-            numpy.array(numpy.uint64(0xA9F1C1238FD05D5)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x5E3D4D77727C10D)),
-            numpy.array(numpy.uint64(0x8CA56CD8D54B97F0)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x6161548B8D59CE2)),
-            numpy.array(numpy.uint64(0xA58993A76B3F4FFE)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x648557DE8D99F7E)),
-            numpy.array(numpy.uint64(0x4E29CF6E5FED0679)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x67A9575173F263A)),
-            numpy.array(numpy.uint64(0xF1FC3EDB7A0F1757)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x6ACD52C5413F26D)),
-            numpy.array(numpy.uint64(0x51B86C83422CBAB4)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x6DF14A1AF683C83)),
-            numpy.array(numpy.uint64(0x4E68E062EB177E2D)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x71153D3394EC722)),
-            numpy.array(numpy.uint64(0x9C28010F1C93A252)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x74392BF01DCF247)),
-            numpy.array(numpy.uint64(0x5BCB8FD41CB1096F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x775D163192ACE62)),
-            numpy.array(numpy.uint64(0x9AC20C033D7F5CC3)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x7A80FBD8F532F78)),
-            numpy.array(numpy.uint64(0xB8654AA824578975)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x7DA4DCC7473C03F)),
-            numpy.array(numpy.uint64(0xB00590E675E4E556)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x80C8B8DD8AD153D)),
-            numpy.array(numpy.uint64(0x46F0804DAE5F13BA)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x83EC8FFCC22BFE5)),
-            numpy.array(numpy.uint64(0x1DB725856FF8C284)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x87106205EFB61B6)),
-            numpy.array(numpy.uint64(0xA3F67AD05A5BE69E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x8A342EDA160BF5A)),
-            numpy.array(numpy.uint64(0xEDE5B1068D174BEA)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x8D57F65A37FD3C2)),
-            numpy.array(numpy.uint64(0x6AED92D34C17DF54)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x907BB867588E342)),
-            numpy.array(numpy.uint64(0x7C8C5732D89E910B)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x939F74E27AF8EB2)),
-            numpy.array(numpy.uint64(0xECC93966728E412D)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x96C32BACA2AE68B)),
-            numpy.array(numpy.uint64(0x437B2DD49D5FCA3C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x99E6DCA6D357DFF)),
-            numpy.array(numpy.uint64(0xF9A60C93317892C4)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x9D0A87B210D7E1F)),
-            numpy.array(numpy.uint64(0x8A318BA775FD7B04)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xA02E2CAF5F4B8EF)),
-            numpy.array(numpy.uint64(0x5F3D645E787B94F2)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xA351CB7FC30BC88)),
-            numpy.array(numpy.uint64(0x9B56007D16D4AD5A)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xA675640440AE634)),
-            numpy.array(numpy.uint64(0xBDCD0D6BB4B9CD3E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xA998F61DDD0758A)),
-            numpy.array(numpy.uint64(0x217954ED6093C44C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xACBC81AD9D29F88)),
-            numpy.array(numpy.uint64(0x55213C653BFB79B7)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xAFE00694866A1B4)),
-            numpy.array(numpy.uint64(0x4CD34D2751C2E1DA)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xB30384B39E5D534)),
-            numpy.array(numpy.uint64(0x6B7029D39EFD7682)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xB626FBEBEADC1EC)),
-            numpy.array(numpy.uint64(0x63A95642F565102F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xB94A6C1E7203198)),
-            numpy.array(numpy.uint64(0xEFB8391D83D6DA18)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xBC6DD52C3A342EB)),
-            numpy.array(numpy.uint64(0x5F10BFCA3D646401)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xBF9136F64A17CA4)),
-            numpy.array(numpy.uint64(0xF9530F050886D756)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xC2B4915DA89E0B2)),
-            numpy.array(numpy.uint64(0x35BFAC0F965612E2)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xC5D7E4435CFFF45)),
-            numpy.array(numpy.uint64(0xC6718C1DFD2AA612)),
-        ),
-    ]
-)
-C2u: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[utils.uint128]]
-] = numpy.array(
-    [
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
-            numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFFFB10B0D19F76)),
-            numpy.array(numpy.uint64(0x491A703231E0A12E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFFEC42C3773235)),
-            numpy.array(numpy.uint64(0xEC9E2E75CB525F2C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFFD3963882D553)),
-            numpy.array(numpy.uint64(0x6276B75B91DE105E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFFB10B10E80E95)),
-            numpy.array(numpy.uint64(0x3031437D7ECCB9DF)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFF84A14DFBCC6A)),
-            numpy.array(numpy.uint64(0x858425D8B397DEE6)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFF4E58F17465DE)),
-            numpy.array(numpy.uint64(0x177338053FD93920)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFF0E31FD699A85)),
-            numpy.array(numpy.uint64(0x3A11D60588D8B96E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFEC42C7454926B)),
-            numpy.array(numpy.uint64(0x38E310779EDFEC68)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFE7048590FDDF8)),
-            numpy.array(numpy.uint64(0xEDD8E1034213F22B)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFE1285AED775D8)),
-            numpy.array(numpy.uint64(0x96F351EFC65556CF)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFDAAE47948BAD5)),
-            numpy.array(numpy.uint64(0xEA80AEDD6A19710F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFD3964BC6275BA)),
-            numpy.array(numpy.uint64(0x69FFF9AE0DEDB047)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFCBE067C84D725)),
-            numpy.array(numpy.uint64(0xF3A703B987ECA44A)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFC38C9BE717763)),
-            numpy.array(numpy.uint64(0x928DB07A0E70BA36)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFBA9AE874B563A)),
-            numpy.array(numpy.uint64(0x8D800BED6653DCBA)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFB10B4DC96DABB)),
-            numpy.array(numpy.uint64(0xB47903F7A19F8EE2)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFFA6DDCC439D30A)),
-            numpy.array(numpy.uint64(0xECC7B9244A48EB19)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF9C126447B7424)),
-            numpy.array(numpy.uint64(0xFBE18032D0016082)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF90A91640459A1)),
-            numpy.array(numpy.uint64(0x90E2D2EAF6DA4D1E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF84A1E29DE8571)),
-            numpy.array(numpy.uint64(0x8CC193C5D508E13F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF77FCC9D755F99)),
-            numpy.array(numpy.uint64(0x89332D07A713477E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF6AB9CC695B5E8)),
-            numpy.array(numpy.uint64(0x9E4938F661AA140C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF5CD8EAD6DBBAB)),
-            numpy.array(numpy.uint64(0x66C785E86DFBB75F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF4E5A25A8D095B)),
-            numpy.array(numpy.uint64(0x43366DF666FD54FF)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF3F3D7D6E49C49)),
-            numpy.array(numpy.uint64(0xDBB49F29FA872A83)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF2F82F2BC6D648)),
-            numpy.array(numpy.uint64(0xE08B96133ECCE0BD)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF1F2A862E77D4E)),
-            numpy.array(numpy.uint64(0x98A31BCDA3DEF20)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFF0E343865BBB13)),
-            numpy.array(numpy.uint64(0x5428ED0647C9E5D1)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFEFCA00A09A1CB3)),
-            numpy.array(numpy.uint64(0x807B6E7A4A723DAE)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFEEA6DFBC7A9242)),
-            numpy.array(numpy.uint64(0xCCF344C647917821)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFED79E0E5366E63)),
-            numpy.array(numpy.uint64(0xF0F7CB05BDE024F1)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFEC4304266865D9)),
-            numpy.array(numpy.uint64(0x5657552366961732)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFEB02498C0C8F12)),
-            numpy.array(numpy.uint64(0x9195E99FBCA2F10A)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFE9B7B1228061B6)),
-            numpy.array(numpy.uint64(0x191DF31AAA6F7F45)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFE8633AF682B627)),
-            numpy.array(numpy.uint64(0x3B57790BF77B6B2D)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFE704E71533C508)),
-            numpy.array(numpy.uint64(0x53AA9423BB0ADC21)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFE59CB58C1526B9)),
-            numpy.array(numpy.uint64(0x3E71F7D99688082A)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFE42AA66909D2D2)),
-            numpy.array(numpy.uint64(0xBE28FBEC7CFB8A6)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFE2AEB9BA561F99)),
-            numpy.array(numpy.uint64(0xF1ED54343FE7BE24)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFE128EF8E9FC17A)),
-            numpy.array(numpy.uint64(0x7D209F32D42D864E)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFDF9947F4EDCA6F)),
-            numpy.array(numpy.uint64(0x8E6EE05573D420)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFDDFFC2FCA8A970)),
-            numpy.array(numpy.uint64(0x44BD28B8D85B530A)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFDC5C60B59A29DC)),
-            numpy.array(numpy.uint64(0x75A8951FC304B914)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFDAAF212FED72DB)),
-            numpy.array(numpy.uint64(0x4FD8F038449EC436)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFD8F8047C2F06BE)),
-            numpy.array(numpy.uint64(0x8C9611F0B1D8F023)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFD7370AAB4CC25E)),
-            numpy.array(numpy.uint64(0x8D3CD437DC7FA9D2)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFD56C33CE95DC73)),
-            numpy.array(numpy.uint64(0x45BD035EDB0A65F5)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFD3977FF7BAE4E9)),
-            numpy.array(numpy.uint64(0x664649B4D541B9C5)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFD1B8EF38CDC433)),
-            numpy.array(numpy.uint64(0xC42AAC754BEDCFDE)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFCFD081A441BA99)),
-            numpy.array(numpy.uint64(0x1FD552BF146B4A6)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFCDDE374CEB5F7D)),
-            numpy.array(numpy.uint64(0x76F487BB853A6989)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFCBE2104600A0A9)),
-            numpy.array(numpy.uint64(0x5595CA3F421AE09C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFC9DC0CA318C18B)),
-            numpy.array(numpy.uint64(0x11B369083A7A62E5)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFC7CC2C782C5A76)),
-            numpy.array(numpy.uint64(0x5C2A6019679E41F)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFC5B26FD99557DD)),
-            numpy.array(numpy.uint64(0x579207CFE424DCB7)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFC38ED6DC0EF98B)),
-            numpy.array(numpy.uint64(0x1C676208AA3BE545)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFC1616194B5D1D3)),
-            numpy.array(numpy.uint64(0xBC8D54E81D94F831)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFBF2A101907C4C5)),
-            numpy.array(numpy.uint64(0x965827F33D906C7C)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFBCE8E27EE40754)),
-            numpy.array(numpy.uint64(0xE0AA07FCB29EEF39)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFBA9DD8DC8B1E83)),
-            numpy.array(numpy.uint64(0xCCFED60A91097C48)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFB848F3489EDE86)),
-            numpy.array(numpy.uint64(0xE907D9A298AB1FEB)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFB5EA31DA2269E5)),
-            numpy.array(numpy.uint64(0xBFDFCE09AEA7AC02)),
-        ),
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0xFFB38194A87A3097)),
-            numpy.array(numpy.uint64(0xBADFE70A1EF51116)),
-        ),
-    ]
-)
+lut_0_1_2: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
+] = numpy.array([numpy.float64(1.0), numpy.float64(-1.0)])
 
 
 def u128_tod(
@@ -2895,19 +2852,13 @@ def u128_tod(
             )
         )
     )
-    Sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-    Sgn = numpy.array(
-        [numpy.float64(1.1102230246251565e-16), numpy.float64(-1.1102230246251565e-16)]
-    )
     v: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    v = numpy.array((Sgn)[(s).astype(numpy.uintp, casting="unsafe")])
+    v = numpy.array((lut)[(s).astype(numpy.uintp, casting="unsafe")])
     v = numpy.array(
         (((v).view(numpy.uint64)) - ((sh) << (numpy.uint64(52)))).view(numpy.float64)
     )
-    Low: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-    Low = numpy.array([numpy.float64(0.375), numpy.float64(0.75)])
     a: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -2915,7 +2866,7 @@ def u128_tod(
     b: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    b = numpy.array(((Low)[(rbit).astype(numpy.uintp, casting="unsafe")]) * (v))
+    b = numpy.array(((lut_0)[(rbit).astype(numpy.uintp, casting="unsafe")]) * (v))
     return numpy.array((a) + (b))
 
 
@@ -3047,18 +2998,47 @@ def evalPS(
     )
     sh = numpy.array(
         utils.uint128_subtract(
-            numpy.array((PS)[numpy.uintp(2)]),
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0xA335E33BAD570E)),
+                    numpy.array(numpy.uint64(0x44C54995BB97635)),
+                )
+            ),
             numpy.array(
                 utils.uint128_multiply(
-                    numpy.array((PS)[numpy.uintp(3)]), numpy.array(u2h)
+                    numpy.array(
+                        utils.uint128_from_high_low(
+                            numpy.array(numpy.uint64(0x00000000000000)),
+                            numpy.array(numpy.uint64(0x0265A5999D06C4)),
+                        )
+                    ),
+                    numpy.array(u2h),
                 )
             ),
         )
     )
     sh = numpy.array(mhUU(sh, u4))
-    s = numpy.array(mhUU(numpy.array((PS)[numpy.uintp(1)]), u2))
     s = numpy.array(
-        utils.uint128_subtract(numpy.array((PS)[numpy.uintp(0)]), numpy.array(s))
+        mhUU(
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0x14ABBCE625BE52BE)),
+                    numpy.array(numpy.uint64(0xABB8E5506CA45B03)),
+                )
+            ),
+            u2,
+        )
+    )
+    s = numpy.array(
+        utils.uint128_subtract(
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0xC90FDAA22168C234)),
+                    numpy.array(numpy.uint64(0xC4C6628B80DBED80)),
+                )
+            ),
+            numpy.array(s),
+        )
     )
     s = numpy.array(utils.uint128_add(numpy.array(s), numpy.array(sh)))
     return numpy.array(mhUU(s, u))
@@ -3077,25 +3057,60 @@ def evalPC(
     )
     sh = numpy.array(
         utils.uint128_subtract(
-            numpy.array((PC)[numpy.uintp(3)]),
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0x155D3C7E3CBEF9)),
+                    numpy.array(numpy.uint64(0xEEC6962368FB7C41)),
+                )
+            ),
             numpy.array(
                 utils.uint128_multiply(
-                    numpy.array(u2h), numpy.array((PC)[numpy.uintp(4)])
+                    numpy.array(u2h),
+                    numpy.array(
+                        utils.uint128_from_high_low(
+                            numpy.array(numpy.uint64(0x00000000000000)),
+                            numpy.array(numpy.uint64(0x003C3E845B5510)),
+                        )
+                    ),
                 )
             ),
         )
     )
     sh = numpy.array(
         utils.uint128_subtract(
-            numpy.array((PC)[numpy.uintp(2)]), numpy.array(mhUU(sh, u2))
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0x40F07C206D6B0EC)),
+                    numpy.array(numpy.uint64(0xD4C9076E3DB78FED)),
+                )
+            ),
+            numpy.array(mhUU(sh, u2)),
         )
     )
     s: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.zeros(
         (), dtype=utils.uint128
     )
-    s = numpy.array(mhUU(numpy.array((PC)[numpy.uintp(1)]), u2))
     s = numpy.array(
-        utils.uint128_subtract(numpy.array((PC)[numpy.uintp(0)]), numpy.array(s))
+        mhUU(
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0x4EF4F326F9177969)),
+                    numpy.array(numpy.uint64(0x2B71366CBCF0B096)),
+                )
+            ),
+            u2,
+        )
+    )
+    s = numpy.array(
+        utils.uint128_subtract(
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
+                    numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
+                )
+            ),
+            numpy.array(s),
+        )
     )
     return numpy.array(utils.uint128_add(numpy.array(s), numpy.array(mhUU(sh, u4))))
 
@@ -3188,16 +3203,17 @@ def reduce_large(
             numpy.array(utils.uint128_from_uint64(numpy.array(m))), numpy.array(u)
         )
     )
-    magic: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.zeros(
-        (), dtype=utils.uint128
-    )
-    magic = numpy.array(
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x01000000000000)),
-            numpy.array(numpy.uint64(0x810000000000000)),
+    u = numpy.array(
+        utils.uint128_add(
+            numpy.array(u),
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0x01000000000000)),
+                    numpy.array(numpy.uint64(0x810000000000000)),
+                )
+            ),
         )
     )
-    u = numpy.array(utils.uint128_add(numpy.array(u), numpy.array(magic)))
     t = numpy.array(
         (
             utils.uint128_as_uint64(
@@ -3452,16 +3468,17 @@ def reduce_large_acc(
             )
         )
     )
-    mask: numpy.ndarray[tuple[()], numpy.dtype[utils.uint128]] = numpy.zeros(
-        (), dtype=utils.uint128
-    )
-    mask = numpy.array(
-        utils.uint128_from_high_low(
-            numpy.array(numpy.uint64(0x07FFFFFFFFFFFF)),
-            numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
+    u = numpy.array(
+        utils.uint128_bitwise_and(
+            numpy.array(u),
+            numpy.array(
+                utils.uint128_from_high_low(
+                    numpy.array(numpy.uint64(0x07FFFFFFFFFFFF)),
+                    numpy.array(numpy.uint64(0xFFFFFFFFFFFFFFFF)),
+                )
+            ),
         )
     )
-    u = numpy.array(utils.uint128_bitwise_and(numpy.array(u), numpy.array(mask)))
     neg[()] = utils.uint128_as_int32(
         numpy.array(
             utils.uint128_shift_right(
@@ -3480,14 +3497,9 @@ def reduce_large_acc(
         u = numpy.array(
             utils.uint128_subtract(
                 numpy.array(
-                    utils.uint128_add(
-                        numpy.array(mask),
-                        numpy.array(
-                            utils.uint128_from_high_low(
-                                numpy.array(numpy.uint64(0x00000000000000)),
-                                numpy.array(numpy.uint64(0x00000000000001)),
-                            )
-                        ),
+                    utils.uint128_from_high_low(
+                        numpy.array(numpy.uint64(0x08000000000000)),
+                        numpy.array(numpy.uint64(0x00000000000000)),
                     )
                 ),
                 numpy.array(u),
@@ -3642,14 +3654,6 @@ def sin_large_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
 
 def sin_small_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    c: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-    c = numpy.array(
-        [
-            numpy.float64(-0.16666666666666666),
-            numpy.float64(-9.251854266180608e-18),
-            numpy.float64(0.00833333333327091),
-        ]
-    )
     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -3669,9 +3673,9 @@ def sin_small_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.flo
     x2l = numpy.array(
         utils.mul_add_float64(numpy.array(x), numpy.array(x), numpy.array(-(x2h)))
     )
-    h = numpy.array(((c)[numpy.uintp(2)]) * (x2h))
-    h = numpy.array((h) + ((c)[numpy.uintp(1)]))
-    h = numpy.array(fasttwosum(numpy.array((c)[numpy.uintp(0)]), h, l))
+    h = numpy.array((numpy.float64(0.00833333333327091)) * (x2h))
+    h = numpy.array((h) + (numpy.float64(-9.251854266180608e-18)))
+    h = numpy.array(fasttwosum(numpy.array(numpy.float64(-0.16666666666666666)), h, l))
     h = numpy.array(muldd(h, l, x2h, x2l, l))
     h = numpy.array(muldd(h, l, x, numpy.array(numpy.float64(0.0)), l))
     h = numpy.array(fasttwosum(x, h, t))
@@ -3688,24 +3692,24 @@ def cr_sin_moderate(
         (), dtype=numpy.float64
     )
     ax = numpy.array(numpy.abs(x))
-    invpi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    invpi = numpy.array(numpy.float64(5215.189175235227))
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    k = numpy.array(numpy.rint((invpi) * (ax)))
+    k = numpy.array(numpy.rint((numpy.float64(5215.189175235227)) * (ax)))
     rh: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     rh = numpy.array(
-        utils.mul_add_float64(numpy.array(k), numpy.array(pih), numpy.array(ax))
+        utils.mul_add_float64(
+            numpy.array(k),
+            numpy.array(numpy.float64(-0.00019174759848570515)),
+            numpy.array(ax),
+        )
     )
     rl: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    rl = numpy.array((k) * (pil))
+    rl = numpy.array((k) * (numpy.float64(-7.474650873702107e-21)))
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -3824,22 +3828,16 @@ def cr_sin_moderate(
         (), dtype=numpy.float64
     )
     fl = numpy.array(((Sl) + ((Sh) * (ch))) + ((Ch) * (sh)))
-    Sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-    Sgn = numpy.array([numpy.float64(1.0), numpy.float64(-1.0)])
-    fh = numpy.array(((Sgn)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fh))
-    fl = numpy.array(((Sgn)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fl))
-    eps: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    eps = numpy.array(numpy.float64(1.0122043719688889e-19))
+    fh = numpy.array(((lut_0_1_2)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fh))
+    fl = numpy.array(((lut_0_1_2)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fl))
     lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    lb = numpy.array((fh) + ((fl) - (eps)))
+    lb = numpy.array((fh) + ((fl) - (numpy.float64(1.0122043719688889e-19))))
     ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    ub = numpy.array((fh) + ((fl) + (eps)))
+    ub = numpy.array((fh) + ((fl) + (numpy.float64(1.0122043719688889e-19))))
     if (ub) == (lb):
         return numpy.array(lb)
 
@@ -3984,22 +3982,16 @@ def cr_sin_large(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         (), dtype=numpy.float64
     )
     fl = numpy.array(((Sl) + ((Sh) * (ch))) + ((Ch) * (sh)))
-    Sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-    Sgn = numpy.array([numpy.float64(1.0), numpy.float64(-1.0)])
-    fh = numpy.array(((Sgn)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fh))
-    fl = numpy.array(((Sgn)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fl))
-    eps: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    eps = numpy.array(numpy.float64(1.088437337221776e-19))
+    fh = numpy.array(((lut_0_1_2)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fh))
+    fl = numpy.array(((lut_0_1_2)[(sbit).astype(numpy.uintp, casting="unsafe")]) * (fl))
     lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    lb = numpy.array((fh) + ((fl) - (eps)))
+    lb = numpy.array((fh) + ((fl) - (numpy.float64(1.088437337221776e-19))))
     ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    ub = numpy.array((fh) + ((fl) + (eps)))
+    ub = numpy.array((fh) + ((fl) + (numpy.float64(1.088437337221776e-19))))
     if (lb) == (ub):
         return numpy.array(lb)
 
@@ -4061,15 +4053,8 @@ def sin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         )
 
     if (e) == (numpy.int32(2047)):
-        au_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
-            (), dtype=numpy.uint64
-        )
-        au_0 = numpy.array(((t).view(numpy.uint64)) << (numpy.uint64(1)))
-        if (au_0) < (numpy.uint64(18442240474082181120)):
-            pass
-
         t = numpy.array(numpy.uint64(9221120237041090560).view(numpy.float64))
-        return numpy.array(t)
+        return numpy.array(numpy.uint64(9221120237041090560).view(numpy.float64))
 
     return numpy.array(cr_sin_large(x))
 

@@ -6,6 +6,16 @@
 //
 // DO NOT EDIT
 
+const LUT: &[f32; 7] = &[
+    1.0000001_f32,
+    -0.16666572_f32,
+    0.07489456_f32,
+    -0.041408036_f32,
+    0.0_f32,
+    0.0_f32,
+    0.0_f32,
+];
+const LUT_0: &[f32; 2] = &[1.0_f32, -1.0_f32];
 const P: &[[f32; 7]; 19] = &[
     [
         1.0000001_f32,
@@ -213,16 +223,15 @@ pub fn asinh(x: f16) -> f16 {
                 (v) + (1.4901161e-8_f32)
             }) as f16;
         }
-        p = &(P)[0_usize];
+        p = LUT;
         let mut c5: f32 = 0_f32;
-        c5 = f32::mul_add((p)[3_usize], tt, (p)[2_usize]);
+        c5 = f32::mul_add(-0.041408036_f32, tt, 0.07489456_f32);
         let mut c1: f32 = 0_f32;
-        c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
+        c1 = f32::mul_add(-0.16666572_f32, tt, 1.0000001_f32);
         c1 = f32::mul_add(c5, (tt) * (tt), c1);
         y = (t) * (c1);
     } else {
-        let s: &[f32; 2] = &[1.0_f32, -1.0_f32];
-        t *= (s)[((u) >> (31_u32)) as usize];
+        t *= (LUT_0)[((u) >> (31_u32)) as usize];
         p = &(P)[(i) as usize];
         let mut c4: f32 = 0_f32;
         c4 = f32::mul_add((p)[5_usize], t, (p)[4_usize]);
@@ -254,7 +263,7 @@ pub fn asinh(x: f16) -> f16 {
             }
             _ => (),
         }
-        y *= (s)[((u) >> (31_u32)) as usize];
+        y *= (LUT_0)[((u) >> (31_u32)) as usize];
     }
     return (y) as f16;
 }

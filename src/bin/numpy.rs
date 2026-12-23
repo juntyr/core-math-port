@@ -109,6 +109,10 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         });
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
+        let port = ConstantFolder::apply(port);
+        let port = LiftConstantTables::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -313,6 +317,10 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         });
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
+        let port = ConstantFolder::apply(port);
+        let port = LiftConstantTables::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -511,6 +519,10 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         });
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
+        let port = ConstantFolder::apply(port);
+        let port = LiftConstantTables::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -2230,6 +2242,7 @@ impl NumPyPort {
         indent: usize,
     ) -> fmt::Result {
         match statement {
+            PortedStatement::Noop => Ok(()),
             PortedStatement::VariableDeclaration(declaration) => {
                 writer.write_fmt(format_args!("{:indent$}", ""))?;
                 Self::write_variable_declaration(declaration, writer)

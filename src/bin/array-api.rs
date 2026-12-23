@@ -92,7 +92,21 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     let mut module_all = Vec::with_capacity(paths.len());
 
     'skip: for (path, parent, name) in paths {
-        if [].contains(&name.as_str()) {
+        if [
+            "acosh",    // n-d index
+            "asinh",    // n-d index
+            "atan",     // n-d conditional
+            "atan2",    // n-d index
+            "atan2pi",  // n-d index
+            "compound", // n-d index
+            "erf",      // n-d index
+            "erfc",     // n-d index
+            "log10p1",  // n-d index
+            "log1p",    // n-d index
+            "log2p1",   // n-d index
+        ]
+        .contains(&name.as_str())
+        {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
         }
@@ -115,6 +129,10 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = ExplicitControlFlowConditions::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
+        let port = ConstantFolder::apply(port);
+        let port = LiftConstantTables::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -309,15 +327,23 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
     'skip: for (path, parent, name) in paths {
         if [
-            "cos",     // see rust port
-            "lgamma",  // see rust port
-            "log10p1", // see rust port
-            "log2p1",  // see rust port
-            "sin",     // see rust port
-            "sincos",  // see rust port
-            "sinh",    // see rust port
-            "tan",     // see rust port
-            "tgamma",  // see rust port
+            "acospi",   // n-d index
+            "asinpi",   // n-d index
+            "atan2",    // n-d index
+            "atan2pi",  // n-d index
+            "compound", // n-d index
+            "cos",      // see rust port
+            "erf",      // n-d index
+            "erfc",     // n-d index
+            "lgamma",   // see rust port
+            "log10p1",  // see rust port
+            "log2p1",   // see rust port
+            "pow",      // n-d index
+            "sin",      // see rust port
+            "sincos",   // see rust port
+            "sinh",     // see rust port
+            "tan",      // see rust port
+            "tgamma",   // see rust port
         ]
         .contains(&name.as_str())
         {
@@ -343,6 +369,10 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = ExplicitControlFlowConditions::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
+        let port = ConstantFolder::apply(port);
+        let port = LiftConstantTables::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -506,26 +536,43 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 
     'skip: for (path, parent, name) in paths {
         if [
+            "acos",    // n-d index
             "acosh",   // see rust port
             "acospi",  // see rust port
+            "asin",    // n-d index
             "asinh",   // see rust port
             "asinpi",  // see rust port
+            "atan",    // n-d index
             "atan2",   // see rust port
             "atan2pi", // see rust port
             "atanh",   // see rust port
+            "atanpi",  // n-d index
             "cbrt",    // see rust port
+            "cos",     // n-d index
+            "cosh",    // n-d index
             "cospi",   // see rust port
+            "erf",     // n-d index
+            "erfc",    // n-d index
+            "exp",     // n-d index
+            "exp10",   // n-d index
+            "exp2",    // n-d index
+            "expm1",   // n-d index
             "lgamma",  // see rust port
             "log",     // see rust port
             "log10",   // see rust port
             "log10p1", // see rust port
+            "log1p",   // n-d index
             "log2",    // see rust port
             "log2p1",  // see rust port
             "pow",     // see rust port
             "rsqrt",   // see rust port
+            "sin",     // n-d index
             "sincos",  // see rust port
+            "sinh",    // n-d index
             "sinpi",   // see rust port
             "tan",     // see rust port
+            "tanh",    // n-d index
+            "tanpi",   // n-d index
             "tgamma",  // see rust port
         ]
         .contains(&name.as_str())
@@ -552,6 +599,10 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = ExplicitControlFlowConditions::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
+        let port = ConstantFolder::apply(port);
+        let port = LiftConstantTables::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -2286,6 +2337,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         indent: usize,
     ) -> fmt::Result {
         match statement {
+            PortedStatement::Noop => Ok(()),
             PortedStatement::VariableDeclaration(declaration) => {
                 self.writer.write_fmt(format_args!("{:indent$}", ""))?;
                 self.write_variable_declaration(declaration)
@@ -2703,11 +2755,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF16::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
+                self.writer.write_char('(')?;
                 self.write_expression_table_f16(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionF16::Negate(expr) => {
                 self.writer.write_str("-(")?;
@@ -2886,11 +2938,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF32::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
+                self.writer.write_char('(')?;
                 self.write_expression_table_f32(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionF32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3059,11 +3111,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF64::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
+                self.writer.write_char('(')?;
                 self.write_expression_table_f64(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionF64::Conditional {
                 condition,
@@ -3166,11 +3218,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU16::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
+                self.writer.write_char('(')?;
                 self.write_expression_table_u16(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionU16::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3383,11 +3435,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU32::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
+                self.writer.write_char('(')?;
                 self.write_expression_table_u32(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionU32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3705,11 +3757,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionI32::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
+                self.writer.write_char('(')?;
                 self.write_expression_table_i32(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionI32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3868,11 +3920,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU64::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
+                self.writer.write_char('(')?;
                 self.write_expression_table_u64(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionU64::Conditional {
                 condition,
@@ -4145,11 +4197,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU128::Index { table, index } => {
-                self.writer.write_str("utils._index_flat_uint128(xp, ")?;
+                // FIXME: add special index function
+                self.writer.write_char('(')?;
                 self.write_expression_table_u128(table)?;
-                self.writer.write_str(", ")?;
+                self.writer.write_str(")[:, ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(')')
+                self.writer.write_char(']')
             }
             ExpressionU128::Conditional {
                 condition,
@@ -4648,13 +4701,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 Ok(())
             }
-            ExpressionTableU16::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
-                self.write_expression_table_u16(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableU16::Index { .. } => unimplemented!("n-d index"),
         }
     }
 
@@ -4671,13 +4719,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 Ok(())
             }
-            ExpressionTableU32::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
-                self.write_expression_table_u32(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableU32::Index { .. } => unimplemented!("n-d index"),
         }
     }
 
@@ -4694,13 +4737,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 Ok(())
             }
-            ExpressionTableI32::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
-                self.write_expression_table_i32(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableI32::Index { .. } => unimplemented!("n-d index"),
         }
     }
 
@@ -4722,13 +4760,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.write_expression_table_f64(table)?;
                 self.writer.write_char(')')
             }
-            ExpressionTableU64::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
-                self.write_expression_table_u64(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableU64::Index { .. } => unimplemented!("n-d index"),
         }
     }
 
@@ -4745,13 +4778,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 Ok(())
             }
-            ExpressionTableU128::Index { table, index } => {
-                self.writer.write_str("utils._index_flat_u128(xp, ")?;
-                self.write_expression_table_u128(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableU128::Index { .. } => unimplemented!("n-d index"),
         }
     }
 
@@ -4768,26 +4796,10 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 Ok(())
             }
-            ExpressionTableF16::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
-                self.write_expression_table_f16(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
-            ExpressionTableF16::Conditional {
-                condition,
-                then,
-                r#else,
-            } => {
-                self.writer.write_str("( ")?;
-                self.write_expression_table_f16(then)?;
-                self.writer.write_str(") if (")?;
-                self.write_expression_bool(condition)?;
-                self.writer.write_str(") else (")?;
-                self.write_expression_table_f16(r#else)?;
-                self.writer.write_str(" )")
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableF16::Index { .. } => unimplemented!("n-d index"),
+            #[expect(clippy::unimplemented)]
+            ExpressionTableF16::Conditional { .. } => unimplemented!("n-d conditional"),
         }
     }
 
@@ -4804,26 +4816,10 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 Ok(())
             }
-            ExpressionTableF32::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
-                self.write_expression_table_f32(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
-            ExpressionTableF32::Conditional {
-                condition,
-                then,
-                r#else,
-            } => {
-                self.writer.write_str("( ")?;
-                self.write_expression_table_f32(then)?;
-                self.writer.write_str(") if (")?;
-                self.write_expression_bool(condition)?;
-                self.writer.write_str(") else (")?;
-                self.write_expression_table_f32(r#else)?;
-                self.writer.write_str(" )")
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableF32::Index { .. } => unimplemented!("n-d index"),
+            #[expect(clippy::unimplemented)]
+            ExpressionTableF32::Conditional { .. } => unimplemented!("n-d conditional"),
         }
     }
 
@@ -4841,20 +4837,10 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 }
                 Ok(())
             }
-            ExpressionTableF64::Index { table, index } => {
-                self.writer.write_str("utils._index_flat(xp, ")?;
-                self.write_expression_table_f64(table)?;
-                self.writer.write_str(", ")?;
-                self.write_expression_usize(index)?;
-                self.writer.write_char(')')
-            }
-            ExpressionTableF64::SliceFrom { table, start } => {
-                self.writer.write_char('(')?;
-                self.write_expression_table_f64(table)?;
-                self.writer.write_str(")[")?;
-                self.write_expression_usize(start)?;
-                self.writer.write_str(":, ...]")
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableF64::Index { .. } => unimplemented!("n-d index"),
+            #[expect(clippy::unimplemented)]
+            ExpressionTableF64::SliceFrom { .. } => unimplemented!("n-d slice-from"),
         }
     }
 

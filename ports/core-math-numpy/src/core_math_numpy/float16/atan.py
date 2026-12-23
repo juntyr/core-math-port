@@ -12,6 +12,9 @@ import numpy
 
 from .. import utils
 
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
 p0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
@@ -99,12 +102,10 @@ def atan_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
         (), dtype=numpy.int32
     )
     neg = numpy.array(((u) >> (numpy.uint32(31))).view(numpy.int32))
-    Neg: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-    Neg = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
     s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
-    s = numpy.array((Neg)[(neg).astype(numpy.uintp, casting="unsafe")])
+    s = numpy.array((lut)[(neg).astype(numpy.uintp, casting="unsafe")])
     t = numpy.array((t) * (s))
     reduce: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
@@ -179,16 +180,16 @@ def atan_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
         p = p0
         c5 = numpy.array(
             utils.mul_add_float32(
-                numpy.array((p)[numpy.uintp(3)]),
+                numpy.array(numpy.float32(-0.13109651)),
                 numpy.array(tt),
-                numpy.array((p)[numpy.uintp(2)]),
+                numpy.array(numpy.float32(0.19961715)),
             )
         )
         c1 = numpy.array(
             utils.mul_add_float32(
-                numpy.array((p)[numpy.uintp(1)]),
+                numpy.array(numpy.float32(-0.33332986)),
                 numpy.array(tt),
-                numpy.array((p)[numpy.uintp(0)]),
+                numpy.array(numpy.float32(0.9999999)),
             )
         )
         c1 = numpy.array(

@@ -12,6 +12,9 @@ import numpy
 
 from .. import utils
 
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+] = numpy.array([numpy.float32(-1.4901161e-8), numpy.float32(2.9802322e-8)])
 E: typing.Final[
     numpy.ndarray[tuple[typing.Literal[128]], numpy.dtype[numpy.float64]]
 ] = numpy.array(
@@ -146,6 +149,57 @@ E: typing.Final[
         numpy.float64(1.9891988469672663),
     ]
 )
+lut_0_1_2: typing.Final[
+    numpy.ndarray[
+        tuple[typing.Literal[2], typing.Literal[16]], numpy.dtype[numpy.float64]
+    ]
+] = numpy.array(
+    [
+        numpy.array(
+            [
+                numpy.float64(0.8777023949849978),
+                numpy.float64(3.7),
+                numpy.float64(0.4634594459136497),
+                numpy.float64(-1.4411533473283251),
+                numpy.float64(2.4804529237471646),
+                numpy.float64(-3.2268872806885516),
+                numpy.float64(3.1822789433641323),
+                numpy.float64(-2.3097311555393483),
+                numpy.float64(1.120893497742982),
+                numpy.float64(-0.24054063081368343),
+                numpy.float64(-0.0923431569772441),
+                numpy.float64(0.07445755843308839),
+                numpy.float64(0.001303398643906896),
+                numpy.float64(-0.016107485379421634),
+                numpy.float64(0.0011106794945719596),
+                numpy.float64(0.003590883161041724),
+            ]
+        ),
+        numpy.array(
+            [
+                numpy.float64(4.304476145626969),
+                numpy.float64(2.95),
+                numpy.float64(0.1277870732084466),
+                numpy.float64(-0.2050575647371633),
+                numpy.float64(0.11677187850253941),
+                numpy.float64(-0.05604779654508989),
+                numpy.float64(0.021876078119428374),
+                numpy.float64(-0.006440300708301159),
+                numpy.float64(0.0011412012141349293),
+                numpy.float64(3.8348710612507015e-5),
+                numpy.float64(-8.722199940010998e-5),
+                numpy.float64(1.5843323715748103e-5),
+                numpy.float64(4.583168277792045e-6),
+                numpy.float64(-2.13078125377227e-6),
+                numpy.float64(-2.1255636530549933e-7),
+                numpy.float64(2.2754647679221864e-7),
+            ]
+        ),
+    ]
+)
+lut_0_1_2_3: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
+] = numpy.array([numpy.float64(0.0), numpy.float64(2.0)])
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -216,45 +270,33 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
             if (at) == (numpy.uint32(0)):
                 return numpy.array(numpy.float16(1.0))
 
-            d: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-            d = numpy.array([numpy.float32(-1.4901161e-8), numpy.float32(2.9802322e-8)])
             return numpy.array(
                 (
                     (numpy.float32(1.0))
-                    + ((d)[(sgn).astype(numpy.uintp, casting="safe")])
+                    + ((lut)[(sgn).astype(numpy.uintp, casting="safe")])
                 ).astype(numpy.float16, casting="unsafe")
             )
 
-        c: numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float64]]
-        c = numpy.array(
-            [
-                numpy.float64(1.1283791670955126),
-                numpy.float64(-0.37612638903148427),
-                numpy.float64(0.11283791635934358),
-                numpy.float64(-0.02686604912025618),
-                numpy.float64(0.005206760160490499),
-            ]
-        )
         f0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
         )
         f0 = numpy.array(
             ((x).astype(numpy.float64, casting="safe"))
             * (
-                ((c)[numpy.uintp(0)])
+                (numpy.float64(1.1283791670955126))
                 + (
                     (x2)
                     * (
-                        ((c)[numpy.uintp(1)])
+                        (numpy.float64(-0.37612638903148427))
                         + (
                             (x2)
                             * (
-                                ((c)[numpy.uintp(2)])
+                                (numpy.float64(0.11283791635934358))
                                 + (
                                     (x2)
                                     * (
-                                        ((c)[numpy.uintp(3)])
-                                        + ((x2) * ((c)[numpy.uintp(4)]))
+                                        (numpy.float64(-0.02686604912025618))
+                                        + ((x2) * (numpy.float64(0.005206760160490499)))
                                     )
                                 )
                             )
@@ -267,25 +309,13 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
             ((numpy.float64(1.0)) - (f0)).astype(numpy.float16, casting="unsafe")
         )
 
-    iln2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    iln2 = numpy.array(numpy.float64(1.4426950408889634))
-    ln2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    ln2h = numpy.array(numpy.float64(0.005415212348111709))
-    ln2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    ln2l = numpy.array(numpy.float64(1.2864023133262396e-14))
     jt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     jt = numpy.array(
         utils.mul_add_float64(
             numpy.array(x2),
-            numpy.array(iln2),
+            numpy.array(numpy.float64(1.4426950408889634)),
             numpy.array(numpy.float64(-1024.00390625)),
         )
     )
@@ -314,21 +344,21 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
             << (numpy.uint64(52))
         ).view(numpy.float64)
     )
-    ch: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
-    ch = numpy.array(
-        [
-            numpy.float64(-0.4999999999998181),
-            numpy.float64(0.16666666666681407),
-            numpy.float64(-0.04166669845578799),
-            numpy.float64(0.008333328785338493),
-        ]
-    )
     d_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     d_0 = numpy.array(
-        ((x2) + ((ln2h) * ((j).astype(numpy.float64, casting="unsafe"))))
-        + ((ln2l) * ((j).astype(numpy.float64, casting="unsafe")))
+        (
+            (x2)
+            + (
+                (numpy.float64(0.005415212348111709))
+                * ((j).astype(numpy.float64, casting="unsafe"))
+            )
+        )
+        + (
+            (numpy.float64(1.2864023133262396e-14))
+            * ((j).astype(numpy.float64, casting="unsafe"))
+        )
     )
     d2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -348,64 +378,32 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
         + (
             (d2)
             * (
-                (((ch)[numpy.uintp(0)]) + ((d_0) * ((ch)[numpy.uintp(1)])))
-                + ((d2) * (((ch)[numpy.uintp(2)]) + ((d_0) * ((ch)[numpy.uintp(3)]))))
+                (
+                    (numpy.float64(-0.4999999999998181))
+                    + ((d_0) * (numpy.float64(0.16666666666681407)))
+                )
+                + (
+                    (d2)
+                    * (
+                        (numpy.float64(-0.04166669845578799))
+                        + ((d_0) * (numpy.float64(0.008333328785338493)))
+                    )
+                )
             )
         )
-    )
-    ct: numpy.ndarray[
-        tuple[typing.Literal[2], typing.Literal[16]], numpy.dtype[numpy.float64]
-    ]
-    ct = numpy.array(
-        [
-            numpy.array(
-                [
-                    numpy.float64(0.8777023949849978),
-                    numpy.float64(3.7),
-                    numpy.float64(0.4634594459136497),
-                    numpy.float64(-1.4411533473283251),
-                    numpy.float64(2.4804529237471646),
-                    numpy.float64(-3.2268872806885516),
-                    numpy.float64(3.1822789433641323),
-                    numpy.float64(-2.3097311555393483),
-                    numpy.float64(1.120893497742982),
-                    numpy.float64(-0.24054063081368343),
-                    numpy.float64(-0.0923431569772441),
-                    numpy.float64(0.07445755843308839),
-                    numpy.float64(0.001303398643906896),
-                    numpy.float64(-0.016107485379421634),
-                    numpy.float64(0.0011106794945719596),
-                    numpy.float64(0.003590883161041724),
-                ]
-            ),
-            numpy.array(
-                [
-                    numpy.float64(4.304476145626969),
-                    numpy.float64(2.95),
-                    numpy.float64(0.1277870732084466),
-                    numpy.float64(-0.2050575647371633),
-                    numpy.float64(0.11677187850253941),
-                    numpy.float64(-0.05604779654508989),
-                    numpy.float64(0.021876078119428374),
-                    numpy.float64(-0.006440300708301159),
-                    numpy.float64(0.0011412012141349293),
-                    numpy.float64(3.8348710612507015e-5),
-                    numpy.float64(-8.722199940010998e-5),
-                    numpy.float64(1.5843323715748103e-5),
-                    numpy.float64(4.583168277792045e-6),
-                    numpy.float64(-2.13078125377227e-6),
-                    numpy.float64(-2.1255636530549933e-7),
-                    numpy.float64(2.2754647679221864e-7),
-                ]
-            ),
-        ]
     )
     z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
     z = numpy.array(
-        ((axd) - (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]))
-        / ((axd) + (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]))
+        (
+            (axd)
+            - (((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+        )
+        / (
+            (axd)
+            + (((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+        )
     )
     z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -420,7 +418,7 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
     )
     z8 = numpy.array((z4) * (z4))
     c_0: numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]
-    c_0 = ((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(3) :]
+    c_0 = ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(3) :]
     s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -456,11 +454,9 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
         )
     )
     s = numpy.array(
-        (((ct)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
+        (((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
         + ((z) * (s))
     )
-    off: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-    off = numpy.array([numpy.float64(0.0), numpy.float64(2.0)])
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -468,7 +464,7 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
     y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    y = numpy.array(((off)[(sgn).astype(numpy.uintp, casting="safe")]) + (r))
+    y = numpy.array(((lut_0_1_2_3)[(sgn).astype(numpy.uintp, casting="safe")]) + (r))
     return numpy.array((y).astype(numpy.float16, casting="unsafe"))
 
 

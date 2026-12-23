@@ -12,6 +12,10 @@ import numpy
 
 from .. import utils
 
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+] = numpy.array([numpy.float32(5.877472e-39), numpy.float32(-5.877472e-39)])
+
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def tgamma(
@@ -116,40 +120,17 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
         return numpy.array((t0).astype(numpy.float16, casting="unsafe"))
 
     if (x) < (numpy.float32(-16.0)):
-        sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-        sgn = numpy.array([numpy.float32(5.877472e-39), numpy.float32(-5.877472e-39)])
         return numpy.array(
             (
                 (numpy.float32(5.877472e-39))
                 * (
-                    (sgn)[
+                    (lut)[
                         ((k) & (numpy.int32(1))).astype(numpy.uintp, casting="unsafe")
                     ]
                 )
             ).astype(numpy.float16, casting="unsafe")
         )
 
-    c: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
-    c = numpy.array(
-        [
-            numpy.float64(1.7877108988969403),
-            numpy.float64(1.5591939012079508),
-            numpy.float64(1.0510493266811867),
-            numpy.float64(0.47065801829337245),
-            numpy.float64(0.18881863831977497),
-            numpy.float64(0.058831548411746724),
-            numpy.float64(0.017825943652294146),
-            numpy.float64(0.004228758148929772),
-            numpy.float64(0.001097917853717287),
-            numpy.float64(0.00019456568933897892),
-            numpy.float64(5.197131759674315e-5),
-            numpy.float64(4.914144140610218e-6),
-            numpy.float64(2.437173471710669e-6),
-            numpy.float64(-1.4461519623063317e-7),
-            numpy.float64(1.8260131876052383e-7),
-            numpy.float64(-4.919948895618967e-8),
-        ]
-    )
     m: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -184,14 +165,32 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
     f_0 = numpy.array(
         (
             (
-                (((c)[numpy.uintp(0)]) + ((d_0) * ((c)[numpy.uintp(1)])))
-                + ((d2) * (((c)[numpy.uintp(2)]) + ((d_0) * ((c)[numpy.uintp(3)]))))
+                (
+                    (numpy.float64(1.7877108988969403))
+                    + ((d_0) * (numpy.float64(1.5591939012079508)))
+                )
+                + (
+                    (d2)
+                    * (
+                        (numpy.float64(1.0510493266811867))
+                        + ((d_0) * (numpy.float64(0.47065801829337245)))
+                    )
+                )
             )
             + (
                 (d4)
                 * (
-                    (((c)[numpy.uintp(4)]) + ((d_0) * ((c)[numpy.uintp(5)])))
-                    + ((d2) * (((c)[numpy.uintp(6)]) + ((d_0) * ((c)[numpy.uintp(7)]))))
+                    (
+                        (numpy.float64(0.18881863831977497))
+                        + ((d_0) * (numpy.float64(0.058831548411746724)))
+                    )
+                    + (
+                        (d2)
+                        * (
+                            (numpy.float64(0.017825943652294146))
+                            + ((d_0) * (numpy.float64(0.004228758148929772)))
+                        )
+                    )
                 )
             )
         )
@@ -199,21 +198,30 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
             (d8)
             * (
                 (
-                    (((c)[numpy.uintp(8)]) + ((d_0) * ((c)[numpy.uintp(9)])))
+                    (
+                        (numpy.float64(0.001097917853717287))
+                        + ((d_0) * (numpy.float64(0.00019456568933897892)))
+                    )
                     + (
                         (d2)
-                        * (((c)[numpy.uintp(10)]) + ((d_0) * ((c)[numpy.uintp(11)])))
+                        * (
+                            (numpy.float64(5.197131759674315e-5))
+                            + ((d_0) * (numpy.float64(4.914144140610218e-6)))
+                        )
                     )
                 )
                 + (
                     (d4)
                     * (
-                        (((c)[numpy.uintp(12)]) + ((d_0) * ((c)[numpy.uintp(13)])))
+                        (
+                            (numpy.float64(2.437173471710669e-6))
+                            + ((d_0) * (numpy.float64(-1.4461519623063317e-7)))
+                        )
                         + (
                             (d2)
                             * (
-                                ((c)[numpy.uintp(14)])
-                                + ((d_0) * ((c)[numpy.uintp(15)]))
+                                (numpy.float64(1.8260131876052383e-7))
+                                + ((d_0) * (numpy.float64(-4.919948895618967e-8)))
                             )
                         )
                     )

@@ -6,6 +6,7 @@
 //
 // DO NOT EDIT
 
+const LUT: &[f32; 2] = &[1.0_f32, -1.0_f32];
 const T1: &[f32; 1024] = &[
     0.54930615_f32,
     0.5499574_f32,
@@ -1042,10 +1043,12 @@ pub fn atanh(x: f16) -> f16 {
     let mut au: u32 = 0_u32;
     au = (u) & (2147483647_u32);
     if (au) >= (1065353216_u32) {
-        let mut inf: f32 = 0_f32;
-        inf = f32::INFINITY;
         if (au) == (1065353216_u32) {
-            return (if (au) == (u) { inf } else { -(inf) }) as f16;
+            return (if (au) == (u) {
+                f32::INFINITY
+            } else {
+                f32::NEG_INFINITY
+            }) as f16;
         }
         if (au) > (2139095040_u32) {
             return (x) + (x);
@@ -1056,9 +1059,8 @@ pub fn atanh(x: f16) -> f16 {
     t = v;
     let mut neg: i32 = 0_i32;
     neg = u32::cast_signed((u) >> (31_u32));
-    let Neg: &[f32; 2] = &[1.0_f32, -1.0_f32];
     let mut s: f32 = 0_f32;
-    s = (Neg)[(neg) as usize];
+    s = (LUT)[(neg) as usize];
     if (au) >= (1056964608_u32) {
         let mut i: i32 = 0_i32;
         i = u32::cast_signed((u32::wrapping_sub(au, 1056964608_u32)) >> (13_u32));
@@ -1073,22 +1075,14 @@ pub fn atanh(x: f16) -> f16 {
     if (au) == (1034387456_u32) {
         return ((s) * (0.08197021_f32)) as f16;
     }
-    let p: &[f32; 6] = &[
-        1.0000002_f32,
-        0.33333418_f32,
-        0.19994532_f32,
-        0.14429852_f32,
-        0.09548944_f32,
-        0.15805486_f32,
-    ];
     let mut tt: f32 = 0_f32;
     tt = (t) * (t);
     let mut c9: f32 = 0_f32;
-    c9 = f32::mul_add((p)[5_usize], tt, (p)[4_usize]);
+    c9 = f32::mul_add(0.15805486_f32, tt, 0.09548944_f32);
     let mut c5: f32 = 0_f32;
-    c5 = f32::mul_add((p)[3_usize], tt, (p)[2_usize]);
+    c5 = f32::mul_add(0.14429852_f32, tt, 0.19994532_f32);
     let mut c1: f32 = 0_f32;
-    c1 = f32::mul_add((p)[1_usize], tt, (p)[0_usize]);
+    c1 = f32::mul_add(0.33333418_f32, tt, 1.0000002_f32);
     c5 = f32::mul_add(c9, (tt) * (tt), c5);
     c1 = f32::mul_add(c5, (tt) * (tt), c1);
     return ((t) * (c1)) as f16;

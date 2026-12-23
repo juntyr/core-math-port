@@ -6,8 +6,6 @@
 #
 # DO NOT EDIT
 
-import typing
-
 import numpy
 
 from .. import utils
@@ -107,62 +105,52 @@ def atanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
         (), dtype=numpy.float64
     )
     z8 = numpy.array((z4) * (z4))
-    cn: numpy.ndarray[tuple[typing.Literal[6]], numpy.dtype[numpy.float64]]
-    cn = numpy.array(
-        [
-            numpy.float64(0.31830988618379064),
-            numpy.float64(0.7250620755086127),
-            numpy.float64(0.5797844040060893),
-            numpy.float64(0.193473170705847),
-            numpy.float64(0.02469825010811925),
-            numpy.float64(0.0008063015432615248),
-        ]
-    )
-    cd: numpy.ndarray[tuple[typing.Literal[7]], numpy.dtype[numpy.float64]]
-    cd = numpy.array(
-        [
-            numpy.float64(1.0),
-            numpy.float64(2.6111830231477096),
-            numpy.float64(2.4918407653440666),
-            numpy.float64(1.0590480183430666),
-            numpy.float64(0.19415473041607811),
-            numpy.float64(0.012196596718179518),
-            numpy.float64(0.00011321825378267113),
-        ]
-    )
     cn0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    cn0 = numpy.array(((cn)[numpy.uintp(0)]) + ((z2) * ((cn)[numpy.uintp(1)])))
+    cn0 = numpy.array(
+        (numpy.float64(0.31830988618379064))
+        + ((z2) * (numpy.float64(0.7250620755086127)))
+    )
     cn2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    cn2 = numpy.array(((cn)[numpy.uintp(2)]) + ((z2) * ((cn)[numpy.uintp(3)])))
+    cn2 = numpy.array(
+        (numpy.float64(0.5797844040060893))
+        + ((z2) * (numpy.float64(0.193473170705847)))
+    )
     cn4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    cn4 = numpy.array(((cn)[numpy.uintp(4)]) + ((z2) * ((cn)[numpy.uintp(5)])))
+    cn4 = numpy.array(
+        (numpy.float64(0.02469825010811925))
+        + ((z2) * (numpy.float64(0.0008063015432615248)))
+    )
     cn0 = numpy.array((cn0) + ((z4) * (cn2)))
     cn0 = numpy.array((cn0) + ((z8) * (cn4)))
     cn0 = numpy.array((cn0) * (z))
     cd0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    cd0 = numpy.array(((cd)[numpy.uintp(0)]) + ((z2) * ((cd)[numpy.uintp(1)])))
+    cd0 = numpy.array(
+        (numpy.float64(1.0)) + ((z2) * (numpy.float64(2.6111830231477096)))
+    )
     cd2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    cd2 = numpy.array(((cd)[numpy.uintp(2)]) + ((z2) * ((cd)[numpy.uintp(3)])))
+    cd2 = numpy.array(
+        (numpy.float64(2.4918407653440666))
+        + ((z2) * (numpy.float64(1.0590480183430666)))
+    )
     cd4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
-    cd4 = numpy.array(((cd)[numpy.uintp(4)]) + ((z2) * ((cd)[numpy.uintp(5)])))
-    cd6: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
+    cd4 = numpy.array(
+        (numpy.float64(0.19415473041607811))
+        + ((z2) * (numpy.float64(0.012196596718179518)))
     )
-    cd6 = numpy.array((cd)[numpy.uintp(6)])
     cd0 = numpy.array((cd0) + ((z4) * (cd2)))
-    cd4 = numpy.array((cd4) + ((z4) * (cd6)))
+    cd4 = numpy.array((cd4) + ((z4) * (numpy.float64(0.00011321825378267113))))
     cd0 = numpy.array((cd0) + ((z8) * (cd4)))
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64

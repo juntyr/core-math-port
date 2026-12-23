@@ -12,17 +12,49 @@ import numpy
 
 from .. import utils
 
+lut_0_1: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(0.1666666666666473),
+        numpy.float64(0.07500000000425495),
+        numpy.float64(0.044642856775806136),
+        numpy.float64(0.030381960865898193),
+        numpy.float64(0.022371723076598973),
+        numpy.float64(0.01736016508415668),
+        numpy.float64(0.01388117521087077),
+        numpy.float64(0.012193412697105537),
+        numpy.float64(0.0064317722535114155),
+        numpy.float64(0.019772599269663224),
+        numpy.float64(-0.016582844751635805),
+        numpy.float64(0.03214361520381252),
+    ]
+)
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
+] = numpy.array([numpy.float64(0.0), numpy.float64(3.141592653589793)])
+lut_0_1_2: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(1.4142135623730947),
+        numpy.float64(0.11785113019794026),
+        numpy.float64(0.026516504277464867),
+        numpy.float64(0.007891817376506467),
+        numpy.float64(0.0026853981502991025),
+        numpy.float64(0.000988848836905083),
+        numpy.float64(0.00038253952347123667),
+        numpy.float64(0.00015842231966484147),
+        numpy.float64(5.141249514992934e-5),
+        numpy.float64(5.100236375743145e-5),
+        numpy.float64(-1.66352623873716e-5),
+        numpy.float64(2.1931983490736225e-5),
+    ]
+)
+
 
 def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    pih: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-        (), dtype=numpy.float32
-    )
-    pih = numpy.array(numpy.float32(3.1415927))
-    pil: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-        (), dtype=numpy.float32
-    )
-    pil = numpy.array(numpy.float32(-5.9604645e-8))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -31,7 +63,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         return numpy.array(numpy.float32(0.0))
 
     if ((t).view(numpy.uint32)) == (numpy.uint32(3212836864)):
-        return numpy.array((pih) + (pil))
+        return numpy.array(numpy.float32(3.1415927))
 
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
         (), dtype=numpy.uint32
@@ -97,12 +129,6 @@ def acos(
 
 def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    pi2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    pi2 = numpy.array(numpy.float64(1.5707963267948966))
-    o: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-    o = numpy.array([numpy.float64(0.0), numpy.float64(3.141592653589793)])
     xs: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -122,37 +148,8 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         return numpy.array(as_special(x))
 
     if (ax) < (numpy.uint32(2126684636)):
-        b: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
-        b = numpy.array(
-            [
-                numpy.float64(0.9999999997220561),
-                numpy.float64(0.1666675305523315),
-                numpy.float64(0.07491953938381704),
-                numpy.float64(0.047534405138862854),
-                numpy.float64(-0.024905344107261872),
-                numpy.float64(0.6698889818036169),
-                numpy.float64(-5.003757071019054),
-                numpy.float64(27.02642690834356),
-                numpy.float64(-103.66551324982036),
-                numpy.float64(288.04495822181497),
-                numpy.float64(-580.9121849063603),
-                numpy.float64(842.6925540871983),
-                numpy.float64(-857.2868238883075),
-                numpy.float64(581.0567760763246),
-                numpy.float64(-235.92908248702702),
-                numpy.float64(43.51567221246845),
-            ]
-        )
         if (ax) < (numpy.uint32(1073741824)):
-            pi2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-                (), dtype=numpy.float32
-            )
-            pi2h = numpy.array(numpy.float32(1.5707964))
-            pi2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-                (), dtype=numpy.float32
-            )
-            pi2l = numpy.array(numpy.float32(-4.371139e-8))
-            return numpy.array((pi2h) + (pi2l))
+            return numpy.array(numpy.float32(1.5707964))
 
         z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
@@ -179,21 +176,30 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             * (
                 (
                     (
-                        (((b)[numpy.uintp(0)]) + ((z2) * ((b)[numpy.uintp(1)])))
+                        (
+                            (numpy.float64(0.9999999997220561))
+                            + ((z2) * (numpy.float64(0.1666675305523315)))
+                        )
                         + (
                             (z4)
-                            * (((b)[numpy.uintp(2)]) + ((z2) * ((b)[numpy.uintp(3)])))
+                            * (
+                                (numpy.float64(0.07491953938381704))
+                                + ((z2) * (numpy.float64(0.047534405138862854)))
+                            )
                         )
                     )
                     + (
                         (z8)
                         * (
-                            (((b)[numpy.uintp(4)]) + ((z2) * ((b)[numpy.uintp(5)])))
+                            (
+                                (numpy.float64(-0.024905344107261872))
+                                + ((z2) * (numpy.float64(0.6698889818036169)))
+                            )
                             + (
                                 (z4)
                                 * (
-                                    ((b)[numpy.uintp(6)])
-                                    + ((z2) * ((b)[numpy.uintp(7)]))
+                                    (numpy.float64(-5.003757071019054))
+                                    + ((z2) * (numpy.float64(27.02642690834356)))
                                 )
                             )
                         )
@@ -203,12 +209,15 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
                     (z16)
                     * (
                         (
-                            (((b)[numpy.uintp(8)]) + ((z2) * ((b)[numpy.uintp(9)])))
+                            (
+                                (numpy.float64(-103.66551324982036))
+                                + ((z2) * (numpy.float64(288.04495822181497)))
+                            )
                             + (
                                 (z4)
                                 * (
-                                    ((b)[numpy.uintp(10)])
-                                    + ((z2) * ((b)[numpy.uintp(11)]))
+                                    (numpy.float64(-580.9121849063603))
+                                    + ((z2) * (numpy.float64(842.6925540871983)))
                                 )
                             )
                         )
@@ -216,14 +225,14 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
                             (z8)
                             * (
                                 (
-                                    ((b)[numpy.uintp(12)])
-                                    + ((z2) * ((b)[numpy.uintp(13)]))
+                                    (numpy.float64(-857.2868238883075))
+                                    + ((z2) * (numpy.float64(581.0567760763246)))
                                 )
                                 + (
                                     (z4)
                                     * (
-                                        ((b)[numpy.uintp(14)])
-                                        + ((z2) * ((b)[numpy.uintp(15)]))
+                                        (numpy.float64(-235.92908248702702))
+                                        + ((z2) * (numpy.float64(43.51567221246845)))
                                     )
                                 )
                             )
@@ -252,23 +261,6 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             return numpy.array(ub)
 
     if (ax) < (numpy.uint32(2113929216)):
-        c: numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
-        c = numpy.array(
-            [
-                numpy.float64(0.1666666666666473),
-                numpy.float64(0.07500000000425495),
-                numpy.float64(0.044642856775806136),
-                numpy.float64(0.030381960865898193),
-                numpy.float64(0.022371723076598973),
-                numpy.float64(0.01736016508415668),
-                numpy.float64(0.01388117521087077),
-                numpy.float64(0.012193412697105537),
-                numpy.float64(0.0064317722535114155),
-                numpy.float64(0.019772599269663224),
-                numpy.float64(-0.016582844751635805),
-                numpy.float64(0.03214361520381252),
-            ]
-        )
         if ((t).view(numpy.uint32)) == (numpy.uint32(847807907)):
             return numpy.array(numpy.float32(1.5707964))
 
@@ -279,25 +271,11 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             (), dtype=numpy.float64
         )
         x2 = numpy.array((xs) * (xs))
-        r = numpy.array(((pi2) - (xs)) - (((xs) * (x2)) * (poly12(x2, c))))
-    else:
-        c_0: numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
-        c_0 = numpy.array(
-            [
-                numpy.float64(1.4142135623730947),
-                numpy.float64(0.11785113019794026),
-                numpy.float64(0.026516504277464867),
-                numpy.float64(0.007891817376506467),
-                numpy.float64(0.0026853981502991025),
-                numpy.float64(0.000988848836905083),
-                numpy.float64(0.00038253952347123667),
-                numpy.float64(0.00015842231966484147),
-                numpy.float64(5.141249514992934e-5),
-                numpy.float64(5.100236375743145e-5),
-                numpy.float64(-1.66352623873716e-5),
-                numpy.float64(2.1931983490736225e-5),
-            ]
+        r = numpy.array(
+            ((numpy.float64(1.5707963267948966)) - (xs))
+            - (((xs) * (x2)) * (poly12(x2, lut_0_1)))
         )
+    else:
         bx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
         )
@@ -312,13 +290,13 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         s = numpy.array(numpy.copysign(numpy.sqrt(z_0), xs))
         r = numpy.array(
             (
-                (o)[
+                (lut)[
                     (((t).view(numpy.uint32)) >> (numpy.uint32(31))).astype(
                         numpy.uintp, casting="safe"
                     )
                 ]
             )
-            + ((s) * (poly12(z_0, c_0)))
+            + ((s) * (poly12(z_0, lut_0_1_2)))
         )
 
     return numpy.array((r).astype(numpy.float32, casting="unsafe"))

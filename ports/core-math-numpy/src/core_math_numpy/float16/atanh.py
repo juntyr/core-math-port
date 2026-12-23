@@ -12,6 +12,9 @@ import numpy
 
 from .. import utils
 
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
@@ -1067,15 +1070,13 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     )
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (au) >= (numpy.uint32(1065353216)):
-        inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-            (), dtype=numpy.float32
-        )
-        inf = numpy.array(numpy.float32(numpy.inf))
         if (au) == (numpy.uint32(1065353216)):
             return numpy.array(
-                ((inf) if ((au) == (u)) else (-(inf))).astype(
-                    numpy.float16, casting="unsafe"
-                )
+                (
+                    (numpy.float32(numpy.inf))
+                    if ((au) == (u))
+                    else (numpy.float32(-numpy.inf))
+                ).astype(numpy.float16, casting="unsafe")
             )
 
         if (au) > (numpy.uint32(2139095040)):
@@ -1091,12 +1092,10 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
         (), dtype=numpy.int32
     )
     neg = numpy.array(((u) >> (numpy.uint32(31))).view(numpy.int32))
-    Neg: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-    Neg = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
     s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
-    s = numpy.array((Neg)[(neg).astype(numpy.uintp, casting="unsafe")])
+    s = numpy.array((lut)[(neg).astype(numpy.uintp, casting="unsafe")])
     if (au) >= (numpy.uint32(1056964608)):
         i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
@@ -1131,17 +1130,6 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             ((s) * (numpy.float32(0.08197021))).astype(numpy.float16, casting="unsafe")
         )
 
-    p: numpy.ndarray[tuple[typing.Literal[6]], numpy.dtype[numpy.float32]]
-    p = numpy.array(
-        [
-            numpy.float32(1.0000002),
-            numpy.float32(0.33333418),
-            numpy.float32(0.19994532),
-            numpy.float32(0.14429852),
-            numpy.float32(0.09548944),
-            numpy.float32(0.15805486),
-        ]
-    )
     tt: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -1151,9 +1139,9 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     )
     c9 = numpy.array(
         utils.mul_add_float32(
-            numpy.array((p)[numpy.uintp(5)]),
+            numpy.array(numpy.float32(0.15805486)),
             numpy.array(tt),
-            numpy.array((p)[numpy.uintp(4)]),
+            numpy.array(numpy.float32(0.09548944)),
         )
     )
     c5: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
@@ -1161,9 +1149,9 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     )
     c5 = numpy.array(
         utils.mul_add_float32(
-            numpy.array((p)[numpy.uintp(3)]),
+            numpy.array(numpy.float32(0.14429852)),
             numpy.array(tt),
-            numpy.array((p)[numpy.uintp(2)]),
+            numpy.array(numpy.float32(0.19994532)),
         )
     )
     c1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
@@ -1171,9 +1159,9 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     )
     c1 = numpy.array(
         utils.mul_add_float32(
-            numpy.array((p)[numpy.uintp(1)]),
+            numpy.array(numpy.float32(0.33333418)),
             numpy.array(tt),
-            numpy.array((p)[numpy.uintp(0)]),
+            numpy.array(numpy.float32(1.0000002)),
         )
     )
     c5 = numpy.array(
