@@ -75,6 +75,18 @@ def _get_xp():
 
     xp_.isnan = xp_._elementwise_functions._create_unary_func("isnan", "numeric")
 
+    def exp2(x):
+        return x.__class__._new(numpy.exp2(x._array), device=x.device)
+
+    xp_.exp2 = exp2
+
+    def frexp(x):
+        return tuple(
+            x.__class__._new(y, device=x.device) for y in numpy.frexp(x._array)
+        )
+
+    xp_.frexp = frexp
+
     xp_.patched = True
 
     return xp_

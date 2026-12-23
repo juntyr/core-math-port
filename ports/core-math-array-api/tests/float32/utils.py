@@ -31,6 +31,11 @@ def _get_xp():
 
     xp_._array_object.Array.view = view
 
+    def bitwise_count(x):
+        return x.__class__._new(numpy.bitwise_count(x._array), device=x.device)
+
+    xp_.bitwise_count = bitwise_count
+
     def exp2(x):
         return x.__class__._new(numpy.exp2(x._array), device=x.device)
 
@@ -40,6 +45,11 @@ def _get_xp():
         return x1.__class__._new(numpy.fmax(x1._array, x2._array), device=x1.device)
 
     xp_.fmax = fmax
+
+    def fmin(x1, x2):
+        return x1.__class__._new(numpy.fmin(x1._array, x2._array), device=x1.device)
+
+    xp_.fmin = fmin
 
     def frexp(x):
         return tuple(
