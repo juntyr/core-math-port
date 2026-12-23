@@ -8115,7 +8115,12 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ...,
                                         )
                                         if xp.all(r_return):
-                                            return out
+                                            return xp.full(
+                                                (),
+                                                0.0004694,
+                                                dtype=utils._float16(xp),
+                                                device=device,
+                                            )
 
                                         cond_0_1_2 = utils._apply_where_with_out(
                                             xp,
@@ -8180,7 +8185,12 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ...,
                                         )
                                         if xp.all(r_return):
-                                            return out
+                                            return xp.full(
+                                                (),
+                                                0.007793,
+                                                dtype=utils._float16(xp),
+                                                device=device,
+                                            )
 
                                         cond_0_1_2_0 = utils._apply_where_with_out(
                                             xp,
@@ -8247,7 +8257,12 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ...,
                                         )
                                         if xp.all(r_return):
-                                            return out
+                                            return xp.full(
+                                                (),
+                                                -0.0002395,
+                                                dtype=utils._float16(xp),
+                                                device=device,
+                                            )
 
                                         cond_0_1_2_0_1 = utils._apply_where_with_out(
                                             xp,
@@ -8314,7 +8329,12 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ...,
                                         )
                                         if xp.all(r_return):
-                                            return out
+                                            return xp.full(
+                                                (),
+                                                -0.001225,
+                                                dtype=utils._float16(xp),
+                                                device=device,
+                                            )
 
                                         cond_0_1_2_0_1_2 = utils._apply_where_with_out(
                                             xp,
@@ -8381,7 +8401,12 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ...,
                                         )
                                         if xp.all(r_return):
-                                            return out
+                                            return xp.full(
+                                                (),
+                                                -0.0000463,
+                                                dtype=utils._float16(xp),
+                                                device=device,
+                                            )
 
                                         cond_0_1_2_0_1_2_3 = (
                                             utils._apply_where_with_out(
@@ -8550,12 +8575,8 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda i1, i2: utils.mul_add_float32(
                 xp,
-                utils._index_flat(
-                    xp, utils.Constant.eval(xp, device, T1), xp.astype(i1, xp.uint64)
-                ),
-                utils._index_flat(
-                    xp, utils.Constant.eval(xp, device, T2), xp.astype(i2, xp.uint64)
-                ),
+                (utils.Constant.eval(xp, device, T1))[xp.astype(i1, xp.uint64)],
+                (utils.Constant.eval(xp, device, T2))[xp.astype(i2, xp.uint64)],
                 xp.full((), -1, dtype=xp.float32, device=device),
             ),
             res,

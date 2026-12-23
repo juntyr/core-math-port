@@ -6,8 +6,6 @@
 #
 # DO NOT EDIT
 
-import typing
-
 from .. import utils
 
 
@@ -798,43 +796,21 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         z8 = utils._apply_where_with_out(
             xp, cond, lambda z4: (z4) * (z4), z8, ..., z4=z4
         )
-        cn: utils.ShapedArray[tuple[typing.Literal[6]], Device, utils.float64]
-        cn = xp.stack(
-            [
-                xp.full((), 0.31830988618379064, dtype=xp.float64, device=device),
-                xp.full((), 0.7250620755086127, dtype=xp.float64, device=device),
-                xp.full((), 0.5797844040060893, dtype=xp.float64, device=device),
-                xp.full((), 0.193473170705847, dtype=xp.float64, device=device),
-                xp.full((), 0.02469825010811925, dtype=xp.float64, device=device),
-                xp.full((), 0.0008063015432615248, dtype=xp.float64, device=device),
-            ],
-            axis=0,
-        )
-        cd: utils.ShapedArray[tuple[typing.Literal[7]], Device, utils.float64]
-        cd = xp.stack(
-            [
-                xp.full((), 1, dtype=xp.float64, device=device),
-                xp.full((), 2.6111830231477096, dtype=xp.float64, device=device),
-                xp.full((), 2.4918407653440666, dtype=xp.float64, device=device),
-                xp.full((), 1.0590480183430666, dtype=xp.float64, device=device),
-                xp.full((), 0.19415473041607811, dtype=xp.float64, device=device),
-                xp.full((), 0.012196596718179518, dtype=xp.float64, device=device),
-                xp.full((), 0.00011321825378267113, dtype=xp.float64, device=device),
-            ],
-            axis=0,
-        )
         cn0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
         cn0 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2: (
-                (utils._index_flat(xp, cn, 0)) + ((z2) * (utils._index_flat(xp, cn, 1)))
+            lambda z2: (
+                (xp.full((), 0.31830988618379064, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (xp.full((), 0.7250620755086127, dtype=xp.float64, device=device))
+                )
             ),
             cn0,
             ...,
-            cn=cn,
             z2=z2,
         )
         cn2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -843,12 +819,15 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         cn2 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2: (
-                (utils._index_flat(xp, cn, 2)) + ((z2) * (utils._index_flat(xp, cn, 3)))
+            lambda z2: (
+                (xp.full((), 0.5797844040060893, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (xp.full((), 0.193473170705847, dtype=xp.float64, device=device))
+                )
             ),
             cn2,
             ...,
-            cn=cn,
             z2=z2,
         )
         cn4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -857,12 +836,19 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         cn4 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2: (
-                (utils._index_flat(xp, cn, 4)) + ((z2) * (utils._index_flat(xp, cn, 5)))
+            lambda z2: (
+                (xp.full((), 0.02469825010811925, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (), 0.0008063015432615248, dtype=xp.float64, device=device
+                        )
+                    )
+                )
             ),
             cn4,
             ...,
-            cn=cn,
             z2=z2,
         )
         cn0 = utils._apply_where_with_out(
@@ -894,12 +880,15 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         cd0 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd, z2: (
-                (utils._index_flat(xp, cd, 0)) + ((z2) * (utils._index_flat(xp, cd, 1)))
+            lambda z2: (
+                (xp.full((), 1, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (xp.full((), 2.6111830231477096, dtype=xp.float64, device=device))
+                )
             ),
             cd0,
             ...,
-            cd=cd,
             z2=z2,
         )
         cd2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -908,12 +897,15 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         cd2 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd, z2: (
-                (utils._index_flat(xp, cd, 2)) + ((z2) * (utils._index_flat(xp, cd, 3)))
+            lambda z2: (
+                (xp.full((), 2.4918407653440666, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (xp.full((), 1.0590480183430666, dtype=xp.float64, device=device))
+                )
             ),
             cd2,
             ...,
-            cd=cd,
             z2=z2,
         )
         cd4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -922,19 +914,20 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         cd4 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd, z2: (
-                (utils._index_flat(xp, cd, 4)) + ((z2) * (utils._index_flat(xp, cd, 5)))
+            lambda z2: (
+                (xp.full((), 0.19415473041607811, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (), 0.012196596718179518, dtype=xp.float64, device=device
+                        )
+                    )
+                )
             ),
             cd4,
             ...,
-            cd=cd,
             z2=z2,
-        )
-        cd6: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        cd6 = utils._apply_where_with_out(
-            xp, cond, lambda cd: utils._index_flat(xp, cd, 6), cd6, ..., cd=cd
         )
         cd0 = utils._apply_where_with_out(
             xp,
@@ -949,12 +942,21 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         cd4 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd4, z4, cd6: (cd4) + ((z4) * (cd6)),
+            lambda cd4, z4: (
+                (cd4)
+                + (
+                    (z4)
+                    * (
+                        xp.full(
+                            (), 0.00011321825378267113, dtype=xp.float64, device=device
+                        )
+                    )
+                )
+            ),
             cd4,
             ...,
             cd4=cd4,
             z4=z4,
-            cd6=cd6,
         )
         cd0 = utils._apply_where_with_out(
             xp,

@@ -10,6 +10,19 @@ import typing
 
 from .. import utils
 
+lut: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 1, dtype=xp.float32, device=device),
+            xp.full((), -1, dtype=xp.float32, device=device),
+        ],
+        axis=0,
+    )
+)
 T1: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[1024]], utils.Device, utils.float32]
@@ -1103,16 +1116,6 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 au=au,
             )
             if xp.any(cond_0):
-                inf: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-                    (), dtype=xp.float32, device=device
-                )
-                inf = utils._apply_where_with_out(
-                    xp,
-                    cond_0,
-                    lambda: xp.full((), float("inf"), dtype=xp.float32, device=device),
-                    inf,
-                    ...,
-                )
                 if True:  # scope
                     cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                         (), dtype=xp.bool, device=device
@@ -1136,9 +1139,21 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             out = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1,
-                                lambda au, u, inf: xp.astype(
+                                lambda au, u: xp.astype(
                                     xp.where(
-                                        utils._cast_bool(xp, (au) == (u)), inf, -(inf)
+                                        utils._cast_bool(xp, (au) == (u)),
+                                        xp.full(
+                                            (),
+                                            float("inf"),
+                                            dtype=xp.float32,
+                                            device=device,
+                                        ),
+                                        xp.full(
+                                            (),
+                                            float("-inf"),
+                                            dtype=xp.float32,
+                                            device=device,
+                                        ),
                                     ),
                                     utils._float16(xp),
                                 ),
@@ -1146,7 +1161,6 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                                 au=au,
                                 u=u,
-                                inf=inf,
                             )
                             if True:  # scope
                                 r_return = utils._apply_where_with_out(
@@ -1254,7 +1268,12 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (),
+                                float("nan"),
+                                dtype=utils._float16(xp),
+                                device=device,
+                            )
 
                         cond_0 = utils._apply_where_with_out(
                             xp,
@@ -1291,24 +1310,17 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             u=u,
         )
-        Neg: utils.ShapedArray[tuple[typing.Literal[2]], Device, utils.float32]
-        Neg = xp.stack(
-            [
-                xp.full((), 1, dtype=xp.float32, device=device),
-                xp.full((), -1, dtype=xp.float32, device=device),
-            ],
-            axis=0,
-        )
         s: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
             (), dtype=xp.float32, device=device
         )
         s = utils._apply_where_with_out(
             xp,
             cond,
-            lambda Neg, neg: utils._index_flat(xp, Neg, xp.astype(neg, xp.uint64)),
+            lambda neg: (utils.Constant.eval(xp, device, lut))[
+                xp.astype(neg, xp.uint64)
+            ],
             s,
             ...,
-            Neg=Neg,
             neg=neg,
         )
         if True:  # scope
@@ -1352,11 +1364,9 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         lambda s, i: xp.astype(
                             (s)
                             * (
-                                utils._index_flat(
-                                    xp,
-                                    utils.Constant.eval(xp, device, T1),
-                                    xp.astype(i, xp.uint64),
-                                )
+                                (utils.Constant.eval(xp, device, T1))[
+                                    xp.astype(i, xp.uint64)
+                                ]
                             ),
                             utils._float16(xp),
                         ),
@@ -1570,18 +1580,6 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 r_return=r_return,
             )
 
-        p: utils.ShapedArray[tuple[typing.Literal[6]], Device, utils.float32]
-        p = xp.stack(
-            [
-                xp.full((), 1.0000002, dtype=xp.float32, device=device),
-                xp.full((), 0.33333418, dtype=xp.float32, device=device),
-                xp.full((), 0.19994532, dtype=xp.float32, device=device),
-                xp.full((), 0.14429852, dtype=xp.float32, device=device),
-                xp.full((), 0.09548944, dtype=xp.float32, device=device),
-                xp.full((), 0.15805486, dtype=xp.float32, device=device),
-            ],
-            axis=0,
-        )
         tt: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
             (), dtype=xp.float32, device=device
         )
@@ -1592,12 +1590,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         c9 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda p, tt: utils.mul_add_float32(
-                xp, utils._index_flat(xp, p, 5), tt, utils._index_flat(xp, p, 4)
+            lambda tt: utils.mul_add_float32(
+                xp,
+                xp.full((), 0.15805486, dtype=xp.float32, device=device),
+                tt,
+                xp.full((), 0.09548944, dtype=xp.float32, device=device),
             ),
             c9,
             ...,
-            p=p,
             tt=tt,
         )
         c5: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
@@ -1606,12 +1606,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         c5 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda p, tt: utils.mul_add_float32(
-                xp, utils._index_flat(xp, p, 3), tt, utils._index_flat(xp, p, 2)
+            lambda tt: utils.mul_add_float32(
+                xp,
+                xp.full((), 0.14429852, dtype=xp.float32, device=device),
+                tt,
+                xp.full((), 0.19994532, dtype=xp.float32, device=device),
             ),
             c5,
             ...,
-            p=p,
             tt=tt,
         )
         c1: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
@@ -1620,12 +1622,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         c1 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda p, tt: utils.mul_add_float32(
-                xp, utils._index_flat(xp, p, 1), tt, utils._index_flat(xp, p, 0)
+            lambda tt: utils.mul_add_float32(
+                xp,
+                xp.full((), 0.33333418, dtype=xp.float32, device=device),
+                tt,
+                xp.full((), 1.0000002, dtype=xp.float32, device=device),
             ),
             c1,
             ...,
-            p=p,
             tt=tt,
         )
         c5 = utils._apply_where_with_out(

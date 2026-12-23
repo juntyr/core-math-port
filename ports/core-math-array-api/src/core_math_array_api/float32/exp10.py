@@ -10,50 +10,46 @@ import typing
 
 from .. import utils
 
-
-def exp10[Shape: tuple[int, ...], Device: utils.Device](
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    """Correctly-rounded 10^x function for binary32 value."""
-    xp = utils.array_namespace(x)
-    device = x.device
-    out = exp10_impl(xp, device, x)
-    return out
-
-
-def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
-    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
-    device: Device,
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
-    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-        (), dtype=xp.float32, device=device
-    )
-    c: utils.ShapedArray[tuple[typing.Literal[6]], Device, utils.float64]
-    c = xp.stack(
+lut_0_1_2_3: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
         [
-            xp.full((), 0.6931471805599453, dtype=xp.float64, device=device),
-            xp.full((), 0.24022650695910072, dtype=xp.float64, device=device),
-            xp.full((), 0.05550410866402609, dtype=xp.float64, device=device),
-            xp.full((), 0.009618129107500536, dtype=xp.float64, device=device),
-            xp.full((), 0.001333362331326638, dtype=xp.float64, device=device),
-            xp.full((), 0.00015403602972146417, dtype=xp.float64, device=device),
+            xp.full((), float("inf"), dtype=xp.float32, device=device),
+            xp.full((), 0, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
-    b: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
-    b = xp.stack(
+)
+lut_0_1_2: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[10]], utils.Device, utils.float32]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
-            xp.full((), 0.021660849391257477, dtype=xp.float64, device=device),
-            xp.full((), 0.0002345984913513542, dtype=xp.float64, device=device),
-            xp.full((), 0.0000016938658699950235, dtype=xp.float64, device=device),
+            xp.full((), 10, dtype=xp.float32, device=device),
+            xp.full((), 100, dtype=xp.float32, device=device),
+            xp.full((), 1000, dtype=xp.float32, device=device),
+            xp.full((), 10000, dtype=xp.float32, device=device),
+            xp.full((), 100000, dtype=xp.float32, device=device),
+            xp.full((), 1000000, dtype=xp.float32, device=device),
+            xp.full((), 10000000, dtype=xp.float32, device=device),
+            xp.full((), 100000000, dtype=xp.float32, device=device),
+            xp.full((), 1000000000, dtype=xp.float32, device=device),
+            xp.full((), 10000000000, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
-    tb: utils.ShapedArray[tuple[typing.Literal[32]], Device, utils.uint64]
-    tb = xp.stack(
+)
+lut_0_1: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.uint64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
         [
             xp.full((), 4607182418800017408, dtype=xp.uint64, device=device),
             xp.full((), 4607281034790536564, dtype=xp.uint64, device=device),
@@ -90,34 +86,28 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
         ],
         axis=0,
     )
-    ex: utils.ShapedArray[tuple[typing.Literal[10]], Device, utils.float32]
-    ex = xp.stack(
-        [
-            xp.full((), 10, dtype=xp.float32, device=device),
-            xp.full((), 100, dtype=xp.float32, device=device),
-            xp.full((), 1000, dtype=xp.float32, device=device),
-            xp.full((), 10000, dtype=xp.float32, device=device),
-            xp.full((), 100000, dtype=xp.float32, device=device),
-            xp.full((), 1000000, dtype=xp.float32, device=device),
-            xp.full((), 10000000, dtype=xp.float32, device=device),
-            xp.full((), 100000000, dtype=xp.float32, device=device),
-            xp.full((), 1000000000, dtype=xp.float32, device=device),
-            xp.full((), 10000000000, dtype=xp.float32, device=device),
-        ],
-        axis=0,
+)
+
+
+def exp10[Shape: tuple[int, ...], Device: utils.Device](
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    """Correctly-rounded 10^x function for binary32 value."""
+    xp = utils.array_namespace(x)
+    device = x.device
+    out = exp10_impl(xp, device, x)
+    return out
+
+
+def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
+    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
+    device: Device,
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    x = xp.asarray(x, copy=True)
+    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
+        (), dtype=xp.float32, device=device
     )
-    iln102: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    iln102 = xp.full((), 106.30169903639559, dtype=xp.float64, device=device)
-    iln102h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    iln102h = xp.full((), 3.3219280913472176, dtype=xp.float64, device=device)
-    iln102l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    iln102l = xp.full((), 0.0000000035401447880558664, dtype=xp.float64, device=device)
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -355,25 +345,13 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 r_return=r_return,
                             )
 
-                        ir: utils.ShapedArray[
-                            tuple[typing.Literal[2]], Device, utils.float32
-                        ]
-                        ir = xp.stack(
-                            [
-                                xp.full(
-                                    (), float("inf"), dtype=xp.float32, device=device
-                                ),
-                                xp.full((), 0, dtype=xp.float32, device=device),
-                            ],
-                            axis=0,
-                        )
                         if True:  # scope
                             out = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_0,
-                                lambda ir, t: utils._index_flat(
-                                    xp,
-                                    ir,
+                                lambda t: (
+                                    utils.Constant.eval(xp, device, lut_0_1_2_3)
+                                )[
                                     xp.astype(
                                         (utils._view_float32_as_uint32(xp, t))
                                         >> (
@@ -382,11 +360,10 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         ),
                                         xp.uint64,
-                                    ),
-                                ),
+                                    )
+                                ],
                                 out,
                                 ...,
-                                ir=ir,
                                 t=t,
                             )
                             if True:  # scope
@@ -562,21 +539,15 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                         t=t,
                     )
                     if xp.any(cond_0_1_0_1_2):
-                        r_0: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-                            (), dtype=xp.float32, device=device
-                        )
-                        r_0 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_0_1_2,
-                            lambda: xp.full(
-                                (), float("inf"), dtype=xp.float32, device=device
-                            ),
-                            r_0,
-                            ...,
-                        )
                         if True:  # scope
                             out = utils._apply_where_with_out(
-                                xp, cond_0_1_0_1_2, lambda r_0: r_0, out, ..., r_0=r_0
+                                xp,
+                                cond_0_1_0_1_2,
+                                lambda: xp.full(
+                                    (), float("inf"), dtype=xp.float32, device=device
+                                ),
+                                out,
+                                ...,
                             )
                             if True:  # scope
                                 r_return = utils._apply_where_with_out(
@@ -589,7 +560,12 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (),
+                                        float("inf"),
+                                        dtype=xp.float32,
+                                        device=device,
+                                    )
 
                                 cond_0_1_0_1_2 = utils._apply_where_with_out(
                                     xp,
@@ -686,18 +662,6 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                             k=k,
                         )
-                        msk: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
-                            (), dtype=xp.uint32, device=device
-                        )
-                        msk = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_0_1_2_3,
-                            lambda: xp.full(
-                                (), 123015425, dtype=xp.uint32, device=device
-                            ),
-                            msk,
-                            ...,
-                        )
                         if True:  # scope
                             cond_0_1_2_0: utils.ShapedArray[
                                 Shape, Device, utils.bool
@@ -705,29 +669,45 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                             cond_0_1_2_0 = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_0_1_2_3,
-                                lambda bt, msk: utils._cast_bool(
+                                lambda bt: utils._cast_bool(
                                     xp,
-                                    ((bt) & (msk))
+                                    (
+                                        (bt)
+                                        & (
+                                            xp.full(
+                                                (),
+                                                123015425,
+                                                dtype=xp.uint32,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                     != (xp.full((), 0, dtype=xp.uint32, device=device)),
                                 ),
                                 cond_0_1_2_0,
                                 ...,
                                 bt=bt,
-                                msk=msk,
                             )
                             if xp.any(cond_0_1_2_0):
                                 if True:  # scope
                                     out = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0,
-                                        lambda ex, msk, bt: utils._index_flat(
-                                            xp,
-                                            ex,
+                                        lambda bt: (
+                                            utils.Constant.eval(xp, device, lut_0_1_2)
+                                        )[
                                             xp.astype(
                                                 xp.astype(
                                                     utils._bitwise_count(
                                                         xp,
-                                                        (msk)
+                                                        (
+                                                            xp.full(
+                                                                (),
+                                                                123015425,
+                                                                dtype=xp.uint32,
+                                                                device=device,
+                                                            )
+                                                        )
                                                         & (
                                                             (bt)
                                                             - (
@@ -743,12 +723,10 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     xp.int32,
                                                 ),
                                                 xp.uint64,
-                                            ),
-                                        ),
+                                            )
+                                        ],
                                         out,
                                         ...,
-                                        ex=ex,
-                                        msk=msk,
                                         bt=bt,
                                     )
                                     if True:  # scope
@@ -810,7 +788,14 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
             (), dtype=xp.float64, device=device
         )
         a = utils._apply_where_with_out(
-            xp, cond, lambda iln102, z: (iln102) * (z), a, ..., iln102=iln102, z=z
+            xp,
+            cond,
+            lambda z: (
+                (xp.full((), 106.30169903639559, dtype=xp.float64, device=device)) * (z)
+            ),
+            a,
+            ...,
+            z=z,
         )
         ia: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
@@ -834,17 +819,15 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
         sv = utils._apply_where_with_out(
             xp,
             cond,
-            lambda tb, ja: utils._view_uint64_as_float64(
+            lambda ja: utils._view_uint64_as_float64(
                 xp,
                 (
-                    utils._index_flat(
-                        xp,
-                        tb,
+                    (utils.Constant.eval(xp, device, lut_0_1))[
                         xp.astype(
                             (ja) & (xp.full((), 31, dtype=xp.int64, device=device)),
                             xp.uint64,
-                        ),
-                    )
+                        )
+                    ]
                 )
                 + (
                     (
@@ -858,7 +841,6 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
             ),
             sv,
             ...,
-            tb=tb,
             ja=ja,
         )
         h2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -871,17 +853,44 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
         r_0_1 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda b, h, h2, sv: (
+            lambda h, h2, sv: (
                 (
                     (
-                        (utils._index_flat(xp, b, 0))
-                        + ((h) * (utils._index_flat(xp, b, 1)))
+                        (xp.full((), 1, dtype=xp.float64, device=device))
+                        + (
+                            (h)
+                            * (
+                                xp.full(
+                                    (),
+                                    0.021660849391257477,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                        )
                     )
                     + (
                         (h2)
                         * (
-                            (utils._index_flat(xp, b, 2))
-                            + ((h) * (utils._index_flat(xp, b, 3)))
+                            (
+                                xp.full(
+                                    (),
+                                    0.0002345984913513542,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (h)
+                                * (
+                                    xp.full(
+                                        (),
+                                        0.0000016938658699950235,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                     )
                 )
@@ -889,7 +898,6 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
             ),
             r_0_1,
             ...,
-            b=b,
             h=h,
             h2=h2,
             sv=sv,
@@ -935,9 +943,19 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                 h = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda iln102h, z, ia, iln102l: (
+                    lambda z, ia: (
                         (
-                            ((iln102h) * (z))
+                            (
+                                (
+                                    xp.full(
+                                        (),
+                                        3.3219280913472176,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                * (z)
+                            )
                             - (
                                 (ia)
                                 * (
@@ -947,14 +965,22 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                             )
                         )
-                        + ((iln102l) * (z))
+                        + (
+                            (
+                                xp.full(
+                                    (),
+                                    0.0000000035401447880558664,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            * (z)
+                        )
                     ),
                     h,
                     ...,
-                    iln102h=iln102h,
                     z=z,
                     ia=ia,
-                    iln102l=iln102l,
                 )
                 s: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                     (), dtype=xp.float64, device=device
@@ -974,27 +1000,78 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                 r_0_1 = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda s, w, c, h, h2: (
+                    lambda s, w, h, h2: (
                         (s)
                         + (
                             (w)
                             * (
                                 (
-                                    (utils._index_flat(xp, c, 0))
-                                    + ((h) * (utils._index_flat(xp, c, 1)))
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.6931471805599453,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (h)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                0.24022650695910072,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 )
                                 + (
                                     (h2)
                                     * (
                                         (
-                                            (utils._index_flat(xp, c, 2))
-                                            + ((h) * (utils._index_flat(xp, c, 3)))
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    0.05550410866402609,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (h)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        0.009618129107500536,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
                                         )
                                         + (
                                             (h2)
                                             * (
-                                                (utils._index_flat(xp, c, 4))
-                                                + ((h) * (utils._index_flat(xp, c, 5)))
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        0.001333362331326638,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                                + (
+                                                    (h)
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            0.00015403602972146417,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
                                             )
                                         )
                                     )
@@ -1006,7 +1083,6 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                     s=s,
                     w=w,
-                    c=c,
                     h=h,
                     h2=h2,
                 )

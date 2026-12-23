@@ -9087,7 +9087,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            -0.0002577,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1 = utils._apply_where_with_out(
                                         xp,
@@ -9150,7 +9155,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            -0.004223,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_0 = utils._apply_where_with_out(
                                         xp,
@@ -9213,7 +9223,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            -0.02658,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_0_1 = utils._apply_where_with_out(
                                         xp,
@@ -9276,7 +9291,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            0.02402,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_0_1_2 = utils._apply_where_with_out(
                                         xp,
@@ -9339,7 +9359,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            0.03467,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_0_1_2_3 = utils._apply_where_with_out(
                                         xp,
@@ -9402,7 +9427,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            0.03656,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_0_1_2_3_4 = utils._apply_where_with_out(
                                         xp,
@@ -9554,7 +9584,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (),
+                                    -0.04102,
+                                    dtype=utils._float16(xp),
+                                    device=device,
+                                )
 
                             cond_0_0 = utils._apply_where_with_out(
                                 xp,
@@ -9611,7 +9646,12 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (),
+                                    -0.04364,
+                                    dtype=utils._float16(xp),
+                                    device=device,
+                                )
 
                             cond_0_0_1 = utils._apply_where_with_out(
                                 xp,
@@ -9668,7 +9708,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (), 0.08276, dtype=utils._float16(xp), device=device
+                                )
 
                             cond_0_0_1_2 = utils._apply_where_with_out(
                                 xp,
@@ -9725,7 +9767,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (), 0.04504, dtype=utils._float16(xp), device=device
+                                )
 
                             cond_0_0_1_2_3 = utils._apply_where_with_out(
                                 xp,
@@ -9782,7 +9826,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (), 0.193, dtype=utils._float16(xp), device=device
+                                )
 
                             cond_0_0_1_2_3_4 = utils._apply_where_with_out(
                                 xp,
@@ -9839,7 +9885,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (), 0.2162, dtype=utils._float16(xp), device=device
+                                )
 
                             cond_0_0_1_2_3_4_5 = utils._apply_where_with_out(
                                 xp,
@@ -9896,7 +9944,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (), 0.0562, dtype=utils._float16(xp), device=device
+                                )
 
                             cond_0_0_1_2_3_4_5_6 = utils._apply_where_with_out(
                                 xp,
@@ -9953,7 +10003,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (), 0.05734, dtype=utils._float16(xp), device=device
+                                )
 
                             cond_0_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
                                 xp,
@@ -10010,7 +10062,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return out
+                                return xp.full(
+                                    (), 0.3323, dtype=utils._float16(xp), device=device
+                                )
 
                             cond_0_0_1_2_3_4_5_6_7_8 = utils._apply_where_with_out(
                                 xp,
@@ -10076,12 +10130,8 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda i1, i2: utils.mul_add_float32(
                 xp,
-                utils._index_flat(
-                    xp, utils.Constant.eval(xp, device, T1), xp.astype(i1, xp.uint64)
-                ),
-                utils._index_flat(
-                    xp, utils.Constant.eval(xp, device, T2), xp.astype(i2, xp.uint64)
-                ),
+                (utils.Constant.eval(xp, device, T1))[xp.astype(i1, xp.uint64)],
+                (utils.Constant.eval(xp, device, T2))[xp.astype(i2, xp.uint64)],
                 xp.full((), -1, dtype=xp.float32, device=device),
             ),
             res,

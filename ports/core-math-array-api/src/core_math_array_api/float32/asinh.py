@@ -10,28 +10,12 @@ import typing
 
 from .. import utils
 
-
-def asinh[Shape: tuple[int, ...], Device: utils.Device](
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    """Correctly-rounded inverse hyperbolic sine function for binary32 format."""
-    xp = utils.array_namespace(x)
-    device = x.device
-    out = asinh_impl(xp, device, x)
-    return out
-
-
-def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
-    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
-    device: Device,
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
-    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-        (), dtype=xp.float32, device=device
-    )
-    ix: utils.ShapedArray[tuple[typing.Literal[129]], Device, utils.float64]
-    ix = xp.stack(
+lut: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[129]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
         [
             xp.full((), 1, dtype=xp.float64, device=device),
             xp.full((), 0.9922480620152783, dtype=xp.float64, device=device),
@@ -165,8 +149,13 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
         ],
         axis=0,
     )
-    lix: utils.ShapedArray[tuple[typing.Literal[129]], Device, utils.float64]
-    lix = xp.stack(
+)
+lut_0: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[129]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
         [
             xp.full((), 0, dtype=xp.float64, device=device),
             xp.full((), 0.007782140442282323, dtype=xp.float64, device=device),
@@ -299,6 +288,28 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp.full((), 0.6931471805599453, dtype=xp.float64, device=device),
         ],
         axis=0,
+    )
+)
+
+
+def asinh[Shape: tuple[int, ...], Device: utils.Device](
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    """Correctly-rounded inverse hyperbolic sine function for binary32 format."""
+    xp = utils.array_namespace(x)
+    device = x.device
+    out = asinh_impl(xp, device, x)
+    return out
+
+
+def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
+    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
+    device: Device,
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    x = xp.asarray(x, copy=True)
+    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
+        (), dtype=xp.float32, device=device
     )
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
@@ -491,56 +502,6 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             r_return=r_return,
                         )
 
-                    c: utils.ShapedArray[
-                        tuple[typing.Literal[8]], Device, utils.float64
-                    ]
-                    c = xp.stack(
-                        [
-                            xp.full(
-                                (), 0.1666666666666666, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (),
-                                -0.07499999999987002,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (), 0.04464285709978007, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (),
-                                -0.03038193899998537,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.022371820451468214,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                -0.017341279402218638,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.013747204759994313,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                -0.009357447726757803,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                        ],
-                        axis=0,
-                    )
                     x2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                         (), dtype=xp.float64, device=device
                     )
@@ -565,19 +526,53 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     f = utils._apply_where_with_out(
                         xp,
                         cond_0_1,
-                        lambda x2, c, x4, x8: (
+                        lambda x2, x4, x8: (
                             (x2)
                             * (
                                 (
                                     (
-                                        (utils._index_flat(xp, c, 0))
-                                        + ((x2) * (utils._index_flat(xp, c, 1)))
+                                        (
+                                            xp.full(
+                                                (),
+                                                0.1666666666666666,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                        + (
+                                            (x2)
+                                            * (
+                                                xp.full(
+                                                    (),
+                                                    -0.07499999999987002,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                        )
                                     )
                                     + (
                                         (x4)
                                         * (
-                                            (utils._index_flat(xp, c, 2))
-                                            + ((x2) * (utils._index_flat(xp, c, 3)))
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    0.04464285709978007,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (x2)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        -0.03038193899998537,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
                                         )
                                     )
                                 )
@@ -585,14 +580,48 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (x8)
                                     * (
                                         (
-                                            (utils._index_flat(xp, c, 4))
-                                            + ((x2) * (utils._index_flat(xp, c, 5)))
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    0.022371820451468214,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (x2)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        -0.017341279402218638,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
                                         )
                                         + (
                                             (x4)
                                             * (
-                                                (utils._index_flat(xp, c, 6))
-                                                + ((x2) * (utils._index_flat(xp, c, 7)))
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        0.013747204759994313,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                                + (
+                                                    (x2)
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            -0.009357447726757803,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
                                             )
                                         )
                                     )
@@ -602,7 +631,6 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         f,
                         ...,
                         x2=x2,
-                        c=c,
                         x4=x4,
                         x8=x8,
                     )
@@ -845,32 +873,21 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     z = utils._apply_where_with_out(
                         xp,
                         cond_0_1_0,
-                        lambda w, ix, j: (
-                            ((w) * (utils._index_flat(xp, ix, xp.astype(j, xp.uint64))))
+                        lambda w, j: (
+                            (
+                                (w)
+                                * (
+                                    (utils.Constant.eval(xp, device, lut))[
+                                        xp.astype(j, xp.uint64)
+                                    ]
+                                )
+                            )
                             - (xp.full((), 1, dtype=xp.float64, device=device))
                         ),
                         z,
                         ...,
                         w=w,
-                        ix=ix,
                         j=j,
-                    )
-                    c_0: utils.ShapedArray[
-                        tuple[typing.Literal[3]], Device, utils.float64
-                    ]
-                    c_0 = xp.stack(
-                        [
-                            xp.full(
-                                (), 1.0000000000932958, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -0.5000037855050093, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), 0.33332252602066714, dtype=xp.float64, device=device
-                            ),
-                        ],
-                        axis=0,
                     )
                     z2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                         (), dtype=xp.float64, device=device
@@ -884,36 +901,68 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     r_0 = utils._apply_where_with_out(
                         xp,
                         cond_0_1_0,
-                        lambda lix, e, j, z, c_0, z2: (
+                        lambda e, j, z, z2: (
                             (
                                 (
                                     (
-                                        (utils._index_flat(xp, lix, 128))
+                                        (
+                                            xp.full(
+                                                (),
+                                                0.6931471805599453,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
                                         * (xp.astype(e, xp.float64))
                                     )
                                     + (
-                                        utils._index_flat(
-                                            xp, lix, xp.astype(j, xp.uint64)
+                                        (utils.Constant.eval(xp, device, lut_0))[
+                                            xp.astype(j, xp.uint64)
+                                        ]
+                                    )
+                                )
+                                + (
+                                    (z)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            1.0000000000932958,
+                                            dtype=xp.float64,
+                                            device=device,
                                         )
                                     )
                                 )
-                                + ((z) * (utils._index_flat(xp, c_0, 0)))
                             )
                             + (
                                 (z2)
                                 * (
-                                    (utils._index_flat(xp, c_0, 1))
-                                    + ((z) * (utils._index_flat(xp, c_0, 2)))
+                                    (
+                                        xp.full(
+                                            (),
+                                            -0.5000037855050093,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (z)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                0.33332252602066714,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 )
                             )
                         ),
                         r_0,
                         ...,
-                        lix=lix,
                         e=e,
                         j=j,
                         z=z,
-                        c_0=c_0,
                         z2=z2,
                     )
                     if True:  # scope
@@ -953,40 +1002,6 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             r_0=r_0,
                         )
                         if xp.any(cond_0_1_2_0_1):
-                            cp: utils.ShapedArray[
-                                tuple[typing.Literal[6]], Device, utils.float64
-                            ]
-                            cp = xp.stack(
-                                [
-                                    xp.full((), 1, dtype=xp.float64, device=device),
-                                    xp.full((), -0.5, dtype=xp.float64, device=device),
-                                    xp.full(
-                                        (),
-                                        0.33333333331462334,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    xp.full(
-                                        (),
-                                        -0.24999999997581948,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    xp.full(
-                                        (),
-                                        0.20000326978745125,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    xp.full(
-                                        (),
-                                        -0.16666993701509006,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                ],
-                                axis=0,
-                            )
                             z2 = utils._apply_where_with_out(
                                 xp, cond_0_1_2_0_1, lambda z: (z) * (z), z2, ..., z=z
                             )
@@ -996,13 +1011,22 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             c0 = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_2_0_1,
-                                lambda cp, z: (
-                                    (utils._index_flat(xp, cp, 0))
-                                    + ((z) * (utils._index_flat(xp, cp, 1)))
+                                lambda z: (
+                                    (xp.full((), 1, dtype=xp.float64, device=device))
+                                    + (
+                                        (z)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                -0.5,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 ),
                                 c0,
                                 ...,
-                                cp=cp,
                                 z=z,
                             )
                             c2: utils.ShapedArray[Shape, Device, utils.float64] = (
@@ -1011,13 +1035,29 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             c2 = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_2_0_1,
-                                lambda cp, z: (
-                                    (utils._index_flat(xp, cp, 2))
-                                    + ((z) * (utils._index_flat(xp, cp, 3)))
+                                lambda z: (
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.33333333331462334,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (z)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                -0.24999999997581948,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 ),
                                 c2,
                                 ...,
-                                cp=cp,
                                 z=z,
                             )
                             c4: utils.ShapedArray[Shape, Device, utils.float64] = (
@@ -1026,13 +1066,29 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             c4 = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_2_0_1,
-                                lambda cp, z: (
-                                    (utils._index_flat(xp, cp, 4))
-                                    + ((z) * (utils._index_flat(xp, cp, 5)))
+                                lambda z: (
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.20000326978745125,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (z)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                -0.16666993701509006,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 ),
                                 c4,
                                 ...,
-                                cp=cp,
                                 z=z,
                             )
                             c0 = utils._apply_where_with_out(
@@ -1048,46 +1104,25 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 c2=c2,
                                 c4=c4,
                             )
-                            ln2l: utils.ShapedArray[Shape, Device, utils.float64] = (
-                                xp.zeros((), dtype=xp.float64, device=device)
-                            )
-                            ln2l = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_2_0_1,
-                                lambda: xp.full(
-                                    (),
-                                    0.0000014286068203094173,
-                                    dtype=xp.float64,
-                                    device=device,
-                                ),
-                                ln2l,
-                                ...,
-                            )
-                            ln2h: utils.ShapedArray[Shape, Device, utils.float64] = (
-                                xp.zeros((), dtype=xp.float64, device=device)
-                            )
-                            ln2h = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_2_0_1,
-                                lambda: xp.full(
-                                    (),
-                                    0.693145751953125,
-                                    dtype=xp.float64,
-                                    device=device,
-                                ),
-                                ln2h,
-                                ...,
-                            )
                             Lh: utils.ShapedArray[Shape, Device, utils.float64] = (
                                 xp.zeros((), dtype=xp.float64, device=device)
                             )
                             Lh = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_2_0_1,
-                                lambda ln2h, e: (ln2h) * (xp.astype(e, xp.float64)),
+                                lambda e: (
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.693145751953125,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    * (xp.astype(e, xp.float64))
+                                ),
                                 Lh,
                                 ...,
-                                ln2h=ln2h,
                                 e=e,
                             )
                             Ll: utils.ShapedArray[Shape, Device, utils.float64] = (
@@ -1096,24 +1131,35 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             Ll = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_2_0_1,
-                                lambda ln2l, e: (ln2l) * (xp.astype(e, xp.float64)),
+                                lambda e: (
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.0000014286068203094173,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    * (xp.astype(e, xp.float64))
+                                ),
                                 Ll,
                                 ...,
-                                ln2l=ln2l,
                                 e=e,
                             )
                             r_0 = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_2_0_1,
-                                lambda z, c0, Ll, lix, j, Lh: (
+                                lambda z, c0, Ll, j, Lh: (
                                     (
                                         ((z) * (c0))
                                         + (
                                             (Ll)
                                             + (
-                                                utils._index_flat(
-                                                    xp, lix, xp.astype(j, xp.uint64)
-                                                )
+                                                (
+                                                    utils.Constant.eval(
+                                                        xp, device, lut_0
+                                                    )
+                                                )[xp.astype(j, xp.uint64)]
                                             )
                                         )
                                     )
@@ -1124,7 +1170,6 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 z=z,
                                 c0=c0,
                                 Ll=Ll,
-                                lix=lix,
                                 j=j,
                                 Lh=Lh,
                             )
@@ -1165,17 +1210,17 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     h = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_3_0,
-                                        lambda z, c0, Ll, lix, j, Lh, r_0: (
+                                        lambda z, c0, Ll, j, Lh, r_0: (
                                             (
                                                 ((z) * (c0))
                                                 + (
                                                     (Ll)
                                                     + (
-                                                        utils._index_flat(
-                                                            xp,
-                                                            lix,
-                                                            xp.astype(j, xp.uint64),
-                                                        )
+                                                        (
+                                                            utils.Constant.eval(
+                                                                xp, device, lut_0
+                                                            )
+                                                        )[xp.astype(j, xp.uint64)]
                                                     )
                                                 )
                                             )
@@ -1186,7 +1231,6 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         z=z,
                                         c0=c0,
                                         Ll=Ll,
-                                        lix=lix,
                                         j=j,
                                         Lh=Lh,
                                         r_0=r_0,

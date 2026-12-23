@@ -98,6 +98,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             "atan",     // n-d conditional
             "atan2",    // n-d index
             "atan2pi",  // n-d index
+            "atanpi",   // n-d assignment
             "compound", // n-d index
             "erf",      // n-d index
             "erfc",     // n-d index
@@ -555,7 +556,9 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             "erfc",    // n-d index
             "exp",     // n-d index
             "exp10",   // n-d index
+            "exp10m1", // n-d index
             "exp2",    // n-d index
+            "exp2m1",  // n-d index
             "expm1",   // n-d index
             "lgamma",  // see rust port
             "log",     // see rust port
@@ -637,6 +640,82 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
                 .join("float64")
                 .join(format!("{name}.py")),
             ported,
+        )
+        .unwrap();
+
+        let mut tests = String::new();
+        write!(
+            tests,
+            "\
+# Automatically generated using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+"
+        )
+        .unwrap();
+        writeln!(tests, "from pathlib import Path").unwrap();
+        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
+        writeln!(tests, "from core_math_array_api.float64 import {name}").unwrap();
+        writeln!(tests, "from tqdm import tqdm").unwrap();
+        if ["hypot"].contains(&name.as_str()) {
+            writeln!(
+                tests,
+                "from .utils import check_binary_float64, get_xp, parse_worst_cases_binary_float64, samples_float64"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_sample():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(tests, "    xs = samples_float64(xp)").unwrap();
+            writeln!(
+                tests,
+                "    for x in tqdm(xs, total=xs.size, desc={name:?}):"
+            )
+            .unwrap();
+            writeln!(tests, "        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)").unwrap();
+            writeln!(
+                tests,
+                "        check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_worst_cases():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(tests, "    xs1, xs2 = parse_worst_cases_binary_float64(xp, Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\").read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})"
+            )
+            .unwrap();
+        } else {
+            writeln!(
+                tests,
+                "from .utils import check_unary_float64, get_xp, parse_worst_cases_unary_float64, samples_float64"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_sample():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(tests, "    xs = samples_float64(xp)").unwrap();
+            writeln!(
+                tests,
+                "    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})"
+            )
+            .unwrap();
+            writeln!(tests, "def test_{name}_worst_cases():").unwrap();
+            writeln!(tests, "    xp = get_xp()").unwrap();
+            writeln!(tests, "    xs = parse_worst_cases_unary_float64(xp, Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\").read_text().splitlines())").unwrap();
+            writeln!(
+                tests,
+                "    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})"
+            )
+            .unwrap();
+        }
+
+        fs::write(
+            port_path
+                .join("tests")
+                .join("float64")
+                .join(format!("test_{name}_float64.py")),
+            tests,
         )
         .unwrap();
 
@@ -2541,6 +2620,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     self.writer.write_str(", device=device)")
                 }
             }
+            #[expect(clippy::unimplemented)]
             Type::ArrayF16 { .. }
             | Type::ArrayF32 { .. }
             | Type::ArrayF64 { .. }
@@ -2549,11 +2629,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             | Type::ArrayI32 { .. }
             | Type::ArrayU64 { .. }
             | Type::ArrayU128 { .. } => {
-                self.write_type(ty)?;
-                if out {
-                    self.writer.write_char(']')?;
-                }
-                Ok(())
+                unimplemented!("n-d assignment")
+                // self.write_type(ty)?;
+                // if out {
+                //     self.writer.write_char(']')?;
+                // }
+                // Ok(())
             }
             #[expect(clippy::unimplemented)]
             Type::Out(_) => unimplemented!("unsupported multi-out variable type"),

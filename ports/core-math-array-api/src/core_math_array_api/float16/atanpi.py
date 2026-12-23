@@ -10,6 +10,19 @@ import typing
 
 from .. import utils
 
+lut: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 1, dtype=xp.float32, device=device),
+            xp.full((), -1, dtype=xp.float32, device=device),
+        ],
+        axis=0,
+    )
+)
 p0: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[4]], utils.Device, utils.float32]
@@ -264,24 +277,17 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             u=u,
         )
-        Neg: utils.ShapedArray[tuple[typing.Literal[2]], Device, utils.float32]
-        Neg = xp.stack(
-            [
-                xp.full((), 1, dtype=xp.float32, device=device),
-                xp.full((), -1, dtype=xp.float32, device=device),
-            ],
-            axis=0,
-        )
         s: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
             (), dtype=xp.float32, device=device
         )
         s = utils._apply_where_with_out(
             xp,
             cond,
-            lambda Neg, neg: utils._index_flat(xp, Neg, xp.astype(neg, xp.uint64)),
+            lambda neg: (utils.Constant.eval(xp, device, lut))[
+                xp.astype(neg, xp.uint64)
+            ],
             s,
             ...,
-            Neg=Neg,
             neg=neg,
         )
         t = utils._apply_where_with_out(
@@ -1343,29 +1349,27 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     c5 = utils._apply_where_with_out(
                         xp,
                         cond_0_1_0_1_2_3_4,
-                        lambda p, tt: utils.mul_add_float32(
+                        lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(xp, p, 3),
+                            xp.full((), -0.13109651, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(xp, p, 2),
+                            xp.full((), 0.19961715, dtype=xp.float32, device=device),
                         ),
                         c5,
                         ...,
-                        p=p,
                         tt=tt,
                     )
                     c1 = utils._apply_where_with_out(
                         xp,
                         cond_0_1_0_1_2_3_4,
-                        lambda p, tt: utils.mul_add_float32(
+                        lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(xp, p, 1),
+                            xp.full((), -0.33332986, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(xp, p, 0),
+                            xp.full((), 0.9999999, dtype=xp.float32, device=device),
                         ),
                         c1,
                         ...,
-                        p=p,
                         tt=tt,
                     )
                     c1 = utils._apply_where_with_out(
@@ -1748,12 +1752,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     c3 = utils._apply_where_with_out(
                         xp,
                         cond_0_1_0_1_2_3_4_5,
-                        lambda p, t: utils.mul_add_float32(
-                            xp,
-                            utils._index_flat(xp, p, 4),
-                            t,
-                            utils._index_flat(xp, p, 3),
-                        ),
+                        lambda p, t: utils.mul_add_float32(xp, (p)[4], t, (p)[3]),
                         c3,
                         ...,
                         p=p,
@@ -1762,9 +1761,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     c2 = utils._apply_where_with_out(
                         xp,
                         cond_0_1_0_1_2_3_4_5,
-                        lambda c3, t, p: utils.mul_add_float32(
-                            xp, c3, t, utils._index_flat(xp, p, 2)
-                        ),
+                        lambda c3, t, p: utils.mul_add_float32(xp, c3, t, (p)[2]),
                         c2,
                         ...,
                         c3=c3,
@@ -1774,12 +1771,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     y = utils._apply_where_with_out(
                         xp,
                         cond_0_1_0_1_2_3_4_5,
-                        lambda p, t: utils.mul_add_float32(
-                            xp,
-                            utils._index_flat(xp, p, 1),
-                            t,
-                            utils._index_flat(xp, p, 0),
-                        ),
+                        lambda p, t: utils.mul_add_float32(xp, (p)[1], t, (p)[0]),
                         y,
                         ...,
                         p=p,

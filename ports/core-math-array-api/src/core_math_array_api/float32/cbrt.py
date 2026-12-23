@@ -10,6 +10,21 @@ import typing
 
 from .. import utils
 
+lut: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[3]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.2599210498948732, dtype=xp.float64, device=device),
+            xp.full((), 1.5874010519681996, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+
 
 def cbrt[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
@@ -29,15 +44,6 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     x = xp.asarray(x, copy=True)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
-    )
-    escale: utils.ShapedArray[tuple[typing.Literal[3]], Device, utils.float64]
-    escale = xp.stack(
-        [
-            xp.full((), 1, dtype=xp.float64, device=device),
-            xp.full((), 1.2599210498948732, dtype=xp.float64, device=device),
-            xp.full((), 1.5874010519681996, dtype=xp.float64, device=device),
-        ],
-        axis=0,
     )
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
@@ -322,12 +328,11 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         isc = utils._apply_where_with_out(
             xp,
             cond,
-            lambda escale, it: utils._view_float64_as_uint64(
-                xp, utils._index_flat(xp, escale, xp.astype(it, xp.uint64))
+            lambda it: utils._view_float64_as_uint64(
+                xp, (utils.Constant.eval(xp, device, lut))[xp.astype(it, xp.uint64)]
             ),
             isc,
             ...,
-            escale=escale,
             it=it,
         )
         isc = utils._apply_where_with_out(
@@ -376,20 +381,6 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             isc=isc,
         )
-        c: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
-        c = xp.stack(
-            [
-                xp.full((), 0.5685564078059381, dtype=xp.float64, device=device),
-                xp.full((), 0.7024960185339382, dtype=xp.float64, device=device),
-                xp.full((), -0.39381000363475277, dtype=xp.float64, device=device),
-                xp.full((), 0.21397507019181075, dtype=xp.float64, device=device),
-                xp.full((), -0.08593966563932363, dtype=xp.float64, device=device),
-                xp.full((), 0.023134567971640832, dtype=xp.float64, device=device),
-                xp.full((), -0.003702862366439682, dtype=xp.float64, device=device),
-                xp.full((), 0.00026571366637555694, dtype=xp.float64, device=device),
-            ],
-            axis=0,
-        )
         z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
@@ -424,18 +415,52 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         f = utils._apply_where_with_out(
             xp,
             cond,
-            lambda c, z, z2, z4, r0: (
+            lambda z, z2, z4, r0: (
                 (
                     (
                         (
-                            (utils._index_flat(xp, c, 0))
-                            + ((z) * (utils._index_flat(xp, c, 1)))
+                            (
+                                xp.full(
+                                    (),
+                                    0.5685564078059381,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (z)
+                                * (
+                                    xp.full(
+                                        (),
+                                        0.7024960185339382,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                         + (
                             (z2)
                             * (
-                                (utils._index_flat(xp, c, 2))
-                                + ((z) * (utils._index_flat(xp, c, 3)))
+                                (
+                                    xp.full(
+                                        (),
+                                        -0.39381000363475277,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (z)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            0.21397507019181075,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                         )
                     )
@@ -443,14 +468,48 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                         (z4)
                         * (
                             (
-                                (utils._index_flat(xp, c, 4))
-                                + ((z) * (utils._index_flat(xp, c, 5)))
+                                (
+                                    xp.full(
+                                        (),
+                                        -0.08593966563932363,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (z)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            0.023134567971640832,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                             + (
                                 (z2)
                                 * (
-                                    (utils._index_flat(xp, c, 6))
-                                    + ((z) * (utils._index_flat(xp, c, 7)))
+                                    (
+                                        xp.full(
+                                            (),
+                                            -0.003702862366439682,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (z)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                0.00026571366637555694,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 )
                             )
                         )
@@ -460,7 +519,6 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             ),
             f,
             ...,
-            c=c,
             z=z,
             z2=z2,
             z4=z4,
@@ -547,16 +605,6 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                 r_return=r_return,
             )
 
-        u0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-            (), dtype=xp.float64, device=device
-        )
-        u0 = utils._apply_where_with_out(
-            xp,
-            cond,
-            lambda: xp.full((), -13.34654827009379, dtype=xp.float64, device=device),
-            u0,
-            ...,
-        )
         h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
@@ -566,12 +614,24 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         f = utils._apply_where_with_out(
             xp,
             cond,
-            lambda f, r0, u0, h: (f) - ((((f) * (r0)) * (u0)) * (h)),
+            lambda f, r0, h: (
+                (f)
+                - (
+                    (
+                        ((f) * (r0))
+                        * (
+                            xp.full(
+                                (), -13.34654827009379, dtype=xp.float64, device=device
+                            )
+                        )
+                    )
+                    * (h)
+                )
+            ),
             f,
             ...,
             f=f,
             r0=r0,
-            u0=u0,
             h=h,
         )
         r = utils._apply_where_with_out(

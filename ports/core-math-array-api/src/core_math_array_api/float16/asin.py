@@ -6,39 +6,7 @@
 #
 # DO NOT EDIT
 
-import typing
-
 from .. import utils
-
-p0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[3]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1, dtype=xp.float32, device=device),
-            xp.full((), 0.1665927, dtype=xp.float32, device=device),
-            xp.full((), 0.07895797, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-p1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[4]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1, dtype=xp.float32, device=device),
-            xp.full((), 0.1668241, dtype=xp.float32, device=device),
-            xp.full((), 0.07166894, dtype=xp.float32, device=device),
-            xp.full((), 0.0646708, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
 
 
 def asin[Shape: tuple[int, ...], Device: utils.Device](
@@ -291,7 +259,12 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (),
+                                float("nan"),
+                                dtype=utils._float16(xp),
+                                device=device,
+                            )
 
                         cond_0 = utils._apply_where_with_out(
                             xp,
@@ -884,13 +857,9 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1_2,
                         lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 2
-                            ),
+                            xp.full((), 0.07895797, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 1
-                            ),
+                            xp.full((), 0.1665927, dtype=xp.float32, device=device),
                         ),
                         c1,
                         ...,
@@ -1186,13 +1155,9 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1_2_3,
                         lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 3
-                            ),
+                            xp.full((), 0.0646708, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 2
-                            ),
+                            xp.full((), 0.07166894, dtype=xp.float32, device=device),
                         ),
                         c5,
                         ...,
@@ -1203,13 +1168,9 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1_2_3,
                         lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 1
-                            ),
+                            xp.full((), 0.1668241, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 0
-                            ),
+                            xp.full((), 1, dtype=xp.float32, device=device),
                         ),
                         c1,
                         ...,

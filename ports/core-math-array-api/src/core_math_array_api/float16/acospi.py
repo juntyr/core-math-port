@@ -6,58 +6,7 @@
 #
 # DO NOT EDIT
 
-import typing
-
 from .. import utils
-
-p0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[5]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1.5707963, dtype=xp.float32, device=device),
-            xp.full((), -0.9999639, dtype=xp.float32, device=device),
-            xp.full((), -0.0011211443, dtype=xp.float32, device=device),
-            xp.full((), -0.15466514, dtype=xp.float32, device=device),
-            xp.full((), -0.051801268, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-p1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[5]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1.56919, dtype=xp.float32, device=device),
-            xp.full((), -0.97868186, dtype=xp.float32, device=device),
-            xp.full((), -0.10864661, dtype=xp.float32, device=device),
-            xp.full((), 0.09330497, dtype=xp.float32, device=device),
-            xp.full((), -0.27444467, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-p2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[5]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1.5702226, dtype=xp.float32, device=device),
-            xp.full((), -0.21013711, dtype=xp.float32, device=device),
-            xp.full((), 0.0745583, dtype=xp.float32, device=device),
-            xp.full((), -0.024903178, dtype=xp.float32, device=device),
-            xp.full((), 0.004472453, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
 
 
 def acospi[Shape: tuple[int, ...], Device: utils.Device](
@@ -300,7 +249,12 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (),
+                                float("nan"),
+                                dtype=utils._float16(xp),
+                                device=device,
+                            )
 
                         cond_0 = utils._apply_where_with_out(
                             xp,
@@ -433,7 +387,12 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            0.5,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_2 = utils._apply_where_with_out(
                                         xp,
@@ -668,7 +627,12 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            0.4873,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_2_0_1_2 = utils._apply_where_with_out(
                                         xp,
@@ -737,7 +701,12 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            0.4722,
+                                            dtype=utils._float16(xp),
+                                            device=device,
+                                        )
 
                                     cond_0_1_2_0_1_2_3 = utils._apply_where_with_out(
                                         xp,
@@ -766,13 +735,9 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1,
                         lambda t: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 2
-                            ),
+                            xp.full((), -0.0011211443, dtype=xp.float32, device=device),
                             t,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 1
-                            ),
+                            xp.full((), -0.9999639, dtype=xp.float32, device=device),
                         ),
                         c1,
                         ...,
@@ -783,13 +748,9 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1,
                         lambda t: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 4
-                            ),
+                            xp.full((), -0.051801268, dtype=xp.float32, device=device),
                             t,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 3
-                            ),
+                            xp.full((), -0.15466514, dtype=xp.float32, device=device),
                         ),
                         c3,
                         ...,
@@ -812,9 +773,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             xp,
                             y,
                             t,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 0
-                            ),
+                            xp.full((), 1.5707963, dtype=xp.float32, device=device),
                         ),
                         y,
                         ...,
@@ -937,12 +896,18 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     cond_0_1_2_0_1_2_3_4_5,
                                     lambda t: utils.mul_add_float32(
                                         xp,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p1), 2
+                                        xp.full(
+                                            (),
+                                            -0.10864661,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                         t,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p1), 1
+                                        xp.full(
+                                            (),
+                                            -0.97868186,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                     ),
                                     c1,
@@ -954,12 +919,18 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     cond_0_1_2_0_1_2_3_4_5,
                                     lambda t: utils.mul_add_float32(
                                         xp,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p1), 4
+                                        xp.full(
+                                            (),
+                                            -0.27444467,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                         t,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p1), 3
+                                        xp.full(
+                                            (),
+                                            0.09330497,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                     ),
                                     c3,
@@ -985,8 +956,8 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         xp,
                                         y,
                                         t,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p1), 0
+                                        xp.full(
+                                            (), 1.56919, dtype=xp.float32, device=device
                                         ),
                                     ),
                                     y,
@@ -1203,12 +1174,18 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     cond_0_1_2_0_1_2_3_4_5_6,
                                     lambda t: utils.mul_add_float32(
                                         xp,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p2), 2
+                                        xp.full(
+                                            (),
+                                            0.0745583,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                         t,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p2), 1
+                                        xp.full(
+                                            (),
+                                            -0.21013711,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                     ),
                                     c1,
@@ -1220,12 +1197,18 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     cond_0_1_2_0_1_2_3_4_5_6,
                                     lambda t: utils.mul_add_float32(
                                         xp,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p2), 4
+                                        xp.full(
+                                            (),
+                                            0.004472453,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                         t,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p2), 3
+                                        xp.full(
+                                            (),
+                                            -0.024903178,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                     ),
                                     c3,
@@ -1251,8 +1234,11 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         xp,
                                         y,
                                         t,
-                                        utils._index_flat(
-                                            xp, utils.Constant.eval(xp, device, p2), 0
+                                        xp.full(
+                                            (),
+                                            1.5702226,
+                                            dtype=xp.float32,
+                                            device=device,
                                         ),
                                     ),
                                     y,

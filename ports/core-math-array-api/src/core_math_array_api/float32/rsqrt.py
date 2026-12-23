@@ -265,7 +265,12 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (),
+                                        float("nan"),
+                                        dtype=xp.float32,
+                                        device=device,
+                                    )
 
                                 cond_0_1_0 = utils._apply_where_with_out(
                                     xp,
@@ -326,7 +331,9 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (), 0, dtype=xp.float32, device=device
+                                    )
 
                                 cond_0_1_0_1 = utils._apply_where_with_out(
                                     xp,

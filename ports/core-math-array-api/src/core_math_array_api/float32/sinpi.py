@@ -10,71 +10,12 @@ import typing
 
 from .. import utils
 
-
-def sinpi[Shape: tuple[int, ...], Device: utils.Device](
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    """Correctly-rounded sine of binary32 value for angles in half-revolutions"""
-    xp = utils.array_namespace(x)
-    device = x.device
-    out = sinpi_impl(xp, device, x)
-    return out
-
-
-def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
-    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
-    device: Device,
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
-    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-        (), dtype=xp.float32, device=device
-    )
-    sn: utils.ShapedArray[tuple[typing.Literal[3]], Device, utils.float64]
-    sn = xp.stack(
-        [
-            xp.full((), 0.00000000001142904749427467, dtype=xp.float64, device=device),
-            xp.full(
-                (),
-                -0.0000000000000000000000000000000002488163196168101,
-                dtype=xp.float64,
-                device=device,
-            ),
-            xp.full(
-                (),
-                0.000000000000000000000000000000000000000000000000000000001625023320396236,
-                dtype=xp.float64,
-                device=device,
-            ),
-        ],
-        axis=0,
-    )
-    cn: utils.ShapedArray[tuple[typing.Literal[3]], Device, utils.float64]
-    cn = xp.stack(
-        [
-            xp.full(
-                (),
-                -0.00000000000000000000006531156331319305,
-                dtype=xp.float64,
-                device=device,
-            ),
-            xp.full(
-                (),
-                0.0000000000000000000000000000000000000000000007109333835435933,
-                dtype=xp.float64,
-                device=device,
-            ),
-            xp.full(
-                (),
-                -0.0000000000000000000000000000000000000000000000000000000000000000000030954114513195225,
-                dtype=xp.float64,
-                device=device,
-            ),
-        ],
-        axis=0,
-    )
-    S: utils.ShapedArray[tuple[typing.Literal[128]], Device, utils.float64]
-    S = xp.stack(
+lut_0_1: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[128]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
         [
             xp.full((), 0, dtype=xp.float64, device=device),
             xp.full((), 0.049067674327418015, dtype=xp.float64, device=device),
@@ -207,6 +148,28 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         ],
         axis=0,
     )
+)
+
+
+def sinpi[Shape: tuple[int, ...], Device: utils.Device](
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    """Correctly-rounded sine of binary32 value for angles in half-revolutions"""
+    xp = utils.array_namespace(x)
+    device = x.device
+    out = sinpi_impl(xp, device, x)
+    return out
+
+
+def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
+    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
+    device: Device,
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    x = xp.asarray(x, copy=True)
+    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
+        (), dtype=xp.float32, device=device
+    )
     ix: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -287,7 +250,12 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (),
+                                        float("nan"),
+                                        dtype=xp.float32,
+                                        device=device,
+                                    )
 
                                 cond_0_1 = utils._apply_where_with_out(
                                     xp,
@@ -598,13 +566,14 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         out = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0,
-                            lambda S, iq: xp.astype(
-                                utils._index_flat(xp, S, xp.astype(iq, xp.uint64)),
+                            lambda iq: xp.astype(
+                                (utils.Constant.eval(xp, device, lut_0_1))[
+                                    xp.astype(iq, xp.uint64)
+                                ],
                                 xp.float32,
                             ),
                             out,
                             ...,
-                            S=S,
                             iq=iq,
                         )
                         if True:  # scope
@@ -880,19 +849,42 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         fs = utils._apply_where_with_out(
             xp,
             cond,
-            lambda sn, z2_0: (
-                (utils._index_flat(xp, sn, 0))
+            lambda z2_0: (
+                (
+                    xp.full(
+                        (),
+                        0.00000000001142904749427467,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                )
                 + (
                     (z2_0)
                     * (
-                        (utils._index_flat(xp, sn, 1))
-                        + ((z2_0) * (utils._index_flat(xp, sn, 2)))
+                        (
+                            xp.full(
+                                (),
+                                -0.0000000000000000000000000000000002488163196168101,
+                                dtype=xp.float64,
+                                device=device,
+                            )
+                        )
+                        + (
+                            (z2_0)
+                            * (
+                                xp.full(
+                                    (),
+                                    0.000000000000000000000000000000000000000000000000000000001625023320396236,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                        )
                     )
                 )
             ),
             fs,
             ...,
-            sn=sn,
             z2_0=z2_0,
         )
         fc: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -901,19 +893,42 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         fc = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2_0: (
-                (utils._index_flat(xp, cn, 0))
+            lambda z2_0: (
+                (
+                    xp.full(
+                        (),
+                        -0.00000000000000000000006531156331319305,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                )
                 + (
                     (z2_0)
                     * (
-                        (utils._index_flat(xp, cn, 1))
-                        + ((z2_0) * (utils._index_flat(xp, cn, 2)))
+                        (
+                            xp.full(
+                                (),
+                                0.0000000000000000000000000000000000000000000007109333835435933,
+                                dtype=xp.float64,
+                                device=device,
+                            )
+                        )
+                        + (
+                            (z2_0)
+                            * (
+                                xp.full(
+                                    (),
+                                    -0.0000000000000000000000000000000000000000000000000000000000000000000030954114513195225,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                        )
                     )
                 )
             ),
             fc,
             ...,
-            cn=cn,
             z2_0=z2_0,
         )
         iq_0: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
@@ -964,10 +979,11 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         ts = utils._apply_where_with_out(
             xp,
             cond,
-            lambda S, r_is: utils._index_flat(xp, S, xp.astype(r_is, xp.uint64)),
+            lambda r_is: (utils.Constant.eval(xp, device, lut_0_1))[
+                xp.astype(r_is, xp.uint64)
+            ],
             ts,
             ...,
-            S=S,
             r_is=r_is,
         )
         tc: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -976,10 +992,11 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         tc = utils._apply_where_with_out(
             xp,
             cond,
-            lambda S, ic: utils._index_flat(xp, S, xp.astype(ic, xp.uint64)),
+            lambda ic: (utils.Constant.eval(xp, device, lut_0_1))[
+                xp.astype(ic, xp.uint64)
+            ],
             tc,
             ...,
-            S=S,
             ic=ic,
         )
         r: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(

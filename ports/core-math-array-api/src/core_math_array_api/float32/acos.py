@@ -10,6 +10,53 @@ import typing
 
 from .. import utils
 
+lut_0_1: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[12]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 0.1666666666666473, dtype=xp.float64, device=device),
+            xp.full((), 0.07500000000425495, dtype=xp.float64, device=device),
+            xp.full((), 0.044642856775806136, dtype=xp.float64, device=device),
+            xp.full((), 0.030381960865898193, dtype=xp.float64, device=device),
+            xp.full((), 0.022371723076598973, dtype=xp.float64, device=device),
+            xp.full((), 0.01736016508415668, dtype=xp.float64, device=device),
+            xp.full((), 0.01388117521087077, dtype=xp.float64, device=device),
+            xp.full((), 0.012193412697105537, dtype=xp.float64, device=device),
+            xp.full((), 0.0064317722535114155, dtype=xp.float64, device=device),
+            xp.full((), 0.019772599269663224, dtype=xp.float64, device=device),
+            xp.full((), -0.016582844751635805, dtype=xp.float64, device=device),
+            xp.full((), 0.03214361520381252, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+lut_0_1_2: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[12]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 1.4142135623730947, dtype=xp.float64, device=device),
+            xp.full((), 0.11785113019794026, dtype=xp.float64, device=device),
+            xp.full((), 0.026516504277464867, dtype=xp.float64, device=device),
+            xp.full((), 0.007891817376506467, dtype=xp.float64, device=device),
+            xp.full((), 0.0026853981502991025, dtype=xp.float64, device=device),
+            xp.full((), 0.000988848836905083, dtype=xp.float64, device=device),
+            xp.full((), 0.00038253952347123667, dtype=xp.float64, device=device),
+            xp.full((), 0.00015842231966484147, dtype=xp.float64, device=device),
+            xp.full((), 0.00005141249514992934, dtype=xp.float64, device=device),
+            xp.full((), 0.00005100236375743145, dtype=xp.float64, device=device),
+            xp.full((), -0.0000166352623873716, dtype=xp.float64, device=device),
+            xp.full((), 0.000021931983490736225, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+
 
 def as_special[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -20,14 +67,6 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
-    pih: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-        (), dtype=xp.float32, device=device
-    )
-    pih = xp.full((), 3.1415927, dtype=xp.float32, device=device)
-    pil: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-        (), dtype=xp.float32, device=device
-    )
-    pil = xp.full((), -0.000000059604645, dtype=xp.float32, device=device)
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -75,7 +114,7 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full((), 0, dtype=xp.float32, device=device)
 
                         cond_0 = utils._apply_where_with_out(
                             xp,
@@ -116,11 +155,9 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0_0,
-                        lambda pih, pil: (pih) + (pil),
+                        lambda: xp.full((), 3.1415927, dtype=xp.float32, device=device),
                         out,
                         ...,
-                        pih=pih,
-                        pil=pil,
                     )
                     if True:  # scope
                         r_return = utils._apply_where_with_out(
@@ -131,7 +168,9 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (), 3.1415927, dtype=xp.float32, device=device
+                            )
 
                         cond_0_0 = utils._apply_where_with_out(
                             xp,
@@ -230,7 +269,7 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
                 if xp.all(r_return):
-                    return out
+                    return xp.full((), float("nan"), dtype=xp.float32, device=device)
 
                 cond = utils._apply_where_with_out(
                     xp,
@@ -249,7 +288,7 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
             )
             if xp.all(r_return):
-                return out
+                return xp.full((), float("nan"), dtype=xp.float32, device=device)
 
             cond = utils._apply_where_with_out(
                 xp,
@@ -281,27 +320,27 @@ def poly12[Shape: tuple[int, ...], Device: utils.Device](
     c0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c0 = (utils._index_flat(xp, c, 0)) + ((z) * (utils._index_flat(xp, c, 1)))
+    c0 = ((c)[0]) + ((z) * ((c)[1]))
     c2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c2 = (utils._index_flat(xp, c, 2)) + ((z) * (utils._index_flat(xp, c, 3)))
+    c2 = ((c)[2]) + ((z) * ((c)[3]))
     c4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c4 = (utils._index_flat(xp, c, 4)) + ((z) * (utils._index_flat(xp, c, 5)))
+    c4 = ((c)[4]) + ((z) * ((c)[5]))
     c6: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c6 = (utils._index_flat(xp, c, 6)) + ((z) * (utils._index_flat(xp, c, 7)))
+    c6 = ((c)[6]) + ((z) * ((c)[7]))
     c8: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c8 = (utils._index_flat(xp, c, 8)) + ((z) * (utils._index_flat(xp, c, 9)))
+    c8 = ((c)[8]) + ((z) * ((c)[9]))
     c10: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c10 = (utils._index_flat(xp, c, 10)) + ((z) * (utils._index_flat(xp, c, 11)))
+    c10 = ((c)[10]) + ((z) * ((c)[11]))
     c0 = (c0) + ((c2) * (z2))
     c4 = (c4) + ((c6) * (z2))
     c8 = (c8) + ((z2) * (c10))
@@ -331,18 +370,6 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
     x = xp.asarray(x, copy=True)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
-    )
-    pi2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
-    )
-    pi2 = xp.full((), 1.5707963267948966, dtype=xp.float64, device=device)
-    o: utils.ShapedArray[tuple[typing.Literal[2]], Device, utils.float64]
-    o = xp.stack(
-        [
-            xp.full((), 0, dtype=xp.float64, device=device),
-            xp.full((), 3.141592653589793, dtype=xp.float64, device=device),
-        ],
-        axis=0,
     )
     xs: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -443,52 +470,6 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                 ax=ax,
             )
             if xp.any(cond_0_0):
-                b: utils.ShapedArray[tuple[typing.Literal[16]], Device, utils.float64]
-                b = xp.stack(
-                    [
-                        xp.full(
-                            (), 0.9999999997220561, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 0.1666675305523315, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 0.07491953938381704, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 0.047534405138862854, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), -0.024905344107261872, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 0.6698889818036169, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), -5.003757071019054, dtype=xp.float64, device=device
-                        ),
-                        xp.full((), 27.02642690834356, dtype=xp.float64, device=device),
-                        xp.full(
-                            (), -103.66551324982036, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 288.04495822181497, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), -580.9121849063603, dtype=xp.float64, device=device
-                        ),
-                        xp.full((), 842.6925540871983, dtype=xp.float64, device=device),
-                        xp.full(
-                            (), -857.2868238883075, dtype=xp.float64, device=device
-                        ),
-                        xp.full((), 581.0567760763246, dtype=xp.float64, device=device),
-                        xp.full(
-                            (), -235.92908248702702, dtype=xp.float64, device=device
-                        ),
-                        xp.full((), 43.51567221246845, dtype=xp.float64, device=device),
-                    ],
-                    axis=0,
-                )
                 if True:  # scope
                     cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                         (), dtype=xp.bool, device=device
@@ -506,39 +487,15 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                         ax=ax,
                     )
                     if xp.any(cond_0_1):
-                        pi2h: utils.ShapedArray[Shape, Device, utils.float32] = (
-                            xp.zeros((), dtype=xp.float32, device=device)
-                        )
-                        pi2h = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1,
-                            lambda: xp.full(
-                                (), 1.5707964, dtype=xp.float32, device=device
-                            ),
-                            pi2h,
-                            ...,
-                        )
-                        pi2l: utils.ShapedArray[Shape, Device, utils.float32] = (
-                            xp.zeros((), dtype=xp.float32, device=device)
-                        )
-                        pi2l = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1,
-                            lambda: xp.full(
-                                (), -0.00000004371139, dtype=xp.float32, device=device
-                            ),
-                            pi2l,
-                            ...,
-                        )
                         if True:  # scope
                             out = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1,
-                                lambda pi2h, pi2l: (pi2h) + (pi2l),
+                                lambda: xp.full(
+                                    (), 1.5707964, dtype=xp.float32, device=device
+                                ),
                                 out,
                                 ...,
-                                pi2h=pi2h,
-                                pi2l=pi2l,
                             )
                             if True:  # scope
                                 r_return = utils._apply_where_with_out(
@@ -551,7 +508,9 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (), 1.5707964, dtype=xp.float32, device=device
+                                    )
 
                                 cond_0_1 = utils._apply_where_with_out(
                                     xp,
@@ -606,20 +565,54 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                 r = utils._apply_where_with_out(
                     xp,
                     cond_0_0,
-                    lambda z, b, z2, z4, z8, z16: (
+                    lambda z, z2, z4, z8, z16: (
                         (z)
                         * (
                             (
                                 (
                                     (
-                                        (utils._index_flat(xp, b, 0))
-                                        + ((z2) * (utils._index_flat(xp, b, 1)))
+                                        (
+                                            xp.full(
+                                                (),
+                                                0.9999999997220561,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                        + (
+                                            (z2)
+                                            * (
+                                                xp.full(
+                                                    (),
+                                                    0.1666675305523315,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                        )
                                     )
                                     + (
                                         (z4)
                                         * (
-                                            (utils._index_flat(xp, b, 2))
-                                            + ((z2) * (utils._index_flat(xp, b, 3)))
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    0.07491953938381704,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        0.047534405138862854,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
                                         )
                                     )
                                 )
@@ -627,14 +620,48 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (z8)
                                     * (
                                         (
-                                            (utils._index_flat(xp, b, 4))
-                                            + ((z2) * (utils._index_flat(xp, b, 5)))
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    -0.024905344107261872,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        0.6698889818036169,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
                                         )
                                         + (
                                             (z4)
                                             * (
-                                                (utils._index_flat(xp, b, 6))
-                                                + ((z2) * (utils._index_flat(xp, b, 7)))
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        -5.003757071019054,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                                + (
+                                                    (z2)
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            27.02642690834356,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
                                             )
                                         )
                                     )
@@ -645,16 +672,47 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 * (
                                     (
                                         (
-                                            (utils._index_flat(xp, b, 8))
-                                            + ((z2) * (utils._index_flat(xp, b, 9)))
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    -103.66551324982036,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        288.04495822181497,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
                                         )
                                         + (
                                             (z4)
                                             * (
-                                                (utils._index_flat(xp, b, 10))
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        -580.9121849063603,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
                                                 + (
                                                     (z2)
-                                                    * (utils._index_flat(xp, b, 11))
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            842.6925540871983,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
                                                 )
                                             )
                                         )
@@ -663,19 +721,47 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         (z8)
                                         * (
                                             (
-                                                (utils._index_flat(xp, b, 12))
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        -857.2868238883075,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
                                                 + (
                                                     (z2)
-                                                    * (utils._index_flat(xp, b, 13))
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            581.0567760763246,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
                                                 )
                                             )
                                             + (
                                                 (z4)
                                                 * (
-                                                    (utils._index_flat(xp, b, 14))
+                                                    (
+                                                        xp.full(
+                                                            (),
+                                                            -235.92908248702702,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
                                                     + (
                                                         (z2)
-                                                        * (utils._index_flat(xp, b, 15))
+                                                        * (
+                                                            xp.full(
+                                                                (),
+                                                                43.51567221246845,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
                                                     )
                                                 )
                                             )
@@ -688,7 +774,6 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                     r,
                     ...,
                     z=z,
-                    b=b,
                     z2=z2,
                     z4=z4,
                     z8=z8,
@@ -820,71 +905,6 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0_1=cond_0_0_1,
                 )
                 if xp.any(cond_0_1_0_1):
-                    c: utils.ShapedArray[
-                        tuple[typing.Literal[12]], Device, utils.float64
-                    ]
-                    c = xp.stack(
-                        [
-                            xp.full(
-                                (), 0.1666666666666473, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), 0.07500000000425495, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (),
-                                0.044642856775806136,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.030381960865898193,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.022371723076598973,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (), 0.01736016508415668, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), 0.01388117521087077, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (),
-                                0.012193412697105537,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.0064317722535114155,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.019772599269663224,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                -0.016582844751635805,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (), 0.03214361520381252, dtype=xp.float64, device=device
-                            ),
-                        ],
-                        axis=0,
-                    )
                     if True:  # scope
                         cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = (
                             xp.zeros((), dtype=xp.bool, device=device)
@@ -927,7 +947,12 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            1.5707964,
+                                            dtype=xp.float32,
+                                            device=device,
+                                        )
 
                                     cond_0_1_2 = utils._apply_where_with_out(
                                         xp,
@@ -993,7 +1018,12 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         ...,
                                     )
                                     if xp.all(r_return):
-                                        return out
+                                        return xp.full(
+                                            (),
+                                            1.5705477,
+                                            dtype=xp.float32,
+                                            device=device,
+                                        )
 
                                     cond_0_1_2_0 = utils._apply_where_with_out(
                                         xp,
@@ -1024,18 +1054,6 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp, cond_0_1_0_1, lambda xs: (xs) * (xs), x2, ..., xs=xs
                     )
                     if True:  # scope
-                        tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = (
-                            xp.zeros((), dtype=xp.float64, device=device)
-                        )
-                        tmp_0 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_0_1,
-                            lambda pi2, xs: (pi2) - (xs),
-                            tmp_0,
-                            ...,
-                            pi2=pi2,
-                            xs=xs,
-                        )
                         tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = (
                             xp.zeros((), dtype=xp.float64, device=device)
                         )
@@ -1054,11 +1072,12 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                         tmp_0_1 = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1,
-                            lambda x2, c: poly12(xp, device, x2, c),
+                            lambda x2: poly12(
+                                xp, device, x2, utils.Constant.eval(xp, device, lut_0_1)
+                            ),
                             tmp_0_1,
                             ...,
                             x2=x2,
-                            c=c,
                         )
                         r = utils._apply_where_with_out(
                             xp,
@@ -1095,80 +1114,6 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0_1=cond_0_0_1,
                 )
                 if xp.any(cond_0_1_0_1_2):
-                    c_0: utils.ShapedArray[
-                        tuple[typing.Literal[12]], Device, utils.float64
-                    ]
-                    c_0 = xp.stack(
-                        [
-                            xp.full(
-                                (), 1.4142135623730947, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), 0.11785113019794026, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (),
-                                0.026516504277464867,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.007891817376506467,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.0026853981502991025,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.000988848836905083,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.00038253952347123667,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.00015842231966484147,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.00005141249514992934,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.00005100236375743145,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                -0.0000166352623873716,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                            xp.full(
-                                (),
-                                0.000021931983490736225,
-                                dtype=xp.float64,
-                                device=device,
-                            ),
-                        ],
-                        axis=0,
-                    )
                     bx: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                         (), dtype=xp.float64, device=device
                     )
@@ -1201,28 +1146,6 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xs=xs,
                     )
                     if True:  # scope
-                        tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = (
-                            xp.zeros((), dtype=xp.float64, device=device)
-                        )
-                        tmp_0_1_2 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_0_1_2,
-                            lambda o, t: utils._index_flat(
-                                xp,
-                                o,
-                                xp.astype(
-                                    (utils._view_float32_as_uint32(xp, t))
-                                    >> (
-                                        xp.full((), 31, dtype=xp.uint32, device=device)
-                                    ),
-                                    xp.uint64,
-                                ),
-                            ),
-                            tmp_0_1_2,
-                            ...,
-                            o=o,
-                            t=t,
-                        )
                         tmp_0_0_1: utils.ShapedArray[Shape, Device, utils.float64] = (
                             xp.zeros((), dtype=xp.float64, device=device)
                         )
@@ -1235,11 +1158,15 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                         tmp_0_1_0 = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2,
-                            lambda z_0, c_0: poly12(xp, device, z_0, c_0),
+                            lambda z_0: poly12(
+                                xp,
+                                device,
+                                z_0,
+                                utils.Constant.eval(xp, device, lut_0_1_2),
+                            ),
                             tmp_0_1_0,
                             ...,
                             z_0=z_0,
-                            c_0=c_0,
                         )
                         r = utils._apply_where_with_out(
                             xp,

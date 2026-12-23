@@ -6,40 +6,7 @@
 #
 # DO NOT EDIT
 
-import typing
-
 from .. import utils
-
-p0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[4]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1, dtype=xp.float32, device=device),
-            xp.full((), 0.16666782, dtype=xp.float32, device=device),
-            xp.full((), 0.074875385, dtype=xp.float32, device=device),
-            xp.full((), 0.04830135, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-p1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[4]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1.0000001, dtype=xp.float32, device=device),
-            xp.full((), 0.1668241, dtype=xp.float32, device=device),
-            xp.full((), 0.07166894, dtype=xp.float32, device=device),
-            xp.full((), 0.0646708, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
 
 
 def asinpi[Shape: tuple[int, ...], Device: utils.Device](
@@ -286,7 +253,12 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (),
+                                float("nan"),
+                                dtype=utils._float16(xp),
+                                device=device,
+                            )
 
                         cond_0 = utils._apply_where_with_out(
                             xp,
@@ -864,13 +836,9 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1_2_3_4_5,
                         lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 3
-                            ),
+                            xp.full((), 0.04830135, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 2
-                            ),
+                            xp.full((), 0.074875385, dtype=xp.float32, device=device),
                         ),
                         c5,
                         ...,
@@ -883,9 +851,7 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             xp,
                             c5,
                             tt,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p0), 1
-                            ),
+                            xp.full((), 0.16666782, dtype=xp.float32, device=device),
                         ),
                         c3,
                         ...,
@@ -1097,13 +1063,9 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1_2_3_4_5_6,
                         lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 3
-                            ),
+                            xp.full((), 0.0646708, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 2
-                            ),
+                            xp.full((), 0.07166894, dtype=xp.float32, device=device),
                         ),
                         c5,
                         ...,
@@ -1114,13 +1076,9 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0_1_0_1_2_3_4_5_6,
                         lambda tt: utils.mul_add_float32(
                             xp,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 1
-                            ),
+                            xp.full((), 0.1668241, dtype=xp.float32, device=device),
                             tt,
-                            utils._index_flat(
-                                xp, utils.Constant.eval(xp, device, p1), 0
-                            ),
+                            xp.full((), 1.0000001, dtype=xp.float32, device=device),
                         ),
                         c1,
                         ...,

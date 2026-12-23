@@ -10,6 +10,119 @@ import typing
 
 from .. import utils
 
+lut_0_1_2: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 0.9411764705882353, dtype=xp.float64, device=device),
+            xp.full((), 0.8888888888888888, dtype=xp.float64, device=device),
+            xp.full((), 0.8421052631578947, dtype=xp.float64, device=device),
+            xp.full((), 0.8, dtype=xp.float64, device=device),
+            xp.full((), 0.7619047619047619, dtype=xp.float64, device=device),
+            xp.full((), 0.7272727272727273, dtype=xp.float64, device=device),
+            xp.full((), 0.6956521739130435, dtype=xp.float64, device=device),
+            xp.full((), 0.6666666666666666, dtype=xp.float64, device=device),
+            xp.full((), 0.64, dtype=xp.float64, device=device),
+            xp.full((), 0.6153846153846154, dtype=xp.float64, device=device),
+            xp.full((), 0.5925925925925926, dtype=xp.float64, device=device),
+            xp.full((), 0.5714285714285714, dtype=xp.float64, device=device),
+            xp.full((), 0.5517241379310345, dtype=xp.float64, device=device),
+            xp.full((), 0.5333333333333333, dtype=xp.float64, device=device),
+            xp.full((), 0.5161290322580645, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+lut_0_1: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full(
+                (), 0.000000000000000009372730068330667, dtype=xp.float64, device=device
+            ),
+            xp.full((), 0.06062462181643487, dtype=xp.float64, device=device),
+            xp.full((), 0.11778303565638353, dtype=xp.float64, device=device),
+            xp.full((), 0.17185025692665928, dtype=xp.float64, device=device),
+            xp.full((), 0.2231435513142097, dtype=xp.float64, device=device),
+            xp.full((), 0.2719337154836418, dtype=xp.float64, device=device),
+            xp.full((), 0.3184537311185346, dtype=xp.float64, device=device),
+            xp.full((), 0.3629054936893685, dtype=xp.float64, device=device),
+            xp.full((), 0.40546510810816444, dtype=xp.float64, device=device),
+            xp.full((), 0.4462871026284195, dtype=xp.float64, device=device),
+            xp.full((), 0.48550781578170077, dtype=xp.float64, device=device),
+            xp.full((), 0.5232481437645479, dtype=xp.float64, device=device),
+            xp.full((), 0.5596157879354228, dtype=xp.float64, device=device),
+            xp.full((), 0.5947071077466928, dtype=xp.float64, device=device),
+            xp.full((), 0.6286086594223742, dtype=xp.float64, device=device),
+            xp.full((), 0.661398482245365, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+lut_0_1_2_3_4: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[8]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), -41.71231062445876, dtype=xp.float64, device=device),
+            xp.full((), -8.19318858118602, dtype=xp.float64, device=device),
+            xp.full((), -3.5633472115484848, dtype=xp.float64, device=device),
+            xp.full((), -2.1293437187570254, dtype=xp.float64, device=device),
+            xp.full((), -1.491491016168074, dtype=xp.float64, device=device),
+            xp.full((), -1.2138533890414456, dtype=xp.float64, device=device),
+            xp.full((), -1.0760801136819742, dtype=xp.float64, device=device),
+            xp.full((), -1.0134457501866234, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+lut_0_1_2_3_4_5_6_7_8: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[7]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), -44.80915068895768, dtype=xp.float64, device=device),
+            xp.full((), -9.412835290371454, dtype=xp.float64, device=device),
+            xp.full((), -3.443662014713007, dtype=xp.float64, device=device),
+            xp.full((), -1.4777007076373339, dtype=xp.float64, device=device),
+            xp.full((), -0.6141091163391442, dtype=xp.float64, device=device),
+            xp.full((), -0.23157674609865453, dtype=xp.float64, device=device),
+            xp.full((), -0.048874810545154704, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+lut_0_1_2_3_4_5_6_7_8_9: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[8]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), -82.27591560063709, dtype=xp.float64, device=device),
+            xp.full((), -14.56281571764002, dtype=xp.float64, device=device),
+            xp.full((), -5.201990312146981, dtype=xp.float64, device=device),
+            xp.full((), -2.293271883973741, dtype=xp.float64, device=device),
+            xp.full((), -1.0742628098109357, dtype=xp.float64, device=device),
+            xp.full((), -0.44083977020065385, dtype=xp.float64, device=device),
+            xp.full((), -0.15523770855500355, dtype=xp.float64, device=device),
+            xp.full((), -0.027342864372157546, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
+
 
 def as_r7[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -23,21 +136,9 @@ def as_r7[Shape: tuple[int, ...], Device: utils.Device](
     )
     if True:  # scope
         out = (
-            (
-                ((x) - (utils._index_flat(xp, c, 0)))
-                * ((x) - (utils._index_flat(xp, c, 1)))
-            )
-            * (
-                ((x) - (utils._index_flat(xp, c, 2)))
-                * ((x) - (utils._index_flat(xp, c, 3)))
-            )
-        ) * (
-            (
-                ((x) - (utils._index_flat(xp, c, 4)))
-                * ((x) - (utils._index_flat(xp, c, 5)))
-            )
-            * ((x) - (utils._index_flat(xp, c, 6)))
-        )
+            (((x) - ((c)[0])) * ((x) - ((c)[1])))
+            * (((x) - ((c)[2])) * ((x) - ((c)[3])))
+        ) * ((((x) - ((c)[4])) * ((x) - ((c)[5]))) * ((x) - ((c)[6])))
         return out
 
     return out
@@ -55,23 +156,11 @@ def as_r8[Shape: tuple[int, ...], Device: utils.Device](
     )
     if True:  # scope
         out = (
-            (
-                ((x) - (utils._index_flat(xp, c, 0)))
-                * ((x) - (utils._index_flat(xp, c, 1)))
-            )
-            * (
-                ((x) - (utils._index_flat(xp, c, 2)))
-                * ((x) - (utils._index_flat(xp, c, 3)))
-            )
+            (((x) - ((c)[0])) * ((x) - ((c)[1])))
+            * (((x) - ((c)[2])) * ((x) - ((c)[3])))
         ) * (
-            (
-                ((x) - (utils._index_flat(xp, c, 4)))
-                * ((x) - (utils._index_flat(xp, c, 5)))
-            )
-            * (
-                ((x) - (utils._index_flat(xp, c, 6)))
-                * ((x) - (utils._index_flat(xp, c, 7)))
-            )
+            (((x) - ((c)[4])) * ((x) - ((c)[5])))
+            * (((x) - ((c)[6])) * ((x) - ((c)[7])))
         )
         return out
 
@@ -86,20 +175,6 @@ def as_sinpi[Shape: tuple[int, ...], Device: utils.Device](
     x = xp.asarray(x, copy=True)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
-    )
-    c: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
-    c = xp.stack(
-        [
-            xp.full((), 4, dtype=xp.float64, device=device),
-            xp.full((), -3.7392088021786822, dtype=xp.float64, device=device),
-            xp.full((), 1.2780132969493234, dtype=xp.float64, device=device),
-            xp.full((), -0.22899788751887007, dtype=xp.float64, device=device),
-            xp.full((), 0.025330969591019943, dtype=xp.float64, device=device),
-            xp.full((), -0.0019036696909283705, dtype=xp.float64, device=device),
-            xp.full((), 0.00010351520901665411, dtype=xp.float64, device=device),
-            xp.full((), -0.000004131827870010798, dtype=xp.float64, device=device),
-        ],
-        axis=0,
     )
     x = (x) - (xp.full((), 0.5, dtype=xp.float64, device=device))
     x2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -117,12 +192,36 @@ def as_sinpi[Shape: tuple[int, ...], Device: utils.Device](
     if True:  # scope
         out = ((xp.full((), 0.25, dtype=xp.float64, device=device)) - (x2)) * (
             (
-                ((utils._index_flat(xp, c, 0)) + ((x2) * (utils._index_flat(xp, c, 1))))
+                (
+                    (xp.full((), 4, dtype=xp.float64, device=device))
+                    + (
+                        (x2)
+                        * (
+                            xp.full(
+                                (), -3.7392088021786822, dtype=xp.float64, device=device
+                            )
+                        )
+                    )
+                )
                 + (
                     (x4)
                     * (
-                        (utils._index_flat(xp, c, 2))
-                        + ((x2) * (utils._index_flat(xp, c, 3)))
+                        (
+                            xp.full(
+                                (), 1.2780132969493234, dtype=xp.float64, device=device
+                            )
+                        )
+                        + (
+                            (x2)
+                            * (
+                                xp.full(
+                                    (),
+                                    -0.22899788751887007,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                        )
                     )
                 )
             )
@@ -130,14 +229,48 @@ def as_sinpi[Shape: tuple[int, ...], Device: utils.Device](
                 (x8)
                 * (
                     (
-                        (utils._index_flat(xp, c, 4))
-                        + ((x2) * (utils._index_flat(xp, c, 5)))
+                        (
+                            xp.full(
+                                (),
+                                0.025330969591019943,
+                                dtype=xp.float64,
+                                device=device,
+                            )
+                        )
+                        + (
+                            (x2)
+                            * (
+                                xp.full(
+                                    (),
+                                    -0.0019036696909283705,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                        )
                     )
                     + (
                         (x4)
                         * (
-                            (utils._index_flat(xp, c, 6))
-                            + ((x2) * (utils._index_flat(xp, c, 7)))
+                            (
+                                xp.full(
+                                    (),
+                                    0.00010351520901665411,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (x2)
+                                * (
+                                    xp.full(
+                                        (),
+                                        -0.000004131827870010798,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                     )
                 )
@@ -172,66 +305,6 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
         - (xp.full((), 1023, dtype=xp.uint64, device=device)),
         xp.int32,
     )
-    c: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
-    c = xp.stack(
-        [
-            xp.full((), 0.9999999999999756, dtype=xp.float64, device=device),
-            xp.full((), -0.4999999999895039, dtype=xp.float64, device=device),
-            xp.full((), 0.33333333159684553, dtype=xp.float64, device=device),
-            xp.full((), -0.2499998558809608, dtype=xp.float64, device=device),
-            xp.full((), 0.19999326364239384, dtype=xp.float64, device=device),
-            xp.full((), -0.16648082067582767, dtype=xp.float64, device=device),
-            xp.full((), 0.13983949497072432, dtype=xp.float64, device=device),
-            xp.full((), -0.09792103500684109, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-    il: utils.ShapedArray[tuple[typing.Literal[16]], Device, utils.float64]
-    il = xp.stack(
-        [
-            xp.full(
-                (), 0.000000000000000009372730068330667, dtype=xp.float64, device=device
-            ),
-            xp.full((), 0.06062462181643487, dtype=xp.float64, device=device),
-            xp.full((), 0.11778303565638353, dtype=xp.float64, device=device),
-            xp.full((), 0.17185025692665928, dtype=xp.float64, device=device),
-            xp.full((), 0.2231435513142097, dtype=xp.float64, device=device),
-            xp.full((), 0.2719337154836418, dtype=xp.float64, device=device),
-            xp.full((), 0.3184537311185346, dtype=xp.float64, device=device),
-            xp.full((), 0.3629054936893685, dtype=xp.float64, device=device),
-            xp.full((), 0.40546510810816444, dtype=xp.float64, device=device),
-            xp.full((), 0.4462871026284195, dtype=xp.float64, device=device),
-            xp.full((), 0.48550781578170077, dtype=xp.float64, device=device),
-            xp.full((), 0.5232481437645479, dtype=xp.float64, device=device),
-            xp.full((), 0.5596157879354228, dtype=xp.float64, device=device),
-            xp.full((), 0.5947071077466928, dtype=xp.float64, device=device),
-            xp.full((), 0.6286086594223742, dtype=xp.float64, device=device),
-            xp.full((), 0.661398482245365, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-    ix: utils.ShapedArray[tuple[typing.Literal[16]], Device, utils.float64]
-    ix = xp.stack(
-        [
-            xp.full((), 1, dtype=xp.float64, device=device),
-            xp.full((), 0.9411764705882353, dtype=xp.float64, device=device),
-            xp.full((), 0.8888888888888888, dtype=xp.float64, device=device),
-            xp.full((), 0.8421052631578947, dtype=xp.float64, device=device),
-            xp.full((), 0.8, dtype=xp.float64, device=device),
-            xp.full((), 0.7619047619047619, dtype=xp.float64, device=device),
-            xp.full((), 0.7272727272727273, dtype=xp.float64, device=device),
-            xp.full((), 0.6956521739130435, dtype=xp.float64, device=device),
-            xp.full((), 0.6666666666666666, dtype=xp.float64, device=device),
-            xp.full((), 0.64, dtype=xp.float64, device=device),
-            xp.full((), 0.6153846153846154, dtype=xp.float64, device=device),
-            xp.full((), 0.5925925925925926, dtype=xp.float64, device=device),
-            xp.full((), 0.5714285714285714, dtype=xp.float64, device=device),
-            xp.full((), 0.5517241379310345, dtype=xp.float64, device=device),
-            xp.full((), 0.5333333333333333, dtype=xp.float64, device=device),
-            xp.full((), 0.5161290322580645, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
     i: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         (), dtype=xp.int32, device=device
     )
@@ -254,9 +327,9 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    z = ((utils._index_flat(xp, ix, xp.astype(i, xp.uint64))) * (t)) - (
-        xp.full((), 1, dtype=xp.float64, device=device)
-    )
+    z = (
+        ((utils.Constant.eval(xp, device, lut_0_1_2))[xp.astype(i, xp.uint64)]) * (t)
+    ) - (xp.full((), 1, dtype=xp.float64, device=device))
     z2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
@@ -271,20 +344,51 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
                 (xp.astype(e, xp.float64))
                 * (xp.full((), 0.6931471805599453, dtype=xp.float64, device=device))
             )
-            + (utils._index_flat(xp, il, xp.astype(i, xp.uint64)))
+            + ((utils.Constant.eval(xp, device, lut_0_1))[xp.astype(i, xp.uint64)])
         ) + (
             (z)
             * (
                 (
                     (
-                        (utils._index_flat(xp, c, 0))
-                        + ((z) * (utils._index_flat(xp, c, 1)))
+                        (
+                            xp.full(
+                                (), 0.9999999999999756, dtype=xp.float64, device=device
+                            )
+                        )
+                        + (
+                            (z)
+                            * (
+                                xp.full(
+                                    (),
+                                    -0.4999999999895039,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                        )
                     )
                     + (
                         (z2)
                         * (
-                            (utils._index_flat(xp, c, 2))
-                            + ((z) * (utils._index_flat(xp, c, 3)))
+                            (
+                                xp.full(
+                                    (),
+                                    0.33333333159684553,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (z)
+                                * (
+                                    xp.full(
+                                        (),
+                                        -0.2499998558809608,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                     )
                 )
@@ -292,14 +396,48 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
                     (z4)
                     * (
                         (
-                            (utils._index_flat(xp, c, 4))
-                            + ((z) * (utils._index_flat(xp, c, 5)))
+                            (
+                                xp.full(
+                                    (),
+                                    0.19999326364239384,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (z)
+                                * (
+                                    xp.full(
+                                        (),
+                                        -0.16648082067582767,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                         + (
                             (z2)
                             * (
-                                (utils._index_flat(xp, c, 6))
-                                + ((z) * (utils._index_flat(xp, c, 7)))
+                                (
+                                    xp.full(
+                                        (),
+                                        0.13983949497072432,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (z)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            -0.09792103500684109,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                         )
                     )
@@ -427,7 +565,12 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (),
+                                        float("inf"),
+                                        dtype=utils._float16(xp),
+                                        device=device,
+                                    )
 
                                 cond_0_1 = utils._apply_where_with_out(
                                     xp,
@@ -612,7 +755,12 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (),
+                                        float("inf"),
+                                        dtype=utils._float16(xp),
+                                        device=device,
+                                    )
 
                                 cond_0_1_0 = utils._apply_where_with_out(
                                     xp,
@@ -694,7 +842,9 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (), 0, dtype=utils._float16(xp), device=device
+                                    )
 
                                 cond_0_1_0_1 = utils._apply_where_with_out(
                                     xp,
@@ -855,118 +1005,22 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0_1_2=cond_0_0_1_2,
                 )
                 if xp.any(cond_0_1_0_1_2_3_4):
-                    rn: utils.ShapedArray[
-                        tuple[typing.Literal[8]], Device, utils.float64
-                    ]
-                    rn = xp.stack(
-                        [
-                            xp.full(
-                                (), -21.02242974712385, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -5.2778355372066486, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), 1.0000000000070894, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -2.5841418677193797, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.6593264187887429, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.291958597504499, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.1075438471412518, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.0223486918257203, dtype=xp.float64, device=device
-                            ),
-                        ],
-                        axis=0,
-                    )
-                    c0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                        (), dtype=xp.float64, device=device
-                    )
-                    c0 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_0_1_2_3_4,
-                        lambda: xp.full(
-                            (), 4.246153550603663, dtype=xp.float64, device=device
-                        ),
-                        c0,
-                        ...,
-                    )
-                    rd: utils.ShapedArray[
-                        tuple[typing.Literal[8]], Device, utils.float64
-                    ]
-                    rd = xp.stack(
-                        [
-                            xp.full(
-                                (), -41.71231062445876, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -8.19318858118602, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -3.5633472115484848, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -2.1293437187570254, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.491491016168074, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.2138533890414456, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.0760801136819742, dtype=xp.float64, device=device
-                            ),
-                            xp.full(
-                                (), -1.0134457501866234, dtype=xp.float64, device=device
-                            ),
-                        ],
-                        axis=0,
-                    )
                     if True:  # scope
-                        tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                            (), dtype=xp.float64, device=device
-                        )
-                        tmp = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_0_1_2_3_4,
-                            lambda c0, s: (c0) * (s),
-                            tmp,
-                            ...,
-                            c0=c0,
-                            s=s,
-                        )
-                        tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = (
-                            xp.zeros((), dtype=xp.float64, device=device)
-                        )
-                        tmp_0 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1_0_1_2_3_4,
-                            lambda s, rn: as_r8(xp, device, s, rn),
-                            tmp_0,
-                            ...,
-                            s=s,
-                            rn=rn,
-                        )
                         tmp_0_1: utils.ShapedArray[Shape, Device, utils.float64] = (
                             xp.zeros((), dtype=xp.float64, device=device)
                         )
                         tmp_0_1 = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2_3_4,
-                            lambda s, rd: as_r8(xp, device, s, rd),
+                            lambda s: as_r8(
+                                xp,
+                                device,
+                                s,
+                                utils.Constant.eval(xp, device, lut_0_1_2_3_4),
+                            ),
                             tmp_0_1,
                             ...,
                             s=s,
-                            rd=rd,
                         )
                         tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = (
                             xp.zeros((), dtype=xp.float64, device=device)
@@ -1468,48 +1522,30 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         cond_0_1_2_0_0=cond_0_1_2_0_0,
                                                     )
                                                     if xp.any(cond_0_1_2_3_4_0_1):
-                                                        c: utils.ShapedArray[
-                                                            tuple[typing.Literal[2]],
-                                                            Device,
-                                                            utils.float64,
-                                                        ]
-                                                        c = xp.stack(
-                                                            [
-                                                                xp.full(
-                                                                    (),
-                                                                    0.08333333332119137,
-                                                                    dtype=xp.float64,
-                                                                    device=device,
-                                                                ),
-                                                                xp.full(
-                                                                    (),
-                                                                    -0.002777571142708969,
-                                                                    dtype=xp.float64,
-                                                                    device=device,
-                                                                ),
-                                                            ],
-                                                            axis=0,
-                                                        )
                                                         f = utils._apply_where_with_out(
                                                             xp,
                                                             cond_0_1_2_3_4_0_1,
-                                                            lambda f, iz, c, iz2: (
+                                                            lambda f, iz, iz2: (
                                                                 (f)
                                                                 + (
                                                                     (iz)
                                                                     * (
                                                                         (
-                                                                            utils._index_flat(
-                                                                                xp, c, 0
+                                                                            xp.full(
+                                                                                (),
+                                                                                0.08333333332119137,
+                                                                                dtype=xp.float64,
+                                                                                device=device,
                                                                             )
                                                                         )
                                                                         + (
                                                                             (iz2)
                                                                             * (
-                                                                                utils._index_flat(
-                                                                                    xp,
-                                                                                    c,
-                                                                                    1,
+                                                                                xp.full(
+                                                                                    (),
+                                                                                    -0.002777571142708969,
+                                                                                    dtype=xp.float64,
+                                                                                    device=device,
                                                                                 )
                                                                             )
                                                                         )
@@ -1520,7 +1556,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                             ...,
                                                             f=f,
                                                             iz=iz,
-                                                            c=c,
                                                             iz2=iz2,
                                                         )
 
@@ -1608,44 +1643,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                 if xp.any(
                                                                     cond_0_1_2_3_4_5
                                                                 ):
-                                                                    c_0: utils.ShapedArray[
-                                                                        tuple[
-                                                                            typing.Literal[
-                                                                                4
-                                                                            ]
-                                                                        ],
-                                                                        Device,
-                                                                        utils.float64,
-                                                                    ]
-                                                                    c_0 = xp.stack(
-                                                                        [
-                                                                            xp.full(
-                                                                                (),
-                                                                                0.08333333333290953,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                -0.0027777773522524095,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                0.0007935128869641844,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                -0.0005771890268644819,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                        ],
-                                                                        axis=0,
-                                                                    )
                                                                     iz4: utils.ShapedArray[
                                                                         Shape,
                                                                         Device,
@@ -1669,17 +1666,18 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                     f = utils._apply_where_with_out(
                                                                         xp,
                                                                         cond_0_1_2_3_4_5,
-                                                                        lambda f, iz, c_0, iz2, iz4: (
+                                                                        lambda f, iz, iz2, iz4: (
                                                                             (f)
                                                                             + (
                                                                                 (iz)
                                                                                 * (
                                                                                     (
                                                                                         (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0,
-                                                                                                0,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                0.08333333333290953,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                         + (
@@ -1687,10 +1685,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                 iz2
                                                                                             )
                                                                                             * (
-                                                                                                utils._index_flat(
-                                                                                                    xp,
-                                                                                                    c_0,
-                                                                                                    1,
+                                                                                                xp.full(
+                                                                                                    (),
+                                                                                                    -0.0027777773522524095,
+                                                                                                    dtype=xp.float64,
+                                                                                                    device=device,
                                                                                                 )
                                                                                             )
                                                                                         )
@@ -1701,10 +1700,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                         )
                                                                                         * (
                                                                                             (
-                                                                                                utils._index_flat(
-                                                                                                    xp,
-                                                                                                    c_0,
-                                                                                                    2,
+                                                                                                xp.full(
+                                                                                                    (),
+                                                                                                    0.0007935128869641844,
+                                                                                                    dtype=xp.float64,
+                                                                                                    device=device,
                                                                                                 )
                                                                                             )
                                                                                             + (
@@ -1712,10 +1712,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                     iz2
                                                                                                 )
                                                                                                 * (
-                                                                                                    utils._index_flat(
-                                                                                                        xp,
-                                                                                                        c_0,
-                                                                                                        3,
+                                                                                                    xp.full(
+                                                                                                        (),
+                                                                                                        -0.0005771890268644819,
+                                                                                                        dtype=xp.float64,
+                                                                                                        device=device,
                                                                                                     )
                                                                                                 )
                                                                                             )
@@ -1728,7 +1729,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                         ...,
                                                                         f=f,
                                                                         iz=iz,
-                                                                        c_0=c_0,
                                                                         iz2=iz2,
                                                                         iz4=iz4,
                                                                     )
@@ -1773,68 +1773,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                 if xp.any(
                                                                     cond_0_1_2_3_4_5_0
                                                                 ):
-                                                                    c_0_1: utils.ShapedArray[
-                                                                        tuple[
-                                                                            typing.Literal[
-                                                                                8
-                                                                            ]
-                                                                        ],
-                                                                        Device,
-                                                                        utils.float64,
-                                                                    ]
-                                                                    c_0_1 = xp.stack(
-                                                                        [
-                                                                            xp.full(
-                                                                                (),
-                                                                                0.08333333333309598,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                -0.002777777717605562,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                0.0007936447627791816,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                -0.0005949176485969618,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                0.0008316045241367893,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                -0.0017144163881980096,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                0.003738059988828462,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                            xp.full(
-                                                                                (),
-                                                                                -0.00511695529630956,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            ),
-                                                                        ],
-                                                                        axis=0,
-                                                                    )
                                                                     iz4_0: utils.ShapedArray[
                                                                         Shape,
                                                                         Device,
@@ -1887,14 +1825,15 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                     p = utils._apply_where_with_out(
                                                                         xp,
                                                                         cond_0_1_2_3_4_5_0,
-                                                                        lambda c_0_1, iz2, iz4_0, iz8: (
+                                                                        lambda iz2, iz4_0, iz8: (
                                                                             (
                                                                                 (
                                                                                     (
-                                                                                        utils._index_flat(
-                                                                                            xp,
-                                                                                            c_0_1,
-                                                                                            0,
+                                                                                        xp.full(
+                                                                                            (),
+                                                                                            0.08333333333309598,
+                                                                                            dtype=xp.float64,
+                                                                                            device=device,
                                                                                         )
                                                                                     )
                                                                                     + (
@@ -1902,10 +1841,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                             iz2
                                                                                         )
                                                                                         * (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0_1,
-                                                                                                1,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                -0.002777777717605562,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                     )
@@ -1916,10 +1856,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                     )
                                                                                     * (
                                                                                         (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0_1,
-                                                                                                2,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                0.0007936447627791816,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                         + (
@@ -1927,10 +1868,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                 iz2
                                                                                             )
                                                                                             * (
-                                                                                                utils._index_flat(
-                                                                                                    xp,
-                                                                                                    c_0_1,
-                                                                                                    3,
+                                                                                                xp.full(
+                                                                                                    (),
+                                                                                                    -0.0005949176485969618,
+                                                                                                    dtype=xp.float64,
+                                                                                                    device=device,
                                                                                                 )
                                                                                             )
                                                                                         )
@@ -1942,10 +1884,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 * (
                                                                                     (
                                                                                         (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0_1,
-                                                                                                4,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                0.0008316045241367893,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                         + (
@@ -1953,10 +1896,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                 iz2
                                                                                             )
                                                                                             * (
-                                                                                                utils._index_flat(
-                                                                                                    xp,
-                                                                                                    c_0_1,
-                                                                                                    5,
+                                                                                                xp.full(
+                                                                                                    (),
+                                                                                                    -0.0017144163881980096,
+                                                                                                    dtype=xp.float64,
+                                                                                                    device=device,
                                                                                                 )
                                                                                             )
                                                                                         )
@@ -1967,10 +1911,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                         )
                                                                                         * (
                                                                                             (
-                                                                                                utils._index_flat(
-                                                                                                    xp,
-                                                                                                    c_0_1,
-                                                                                                    6,
+                                                                                                xp.full(
+                                                                                                    (),
+                                                                                                    0.003738059988828462,
+                                                                                                    dtype=xp.float64,
+                                                                                                    device=device,
                                                                                                 )
                                                                                             )
                                                                                             + (
@@ -1978,10 +1923,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                     iz2
                                                                                                 )
                                                                                                 * (
-                                                                                                    utils._index_flat(
-                                                                                                        xp,
-                                                                                                        c_0_1,
-                                                                                                        7,
+                                                                                                    xp.full(
+                                                                                                        (),
+                                                                                                        -0.00511695529630956,
+                                                                                                        dtype=xp.float64,
+                                                                                                        device=device,
                                                                                                     )
                                                                                                 )
                                                                                             )
@@ -1992,7 +1938,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                         ),
                                                                         p,
                                                                         ...,
-                                                                        c_0_1=c_0_1,
                                                                         iz2=iz2,
                                                                         iz4_0=iz4_0,
                                                                         iz8=iz8,
@@ -2195,177 +2140,24 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 cond_0_0_0=cond_0_0_0,
                             )
                             if xp.any(cond_0_1_2_0_1):
-                                rn_0: utils.ShapedArray[
-                                    tuple[typing.Literal[7]], Device, utils.float64
-                                ]
-                                rn_0 = xp.stack(
-                                    [
-                                        xp.full(
-                                            (),
-                                            -44.80915068895768,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -9.412835290371454,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -3.443662014713007,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -1.4777007076373339,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -0.6141091163391442,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -0.23157674609865453,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -0.048874810545154704,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                    ],
-                                    axis=0,
-                                )
-                                c0_0: utils.ShapedArray[
-                                    Shape, Device, utils.float64
-                                ] = xp.zeros((), dtype=xp.float64, device=device)
-                                c0_0 = utils._apply_where_with_out(
-                                    xp,
-                                    cond_0_1_2_0_1,
-                                    lambda: xp.full(
-                                        (),
-                                        4.949273735344536,
-                                        dtype=xp.float64,
-                                        device=device,
-                                    ),
-                                    c0_0,
-                                    ...,
-                                )
-                                rd_0: utils.ShapedArray[
-                                    tuple[typing.Literal[8]], Device, utils.float64
-                                ]
-                                rd_0 = xp.stack(
-                                    [
-                                        xp.full(
-                                            (),
-                                            -82.27591560063709,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -14.56281571764002,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -5.201990312146981,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -2.293271883973741,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -1.0742628098109357,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -0.44083977020065385,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -0.15523770855500355,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                        xp.full(
-                                            (),
-                                            -0.027342864372157546,
-                                            dtype=xp.float64,
-                                            device=device,
-                                        ),
-                                    ],
-                                    axis=0,
-                                )
                                 if True:  # scope
-                                    tmp_0_1_2_3: utils.ShapedArray[
-                                        Shape, Device, utils.float64
-                                    ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_1_2_3 = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2_0_1,
-                                        lambda z, c0_0: (
-                                            (
-                                                (
-                                                    (z)
-                                                    - (
-                                                        xp.full(
-                                                            (),
-                                                            1,
-                                                            dtype=xp.float64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                )
-                                                * (
-                                                    (z)
-                                                    - (
-                                                        xp.full(
-                                                            (),
-                                                            2,
-                                                            dtype=xp.float64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                )
-                                            )
-                                            * (c0_0)
-                                        ),
-                                        tmp_0_1_2_3,
-                                        ...,
-                                        z=z,
-                                        c0_0=c0_0,
-                                    )
                                     tmp_0_0_1_2: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
                                     tmp_0_0_1_2 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1,
-                                        lambda z, rn_0: as_r7(xp, device, z, rn_0),
+                                        lambda z: as_r7(
+                                            xp,
+                                            device,
+                                            z,
+                                            utils.Constant.eval(
+                                                xp, device, lut_0_1_2_3_4_5_6_7_8
+                                            ),
+                                        ),
                                         tmp_0_0_1_2,
                                         ...,
                                         z=z,
-                                        rn_0=rn_0,
                                     )
                                     tmp_0_1_0_1: utils.ShapedArray[
                                         Shape, Device, utils.float64
@@ -2373,11 +2165,17 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     tmp_0_1_0_1 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1,
-                                        lambda z, rd_0: as_r8(xp, device, z, rd_0),
+                                        lambda z: as_r8(
+                                            xp,
+                                            device,
+                                            z,
+                                            utils.Constant.eval(
+                                                xp, device, lut_0_1_2_3_4_5_6_7_8_9
+                                            ),
+                                        ),
                                         tmp_0_1_0_1,
                                         ...,
                                         z=z,
-                                        rd_0=rd_0,
                                     )
                                     f = utils._apply_where_with_out(
                                         xp,
@@ -2549,86 +2347,30 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         ...,
                                                         h2=h2,
                                                     )
-                                                    c_0_1_2: utils.ShapedArray[
-                                                        tuple[typing.Literal[8]],
-                                                        Device,
-                                                        utils.float64,
-                                                    ]
-                                                    c_0_1_2 = xp.stack(
-                                                        [
-                                                            xp.full(
-                                                                (),
-                                                                -1.9143501856115988,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                            xp.full(
-                                                                (),
-                                                                9.57518947570967,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                            xp.full(
-                                                                (),
-                                                                -20.095134916873302,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                            xp.full(
-                                                                (),
-                                                                62.627282710722085,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                            xp.full(
-                                                                (),
-                                                                -194.766146075866,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                            xp.full(
-                                                                (),
-                                                                646.9063894581668,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                            xp.full(
-                                                                (),
-                                                                -2194.0017863504936,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                            xp.full(
-                                                                (),
-                                                                7596.5102418865035,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            ),
-                                                        ],
-                                                        axis=0,
-                                                    )
                                                     f = utils._apply_where_with_out(
                                                         xp,
                                                         cond_0_1_2_3_4_0_1_2_3,
-                                                        lambda h, c_0_1_2, h2, h4: (
+                                                        lambda h, h2, h4: (
                                                             (h)
                                                             * (
                                                                 (
                                                                     (
                                                                         (
-                                                                            utils._index_flat(
-                                                                                xp,
-                                                                                c_0_1_2,
-                                                                                0,
+                                                                            xp.full(
+                                                                                (),
+                                                                                -1.9143501856115988,
+                                                                                dtype=xp.float64,
+                                                                                device=device,
                                                                             )
                                                                         )
                                                                         + (
                                                                             (h)
                                                                             * (
-                                                                                utils._index_flat(
-                                                                                    xp,
-                                                                                    c_0_1_2,
-                                                                                    1,
+                                                                                xp.full(
+                                                                                    (),
+                                                                                    9.57518947570967,
+                                                                                    dtype=xp.float64,
+                                                                                    device=device,
                                                                                 )
                                                                             )
                                                                         )
@@ -2637,19 +2379,21 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                         (h2)
                                                                         * (
                                                                             (
-                                                                                utils._index_flat(
-                                                                                    xp,
-                                                                                    c_0_1_2,
-                                                                                    2,
+                                                                                xp.full(
+                                                                                    (),
+                                                                                    -20.095134916873302,
+                                                                                    dtype=xp.float64,
+                                                                                    device=device,
                                                                                 )
                                                                             )
                                                                             + (
                                                                                 (h)
                                                                                 * (
-                                                                                    utils._index_flat(
-                                                                                        xp,
-                                                                                        c_0_1_2,
-                                                                                        3,
+                                                                                    xp.full(
+                                                                                        (),
+                                                                                        62.627282710722085,
+                                                                                        dtype=xp.float64,
+                                                                                        device=device,
                                                                                     )
                                                                                 )
                                                                             )
@@ -2661,19 +2405,21 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                     * (
                                                                         (
                                                                             (
-                                                                                utils._index_flat(
-                                                                                    xp,
-                                                                                    c_0_1_2,
-                                                                                    4,
+                                                                                xp.full(
+                                                                                    (),
+                                                                                    -194.766146075866,
+                                                                                    dtype=xp.float64,
+                                                                                    device=device,
                                                                                 )
                                                                             )
                                                                             + (
                                                                                 (h)
                                                                                 * (
-                                                                                    utils._index_flat(
-                                                                                        xp,
-                                                                                        c_0_1_2,
-                                                                                        5,
+                                                                                    xp.full(
+                                                                                        (),
+                                                                                        646.9063894581668,
+                                                                                        dtype=xp.float64,
+                                                                                        device=device,
                                                                                     )
                                                                                 )
                                                                             )
@@ -2682,19 +2428,21 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                             (h2)
                                                                             * (
                                                                                 (
-                                                                                    utils._index_flat(
-                                                                                        xp,
-                                                                                        c_0_1_2,
-                                                                                        6,
+                                                                                    xp.full(
+                                                                                        (),
+                                                                                        -2194.0017863504936,
+                                                                                        dtype=xp.float64,
+                                                                                        device=device,
                                                                                     )
                                                                                 )
                                                                                 + (
                                                                                     (h)
                                                                                     * (
-                                                                                        utils._index_flat(
-                                                                                            xp,
-                                                                                            c_0_1_2,
-                                                                                            7,
+                                                                                        xp.full(
+                                                                                            (),
+                                                                                            7596.5102418865035,
+                                                                                            dtype=xp.float64,
+                                                                                            device=device,
                                                                                         )
                                                                                     )
                                                                                 )
@@ -2707,7 +2455,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         f,
                                                         ...,
                                                         h=h,
-                                                        c_0_1_2=c_0_1_2,
                                                         h2=h2,
                                                         h4=h4,
                                                     )
@@ -2893,75 +2640,20 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                     ...,
                                                                     h2_0=h2_0,
                                                                 )
-                                                                c_0_1_2_3: utils.ShapedArray[
-                                                                    tuple[
-                                                                        typing.Literal[
-                                                                            7
-                                                                        ]
-                                                                    ],
-                                                                    Device,
-                                                                    utils.float64,
-                                                                ]
-                                                                c_0_1_2_3 = xp.stack(
-                                                                    [
-                                                                        xp.full(
-                                                                            (),
-                                                                            1.5156034480216574,
-                                                                            dtype=xp.float64,
-                                                                            device=device,
-                                                                        ),
-                                                                        xp.full(
-                                                                            (),
-                                                                            4.858320951634164,
-                                                                            dtype=xp.float64,
-                                                                            device=device,
-                                                                        ),
-                                                                        xp.full(
-                                                                            (),
-                                                                            1.411291143065722,
-                                                                            dtype=xp.float64,
-                                                                            device=device,
-                                                                        ),
-                                                                        xp.full(
-                                                                            (),
-                                                                            8.721782533183026,
-                                                                            dtype=xp.float64,
-                                                                            device=device,
-                                                                        ),
-                                                                        xp.full(
-                                                                            (),
-                                                                            5.8004160810161975,
-                                                                            dtype=xp.float64,
-                                                                            device=device,
-                                                                        ),
-                                                                        xp.full(
-                                                                            (),
-                                                                            24.828757532203195,
-                                                                            dtype=xp.float64,
-                                                                            device=device,
-                                                                        ),
-                                                                        xp.full(
-                                                                            (),
-                                                                            23.995763760665245,
-                                                                            dtype=xp.float64,
-                                                                            device=device,
-                                                                        ),
-                                                                    ],
-                                                                    axis=0,
-                                                                )
                                                                 f = utils._apply_where_with_out(
                                                                     xp,
                                                                     cond_0_1_2_3_4_5_0_1,
-                                                                    lambda h_0, c_0_1_2_3, h2_0, h4_0: (
+                                                                    lambda h_0, h2_0, h4_0: (
                                                                         (h_0)
                                                                         * (
                                                                             (
                                                                                 (
                                                                                     (
-                                                                                        utils._index_flat(
-                                                                                            xp,
-                                                                                            c_0_1_2_3,
-                                                                                            0,
+                                                                                        xp.full(
+                                                                                            (),
+                                                                                            1.5156034480216574,
+                                                                                            dtype=xp.float64,
+                                                                                            device=device,
                                                                                         )
                                                                                     )
                                                                                     + (
@@ -2969,10 +2661,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                             h_0
                                                                                         )
                                                                                         * (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0_1_2_3,
-                                                                                                1,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                4.858320951634164,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                     )
@@ -2983,10 +2676,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                     )
                                                                                     * (
                                                                                         (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0_1_2_3,
-                                                                                                2,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                1.411291143065722,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                         + (
@@ -2994,10 +2688,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                 h_0
                                                                                             )
                                                                                             * (
-                                                                                                utils._index_flat(
-                                                                                                    xp,
-                                                                                                    c_0_1_2_3,
-                                                                                                    3,
+                                                                                                xp.full(
+                                                                                                    (),
+                                                                                                    8.721782533183026,
+                                                                                                    dtype=xp.float64,
+                                                                                                    device=device,
                                                                                                 )
                                                                                             )
                                                                                         )
@@ -3009,10 +2704,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 * (
                                                                                     (
                                                                                         (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0_1_2_3,
-                                                                                                4,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                5.8004160810161975,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                         + (
@@ -3020,10 +2716,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                 h_0
                                                                                             )
                                                                                             * (
-                                                                                                utils._index_flat(
-                                                                                                    xp,
-                                                                                                    c_0_1_2_3,
-                                                                                                    5,
+                                                                                                xp.full(
+                                                                                                    (),
+                                                                                                    24.828757532203195,
+                                                                                                    dtype=xp.float64,
+                                                                                                    device=device,
                                                                                                 )
                                                                                             )
                                                                                         )
@@ -3033,10 +2730,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                             h2_0
                                                                                         )
                                                                                         * (
-                                                                                            utils._index_flat(
-                                                                                                xp,
-                                                                                                c_0_1_2_3,
-                                                                                                6,
+                                                                                            xp.full(
+                                                                                                (),
+                                                                                                23.995763760665245,
+                                                                                                dtype=xp.float64,
+                                                                                                device=device,
                                                                                             )
                                                                                         )
                                                                                     )
@@ -3047,7 +2745,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                     f,
                                                                     ...,
                                                                     h_0=h_0,
-                                                                    c_0_1_2_3=c_0_1_2_3,
                                                                     h2_0=h2_0,
                                                                     h4_0=h4_0,
                                                                 )
@@ -3257,66 +2954,10 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 ...,
                                                                                 h2_0_1=h2_0_1,
                                                                             )
-                                                                            c_0_1_2_3_4: utils.ShapedArray[
-                                                                                tuple[
-                                                                                    typing.Literal[
-                                                                                        7
-                                                                                    ]
-                                                                                ],
-                                                                                Device,
-                                                                                utils.float64,
-                                                                            ]
-                                                                            c_0_1_2_3_4 = xp.stack(
-                                                                                [
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        7.781884658131351,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    ),
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        25.831338372388036,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    ),
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        112.26898629717154,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    ),
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        588.8907416229549,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    ),
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        3277.1937988413574,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    ),
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        19024.282530470795,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    ),
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        113553.17206745526,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    ),
-                                                                                ],
-                                                                                axis=0,
-                                                                            )
                                                                             f = utils._apply_where_with_out(
                                                                                 xp,
                                                                                 cond_0_1_2_3_4_5_6,
-                                                                                lambda h_0_1, c_0_1_2_3_4, h2_0_1, h4_0_1: (
+                                                                                lambda h_0_1, h2_0_1, h4_0_1: (
                                                                                     (
                                                                                         h_0_1
                                                                                     )
@@ -3324,10 +2965,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                         (
                                                                                             (
                                                                                                 (
-                                                                                                    utils._index_flat(
-                                                                                                        xp,
-                                                                                                        c_0_1_2_3_4,
-                                                                                                        0,
+                                                                                                    xp.full(
+                                                                                                        (),
+                                                                                                        7.781884658131351,
+                                                                                                        dtype=xp.float64,
+                                                                                                        device=device,
                                                                                                     )
                                                                                                 )
                                                                                                 + (
@@ -3335,10 +2977,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                         h_0_1
                                                                                                     )
                                                                                                     * (
-                                                                                                        utils._index_flat(
-                                                                                                            xp,
-                                                                                                            c_0_1_2_3_4,
-                                                                                                            1,
+                                                                                                        xp.full(
+                                                                                                            (),
+                                                                                                            25.831338372388036,
+                                                                                                            dtype=xp.float64,
+                                                                                                            device=device,
                                                                                                         )
                                                                                                     )
                                                                                                 )
@@ -3349,10 +2992,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                 )
                                                                                                 * (
                                                                                                     (
-                                                                                                        utils._index_flat(
-                                                                                                            xp,
-                                                                                                            c_0_1_2_3_4,
-                                                                                                            2,
+                                                                                                        xp.full(
+                                                                                                            (),
+                                                                                                            112.26898629717154,
+                                                                                                            dtype=xp.float64,
+                                                                                                            device=device,
                                                                                                         )
                                                                                                     )
                                                                                                     + (
@@ -3360,10 +3004,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                             h_0_1
                                                                                                         )
                                                                                                         * (
-                                                                                                            utils._index_flat(
-                                                                                                                xp,
-                                                                                                                c_0_1_2_3_4,
-                                                                                                                3,
+                                                                                                            xp.full(
+                                                                                                                (),
+                                                                                                                588.8907416229549,
+                                                                                                                dtype=xp.float64,
+                                                                                                                device=device,
                                                                                                             )
                                                                                                         )
                                                                                                     )
@@ -3377,10 +3022,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                             * (
                                                                                                 (
                                                                                                     (
-                                                                                                        utils._index_flat(
-                                                                                                            xp,
-                                                                                                            c_0_1_2_3_4,
-                                                                                                            4,
+                                                                                                        xp.full(
+                                                                                                            (),
+                                                                                                            3277.1937988413574,
+                                                                                                            dtype=xp.float64,
+                                                                                                            device=device,
                                                                                                         )
                                                                                                     )
                                                                                                     + (
@@ -3388,10 +3034,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                             h_0_1
                                                                                                         )
                                                                                                         * (
-                                                                                                            utils._index_flat(
-                                                                                                                xp,
-                                                                                                                c_0_1_2_3_4,
-                                                                                                                5,
+                                                                                                            xp.full(
+                                                                                                                (),
+                                                                                                                19024.282530470795,
+                                                                                                                dtype=xp.float64,
+                                                                                                                device=device,
                                                                                                             )
                                                                                                         )
                                                                                                     )
@@ -3401,10 +3048,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                         h2_0_1
                                                                                                     )
                                                                                                     * (
-                                                                                                        utils._index_flat(
-                                                                                                            xp,
-                                                                                                            c_0_1_2_3_4,
-                                                                                                            6,
+                                                                                                        xp.full(
+                                                                                                            (),
+                                                                                                            113553.17206745526,
+                                                                                                            dtype=xp.float64,
+                                                                                                            device=device,
                                                                                                         )
                                                                                                     )
                                                                                                 )
@@ -3415,7 +3063,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 f,
                                                                                 ...,
                                                                                 h_0_1=h_0_1,
-                                                                                c_0_1_2_3_4=c_0_1_2_3_4,
                                                                                 h2_0_1=h2_0_1,
                                                                                 h4_0_1=h4_0_1,
                                                                             )
@@ -3496,38 +3143,6 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                             if (
                                                                                 True
                                                                             ):  # scope
-                                                                                tmp_0_0_1_2_3: utils.ShapedArray[
-                                                                                    Shape,
-                                                                                    Device,
-                                                                                    utils.float64,
-                                                                                ] = xp.zeros(
-                                                                                    (),
-                                                                                    dtype=xp.float64,
-                                                                                    device=device,
-                                                                                )
-                                                                                tmp_0_0_1_2_3 = utils._apply_where_with_out(
-                                                                                    xp,
-                                                                                    cond_0_1_2_3_4_5_6_0,
-                                                                                    lambda x, fx: (
-                                                                                        as_sinpi(
-                                                                                            xp,
-                                                                                            device,
-                                                                                            xp.astype(
-                                                                                                (
-                                                                                                    x
-                                                                                                )
-                                                                                                - (
-                                                                                                    fx
-                                                                                                ),
-                                                                                                xp.float64,
-                                                                                            ),
-                                                                                        )
-                                                                                    ),
-                                                                                    tmp_0_0_1_2_3,
-                                                                                    ...,
-                                                                                    x=x,
-                                                                                    fx=fx,
-                                                                                )
                                                                                 tmp_0_1_0_1_2: utils.ShapedArray[
                                                                                     Shape,
                                                                                     Device,

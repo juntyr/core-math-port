@@ -10,53 +10,12 @@ import typing
 
 from .. import utils
 
-
-def cosh[Shape: tuple[int, ...], Device: utils.Device](
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    """Correctly-rounded hyperbolic cosine function for binary32 value."""
-    xp = utils.array_namespace(x)
-    device = x.device
-    out = cosh_impl(xp, device, x)
-    return out
-
-
-def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
-    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
-    device: Device,
-    x: utils.ShapedArray[Shape, Device, utils.float32],
-) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
-    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-        (), dtype=xp.float32, device=device
-    )
-    c: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
-    c = xp.stack(
-        [
-            xp.full((), 1, dtype=xp.float64, device=device),
-            xp.full((), 0.021660849391257477, dtype=xp.float64, device=device),
-            xp.full((), 0.0002345984913513542, dtype=xp.float64, device=device),
-            xp.full((), 0.0000016938658699950235, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-    ch: utils.ShapedArray[tuple[typing.Literal[7]], Device, utils.float64]
-    ch = xp.stack(
-        [
-            xp.full((), 1, dtype=xp.float64, device=device),
-            xp.full((), 0.02166084939249829, dtype=xp.float64, device=device),
-            xp.full((), 0.0002345961982022468, dtype=xp.float64, device=device),
-            xp.full((), 0.0000016938509724129055, dtype=xp.float64, device=device),
-            xp.full((), 0.000000009172562701702629, dtype=xp.float64, device=device),
-            xp.full((), 0.00000000003973729405780548, dtype=xp.float64, device=device),
-            xp.full(
-                (), 0.00000000000014345723178374038, dtype=xp.float64, device=device
-            ),
-        ],
-        axis=0,
-    )
-    tb: utils.ShapedArray[tuple[typing.Literal[32]], Device, utils.uint64]
-    tb = xp.stack(
+lut_0_1: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.uint64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
         [
             xp.full((), 4602678819172646912, dtype=xp.uint64, device=device),
             xp.full((), 4602777435163166068, dtype=xp.uint64, device=device),
@@ -93,10 +52,28 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         ],
         axis=0,
     )
-    iln2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-        (), dtype=xp.float64, device=device
+)
+
+
+def cosh[Shape: tuple[int, ...], Device: utils.Device](
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    """Correctly-rounded hyperbolic cosine function for binary32 value."""
+    xp = utils.array_namespace(x)
+    device = x.device
+    out = cosh_impl(xp, device, x)
+    return out
+
+
+def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
+    xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
+    device: Device,
+    x: utils.ShapedArray[Shape, Device, utils.float32],
+) -> utils.ShapedArray[Shape, Device, utils.float32]:
+    x = xp.asarray(x, copy=True)
+    out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
+        (), dtype=xp.float32, device=device
     )
-    iln2 = xp.full((), 46.16624130844683, dtype=xp.float64, device=device)
     t: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         (), dtype=xp.float32, device=device
     )
@@ -191,19 +168,15 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         r_return=r_return,
                     )
 
-                r: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
-                    (), dtype=xp.float32, device=device
-                )
-                r = utils._apply_where_with_out(
-                    xp,
-                    cond_0,
-                    lambda: xp.full((), float("inf"), dtype=xp.float32, device=device),
-                    r,
-                    ...,
-                )
                 if True:  # scope
                     out = utils._apply_where_with_out(
-                        xp, cond_0, lambda r: r, out, ..., r=r
+                        xp,
+                        cond_0,
+                        lambda: xp.full(
+                            (), float("inf"), dtype=xp.float32, device=device
+                        ),
+                        out,
+                        ...,
                     )
                     if True:  # scope
                         r_return = utils._apply_where_with_out(
@@ -214,7 +187,9 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (), float("inf"), dtype=xp.float32, device=device
+                            )
 
                         cond_0 = utils._apply_where_with_out(
                             xp,
@@ -404,24 +379,6 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         r_return=r_return,
                     )
 
-                cp: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
-                cp = xp.stack(
-                    [
-                        xp.full(
-                            (), 0.4999999999999984, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 0.04166666666748819, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 0.0013888887416776143, dtype=xp.float64, device=device
-                        ),
-                        xp.full(
-                            (), 0.000024812354013894482, dtype=xp.float64, device=device
-                        ),
-                    ],
-                    axis=0,
-                )
                 z2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                     (), dtype=xp.float64, device=device
                 )
@@ -438,20 +395,54 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0_0,
-                        lambda z2, cp, z4: xp.astype(
+                        lambda z2, z4: xp.astype(
                             (xp.full((), 1, dtype=xp.float64, device=device))
                             + (
                                 (z2)
                                 * (
                                     (
-                                        (utils._index_flat(xp, cp, 0))
-                                        + ((z2) * (utils._index_flat(xp, cp, 1)))
+                                        (
+                                            xp.full(
+                                                (),
+                                                0.4999999999999984,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                        + (
+                                            (z2)
+                                            * (
+                                                xp.full(
+                                                    (),
+                                                    0.04166666666748819,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                        )
                                     )
                                     + (
                                         (z4)
                                         * (
-                                            (utils._index_flat(xp, cp, 2))
-                                            + ((z2) * (utils._index_flat(xp, cp, 3)))
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    0.0013888887416776143,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        0.000024812354013894482,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
                                         )
                                     )
                                 )
@@ -461,7 +452,6 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         out,
                         ...,
                         z2=z2,
-                        cp=cp,
                         z4=z4,
                     )
                     if True:  # scope
@@ -497,7 +487,14 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             (), dtype=xp.float64, device=device
         )
         a = utils._apply_where_with_out(
-            xp, cond, lambda iln2, z: (iln2) * (z), a, ..., iln2=iln2, z=z
+            xp,
+            cond,
+            lambda z: (
+                (xp.full((), 46.16624130844683, dtype=xp.float64, device=device)) * (z)
+            ),
+            a,
+            ...,
+            z=z,
         )
         ia: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
@@ -547,17 +544,15 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         sp = utils._apply_where_with_out(
             xp,
             cond,
-            lambda tb, jp: utils._view_uint64_as_float64(
+            lambda jp: utils._view_uint64_as_float64(
                 xp,
                 (
-                    utils._index_flat(
-                        xp,
-                        tb,
+                    (utils.Constant.eval(xp, device, lut_0_1))[
                         xp.astype(
                             (jp) & (xp.full((), 31, dtype=xp.int64, device=device)),
                             xp.uint64,
-                        ),
-                    )
+                        )
+                    ]
                 )
                 + (
                     (
@@ -571,7 +566,6 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             ),
             sp,
             ...,
-            tb=tb,
             jp=jp,
         )
         sm: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -580,17 +574,15 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         sm = utils._apply_where_with_out(
             xp,
             cond,
-            lambda tb, jm: utils._view_uint64_as_float64(
+            lambda jm: utils._view_uint64_as_float64(
                 xp,
                 (
-                    utils._index_flat(
-                        xp,
-                        tb,
+                    (utils.Constant.eval(xp, device, lut_0_1))[
                         xp.astype(
                             (jm) & (xp.full((), 31, dtype=xp.int64, device=device)),
                             xp.uint64,
-                        ),
-                    )
+                        )
+                    ]
                 )
                 + (
                     (
@@ -604,7 +596,6 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             ),
             sm,
             ...,
-            tb=tb,
             jm=jm,
         )
         te: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -613,12 +604,19 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         te = utils._apply_where_with_out(
             xp,
             cond,
-            lambda c, h2: (
-                (utils._index_flat(xp, c, 0)) + ((h2) * (utils._index_flat(xp, c, 2)))
+            lambda h2: (
+                (xp.full((), 1, dtype=xp.float64, device=device))
+                + (
+                    (h2)
+                    * (
+                        xp.full(
+                            (), 0.0002345984913513542, dtype=xp.float64, device=device
+                        )
+                    )
+                )
             ),
             te,
             ...,
-            c=c,
             h2=h2,
         )
         to: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -627,12 +625,22 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         to = utils._apply_where_with_out(
             xp,
             cond,
-            lambda c, h2: (
-                (utils._index_flat(xp, c, 1)) + ((h2) * (utils._index_flat(xp, c, 3)))
+            lambda h2: (
+                (xp.full((), 0.021660849391257477, dtype=xp.float64, device=device))
+                + (
+                    (h2)
+                    * (
+                        xp.full(
+                            (),
+                            0.0000016938658699950235,
+                            dtype=xp.float64,
+                            device=device,
+                        )
+                    )
+                )
             ),
             to,
             ...,
-            c=c,
             h2=h2,
         )
         rp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -707,42 +715,40 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lb=lb,
             )
             if xp.any(cond_0_0_1):
-                iln2h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                iln2h = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda: xp.full(
-                        (), 46.16624128818512, dtype=xp.float64, device=device
-                    ),
-                    iln2h,
-                    ...,
-                )
-                iln2l: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
-                    (), dtype=xp.float64, device=device
-                )
-                iln2l = utils._apply_where_with_out(
-                    xp,
-                    cond_0_0_1,
-                    lambda: xp.full(
-                        (), 0.00000002026170940661134, dtype=xp.float64, device=device
-                    ),
-                    iln2l,
-                    ...,
-                )
                 h = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda iln2h, z, ia, iln2l: (
-                        (((iln2h) * (z)) - (ia)) + ((iln2l) * (z))
+                    lambda z, ia: (
+                        (
+                            (
+                                (
+                                    xp.full(
+                                        (),
+                                        46.16624128818512,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                * (z)
+                            )
+                            - (ia)
+                        )
+                        + (
+                            (
+                                xp.full(
+                                    (),
+                                    0.00000002026170940661134,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            * (z)
+                        )
                     ),
                     h,
                     ...,
-                    iln2h=iln2h,
                     z=z,
                     ia=ia,
-                    iln2l=iln2l,
                 )
                 h2 = utils._apply_where_with_out(
                     xp, cond_0_0_1, lambda h: (h) * (h), h2, ..., h=h
@@ -750,40 +756,86 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 te = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda ch, h2: (
+                    lambda h2: (
                         (
-                            (utils._index_flat(xp, ch, 0))
-                            + ((h2) * (utils._index_flat(xp, ch, 2)))
+                            (xp.full((), 1, dtype=xp.float64, device=device))
+                            + (
+                                (h2)
+                                * (
+                                    xp.full(
+                                        (),
+                                        0.0002345961982022468,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                         + (
                             ((h2) * (h2))
                             * (
-                                (utils._index_flat(xp, ch, 4))
-                                + ((h2) * (utils._index_flat(xp, ch, 6)))
+                                (
+                                    xp.full(
+                                        (),
+                                        0.000000009172562701702629,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (h2)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            0.00000000000014345723178374038,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                         )
                     ),
                     te,
                     ...,
-                    ch=ch,
                     h2=h2,
                 )
                 to = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda ch, h2: (
-                        (utils._index_flat(xp, ch, 1))
+                    lambda h2: (
+                        (
+                            xp.full(
+                                (), 0.02166084939249829, dtype=xp.float64, device=device
+                            )
+                        )
                         + (
                             (h2)
                             * (
-                                (utils._index_flat(xp, ch, 3))
-                                + ((h2) * (utils._index_flat(xp, ch, 5)))
+                                (
+                                    xp.full(
+                                        (),
+                                        0.0000016938509724129055,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (h2)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            0.00000000003973729405780548,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                         )
                     ),
                     to,
                     ...,
-                    ch=ch,
                     h2=h2,
                 )
                 r_0 = utils._apply_where_with_out(

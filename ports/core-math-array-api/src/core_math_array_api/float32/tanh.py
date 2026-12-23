@@ -10,6 +10,20 @@ import typing
 
 from .. import utils
 
+lut: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 1, dtype=xp.float32, device=device),
+            xp.full((), -1, dtype=xp.float32, device=device),
+        ],
+        axis=0,
+    )
+)
+
 
 def tanh[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
@@ -128,30 +142,19 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         r_return=r_return,
                     )
 
-                ir: utils.ShapedArray[tuple[typing.Literal[2]], Device, utils.float32]
-                ir = xp.stack(
-                    [
-                        xp.full((), 1, dtype=xp.float32, device=device),
-                        xp.full((), -1, dtype=xp.float32, device=device),
-                    ],
-                    axis=0,
-                )
                 if True:  # scope
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0,
-                        lambda ir, ux: utils._index_flat(
-                            xp,
-                            ir,
+                        lambda ux: (utils.Constant.eval(xp, device, lut))[
                             xp.astype(
                                 (ux)
                                 >> (xp.full((), 31, dtype=xp.uint32, device=device)),
                                 xp.uint64,
-                            ),
-                        ),
+                            )
+                        ],
                         out,
                         ...,
-                        ir=ir,
                         ux=ux,
                     )
                     if True:  # scope
@@ -463,64 +466,25 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         z8 = utils._apply_where_with_out(
             xp, cond, lambda z4: (z4) * (z4), z8, ..., z4=z4
         )
-        cn: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
-        cn = xp.stack(
-            [
-                xp.full((), 1, dtype=xp.float64, device=device),
-                xp.full((), 0.14869591254532963, dtype=xp.float64, device=device),
-                xp.full((), 0.00551287098907202, dtype=xp.float64, device=device),
-                xp.full((), 0.00007653349704714027, dtype=xp.float64, device=device),
-                xp.full((), 0.00000044724281332217524, dtype=xp.float64, device=device),
-                xp.full(
-                    (), 0.0000000010666590627970085, dtype=xp.float64, device=device
-                ),
-                xp.full(
-                    (), 0.0000000000008352093632538344, dtype=xp.float64, device=device
-                ),
-                xp.full(
-                    (),
-                    0.00000000000000009376645859884988,
-                    dtype=xp.float64,
-                    device=device,
-                ),
-            ],
-            axis=0,
-        )
-        cd: utils.ShapedArray[tuple[typing.Literal[8]], Device, utils.float64]
-        cd = xp.stack(
-            [
-                xp.full((), 1, dtype=xp.float64, device=device),
-                xp.full((), 0.4820292458786627, dtype=xp.float64, device=device),
-                xp.full((), 0.03285595294862704, dtype=xp.float64, device=device),
-                xp.full((), 0.0007262056643542124, dtype=xp.float64, device=device),
-                xp.full((), 0.000006510296665448557, dtype=xp.float64, device=device),
-                xp.full(
-                    (), 0.000000024619801106746077, dtype=xp.float64, device=device
-                ),
-                xp.full(
-                    (), 0.000000000035204157099784045, dtype=xp.float64, device=device
-                ),
-                xp.full(
-                    (),
-                    0.000000000000012726168760182741,
-                    dtype=xp.float64,
-                    device=device,
-                ),
-            ],
-            axis=0,
-        )
         n0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
         n0 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2: (
-                (utils._index_flat(xp, cn, 0)) + ((z2) * (utils._index_flat(xp, cn, 1)))
+            lambda z2: (
+                (xp.full((), 1, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (), 0.14869591254532963, dtype=xp.float64, device=device
+                        )
+                    )
+                )
             ),
             n0,
             ...,
-            cn=cn,
             z2=z2,
         )
         n2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -529,12 +493,19 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         n2 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2: (
-                (utils._index_flat(xp, cn, 2)) + ((z2) * (utils._index_flat(xp, cn, 3)))
+            lambda z2: (
+                (xp.full((), 0.00551287098907202, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (), 0.00007653349704714027, dtype=xp.float64, device=device
+                        )
+                    )
+                )
             ),
             n2,
             ...,
-            cn=cn,
             z2=z2,
         )
         n4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -543,12 +514,26 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         n4 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2: (
-                (utils._index_flat(xp, cn, 4)) + ((z2) * (utils._index_flat(xp, cn, 5)))
+            lambda z2: (
+                (
+                    xp.full(
+                        (), 0.00000044724281332217524, dtype=xp.float64, device=device
+                    )
+                )
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (),
+                            0.0000000010666590627970085,
+                            dtype=xp.float64,
+                            device=device,
+                        )
+                    )
+                )
             ),
             n4,
             ...,
-            cn=cn,
             z2=z2,
         )
         n6: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -557,12 +542,29 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         n6 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cn, z2: (
-                (utils._index_flat(xp, cn, 6)) + ((z2) * (utils._index_flat(xp, cn, 7)))
+            lambda z2: (
+                (
+                    xp.full(
+                        (),
+                        0.0000000000008352093632538344,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                )
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (),
+                            0.00000000000000009376645859884988,
+                            dtype=xp.float64,
+                            device=device,
+                        )
+                    )
+                )
             ),
             n6,
             ...,
-            cn=cn,
             z2=z2,
         )
         n0 = utils._apply_where_with_out(
@@ -601,12 +603,15 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         d0 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd, z2: (
-                (utils._index_flat(xp, cd, 0)) + ((z2) * (utils._index_flat(xp, cd, 1)))
+            lambda z2: (
+                (xp.full((), 1, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (xp.full((), 0.4820292458786627, dtype=xp.float64, device=device))
+                )
             ),
             d0,
             ...,
-            cd=cd,
             z2=z2,
         )
         d2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -615,12 +620,19 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         d2 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd, z2: (
-                (utils._index_flat(xp, cd, 2)) + ((z2) * (utils._index_flat(xp, cd, 3)))
+            lambda z2: (
+                (xp.full((), 0.03285595294862704, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (), 0.0007262056643542124, dtype=xp.float64, device=device
+                        )
+                    )
+                )
             ),
             d2,
             ...,
-            cd=cd,
             z2=z2,
         )
         d4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -629,12 +641,22 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         d4 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd, z2: (
-                (utils._index_flat(xp, cd, 4)) + ((z2) * (utils._index_flat(xp, cd, 5)))
+            lambda z2: (
+                (xp.full((), 0.000006510296665448557, dtype=xp.float64, device=device))
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (),
+                            0.000000024619801106746077,
+                            dtype=xp.float64,
+                            device=device,
+                        )
+                    )
+                )
             ),
             d4,
             ...,
-            cd=cd,
             z2=z2,
         )
         d6: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -643,12 +665,29 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         d6 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda cd, z2: (
-                (utils._index_flat(xp, cd, 6)) + ((z2) * (utils._index_flat(xp, cd, 7)))
+            lambda z2: (
+                (
+                    xp.full(
+                        (),
+                        0.000000000035204157099784045,
+                        dtype=xp.float64,
+                        device=device,
+                    )
+                )
+                + (
+                    (z2)
+                    * (
+                        xp.full(
+                            (),
+                            0.000000000000012726168760182741,
+                            dtype=xp.float64,
+                            device=device,
+                        )
+                    )
+                )
             ),
             d6,
             ...,
-            cd=cd,
             z2=z2,
         )
         d0 = utils._apply_where_with_out(

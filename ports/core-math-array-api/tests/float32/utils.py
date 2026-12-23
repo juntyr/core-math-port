@@ -9,6 +9,7 @@ from core_math_array_api.utils import (
     ShapedArray,
     _view_float32_as_uint32,
     float32,
+    float64,
     mul_add_float32,
 )
 
@@ -54,7 +55,7 @@ def _get_xp():
 
 def _float32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    x: float,
+    x: float | ShapedArray[tuple[()], D, float64],
 ) -> ShapedArray[tuple[()], D, float32]:
     return xp.asarray(x, dtype=xp.float32)
 

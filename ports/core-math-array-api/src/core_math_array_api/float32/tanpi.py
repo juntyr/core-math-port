@@ -6,8 +6,6 @@
 #
 # DO NOT EDIT
 
-import typing
-
 from .. import utils
 
 
@@ -131,7 +129,12 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ...,
                                         )
                                         if xp.all(r_return):
-                                            return out
+                                            return xp.full(
+                                                (),
+                                                float("nan"),
+                                                dtype=xp.float32,
+                                                device=device,
+                                            )
 
                                         cond_0_1_2 = utils._apply_where_with_out(
                                             xp,
@@ -518,7 +521,12 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (),
+                                        float("inf"),
+                                        dtype=xp.float32,
+                                        device=device,
+                                    )
 
                                 cond_0_1_0_1_2_3 = utils._apply_where_with_out(
                                     xp,
@@ -559,7 +567,9 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (), float("-inf"), dtype=xp.float32, device=device
+                            )
 
                         cond_0_0 = utils._apply_where_with_out(
                             xp,
@@ -753,26 +763,6 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             (), dtype=xp.float64, device=device
         )
         z2 = utils._apply_where_with_out(xp, cond, lambda z: (z) * (z), z2, ..., z=z)
-        cn: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
-        cn = xp.stack(
-            [
-                xp.full((), 0.7853981633974484, dtype=xp.float64, device=device),
-                xp.full((), -0.2805387264887832, dtype=xp.float64, device=device),
-                xp.full((), 0.02201158908691473, dtype=xp.float64, device=device),
-                xp.full((), -0.00023103959012326923, dtype=xp.float64, device=device),
-            ],
-            axis=0,
-        )
-        cd: utils.ShapedArray[tuple[typing.Literal[4]], Device, utils.float64]
-        cd = xp.stack(
-            [
-                xp.full((), 1, dtype=xp.float64, device=device),
-                xp.full((), -0.6470611340915767, dtype=xp.float64, device=device),
-                xp.full((), 0.0973140255480054, dtype=xp.float64, device=device),
-                xp.full((), -0.0032269805489163333, dtype=xp.float64, device=device),
-            ],
-            axis=0,
-        )
         z4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
@@ -785,19 +775,53 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         r = utils._apply_where_with_out(
             xp,
             cond,
-            lambda z, z2, cn, z4, cd: (
+            lambda z, z2, z4: (
                 (
                     ((z) - ((z) * (z2)))
                     * (
                         (
-                            (utils._index_flat(xp, cn, 0))
-                            + ((z2) * (utils._index_flat(xp, cn, 1)))
+                            (
+                                xp.full(
+                                    (),
+                                    0.7853981633974484,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (z2)
+                                * (
+                                    xp.full(
+                                        (),
+                                        -0.2805387264887832,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                         + (
                             (z4)
                             * (
-                                (utils._index_flat(xp, cn, 2))
-                                + ((z2) * (utils._index_flat(xp, cn, 3)))
+                                (
+                                    xp.full(
+                                        (),
+                                        0.02201158908691473,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (z2)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            -0.00023103959012326923,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                         )
                     )
@@ -805,14 +829,41 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 / (
                     (
                         (
-                            (utils._index_flat(xp, cd, 0))
-                            + ((z2) * (utils._index_flat(xp, cd, 1)))
+                            (xp.full((), 1, dtype=xp.float64, device=device))
+                            + (
+                                (z2)
+                                * (
+                                    xp.full(
+                                        (),
+                                        -0.6470611340915767,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                         + (
                             (z4)
                             * (
-                                (utils._index_flat(xp, cd, 2))
-                                + ((z2) * (utils._index_flat(xp, cd, 3)))
+                                (
+                                    xp.full(
+                                        (),
+                                        0.0973140255480054,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (z2)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            -0.0032269805489163333,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                         )
                     )
@@ -823,9 +874,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             z=z,
             z2=z2,
-            cn=cn,
             z4=z4,
-            cd=cd,
         )
         if True:  # scope
             out = utils._apply_where_with_out(

@@ -10,6 +10,30 @@ import typing
 
 from .. import utils
 
+lut: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full(
+                (),
+                0.000000000000000000000000000000000000005877472,
+                dtype=xp.float32,
+                device=device,
+            ),
+            xp.full(
+                (),
+                -0.000000000000000000000000000000000000005877472,
+                dtype=xp.float32,
+                device=device,
+            ),
+        ],
+        axis=0,
+    )
+)
+
 
 def tgamma[Shape: tuple[int, ...], Device: utils.Device](
     xf16: utils.ShapedArray[Shape, Device, utils.float16],
@@ -395,7 +419,12 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return out
+                            return xp.full(
+                                (),
+                                float("inf"),
+                                dtype=utils._float16(xp),
+                                device=device,
+                            )
 
                         cond_0_0_1 = utils._apply_where_with_out(
                             xp,
@@ -535,7 +564,12 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ...,
                                 )
                                 if xp.all(r_return):
-                                    return out
+                                    return xp.full(
+                                        (),
+                                        float("nan"),
+                                        dtype=utils._float16(xp),
+                                        device=device,
+                                    )
 
                                 cond_0_1_0_1 = utils._apply_where_with_out(
                                     xp,
@@ -748,29 +782,11 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                 x=x,
             )
             if xp.any(cond_0_0_1_2_3):
-                sgn: utils.ShapedArray[tuple[typing.Literal[2]], Device, utils.float32]
-                sgn = xp.stack(
-                    [
-                        xp.full(
-                            (),
-                            0.000000000000000000000000000000000000005877472,
-                            dtype=xp.float32,
-                            device=device,
-                        ),
-                        xp.full(
-                            (),
-                            -0.000000000000000000000000000000000000005877472,
-                            dtype=xp.float32,
-                            device=device,
-                        ),
-                    ],
-                    axis=0,
-                )
                 if True:  # scope
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0_0_1_2_3,
-                        lambda sgn, k: xp.astype(
+                        lambda k: xp.astype(
                             (
                                 xp.full(
                                     (),
@@ -780,9 +796,7 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                             )
                             * (
-                                utils._index_flat(
-                                    xp,
-                                    sgn,
+                                (utils.Constant.eval(xp, device, lut))[
                                     xp.astype(
                                         (k)
                                         & (
@@ -791,14 +805,13 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         ),
                                         xp.uint64,
-                                    ),
-                                )
+                                    )
+                                ]
                             ),
                             utils._float16(xp),
                         ),
                         out,
                         ...,
-                        sgn=sgn,
                         k=k,
                     )
                     if True:  # scope
@@ -830,32 +843,6 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                 r_return=r_return,
             )
 
-        c: utils.ShapedArray[tuple[typing.Literal[16]], Device, utils.float64]
-        c = xp.stack(
-            [
-                xp.full((), 1.7877108988969403, dtype=xp.float64, device=device),
-                xp.full((), 1.5591939012079508, dtype=xp.float64, device=device),
-                xp.full((), 1.0510493266811867, dtype=xp.float64, device=device),
-                xp.full((), 0.47065801829337245, dtype=xp.float64, device=device),
-                xp.full((), 0.18881863831977497, dtype=xp.float64, device=device),
-                xp.full((), 0.058831548411746724, dtype=xp.float64, device=device),
-                xp.full((), 0.017825943652294146, dtype=xp.float64, device=device),
-                xp.full((), 0.004228758148929772, dtype=xp.float64, device=device),
-                xp.full((), 0.001097917853717287, dtype=xp.float64, device=device),
-                xp.full((), 0.00019456568933897892, dtype=xp.float64, device=device),
-                xp.full((), 0.00005197131759674315, dtype=xp.float64, device=device),
-                xp.full((), 0.000004914144140610218, dtype=xp.float64, device=device),
-                xp.full((), 0.000002437173471710669, dtype=xp.float64, device=device),
-                xp.full(
-                    (), -0.00000014461519623063317, dtype=xp.float64, device=device
-                ),
-                xp.full((), 0.00000018260131876052383, dtype=xp.float64, device=device),
-                xp.full(
-                    (), -0.00000004919948895618967, dtype=xp.float64, device=device
-                ),
-            ],
-            axis=0,
-        )
         m: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device
         )
@@ -916,18 +903,52 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
         f_0 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda c, d_0, d2, d4, d8: (
+            lambda d_0, d2, d4, d8: (
                 (
                     (
                         (
-                            (utils._index_flat(xp, c, 0))
-                            + ((d_0) * (utils._index_flat(xp, c, 1)))
+                            (
+                                xp.full(
+                                    (),
+                                    1.7877108988969403,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (d_0)
+                                * (
+                                    xp.full(
+                                        (),
+                                        1.5591939012079508,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
                         )
                         + (
                             (d2)
                             * (
-                                (utils._index_flat(xp, c, 2))
-                                + ((d_0) * (utils._index_flat(xp, c, 3)))
+                                (
+                                    xp.full(
+                                        (),
+                                        1.0510493266811867,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (d_0)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            0.47065801829337245,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                         )
                     )
@@ -935,14 +956,48 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         (d4)
                         * (
                             (
-                                (utils._index_flat(xp, c, 4))
-                                + ((d_0) * (utils._index_flat(xp, c, 5)))
+                                (
+                                    xp.full(
+                                        (),
+                                        0.18881863831977497,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (d_0)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            0.058831548411746724,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                             + (
                                 (d2)
                                 * (
-                                    (utils._index_flat(xp, c, 6))
-                                    + ((d_0) * (utils._index_flat(xp, c, 7)))
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.017825943652294146,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (d_0)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                0.004228758148929772,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 )
                             )
                         )
@@ -953,14 +1008,48 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                     * (
                         (
                             (
-                                (utils._index_flat(xp, c, 8))
-                                + ((d_0) * (utils._index_flat(xp, c, 9)))
+                                (
+                                    xp.full(
+                                        (),
+                                        0.001097917853717287,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                + (
+                                    (d_0)
+                                    * (
+                                        xp.full(
+                                            (),
+                                            0.00019456568933897892,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                )
                             )
                             + (
                                 (d2)
                                 * (
-                                    (utils._index_flat(xp, c, 10))
-                                    + ((d_0) * (utils._index_flat(xp, c, 11)))
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.00005197131759674315,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (d_0)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                0.000004914144140610218,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 )
                             )
                         )
@@ -968,14 +1057,48 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                             (d4)
                             * (
                                 (
-                                    (utils._index_flat(xp, c, 12))
-                                    + ((d_0) * (utils._index_flat(xp, c, 13)))
+                                    (
+                                        xp.full(
+                                            (),
+                                            0.000002437173471710669,
+                                            dtype=xp.float64,
+                                            device=device,
+                                        )
+                                    )
+                                    + (
+                                        (d_0)
+                                        * (
+                                            xp.full(
+                                                (),
+                                                -0.00000014461519623063317,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                    )
                                 )
                                 + (
                                     (d2)
                                     * (
-                                        (utils._index_flat(xp, c, 14))
-                                        + ((d_0) * (utils._index_flat(xp, c, 15)))
+                                        (
+                                            xp.full(
+                                                (),
+                                                0.00000018260131876052383,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                        + (
+                                            (d_0)
+                                            * (
+                                                xp.full(
+                                                    (),
+                                                    -0.00000004919948895618967,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                        )
                                     )
                                 )
                             )
@@ -985,7 +1108,6 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
             ),
             f_0,
             ...,
-            c=c,
             d_0=d_0,
             d2=d2,
             d4=d4,

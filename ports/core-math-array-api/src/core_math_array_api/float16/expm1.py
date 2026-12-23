@@ -8423,7 +8423,12 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             ...,
                                         )
                                         if xp.all(r_return):
-                                            return out
+                                            return xp.full(
+                                                (),
+                                                0.000691,
+                                                dtype=utils._float16(xp),
+                                                device=device,
+                                            )
 
                                         cond_0_1_2 = utils._apply_where_with_out(
                                             xp,
@@ -8729,16 +8734,8 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda i1, i2: xp.astype(
                     utils.mul_add_float32(
                         xp,
-                        utils._index_flat(
-                            xp,
-                            utils.Constant.eval(xp, device, T1),
-                            xp.astype(i1, xp.uint64),
-                        ),
-                        utils._index_flat(
-                            xp,
-                            utils.Constant.eval(xp, device, T2),
-                            xp.astype(i2, xp.uint64),
-                        ),
+                        (utils.Constant.eval(xp, device, T1))[xp.astype(i1, xp.uint64)],
+                        (utils.Constant.eval(xp, device, T2))[xp.astype(i2, xp.uint64)],
                         xp.full((), -1, dtype=xp.float32, device=device),
                     ),
                     utils._float16(xp),

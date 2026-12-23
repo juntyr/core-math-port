@@ -25030,7 +25030,7 @@ impl DeadCodeElimination {
                 return new.clone();
             }
         }
-        unreachable!("unresolved variable")
+        unreachable!("unresolved variable {name:?}")
     }
 
     #[expect(clippy::unreachable)]
@@ -25156,28 +25156,45 @@ impl Mapper for DeadCodeElimination {
         self.frames.push(VecMap::new());
         self.found.push(VecSet::new());
 
+        let old_find = self.find;
         self.find = true;
 
-        for statement in &statements {
-            self.map_statement(statement.clone());
-        }
-
-        self.frames.pop();
-        self.frames.push(VecMap::new());
-
-        self.find = false;
-
-        let statements = statements
-            .into_iter()
-            .filter_map(|statement| match self.map_statement(statement) {
+        let mut new_statements = statements
+            .iter()
+            .filter_map(|statement| match self.map_statement(statement.clone()) {
                 PortedStatement::Noop => None,
                 statement => Some(statement),
             })
             .collect();
 
+        self.find = false;
+
+        if !old_find
+            || !{
+                #[expect(clippy::unwrap_used)]
+                let frame = self.frames.last().unwrap();
+                #[expect(clippy::unwrap_used)]
+                let found = self.found.last().unwrap();
+
+                frame.values().all(|name| found.contains(name))
+            }
+        {
+            self.frames.pop();
+            self.frames.push(VecMap::new());
+
+            new_statements = statements
+                .into_iter()
+                .filter_map(|statement| match self.map_statement(statement) {
+                    PortedStatement::Noop => None,
+                    statement => Some(statement),
+                })
+                .collect();
+        }
+
         self.found.pop();
         self.frames.pop();
-        statements
+
+        new_statements
     }
 
     fn map_scope<T: TypedExpression>(
