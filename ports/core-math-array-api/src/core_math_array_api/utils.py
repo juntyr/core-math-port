@@ -262,7 +262,7 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
 
     stacked_shape = xp.broadcast_shapes(
         cond_.shape,
-        *([] if isinstance(fill_, complex) else [fill_.shape]),
+        *([] if isinstance(fill_, int | float | complex) else [fill_.shape]),
         *(arg.shape for arg in args_),
         *(arg.shape for arg in kwargs_.values()),
     )
@@ -274,7 +274,7 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
             xp.broadcast_to(cond_, stacked_shape),
             then_wrapped,
             fill_
-            if isinstance(fill_, complex)
+            if isinstance(fill_, int | float | complex)
             else xp.broadcast_to(fill_, stacked_shape),
             ...,
             *(xp.broadcast_to(arg, stacked_shape) for arg in args_),

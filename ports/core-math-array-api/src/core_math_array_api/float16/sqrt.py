@@ -14,9 +14,11 @@ def sqrt[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded square root function for binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = sqrt_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def sqrt_impl[Shape: tuple[int, ...], Device: utils.Device](

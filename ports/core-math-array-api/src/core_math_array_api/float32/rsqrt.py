@@ -14,9 +14,11 @@ def rsqrt[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded reciprocal square root of binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = rsqrt_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -100,7 +102,7 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1,
                                 lambda x: (
-                                    (xp.full((), 1, dtype=xp.float32, device=device))
+                                    (xp.full((), 1.0, dtype=xp.float32, device=device))
                                     / (x)
                                 ),
                                 out,
@@ -316,7 +318,9 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                             out = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_0_1,
-                                lambda: xp.full((), 0, dtype=xp.float32, device=device),
+                                lambda: xp.full(
+                                    (), 0.0, dtype=xp.float32, device=device
+                                ),
                                 out,
                                 ...,
                             )
@@ -332,7 +336,7 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                                 if xp.all(r_return):
                                     return xp.full(
-                                        (), 0, dtype=xp.float32, device=device
+                                        (), 0.0, dtype=xp.float32, device=device
                                     )
 
                                 cond_0_1_0_1 = utils._apply_where_with_out(
@@ -392,7 +396,7 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             (), dtype=xp.float64, device=device
         )
         c = utils._apply_where_with_out(
-            xp, cond, lambda: xp.full((), 1, dtype=xp.float64, device=device), c, ...
+            xp, cond, lambda: xp.full((), 1.0, dtype=xp.float64, device=device), c, ...
         )
         sq: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             (), dtype=xp.float64, device=device

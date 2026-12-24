@@ -333,9 +333,11 @@ def log1p[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded biased argument natural logarithm function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = log1p_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -817,7 +819,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         (
                                             xp.full(
                                                 (),
-                                                16384,
+                                                16384.0,
                                                 dtype=xp.float64,
                                                 device=device,
                                             )
@@ -902,7 +904,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_1_0,
                         lambda z: (
-                            (z) + (xp.full((), 1, dtype=xp.float64, device=device))
+                            (z) + (xp.full((), 1.0, dtype=xp.float64, device=device))
                         ),
                         tp,
                         ...,
@@ -996,7 +998,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ]
                                 )
                             )
-                            - (xp.full((), 1, dtype=xp.float64, device=device))
+                            - (xp.full((), 1.0, dtype=xp.float64, device=device))
                         ),
                         z,
                         ...,
@@ -1112,12 +1114,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                         lambda r_0: xp.astype(
                             (r_0)
                             - (
-                                xp.full(
-                                    (),
-                                    0.000000000021555,
-                                    dtype=xp.float64,
-                                    device=device,
-                                )
+                                xp.full((), 2.1555e-11, dtype=xp.float64, device=device)
                             ),
                             xp.float32,
                         ),
@@ -1266,7 +1263,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     - (
                                         xp.full(
                                             (),
-                                            0.00000000001063904520037795,
+                                            1.063904520037795e-11,
                                             dtype=xp.float64,
                                             device=device,
                                         )
@@ -1307,7 +1304,7 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.full(
                                             (),
-                                            0.0000014286068203094173,
+                                            1.4286068203094173e-6,
                                             dtype=xp.float64,
                                             device=device,
                                         )
@@ -1402,7 +1399,11 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 cond_0_1_2_0_1,
                                 lambda fl: (
                                     (fl)
-                                    * (xp.full((), 2, dtype=xp.float32, device=device))
+                                    * (
+                                        xp.full(
+                                            (), 2.0, dtype=xp.float32, device=device
+                                        )
+                                    )
                                 ),
                                 tfl,
                                 ...,

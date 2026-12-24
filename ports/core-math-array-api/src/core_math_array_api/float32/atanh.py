@@ -17,8 +17,8 @@ lut_0_1_2_3: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
-            xp.full((), -1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
+            xp.full((), -1.0, dtype=xp.float64, device=device),
         ],
         axis=0,
     )
@@ -259,7 +259,7 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0,
                         lambda x: (
-                            (x) / (xp.full((), 0, dtype=xp.float32, device=device))
+                            (x) / (xp.full((), 0.0, dtype=xp.float32, device=device))
                         ),
                         out,
                         ...,
@@ -385,9 +385,11 @@ def atanh[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded inverse hyperbolic tangent function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = atanh_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -622,7 +624,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         x,
                                         xp.full(
                                             (),
-                                            0.000000029802322,
+                                            2.9802322e-8,
                                             dtype=xp.float32,
                                             device=device,
                                         ),
@@ -961,7 +963,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (tn)
                     * ((utils.Constant.eval(xp, device, lut))[xp.astype(jn, xp.uint64)])
                 )
-                - (xp.full((), 1, dtype=xp.float64, device=device))
+                - (xp.full((), 1.0, dtype=xp.float64, device=device))
             ),
             zn,
             ...,
@@ -979,7 +981,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (td)
                     * ((utils.Constant.eval(xp, device, lut))[xp.astype(jd, xp.uint64)])
                 )
-                - (xp.full((), 1, dtype=xp.float64, device=device))
+                - (xp.full((), 1.0, dtype=xp.float64, device=device))
             ),
             zd,
             ...,
@@ -1133,10 +1135,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda r_0, sgn: xp.astype(
                 (r_0)
-                + (
-                    (sgn)
-                    * (xp.full((), 0.000000000226, dtype=xp.float64, device=device))
-                ),
+                + ((sgn) * (xp.full((), 2.26e-10, dtype=xp.float64, device=device))),
                 xp.float32,
             ),
             lb,
@@ -1273,7 +1272,7 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             (
                                 xp.full(
                                     (),
-                                    0.0000000000000009320943368621517,
+                                    9.320943368621517e-16,
                                     dtype=xp.float64,
                                     device=device,
                                 )

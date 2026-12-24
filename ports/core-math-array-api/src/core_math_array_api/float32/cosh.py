@@ -60,9 +60,11 @@ def cosh[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded hyperbolic cosine function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = cosh_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -274,12 +276,12 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             xp.abs(x),
                                             xp.full(
                                                 (),
-                                                0.000000029802322,
+                                                2.9802322e-8,
                                                 dtype=xp.float32,
                                                 device=device,
                                             ),
                                             xp.full(
-                                                (), 1, dtype=xp.float32, device=device
+                                                (), 1.0, dtype=xp.float32, device=device
                                             ),
                                         ),
                                         out,
@@ -340,7 +342,11 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         )
                                         * (x)
                                     )
-                                    + (xp.full((), 1, dtype=xp.float32, device=device))
+                                    + (
+                                        xp.full(
+                                            (), 1.0, dtype=xp.float32, device=device
+                                        )
+                                    )
                                 ),
                                 out,
                                 ...,
@@ -396,7 +402,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_0,
                         lambda z2, z4: xp.astype(
-                            (xp.full((), 1, dtype=xp.float64, device=device))
+                            (xp.full((), 1.0, dtype=xp.float64, device=device))
                             + (
                                 (z2)
                                 * (
@@ -437,7 +443,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 * (
                                                     xp.full(
                                                         (),
-                                                        0.000024812354013894482,
+                                                        2.4812354013894482e-5,
                                                         dtype=xp.float64,
                                                         device=device,
                                                     )
@@ -517,7 +523,8 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda ia: (
-                (ia) + (xp.full((), 6755399441055744, dtype=xp.float64, device=device))
+                (ia)
+                + (xp.full((), 6755399441055744.0, dtype=xp.float64, device=device))
             ),
             ja,
             ...,
@@ -605,7 +612,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda h2: (
-                (xp.full((), 1, dtype=xp.float64, device=device))
+                (xp.full((), 1.0, dtype=xp.float64, device=device))
                 + (
                     (h2)
                     * (
@@ -631,10 +638,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (h2)
                     * (
                         xp.full(
-                            (),
-                            0.0000016938658699950235,
-                            dtype=xp.float64,
-                            device=device,
+                            (), 1.6938658699950235e-6, dtype=xp.float64, device=device
                         )
                     )
                 )
@@ -691,10 +695,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda r_0: xp.astype(
                 (r_0)
-                - (
-                    (xp.full((), 0.000000000145, dtype=xp.float64, device=device))
-                    * (r_0)
-                ),
+                - ((xp.full((), 1.45e-10, dtype=xp.float64, device=device)) * (r_0)),
                 xp.float32,
             ),
             lb,
@@ -737,7 +738,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             (
                                 xp.full(
                                     (),
-                                    0.00000002026170940661134,
+                                    2.026170940661134e-8,
                                     dtype=xp.float64,
                                     device=device,
                                 )
@@ -758,7 +759,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0_1,
                     lambda h2: (
                         (
-                            (xp.full((), 1, dtype=xp.float64, device=device))
+                            (xp.full((), 1.0, dtype=xp.float64, device=device))
                             + (
                                 (h2)
                                 * (
@@ -777,7 +778,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (
                                     xp.full(
                                         (),
-                                        0.000000009172562701702629,
+                                        9.172562701702629e-9,
                                         dtype=xp.float64,
                                         device=device,
                                     )
@@ -787,7 +788,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     * (
                                         xp.full(
                                             (),
-                                            0.00000000000014345723178374038,
+                                            1.4345723178374038e-13,
                                             dtype=xp.float64,
                                             device=device,
                                         )
@@ -815,7 +816,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (
                                     xp.full(
                                         (),
-                                        0.0000016938509724129055,
+                                        1.6938509724129055e-6,
                                         dtype=xp.float64,
                                         device=device,
                                     )
@@ -825,7 +826,7 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     * (
                                         xp.full(
                                             (),
-                                            0.00000000003973729405780548,
+                                            3.973729405780548e-11,
                                             dtype=xp.float64,
                                             device=device,
                                         )

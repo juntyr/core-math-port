@@ -17,7 +17,7 @@ lut: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 1.2599210498948732, dtype=xp.float64, device=device),
             xp.full((), 1.5874010519681996, dtype=xp.float64, device=device),
         ],
@@ -31,9 +31,11 @@ def cbrt[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded cubic root of binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = cbrt_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -544,10 +546,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda r, cvt2: xp.astype(
                 (r)
-                - (
-                    (cvt2)
-                    * (xp.full((), 0.0000000014182, dtype=xp.float64, device=device))
-                ),
+                - ((cvt2) * (xp.full((), 1.4182e-9, dtype=xp.float64, device=device))),
                 xp.float32,
             ),
             lb,

@@ -17,7 +17,7 @@ lut: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 0.9922480620152783, dtype=xp.float64, device=device),
             xp.full((), 0.9846153846156085, dtype=xp.float64, device=device),
             xp.full((), 0.977099236639333, dtype=xp.float64, device=device),
@@ -157,7 +157,7 @@ lut_0: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 0, dtype=xp.float64, device=device),
+            xp.full((), 0.0, dtype=xp.float64, device=device),
             xp.full((), 0.007782140442282323, dtype=xp.float64, device=device),
             xp.full((), 0.01550418653573788, dtype=xp.float64, device=device),
             xp.full((), 0.023167059283467056, dtype=xp.float64, device=device),
@@ -297,9 +297,11 @@ def asinh[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded inverse hyperbolic sine function for binary32 format."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = asinh_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -455,7 +457,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     x,
                                     xp.full(
                                         (),
-                                        -0.000000029802322,
+                                        -2.9802322e-8,
                                         dtype=xp.float32,
                                         device=device,
                                     ),
@@ -775,7 +777,11 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             + (
                                 xp.sqrt(
                                     (x2_0)
-                                    + (xp.full((), 1, dtype=xp.float64, device=device))
+                                    + (
+                                        xp.full(
+                                            (), 1.0, dtype=xp.float64, device=device
+                                        )
+                                    )
                                 )
                             )
                         ),
@@ -882,7 +888,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ]
                                 )
                             )
-                            - (xp.full((), 1, dtype=xp.float64, device=device))
+                            - (xp.full((), 1.0, dtype=xp.float64, device=device))
                         ),
                         z,
                         ...,
@@ -1012,7 +1018,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1_2_0_1,
                                 lambda z: (
-                                    (xp.full((), 1, dtype=xp.float64, device=device))
+                                    (xp.full((), 1.0, dtype=xp.float64, device=device))
                                     + (
                                         (z)
                                         * (
@@ -1135,7 +1141,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     (
                                         xp.full(
                                             (),
-                                            0.0000014286068203094173,
+                                            1.4286068203094173e-6,
                                             dtype=xp.float64,
                                             device=device,
                                         )
@@ -1244,7 +1250,7 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 (
                                                     xp.full(
                                                         (),
-                                                        64,
+                                                        64.0,
                                                         dtype=xp.float64,
                                                         device=device,
                                                     )

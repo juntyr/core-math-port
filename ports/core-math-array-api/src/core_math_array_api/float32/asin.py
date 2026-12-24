@@ -48,10 +48,10 @@ lut_0_1: typing.Final[
             xp.full((), 0.000988848836905083, dtype=xp.float64, device=device),
             xp.full((), 0.00038253952347123667, dtype=xp.float64, device=device),
             xp.full((), 0.00015842231966484147, dtype=xp.float64, device=device),
-            xp.full((), 0.00005141249514992934, dtype=xp.float64, device=device),
-            xp.full((), 0.00005100236375743145, dtype=xp.float64, device=device),
-            xp.full((), -0.0000166352623873716, dtype=xp.float64, device=device),
-            xp.full((), 0.000021931983490736225, dtype=xp.float64, device=device),
+            xp.full((), 5.141249514992934e-5, dtype=xp.float64, device=device),
+            xp.full((), 5.100236375743145e-5, dtype=xp.float64, device=device),
+            xp.full((), -1.66352623873716e-5, dtype=xp.float64, device=device),
+            xp.full((), 2.1931983490736225e-5, dtype=xp.float64, device=device),
         ],
         axis=0,
     )
@@ -230,9 +230,11 @@ def asin[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded arc-sine function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = asin_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -368,7 +370,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     x,
                                     xp.full(
                                         (),
-                                        0.000000029802322,
+                                        2.9802322e-8,
                                         dtype=xp.float32,
                                         device=device,
                                     ),
@@ -677,7 +679,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                             * (
                                 xp.full(
                                     (),
-                                    0.0000000009015999891115456,
+                                    9.015999891115456e-10,
                                     dtype=xp.float64,
                                     device=device,
                                 )
@@ -886,7 +888,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             xp.copysign(
                                                 xp.full(
                                                     (),
-                                                    0.000000014901161,
+                                                    1.4901161e-8,
                                                     dtype=xp.float32,
                                                     device=device,
                                                 ),
@@ -974,7 +976,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             xp.copysign(
                                                 xp.full(
                                                     (),
-                                                    0.000000014901161,
+                                                    1.4901161e-8,
                                                     dtype=xp.float32,
                                                     device=device,
                                                 ),
@@ -1034,7 +1036,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_1_0_1_2,
                         lambda bx: (
-                            (xp.full((), 1, dtype=xp.float64, device=device)) - (bx)
+                            (xp.full((), 1.0, dtype=xp.float64, device=device)) - (bx)
                         ),
                         z_0_1,
                         ...,

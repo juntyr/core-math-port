@@ -14,9 +14,11 @@ def asinpi[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded half-revolution arc-sine for binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = asinpi_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -601,7 +603,7 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_0,
                     lambda t: xp.sqrt(
-                        ((xp.full((), 1, dtype=xp.float32, device=device)) - (t))
+                        ((xp.full((), 1.0, dtype=xp.float32, device=device)) - (t))
                         * (xp.full((), 0.5, dtype=xp.float32, device=device))
                     ),
                     t,
@@ -700,7 +702,7 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             (
                                                 xp.full(
                                                     (),
-                                                    0.000000029802322,
+                                                    2.9802322e-8,
                                                     dtype=xp.float32,
                                                     device=device,
                                                 )
@@ -1136,7 +1138,7 @@ def asinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0_1_2,
                     lambda y: (
                         (xp.full((), 1.5707963, dtype=xp.float32, device=device))
-                        - ((xp.full((), 2, dtype=xp.float32, device=device)) * (y))
+                        - ((xp.full((), 2.0, dtype=xp.float32, device=device)) * (y))
                     ),
                     y,
                     ...,

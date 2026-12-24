@@ -40,7 +40,7 @@ lut: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 0, dtype=xp.float64, device=device),
+            xp.full((), 0.0, dtype=xp.float64, device=device),
             xp.full((), 3.141592653589793, dtype=xp.float64, device=device),
         ],
         axis=0,
@@ -61,10 +61,10 @@ lut_0_1_2: typing.Final[
             xp.full((), 0.000988848836905083, dtype=xp.float64, device=device),
             xp.full((), 0.00038253952347123667, dtype=xp.float64, device=device),
             xp.full((), 0.00015842231966484147, dtype=xp.float64, device=device),
-            xp.full((), 0.00005141249514992934, dtype=xp.float64, device=device),
-            xp.full((), 0.00005100236375743145, dtype=xp.float64, device=device),
-            xp.full((), -0.0000166352623873716, dtype=xp.float64, device=device),
-            xp.full((), 0.000021931983490736225, dtype=xp.float64, device=device),
+            xp.full((), 5.141249514992934e-5, dtype=xp.float64, device=device),
+            xp.full((), 5.100236375743145e-5, dtype=xp.float64, device=device),
+            xp.full((), -1.66352623873716e-5, dtype=xp.float64, device=device),
+            xp.full((), 2.1931983490736225e-5, dtype=xp.float64, device=device),
         ],
         axis=0,
     )
@@ -114,7 +114,7 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0,
-                        lambda: xp.full((), 0, dtype=xp.float32, device=device),
+                        lambda: xp.full((), 0.0, dtype=xp.float32, device=device),
                         out,
                         ...,
                     )
@@ -127,7 +127,7 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                         )
                         if xp.all(r_return):
-                            return xp.full((), 0, dtype=xp.float32, device=device)
+                            return xp.full((), 0.0, dtype=xp.float32, device=device)
 
                         cond_0 = utils._apply_where_with_out(
                             xp,
@@ -361,9 +361,11 @@ def acos[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded arc-cosine function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = acos_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -1153,7 +1155,7 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_1_0_1_2,
                         lambda bx: (
-                            (xp.full((), 1, dtype=xp.float64, device=device)) - (bx)
+                            (xp.full((), 1.0, dtype=xp.float64, device=device)) - (bx)
                         ),
                         z_0,
                         ...,

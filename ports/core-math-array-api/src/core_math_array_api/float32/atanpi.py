@@ -14,9 +14,11 @@ def atanpi[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded half-revolution arc-tangent of binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = atanpi_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -217,10 +219,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             (xp.abs(x))
                             >= (
                                 xp.full(
-                                    (),
-                                    27078810000000000000000000000000000000,
-                                    dtype=xp.float32,
-                                    device=device,
+                                    (), 2.707881e37, dtype=xp.float32, device=device
                                 )
                             ),
                         ),
@@ -251,7 +250,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             xp.copysign(
                                                 xp.full(
                                                     (),
-                                                    0.000000014901161,
+                                                    1.4901161e-8,
                                                     dtype=xp.float32,
                                                     device=device,
                                                 ),
@@ -575,7 +574,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.copysign(
                                     xp.full(
                                         (),
-                                        0.000000000000000027755576,
+                                        2.7755576e-17,
                                         dtype=xp.float32,
                                         device=device,
                                     ),
@@ -649,7 +648,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.copysign(
                                     xp.full(
                                         (),
-                                        0.0000000037252903,
+                                        3.7252903e-9,
                                         dtype=xp.float32,
                                         device=device,
                                     ),
@@ -764,7 +763,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 z = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1_2_3_4,
-                    lambda z: (xp.full((), 1, dtype=xp.float64, device=device)) / (z),
+                    lambda z: (xp.full((), 1.0, dtype=xp.float64, device=device)) / (z),
                     z,
                     ...,
                     z=z,
@@ -881,7 +880,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (xp.full((), 1, dtype=xp.float64, device=device))
+                (xp.full((), 1.0, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (xp.full((), 2.6111830231477096, dtype=xp.float64, device=device))

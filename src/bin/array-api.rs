@@ -1320,12 +1320,67 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     }
                 }
                 porter.writer.write_str(")\n")?;
+                porter
+                    .writer
+                    .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                match function {
+                    Function::Unit { parameters, .. }
+                    | Function::F16 { parameters, .. }
+                    | Function::F32 { parameters, .. }
+                    | Function::F64 { parameters, .. }
+                    | Function::U16 { parameters, .. }
+                    | Function::U32 { parameters, .. }
+                    | Function::I32 { parameters, .. }
+                    | Function::U64 { parameters, .. }
+                    | Function::I64 { parameters, .. }
+                    | Function::U128 { parameters, .. }
+                    | Function::FloatingException { parameters, .. } => {
+                        for (name, ty) in parameters {
+                            if !matches!(ty, Type::Out(_)) {
+                                porter.write_identifier(name)?;
+                                porter.writer.write_str(", ")?;
+                            }
+                        }
+                    }
+                }
+                porter.writer.write_str("= xp.broadcast_arrays(")?;
+                match function {
+                    Function::Unit { parameters, .. }
+                    | Function::F16 { parameters, .. }
+                    | Function::F32 { parameters, .. }
+                    | Function::F64 { parameters, .. }
+                    | Function::U16 { parameters, .. }
+                    | Function::U32 { parameters, .. }
+                    | Function::I32 { parameters, .. }
+                    | Function::U64 { parameters, .. }
+                    | Function::I64 { parameters, .. }
+                    | Function::U128 { parameters, .. }
+                    | Function::FloatingException { parameters, .. } => {
+                        let mut i: usize = 0;
+                        for (name, ty) in parameters {
+                            if !matches!(ty, Type::Out(_)) {
+                                if i > 0 {
+                                    porter.writer.write_str(", ")?;
+                                }
+                                porter.write_identifier(name)?;
+                                i += 1;
+                            }
+                        }
+                    }
+                }
+                porter.writer.write_str(")\n")?;
 
                 #[expect(clippy::unimplemented)]
                 let Some(reference_param) = reference_param else {
                     unimplemented!("there must be at least one non-out parameter");
                 };
 
+                porter
+                    .writer
+                    .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
+                porter.writer.write_str("shape = ")?;
+                porter.write_identifier(reference_param)?;
+                porter.writer.write_str(".shape\n")?;
                 porter
                     .writer
                     .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
@@ -1382,10 +1437,12 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     if i > 0 {
                         porter.writer.write_str(", ")?;
                     }
+                    porter.writer.write_str("xp.broadcast_to(")?;
                     porter.write_identifier(name)?;
                     if *name != "out" {
                         porter.writer.write_str("[0]")?;
                     }
+                    porter.writer.write_str(", shape)")?;
                 }
                 if out_parameters.is_empty() {
                     porter.writer.write_str("None")?;
@@ -1909,7 +1966,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         } else if x == f16::NEG_INFINITY {
             self.writer.write_str("float(\"-inf\")")?;
         } else {
-            self.writer.write_fmt(format_args!("{x}"))?;
+            self.writer.write_fmt(format_args!("{x:?}"))?;
         }
         self.writer.write_str(", dtype=")?;
         self.write_dtype(&Type::F16)?;
@@ -1925,7 +1982,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         } else if x == f32::NEG_INFINITY {
             self.writer.write_str("float(\"-inf\")")?;
         } else {
-            self.writer.write_fmt(format_args!("{x}"))?;
+            self.writer.write_fmt(format_args!("{x:?}"))?;
         }
         self.writer.write_str(", dtype=")?;
         self.write_dtype(&Type::F32)?;
@@ -1941,7 +1998,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         } else if x == f64::NEG_INFINITY {
             self.writer.write_str("float(\"-inf\")")?;
         } else {
-            self.writer.write_fmt(format_args!("{x}"))?;
+            self.writer.write_fmt(format_args!("{x:?}"))?;
         }
         self.writer.write_str(", dtype=")?;
         self.write_dtype(&Type::F64)?;
@@ -2484,6 +2541,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             "xp",
             "device",
             "Device",
+            "shape",
             "Shape",
         ]
         .contains(&name)

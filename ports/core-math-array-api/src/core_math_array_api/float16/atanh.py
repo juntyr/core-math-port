@@ -17,8 +17,8 @@ lut: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float32, device=device),
-            xp.full((), -1, dtype=xp.float32, device=device),
+            xp.full((), 1.0, dtype=xp.float32, device=device),
+            xp.full((), -1.0, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
@@ -1065,9 +1065,11 @@ def atanh[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded hyperbolic arc-tangent for binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = atanh_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](

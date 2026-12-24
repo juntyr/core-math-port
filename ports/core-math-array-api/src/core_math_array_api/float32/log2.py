@@ -17,7 +17,7 @@ lut: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 0.9846153855323792, dtype=xp.float64, device=device),
             xp.full((), 0.969696968793869, dtype=xp.float64, device=device),
             xp.full((), 0.9552238807082176, dtype=xp.float64, device=device),
@@ -93,7 +93,7 @@ lut_0: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 0, dtype=xp.float64, device=device),
+            xp.full((), 0.0, dtype=xp.float64, device=device),
             xp.full((), -0.02236781168484005, dtype=xp.float64, device=device),
             xp.full((), -0.0443941207020679, dtype=xp.float64, device=device),
             xp.full((), -0.06608919028982063, dtype=xp.float64, device=device),
@@ -157,7 +157,7 @@ lut_0: typing.Final[
             xp.full((), -0.9657842843681714, dtype=xp.float64, device=device),
             xp.full((), -0.9772799248435309, dtype=xp.float64, device=device),
             xp.full((), -0.9886846868141538, dtype=xp.float64, device=device),
-            xp.full((), -1, dtype=xp.float64, device=device),
+            xp.full((), -1.0, dtype=xp.float64, device=device),
         ],
         axis=0,
     )
@@ -390,9 +390,11 @@ def log2[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded binary logarithm function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = log2_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -739,7 +741,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (xd)
                     * ((utils.Constant.eval(xp, device, lut))[xp.astype(j, xp.uint64)])
                 )
-                - (xp.full((), 1, dtype=xp.float64, device=device))
+                - (xp.full((), 1.0, dtype=xp.float64, device=device))
             ),
             z,
             ...,
@@ -825,11 +827,7 @@ def log2_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda f: xp.astype(
                 (f)
-                + (
-                    xp.full(
-                        (), 0.0000000003256559466535691, dtype=xp.float64, device=device
-                    )
-                ),
+                + (xp.full((), 3.256559466535691e-10, dtype=xp.float64, device=device)),
                 xp.float32,
             ),
             ub,

@@ -14,9 +14,11 @@ def acos[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded arc-cosine for binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = acos_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -102,7 +104,9 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 )
                                             ),
                                         ),
-                                        xp.full((), 0, dtype=xp.float32, device=device),
+                                        xp.full(
+                                            (), 0.0, dtype=xp.float32, device=device
+                                        ),
                                         xp.full(
                                             (),
                                             3.1415927,
@@ -928,7 +932,7 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 (
                                                     xp.full(
                                                         (),
-                                                        1,
+                                                        1.0,
                                                         dtype=xp.float32,
                                                         device=device,
                                                     )

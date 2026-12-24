@@ -17,8 +17,8 @@ lut: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float32, device=device),
-            xp.full((), -1, dtype=xp.float32, device=device),
+            xp.full((), 1.0, dtype=xp.float32, device=device),
+            xp.full((), -1.0, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
@@ -30,9 +30,11 @@ def tanh[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded hyperbolic tangent function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = tanh_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -402,14 +404,14 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         lambda x: (
                             (
                                 xp.copysign(
-                                    xp.full((), 1, dtype=xp.float32, device=device), x
+                                    xp.full((), 1.0, dtype=xp.float32, device=device), x
                                 )
                             )
                             - (
                                 xp.copysign(
                                     xp.full(
                                         (),
-                                        0.000000029802322,
+                                        2.9802322e-8,
                                         dtype=xp.float32,
                                         device=device,
                                     ),
@@ -473,7 +475,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (xp.full((), 1, dtype=xp.float64, device=device))
+                (xp.full((), 1.0, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (
@@ -499,7 +501,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (z2)
                     * (
                         xp.full(
-                            (), 0.00007653349704714027, dtype=xp.float64, device=device
+                            (), 7.653349704714027e-5, dtype=xp.float64, device=device
                         )
                     )
                 )
@@ -515,19 +517,12 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (
-                    xp.full(
-                        (), 0.00000044724281332217524, dtype=xp.float64, device=device
-                    )
-                )
+                (xp.full((), 4.4724281332217524e-7, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (
                         xp.full(
-                            (),
-                            0.0000000010666590627970085,
-                            dtype=xp.float64,
-                            device=device,
+                            (), 1.0666590627970085e-9, dtype=xp.float64, device=device
                         )
                     )
                 )
@@ -543,22 +538,12 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (
-                    xp.full(
-                        (),
-                        0.0000000000008352093632538344,
-                        dtype=xp.float64,
-                        device=device,
-                    )
-                )
+                (xp.full((), 8.352093632538344e-13, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (
                         xp.full(
-                            (),
-                            0.00000000000000009376645859884988,
-                            dtype=xp.float64,
-                            device=device,
+                            (), 9.376645859884988e-17, dtype=xp.float64, device=device
                         )
                     )
                 )
@@ -604,7 +589,7 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (xp.full((), 1, dtype=xp.float64, device=device))
+                (xp.full((), 1.0, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (xp.full((), 0.4820292458786627, dtype=xp.float64, device=device))
@@ -642,15 +627,12 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (xp.full((), 0.000006510296665448557, dtype=xp.float64, device=device))
+                (xp.full((), 6.510296665448557e-6, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (
                         xp.full(
-                            (),
-                            0.000000024619801106746077,
-                            dtype=xp.float64,
-                            device=device,
+                            (), 2.4619801106746077e-8, dtype=xp.float64, device=device
                         )
                     )
                 )
@@ -666,22 +648,12 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (
-                    xp.full(
-                        (),
-                        0.000000000035204157099784045,
-                        dtype=xp.float64,
-                        device=device,
-                    )
-                )
+                (xp.full((), 3.5204157099784045e-11, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (
                         xp.full(
-                            (),
-                            0.000000000000012726168760182741,
-                            dtype=xp.float64,
-                            device=device,
+                            (), 1.2726168760182741e-14, dtype=xp.float64, device=device
                         )
                     )
                 )

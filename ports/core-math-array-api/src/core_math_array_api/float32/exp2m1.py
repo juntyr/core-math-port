@@ -17,7 +17,7 @@ lut_0_1_2_3_4_5_6_7: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 1.0442737824274138, dtype=xp.float64, device=device),
             xp.full((), 1.0905077326652577, dtype=xp.float64, device=device),
             xp.full((), 1.1387886347566916, dtype=xp.float64, device=device),
@@ -44,9 +44,11 @@ def exp2m1[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded base-2 exponent function biased by 1 for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = exp2m1_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -168,7 +170,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                         out = utils._apply_where_with_out(
                             xp,
                             cond_0_1,
-                            lambda: xp.full((), -1, dtype=xp.float32, device=device),
+                            lambda: xp.full((), -1.0, dtype=xp.float32, device=device),
                             out,
                             ...,
                         )
@@ -181,7 +183,9 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 ...,
                             )
                             if xp.all(r_return):
-                                return xp.full((), -1, dtype=xp.float32, device=device)
+                                return xp.full(
+                                    (), -1.0, dtype=xp.float32, device=device
+                                )
 
                             cond_0_1 = utils._apply_where_with_out(
                                 xp,
@@ -1026,7 +1030,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                                                     lambda: (
                                                                                                                                         xp.full(
                                                                                                                                             (),
-                                                                                                                                            -0.0000000698196,
+                                                                                                                                            -6.98196e-8,
                                                                                                                                             dtype=xp.float32,
                                                                                                                                             device=device,
                                                                                                                                         )
@@ -1054,7 +1058,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                                                     ):
                                                                                                                                         return xp.full(
                                                                                                                                             (),
-                                                                                                                                            -0.0000000698196,
+                                                                                                                                            -6.98196e-8,
                                                                                                                                             dtype=xp.float32,
                                                                                                                                             device=device,
                                                                                                                                         )
@@ -1136,7 +1140,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                                                     lambda: (
                                                                                                                                         xp.full(
                                                                                                                                             (),
-                                                                                                                                            0.000000029736961,
+                                                                                                                                            2.9736961e-8,
                                                                                                                                             dtype=xp.float32,
                                                                                                                                             device=device,
                                                                                                                                         )
@@ -1164,7 +1168,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                                                     ):
                                                                                                                                         return xp.full(
                                                                                                                                             (),
-                                                                                                                                            0.000000029736961,
+                                                                                                                                            2.9736961e-8,
                                                                                                                                             dtype=xp.float32,
                                                                                                                                             device=device,
                                                                                                                                         )
@@ -1355,7 +1359,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                                         lambda: (
                                                                                                                             xp.full(
                                                                                                                                 (),
-                                                                                                                                0.000046204314,
+                                                                                                                                4.6204314e-5,
                                                                                                                                 dtype=xp.float32,
                                                                                                                                 device=device,
                                                                                                                             )
@@ -1383,7 +1387,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                                         ):
                                                                                                                             return xp.full(
                                                                                                                                 (),
-                                                                                                                                0.000046204314,
+                                                                                                                                4.6204314e-5,
                                                                                                                                 dtype=xp.float32,
                                                                                                                                 device=device,
                                                                                                                             )
@@ -1922,7 +1926,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                                         * (
                                                                                                             xp.full(
                                                                                                                 (),
-                                                                                                                0.000015252733783448092,
+                                                                                                                1.5252733783448092e-5,
                                                                                                                 dtype=xp.float64,
                                                                                                                 device=device,
                                                                                                             )
@@ -2065,7 +2069,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                 (
                                                                                     xp.full(
                                                                                         (),
-                                                                                        0.000015255751829253785,
+                                                                                        1.5255751829253785e-5,
                                                                                         dtype=xp.float64,
                                                                                         device=device,
                                                                                     )
@@ -2075,7 +2079,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                     * (
                                                                                         xp.full(
                                                                                             (),
-                                                                                            0.0000013215486693701843,
+                                                                                            1.3215486693701843e-6,
                                                                                             dtype=xp.float64,
                                                                                             device=device,
                                                                                         )
@@ -2193,7 +2197,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     (
                                                         xp.full(
                                                             (),
-                                                            16,
+                                                            16.0,
                                                             dtype=xp.float64,
                                                             device=device,
                                                         )
@@ -2420,7 +2424,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     (
                                                         xp.full(
                                                             (),
-                                                            0.000013550807712983854,
+                                                            1.3550807712983854e-5,
                                                             dtype=xp.float64,
                                                             device=device,
                                                         )
@@ -2430,7 +2434,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         * (
                                                             xp.full(
                                                                 (),
-                                                                0.00000014676119301623784,
+                                                                1.4676119301623784e-7,
                                                                 dtype=xp.float64,
                                                                 device=device,
                                                             )
@@ -2453,7 +2457,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     (
                                                         xp.full(
                                                             (),
-                                                            0.000000001271309415715539,
+                                                            1.271309415715539e-9,
                                                             dtype=xp.float64,
                                                             device=device,
                                                         )
@@ -2463,7 +2467,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                         * (
                                                             xp.full(
                                                                 (),
-                                                                0.000000000009382438953978075,
+                                                                9.382438953978075e-12,
                                                                 dtype=xp.float64,
                                                                 device=device,
                                                             )
@@ -2512,7 +2516,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                             - (
                                                                 xp.full(
                                                                     (),
-                                                                    1,
+                                                                    1.0,
                                                                     dtype=xp.float64,
                                                                     device=device,
                                                                 )

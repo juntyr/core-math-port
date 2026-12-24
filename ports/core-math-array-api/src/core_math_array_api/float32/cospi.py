@@ -17,7 +17,7 @@ lut_0_1: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 0, dtype=xp.float64, device=device),
+            xp.full((), 0.0, dtype=xp.float64, device=device),
             xp.full((), 0.049067674327418015, dtype=xp.float64, device=device),
             xp.full((), 0.0980171403295606, dtype=xp.float64, device=device),
             xp.full((), 0.14673047445536175, dtype=xp.float64, device=device),
@@ -49,7 +49,7 @@ lut_0_1: typing.Final[
             xp.full((), 0.989176509964781, dtype=xp.float64, device=device),
             xp.full((), 0.9951847266721969, dtype=xp.float64, device=device),
             xp.full((), 0.9987954562051724, dtype=xp.float64, device=device),
-            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 0.9987954562051724, dtype=xp.float64, device=device),
             xp.full((), 0.9951847266721969, dtype=xp.float64, device=device),
             xp.full((), 0.989176509964781, dtype=xp.float64, device=device),
@@ -81,7 +81,7 @@ lut_0_1: typing.Final[
             xp.full((), 0.14673047445536175, dtype=xp.float64, device=device),
             xp.full((), 0.0980171403295606, dtype=xp.float64, device=device),
             xp.full((), 0.049067674327418015, dtype=xp.float64, device=device),
-            xp.full((), 0, dtype=xp.float64, device=device),
+            xp.full((), 0.0, dtype=xp.float64, device=device),
             xp.full((), -0.049067674327418015, dtype=xp.float64, device=device),
             xp.full((), -0.0980171403295606, dtype=xp.float64, device=device),
             xp.full((), -0.14673047445536175, dtype=xp.float64, device=device),
@@ -113,7 +113,7 @@ lut_0_1: typing.Final[
             xp.full((), -0.989176509964781, dtype=xp.float64, device=device),
             xp.full((), -0.9951847266721969, dtype=xp.float64, device=device),
             xp.full((), -0.9987954562051724, dtype=xp.float64, device=device),
-            xp.full((), -1, dtype=xp.float64, device=device),
+            xp.full((), -1.0, dtype=xp.float64, device=device),
             xp.full((), -0.9987954562051724, dtype=xp.float64, device=device),
             xp.full((), -0.9951847266721969, dtype=xp.float64, device=device),
             xp.full((), -0.989176509964781, dtype=xp.float64, device=device),
@@ -156,9 +156,11 @@ def cospi[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded cosine of binary32 value for angles in half-revolutions"""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = cospi_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -424,7 +426,9 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         )
                                         * (x),
                                         x,
-                                        xp.full((), 1, dtype=xp.float32, device=device),
+                                        xp.full(
+                                            (), 1.0, dtype=xp.float32, device=device
+                                        ),
                                     ),
                                     out,
                                     ...,
@@ -484,7 +488,9 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                         xp,
                                         -(x),
                                         x,
-                                        xp.full((), 1, dtype=xp.float32, device=device),
+                                        xp.full(
+                                            (), 1.0, dtype=xp.float32, device=device
+                                        ),
                                     ),
                                     out,
                                     ...,
@@ -567,7 +573,9 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             out = utils._apply_where_with_out(
                                 xp,
                                 cond_0_1_0_1,
-                                lambda: xp.full((), 1, dtype=xp.float32, device=device),
+                                lambda: xp.full(
+                                    (), 1.0, dtype=xp.float32, device=device
+                                ),
                                 out,
                                 ...,
                             )
@@ -583,7 +591,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                                 if xp.all(r_return):
                                     return xp.full(
-                                        (), 1, dtype=xp.float32, device=device
+                                        (), 1.0, dtype=xp.float32, device=device
                                     )
 
                                 cond_0_1_0_1 = utils._apply_where_with_out(
@@ -795,21 +803,14 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (
-                    xp.full(
-                        (),
-                        0.00000000001142904749427467,
-                        dtype=xp.float64,
-                        device=device,
-                    )
-                )
+                (xp.full((), 1.142904749427467e-11, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (
                         (
                             xp.full(
                                 (),
-                                -0.0000000000000000000000000000000002488163196168101,
+                                -2.488163196168101e-34,
                                 dtype=xp.float64,
                                 device=device,
                             )
@@ -819,7 +820,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             * (
                                 xp.full(
                                     (),
-                                    0.000000000000000000000000000000000000000000000000000000001625023320396236,
+                                    1.625023320396236e-57,
                                     dtype=xp.float64,
                                     device=device,
                                 )
@@ -839,21 +840,14 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (
-                    xp.full(
-                        (),
-                        -0.00000000000000000000006531156331319305,
-                        dtype=xp.float64,
-                        device=device,
-                    )
-                )
+                (xp.full((), -6.531156331319305e-23, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (
                         (
                             xp.full(
                                 (),
-                                0.0000000000000000000000000000000000000000000007109333835435933,
+                                7.109333835435933e-46,
                                 dtype=xp.float64,
                                 device=device,
                             )
@@ -863,7 +857,7 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                             * (
                                 xp.full(
                                     (),
-                                    -0.0000000000000000000000000000000000000000000000000000000000000000000030954114513195225,
+                                    -3.0954114513195225e-69,
                                     dtype=xp.float64,
                                     device=device,
                                 )

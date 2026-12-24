@@ -18,10 +18,10 @@ T3: typing.Final[
     lambda xp, device: xp.stack(
         [
             xp.full((), float("inf"), dtype=xp.float32, device=device),
-            xp.full((), 4096, dtype=xp.float32, device=device),
+            xp.full((), 4096.0, dtype=xp.float32, device=device),
             xp.full((), 2896.3093, dtype=xp.float32, device=device),
             xp.full((), 2364.8267, dtype=xp.float32, device=device),
-            xp.full((), 2048, dtype=xp.float32, device=device),
+            xp.full((), 2048.0, dtype=xp.float32, device=device),
             xp.full((), 1831.7869, dtype=xp.float32, device=device),
             xp.full((), 1672.1849, dtype=xp.float32, device=device),
             xp.full((), 1548.1426, dtype=xp.float32, device=device),
@@ -33,7 +33,7 @@ T3: typing.Final[
             xp.full((), 1136.026, dtype=xp.float32, device=device),
             xp.full((), 1094.702, dtype=xp.float32, device=device),
             xp.full((), 1057.5826, dtype=xp.float32, device=device),
-            xp.full((), 1024, dtype=xp.float32, device=device),
+            xp.full((), 1024.0, dtype=xp.float32, device=device),
             xp.full((), 993.42596, dtype=xp.float32, device=device),
             xp.full((), 965.4365, dtype=xp.float32, device=device),
             xp.full((), 939.6868, dtype=xp.float32, device=device),
@@ -81,7 +81,7 @@ T3: typing.Final[
             xp.full((), 524.439, dtype=xp.float32, device=device),
             xp.full((), 520.1925, dtype=xp.float32, device=device),
             xp.full((), 516.0475, dtype=xp.float32, device=device),
-            xp.full((), 512, dtype=xp.float32, device=device),
+            xp.full((), 512.0, dtype=xp.float32, device=device),
             xp.full((), 508.04626, dtype=xp.float32, device=device),
             xp.full((), 504.18274, dtype=xp.float32, device=device),
             xp.full((), 500.40607, dtype=xp.float32, device=device),
@@ -273,7 +273,7 @@ T3: typing.Final[
             xp.full((), 257.5133, dtype=xp.float32, device=device),
             xp.full((), 257.00592, dtype=xp.float32, device=device),
             xp.full((), 256.50146, dtype=xp.float32, device=device),
-            xp.full((), 256, dtype=xp.float32, device=device),
+            xp.full((), 256.0, dtype=xp.float32, device=device),
             xp.full((), 255.50146, dtype=xp.float32, device=device),
             xp.full((), 255.00583, dtype=xp.float32, device=device),
             xp.full((), 254.51305, dtype=xp.float32, device=device),
@@ -1052,22 +1052,22 @@ T1: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 0, dtype=xp.float32, device=device),
-            xp.full((), 128, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
+            xp.full((), 128.0, dtype=xp.float32, device=device),
             xp.full((), 90.50967, dtype=xp.float32, device=device),
-            xp.full((), 64, dtype=xp.float32, device=device),
+            xp.full((), 64.0, dtype=xp.float32, device=device),
             xp.full((), 45.254833, dtype=xp.float32, device=device),
-            xp.full((), 32, dtype=xp.float32, device=device),
+            xp.full((), 32.0, dtype=xp.float32, device=device),
             xp.full((), 22.627417, dtype=xp.float32, device=device),
-            xp.full((), 16, dtype=xp.float32, device=device),
+            xp.full((), 16.0, dtype=xp.float32, device=device),
             xp.full((), 11.313708, dtype=xp.float32, device=device),
-            xp.full((), 8, dtype=xp.float32, device=device),
+            xp.full((), 8.0, dtype=xp.float32, device=device),
             xp.full((), 5.656854, dtype=xp.float32, device=device),
-            xp.full((), 4, dtype=xp.float32, device=device),
+            xp.full((), 4.0, dtype=xp.float32, device=device),
             xp.full((), 2.828427, dtype=xp.float32, device=device),
-            xp.full((), 2, dtype=xp.float32, device=device),
+            xp.full((), 2.0, dtype=xp.float32, device=device),
             xp.full((), 1.4142135, dtype=xp.float32, device=device),
-            xp.full((), 1, dtype=xp.float32, device=device),
+            xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), 0.70710677, dtype=xp.float32, device=device),
             xp.full((), 0.5, dtype=xp.float32, device=device),
             xp.full((), 0.35355338, dtype=xp.float32, device=device),
@@ -1083,7 +1083,7 @@ T1: typing.Final[
             xp.full((), 0.011048543, dtype=xp.float32, device=device),
             xp.full((), 0.0078125, dtype=xp.float32, device=device),
             xp.full((), 0.0055242716, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
@@ -1095,7 +1095,7 @@ T2: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float32, device=device),
+            xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), 0.9995121, dtype=xp.float32, device=device),
             xp.full((), 0.99902487, dtype=xp.float32, device=device),
             xp.full((), 0.9985384, dtype=xp.float32, device=device),
@@ -2130,9 +2130,11 @@ def rsqrt[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded reciprocal square root function for binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = rsqrt_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -2280,7 +2282,7 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_0,
                         lambda x: (
-                            (xp.full((), 1, dtype=utils._float16(xp), device=device))
+                            (xp.full((), 1.0, dtype=utils._float16(xp), device=device))
                             / (x)
                         ),
                         out,

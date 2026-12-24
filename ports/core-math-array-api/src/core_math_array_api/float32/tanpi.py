@@ -14,9 +14,11 @@ def tanpi[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded tangent of binary32 value for angles in half-revolutions"""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = tanpi_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -199,7 +201,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         cond_0,
                         lambda x: xp.astype(
                             xp.copysign(
-                                xp.full((), 0, dtype=xp.float64, device=device),
+                                xp.full((), 0.0, dtype=xp.float64, device=device),
                                 xp.astype(x, xp.float64),
                             ),
                             xp.float32,
@@ -243,7 +245,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         x4 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda x: (xp.full((), 4, dtype=xp.float32, device=device)) * (x),
+            lambda x: (xp.full((), 4.0, dtype=xp.float32, device=device)) * (x),
             x4,
             ...,
             x=x,
@@ -278,7 +280,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond,
                 lambda dx4: utils._cast_bool(
-                    xp, (dx4) == (xp.full((), 0, dtype=xp.float32, device=device))
+                    xp, (dx4) == (xp.full((), 0.0, dtype=xp.float32, device=device))
                 ),
                 cond_0_0,
                 ...,
@@ -313,7 +315,8 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1_0,
                                 lambda zf: xp.copysign(
-                                    xp.full((), 1, dtype=xp.float32, device=device), zf
+                                    xp.full((), 1.0, dtype=xp.float32, device=device),
+                                    zf,
                                 ),
                                 out,
                                 ...,
@@ -380,7 +383,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1_0_1,
                                 lambda x: xp.copysign(
-                                    xp.full((), 0, dtype=xp.float32, device=device), x
+                                    xp.full((), 0.0, dtype=xp.float32, device=device), x
                                 ),
                                 out,
                                 ...,
@@ -442,7 +445,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     -(
                                         xp.copysign(
                                             xp.full(
-                                                (), 0, dtype=xp.float32, device=device
+                                                (), 0.0, dtype=xp.float32, device=device
                                             ),
                                             x,
                                         )
@@ -636,7 +639,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.copysign(
                                     xp.full(
                                         (),
-                                        0.000000029802322,
+                                        2.9802322e-8,
                                         dtype=xp.float32,
                                         device=device,
                                     ),
@@ -712,7 +715,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp.copysign(
                                     xp.full(
                                         (),
-                                        0.000000000007275958,
+                                        7.275958e-12,
                                         dtype=xp.float32,
                                         device=device,
                                     ),
@@ -829,7 +832,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 / (
                     (
                         (
-                            (xp.full((), 1, dtype=xp.float64, device=device))
+                            (xp.full((), 1.0, dtype=xp.float64, device=device))
                             + (
                                 (z2)
                                 * (

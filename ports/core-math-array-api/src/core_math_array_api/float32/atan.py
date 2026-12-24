@@ -14,9 +14,11 @@ def atan[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded arc-tangent of binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = atan_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -393,7 +395,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
                 z = utils._apply_where_with_out(
                     xp,
                     cond_0_0_1,
-                    lambda z: (xp.full((), 1, dtype=xp.float64, device=device)) / (z),
+                    lambda z: (xp.full((), 1.0, dtype=xp.float64, device=device)) / (z),
                     z,
                     ...,
                     z=z,
@@ -499,7 +501,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (z4)
                     * (
                         xp.full(
-                            (), 0.000026680447001914062, dtype=xp.float64, device=device
+                            (), 2.6680447001914062e-5, dtype=xp.float64, device=device
                         )
                     )
                 )
@@ -546,7 +548,7 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda z2: (
-                (xp.full((), 1, dtype=xp.float64, device=device))
+                (xp.full((), 1.0, dtype=xp.float64, device=device))
                 + (
                     (z2)
                     * (xp.full((), 0.4972028591750377, dtype=xp.float64, device=device))

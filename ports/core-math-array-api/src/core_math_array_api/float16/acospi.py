@@ -14,9 +14,11 @@ def acospi[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded half-revolution arc-cosine for binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = acospi_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -102,8 +104,12 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 )
                                             ),
                                         ),
-                                        xp.full((), 0, dtype=xp.float32, device=device),
-                                        xp.full((), 1, dtype=xp.float32, device=device),
+                                        xp.full(
+                                            (), 0.0, dtype=xp.float32, device=device
+                                        ),
+                                        xp.full(
+                                            (), 1.0, dtype=xp.float32, device=device
+                                        ),
                                     ),
                                     utils._float16(xp),
                                 ),
@@ -815,7 +821,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 xp,
                                 cond_0_1_2_0_1_2_3_4,
                                 lambda y: (
-                                    (xp.full((), 1, dtype=xp.float32, device=device))
+                                    (xp.full((), 1.0, dtype=xp.float32, device=device))
                                     - (y)
                                 ),
                                 y,
@@ -1024,7 +1030,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 (
                                                     xp.full(
                                                         (),
-                                                        1,
+                                                        1.0,
                                                         dtype=xp.float32,
                                                         device=device,
                                                     )
@@ -1255,7 +1261,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 (
                                                     xp.full(
                                                         (),
-                                                        1,
+                                                        1.0,
                                                         dtype=xp.float32,
                                                         device=device,
                                                     )
@@ -1329,7 +1335,7 @@ def acospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 (
                                                     xp.full(
                                                         (),
-                                                        1,
+                                                        1.0,
                                                         dtype=xp.float32,
                                                         device=device,
                                                     )

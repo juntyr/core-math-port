@@ -73,9 +73,14 @@ def hypot[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded Euclidean distance function (hypot) for binary16 value."""
     xp = utils.array_namespace(x, y)
+    (
+        x,
+        y,
+    ) = xp.broadcast_arrays(x, y)
+    shape = x.shape
     device = x.device
     out = hypot_impl(xp, device, x, y)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](

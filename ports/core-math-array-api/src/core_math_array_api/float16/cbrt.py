@@ -98,8 +98,8 @@ lut_0_1_2: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float32, device=device),
-            xp.full((), -1, dtype=xp.float32, device=device),
+            xp.full((), 1.0, dtype=xp.float32, device=device),
+            xp.full((), -1.0, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
@@ -111,7 +111,7 @@ lut_0_1_2_3: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 1.2599210739135742, dtype=xp.float64, device=device),
             xp.full((), 1.5874011516571045, dtype=xp.float64, device=device),
         ],
@@ -125,7 +125,7 @@ T1: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float32, device=device),
+            xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), 1.0051814, dtype=xp.float32, device=device),
             xp.full((), 1.01031, dtype=xp.float32, device=device),
             xp.full((), 1.015387, dtype=xp.float32, device=device),
@@ -200,9 +200,11 @@ def cbrt[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded cubic root of binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = cbrt_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -304,7 +306,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond,
                 lambda xf: utils._cast_bool(
-                    xp, (xf) == (xp.full((), 0, dtype=xp.float32, device=device))
+                    xp, (xf) == (xp.full((), 0.0, dtype=xp.float32, device=device))
                 ),
                 cond_0_0,
                 ...,
@@ -773,7 +775,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         x2 = utils._apply_where_with_out(
             xp,
             cond,
-            lambda xf: (xf) - (xp.full((), 1, dtype=xp.float32, device=device)),
+            lambda xf: (xf) - (xp.full((), 1.0, dtype=xp.float32, device=device)),
             x2,
             ...,
             xf=xf,
@@ -794,7 +796,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda r: (
-                (xp.full((), 1, dtype=xp.float64, device=device))
+                (xp.full((), 1.0, dtype=xp.float64, device=device))
                 + (
                     (r)
                     * (

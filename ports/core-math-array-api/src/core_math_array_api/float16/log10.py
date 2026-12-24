@@ -1052,7 +1052,7 @@ T1: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), -4.21442, dtype=xp.float32, device=device),
             xp.full((), -3.91339, dtype=xp.float32, device=device),
             xp.full((), -3.61236, dtype=xp.float32, device=device),
@@ -1067,7 +1067,7 @@ T1: typing.Final[
             xp.full((), -0.90309, dtype=xp.float32, device=device),
             xp.full((), -0.60206, dtype=xp.float32, device=device),
             xp.full((), -0.30103, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), 0.30103, dtype=xp.float32, device=device),
             xp.full((), 0.60206, dtype=xp.float32, device=device),
             xp.full((), 0.90309, dtype=xp.float32, device=device),
@@ -1083,7 +1083,7 @@ T1: typing.Final[
             xp.full((), 3.91339, dtype=xp.float32, device=device),
             xp.full((), 4.21442, dtype=xp.float32, device=device),
             xp.full((), 4.51545, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
@@ -1095,7 +1095,7 @@ T2: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), 0.00042390876, dtype=xp.float32, device=device),
             xp.full((), 0.0008474041, dtype=xp.float32, device=device),
             xp.full((), 0.001270487, dtype=xp.float32, device=device),
@@ -2130,9 +2130,11 @@ def log10[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded radix-10 logarithm function for binary16 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = log10_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def log10_impl[Shape: tuple[int, ...], Device: utils.Device](

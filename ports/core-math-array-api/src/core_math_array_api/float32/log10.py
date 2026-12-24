@@ -17,22 +17,22 @@ lut_0_1: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 10000000000, dtype=xp.float32, device=device),
-            xp.full((), 10, dtype=xp.float32, device=device),
-            xp.full((), 100, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
-            xp.full((), 1000, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
-            xp.full((), 10000, dtype=xp.float32, device=device),
-            xp.full((), 100000, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
-            xp.full((), 1000000, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
-            xp.full((), 10000000, dtype=xp.float32, device=device),
-            xp.full((), 100000000, dtype=xp.float32, device=device),
-            xp.full((), 0, dtype=xp.float32, device=device),
-            xp.full((), 1000000000, dtype=xp.float32, device=device),
-            xp.full((), 1, dtype=xp.float32, device=device),
+            xp.full((), 10000000000.0, dtype=xp.float32, device=device),
+            xp.full((), 10.0, dtype=xp.float32, device=device),
+            xp.full((), 100.0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
+            xp.full((), 1000.0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
+            xp.full((), 10000.0, dtype=xp.float32, device=device),
+            xp.full((), 100000.0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
+            xp.full((), 1000000.0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
+            xp.full((), 10000000.0, dtype=xp.float32, device=device),
+            xp.full((), 100000000.0, dtype=xp.float32, device=device),
+            xp.full((), 0.0, dtype=xp.float32, device=device),
+            xp.full((), 1000000000.0, dtype=xp.float32, device=device),
+            xp.full((), 1.0, dtype=xp.float32, device=device),
         ],
         axis=0,
     )
@@ -44,7 +44,7 @@ lut: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full((), 1, dtype=xp.float64, device=device),
+            xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 0.9846153855323792, dtype=xp.float64, device=device),
             xp.full((), 0.969696968793869, dtype=xp.float64, device=device),
             xp.full((), 0.9552238807082176, dtype=xp.float64, device=device),
@@ -120,9 +120,7 @@ lut_0: typing.Final[
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
-            xp.full(
-                (), -0.000000000000015987211554602254, dtype=xp.float64, device=device
-            ),
+            xp.full((), -1.5987211554602254e-14, dtype=xp.float64, device=device),
             xp.full((), 0.006733382254484161, dtype=xp.float64, device=device),
             xp.full((), 0.01336396196243377, dtype=xp.float64, device=device),
             xp.full((), 0.019894828666364744, dtype=xp.float64, device=device),
@@ -433,9 +431,11 @@ def log10[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded radix-10 logarithm function for binary32 value."""
     xp = utils.array_namespace(x)
+    (x,) = xp.broadcast_arrays(x)
+    shape = x.shape
     device = x.device
     out = log10_impl(xp, device, x)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -834,7 +834,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (tz)
                     * ((utils.Constant.eval(xp, device, lut))[xp.astype(j, xp.uint64)])
                 )
-                - (xp.full((), 1, dtype=xp.float64, device=device))
+                - (xp.full((), 1.0, dtype=xp.float64, device=device))
             ),
             z,
             ...,
@@ -923,14 +923,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda r: xp.astype(
                 (r)
-                + (
-                    xp.full(
-                        (),
-                        0.00000000009802997302799099,
-                        dtype=xp.float64,
-                        device=device,
-                    )
-                ),
+                + (xp.full((), 9.802997302799099e-11, dtype=xp.float64, device=device)),
                 xp.float32,
             ),
             lb,
@@ -1060,7 +1053,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                             (
                                 xp.full(
                                     (),
-                                    -0.000000000000000058314879359043,
+                                    -5.8314879359043e-17,
                                     dtype=xp.float64,
                                     device=device,
                                 )
@@ -1087,7 +1080,7 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                             - (
                                 xp.full(
                                     (),
-                                    -0.000000000000015987211554602254,
+                                    -1.5987211554602254e-14,
                                     dtype=xp.float64,
                                     device=device,
                                 )
@@ -1170,7 +1163,11 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 (r)
                                 + (
                                     (dr)
-                                    * (xp.full((), 32, dtype=xp.float64, device=device))
+                                    * (
+                                        xp.full(
+                                            (), 32.0, dtype=xp.float64, device=device
+                                        )
+                                    )
                                 )
                             ),
                             r,

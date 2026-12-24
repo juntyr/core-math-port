@@ -15,9 +15,14 @@ def hypot[Shape: tuple[int, ...], Device: utils.Device](
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded Euclidean distance function (hypot) for binary32 values."""
     xp = utils.array_namespace(x, y)
+    (
+        x,
+        y,
+    ) = xp.broadcast_arrays(x, y)
+    shape = x.shape
     device = x.device
     out = hypot_impl(xp, device, x, y)
-    return out
+    return xp.broadcast_to(out, shape)
 
 
 def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
@@ -634,7 +639,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda cd, x2, y2: utils._cast_bool(
                     xp,
                     ((((cd) * (cd)) - (x2)) - (y2))
-                    == (xp.full((), 0, dtype=xp.float64, device=device)),
+                    == (xp.full((), 0.0, dtype=xp.float64, device=device)),
                 ),
                 cond_0_0_1_2_3,
                 ...,
@@ -766,7 +771,8 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_0_1_2_3_4,
                         lambda rl: utils._cast_bool(
-                            xp, (rl) > (xp.full((), 0, dtype=xp.float64, device=device))
+                            xp,
+                            (rl) > (xp.full((), 0.0, dtype=xp.float64, device=device)),
                         ),
                         cond_0_1_0_1_2,
                         ...,
@@ -806,7 +812,8 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_0_1_2_3_4,
                         lambda rl: utils._cast_bool(
-                            xp, (rl) < (xp.full((), 0, dtype=xp.float64, device=device))
+                            xp,
+                            (rl) < (xp.full((), 0.0, dtype=xp.float64, device=device)),
                         ),
                         cond_0_1_0_1_2_3,
                         ...,
