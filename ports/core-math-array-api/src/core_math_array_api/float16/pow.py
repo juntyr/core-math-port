@@ -511,24 +511,15 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out
 
 
 def isodd[Shape: tuple[int, ...], Device: utils.Device](
@@ -677,24 +668,15 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out
 
 
 def is_exact[Shape: tuple[int, ...], Device: utils.Device](
@@ -2286,24 +2268,15 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return xp.full((), 0, dtype=xp.uint64, device=device)
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out
 
 
 def get_flag[Shape: tuple[int, ...], Device: utils.Device](
@@ -3026,24 +2999,15 @@ def exp_in_pow[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out
 
 
 def pow[Shape: tuple[int, ...], Device: utils.Device](
@@ -6246,46 +6210,57 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     tmp_0_1_0_1_2_3 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8,
-                                        lambda vy: xp.astype(vy, xp.float64),
+                                        lambda vx: log_in_pow(
+                                            xp, device, xp.astype(vx, xp.float64)
+                                        ),
                                         tmp_0_1_0_1_2_3,
+                                        ...,
+                                        vx=vx,
+                                    )
+                                    tmp_0_1_2_0: utils.ShapedArray[
+                                        Shape, Device, utils.float64
+                                    ] = xp.zeros((), dtype=xp.float64, device=device)
+                                    tmp_0_1_2_0 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_0_1_2_3_4_5_6_7_8,
+                                        lambda vy: xp.astype(vy, xp.float64),
+                                        tmp_0_1_2_0,
                                         ...,
                                         vy=vy,
                                     )
-                                    tmp_0_0_1_2_3_4_5: utils.ShapedArray[
+                                    tmp_0_1_2_3: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_0_1_2_3_4_5 = utils._apply_where_with_out(
+                                    tmp_0_1_2_3 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8,
-                                        lambda tmp_0_0_1_2_3_4_5, tmp_0_1_0_1_2_3: (
-                                            exp_in_pow(
-                                                xp,
-                                                device,
-                                                (tmp_0_0_1_2_3_4_5) * (tmp_0_1_0_1_2_3),
-                                            )
+                                        lambda tmp_0_1_0_1_2_3, tmp_0_1_2_0: exp_in_pow(
+                                            xp,
+                                            device,
+                                            (tmp_0_1_0_1_2_3) * (tmp_0_1_2_0),
                                         ),
-                                        tmp_0_0_1_2_3_4_5,
+                                        tmp_0_1_2_3,
                                         ...,
-                                        tmp_0_0_1_2_3_4_5=tmp_0_0_1_2_3_4_5,
                                         tmp_0_1_0_1_2_3=tmp_0_1_0_1_2_3,
+                                        tmp_0_1_2_0=tmp_0_1_2_0,
                                     )
                                     ret = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8,
-                                        lambda tmp_0_0_1_2_3_4_5: tmp_0_0_1_2_3_4_5,
+                                        lambda tmp_0_1_2_3: tmp_0_1_2_3,
                                         ret,
                                         ...,
-                                        tmp_0_0_1_2_3_4_5=tmp_0_0_1_2_3_4_5,
+                                        tmp_0_1_2_3=tmp_0_1_2_3,
                                     )
 
                                 test_exact1: utils.ShapedArray[
                                     Shape, Device, utils.float64
                                 ] = xp.zeros((), dtype=xp.float64, device=device)
                                 if True:  # scope
-                                    tmp_0_1_0_1_2_3_4: utils.ShapedArray[
+                                    tmp_0_1_2_3_4: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_1_0_1_2_3_4 = utils._apply_where_with_out(
+                                    tmp_0_1_2_3_4 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8,
                                         lambda vx, isex: fast_pow(
@@ -6302,7 +6277,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 )
                                             ),
                                         ),
-                                        tmp_0_1_0_1_2_3_4,
+                                        tmp_0_1_2_3_4,
                                         ...,
                                         vx=vx,
                                         isex=isex,
@@ -6310,10 +6285,10 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     test_exact1 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8,
-                                        lambda tmp_0_1_0_1_2_3_4: tmp_0_1_0_1_2_3_4,
+                                        lambda tmp_0_1_2_3_4: tmp_0_1_2_3_4,
                                         test_exact1,
                                         ...,
-                                        tmp_0_1_0_1_2_3_4=tmp_0_1_0_1_2_3_4,
+                                        tmp_0_1_2_3_4=tmp_0_1_2_3_4,
                                     )
 
                                 test_exact2: utils.ShapedArray[
@@ -6349,10 +6324,10 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ret=ret,
                                 )
                                 if True:  # scope
-                                    tmp_0_1_2_3_4: utils.ShapedArray[
+                                    tmp_0_1_2_3_4_5: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_1_2_3_4 = utils._apply_where_with_out(
+                                    tmp_0_1_2_3_4_5 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8,
                                         lambda test_exact2, isex: fast_pow(
@@ -6369,7 +6344,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 )
                                             ),
                                         ),
-                                        tmp_0_1_2_3_4,
+                                        tmp_0_1_2_3_4_5,
                                         ...,
                                         test_exact2=test_exact2,
                                         isex=isex,
@@ -6377,10 +6352,10 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     test_exact2 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8,
-                                        lambda tmp_0_1_2_3_4: tmp_0_1_2_3_4,
+                                        lambda tmp_0_1_2_3_4_5: tmp_0_1_2_3_4_5,
                                         test_exact2,
                                         ...,
-                                        tmp_0_1_2_3_4=tmp_0_1_2_3_4,
+                                        tmp_0_1_2_3_4_5=tmp_0_1_2_3_4_5,
                                     )
 
                                 if True:  # scope
@@ -6496,43 +6471,55 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                             if xp.any(cond_0_1_2_0_1_2_3_4_5_6_7_8_9):
                                 if True:  # scope
-                                    tmp_0_1_0_1_2_3_4_5: utils.ShapedArray[
+                                    tmp_0_1_0_1_2_3_4: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_1_0_1_2_3_4_5 = utils._apply_where_with_out(
+                                    tmp_0_1_0_1_2_3_4 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_0_1_2_3_4_5_6_7_8_9,
+                                        lambda vx: log_in_pow(
+                                            xp, device, xp.astype(vx, xp.float64)
+                                        ),
+                                        tmp_0_1_0_1_2_3_4,
+                                        ...,
+                                        vx=vx,
+                                    )
+                                    tmp_0_1_2_0_1: utils.ShapedArray[
+                                        Shape, Device, utils.float64
+                                    ] = xp.zeros((), dtype=xp.float64, device=device)
+                                    tmp_0_1_2_0_1 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8_9,
                                         lambda vy: xp.astype(vy, xp.float64),
-                                        tmp_0_1_0_1_2_3_4_5,
+                                        tmp_0_1_2_0_1,
                                         ...,
                                         vy=vy,
                                     )
-                                    tmp_0_0_1_2_3_4_5_6: utils.ShapedArray[
+                                    tmp_0_1_2_3_0: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_0_1_2_3_4_5_6 = utils._apply_where_with_out(
+                                    tmp_0_1_2_3_0 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8_9,
-                                        lambda tmp_0_0_1_2_3_4_5_6, tmp_0_1_0_1_2_3_4_5: (
+                                        lambda tmp_0_1_0_1_2_3_4, tmp_0_1_2_0_1: (
                                             exp_in_pow(
                                                 xp,
                                                 device,
-                                                (tmp_0_0_1_2_3_4_5_6)
-                                                * (tmp_0_1_0_1_2_3_4_5),
+                                                (tmp_0_1_0_1_2_3_4) * (tmp_0_1_2_0_1),
                                             )
                                         ),
-                                        tmp_0_0_1_2_3_4_5_6,
+                                        tmp_0_1_2_3_0,
                                         ...,
-                                        tmp_0_0_1_2_3_4_5_6=tmp_0_0_1_2_3_4_5_6,
-                                        tmp_0_1_0_1_2_3_4_5=tmp_0_1_0_1_2_3_4_5,
+                                        tmp_0_1_0_1_2_3_4=tmp_0_1_0_1_2_3_4,
+                                        tmp_0_1_2_0_1=tmp_0_1_2_0_1,
                                     )
                                     ret = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1_2_3_4_5_6_7_8_9,
-                                        lambda tmp_0_0_1_2_3_4_5_6: tmp_0_0_1_2_3_4_5_6,
+                                        lambda tmp_0_1_2_3_0: tmp_0_1_2_3_0,
                                         ret,
                                         ...,
-                                        tmp_0_0_1_2_3_4_5_6=tmp_0_0_1_2_3_4_5_6,
+                                        tmp_0_1_2_3_0=tmp_0_1_2_3_0,
                                     )
 
                             cond_0_1_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
@@ -6596,21 +6583,12 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out

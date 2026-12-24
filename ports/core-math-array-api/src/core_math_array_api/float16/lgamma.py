@@ -66,6 +66,25 @@ lut_0_1: typing.Final[
         axis=0,
     )
 )
+lut_0_1_2_3: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[8]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), -21.02242974712385, dtype=xp.float64, device=device),
+            xp.full((), -5.2778355372066486, dtype=xp.float64, device=device),
+            xp.full((), 1.0000000000070894, dtype=xp.float64, device=device),
+            xp.full((), -2.5841418677193797, dtype=xp.float64, device=device),
+            xp.full((), -1.6593264187887429, dtype=xp.float64, device=device),
+            xp.full((), -1.291958597504499, dtype=xp.float64, device=device),
+            xp.full((), -1.1075438471412518, dtype=xp.float64, device=device),
+            xp.full((), -1.0223486918257203, dtype=xp.float64, device=device),
+        ],
+        axis=0,
+    )
+)
 lut_0_1_2_3_4: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[8]], utils.Device, utils.float64]
@@ -1006,6 +1025,43 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 if xp.any(cond_0_1_0_1_2_3_4):
                     if True:  # scope
+                        tmp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                            (), dtype=xp.float64, device=device
+                        )
+                        tmp = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2_3_4,
+                            lambda s: (
+                                (
+                                    xp.full(
+                                        (),
+                                        4.246153550603663,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                * (s)
+                            ),
+                            tmp,
+                            ...,
+                            s=s,
+                        )
+                        tmp_0: utils.ShapedArray[Shape, Device, utils.float64] = (
+                            xp.zeros((), dtype=xp.float64, device=device)
+                        )
+                        tmp_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_0_1_2_3_4,
+                            lambda s: as_r8(
+                                xp,
+                                device,
+                                s,
+                                utils.Constant.eval(xp, device, lut_0_1_2_3),
+                            ),
+                            tmp_0,
+                            ...,
+                            s=s,
+                        )
                         tmp_0_1: utils.ShapedArray[Shape, Device, utils.float64] = (
                             xp.zeros((), dtype=xp.float64, device=device)
                         )
@@ -1022,27 +1078,29 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                             s=s,
                         )
-                        tmp_0_0: utils.ShapedArray[Shape, Device, utils.float64] = (
+                        tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = (
                             xp.zeros((), dtype=xp.float64, device=device)
                         )
-                        tmp_0_0 = utils._apply_where_with_out(
+                        tmp_0_1_2 = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2_3_4,
                             lambda z: as_ln(xp, device, z),
-                            tmp_0_0,
+                            tmp_0_1_2,
                             ...,
                             z=z,
                         )
                         f = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2_3_4,
-                            lambda tmp_0_1, tmp_0_0: (
-                                (((tmp_0_1) * (tmp_0_0)) / (tmp_0_1)) - (tmp_0_0)
+                            lambda tmp, tmp_0, tmp_0_1, tmp_0_1_2: (
+                                (((tmp) * (tmp_0)) / (tmp_0_1)) - (tmp_0_1_2)
                             ),
                             f,
                             ...,
+                            tmp=tmp,
+                            tmp_0=tmp_0,
                             tmp_0_1=tmp_0_1,
-                            tmp_0_0=tmp_0_0,
+                            tmp_0_1_2=tmp_0_1_2,
                         )
 
                 cond = utils._apply_where_with_out(
@@ -1305,24 +1363,24 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     xp.zeros((), dtype=xp.float64, device=device)
                                 )
                                 if True:  # scope
-                                    tmp_0_1_2: utils.ShapedArray[
+                                    tmp_0_1_2_3: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_1_2 = utils._apply_where_with_out(
+                                    tmp_0_1_2_3 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0,
                                         lambda z: as_ln(xp, device, z),
-                                        tmp_0_1_2,
+                                        tmp_0_1_2_3,
                                         ...,
                                         z=z,
                                     )
                                     lz = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0,
-                                        lambda tmp_0_1_2: tmp_0_1_2,
+                                        lambda tmp_0_1_2_3: tmp_0_1_2_3,
                                         lz,
                                         ...,
-                                        tmp_0_1_2=tmp_0_1_2,
+                                        tmp_0_1_2_3=tmp_0_1_2_3,
                                     )
 
                                 f = utils._apply_where_with_out(
@@ -2051,12 +2109,12 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             (), dtype=xp.float64, device=device
                                         )
                                         if True:  # scope
-                                            tmp_0_0_1: utils.ShapedArray[
+                                            tmp_0_0: utils.ShapedArray[
                                                 Shape, Device, utils.float64
                                             ] = xp.zeros(
                                                 (), dtype=xp.float64, device=device
                                             )
-                                            tmp_0_0_1 = utils._apply_where_with_out(
+                                            tmp_0_0 = utils._apply_where_with_out(
                                                 xp,
                                                 cond_0_1_2_3_0_1_2,
                                                 lambda x, fx: as_sinpi(
@@ -2064,7 +2122,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     device,
                                                     xp.astype((x) - (fx), xp.float64),
                                                 ),
-                                                tmp_0_0_1,
+                                                tmp_0_0,
                                                 ...,
                                                 x=x,
                                                 fx=fx,
@@ -2077,12 +2135,12 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             tmp_0_1_0 = utils._apply_where_with_out(
                                                 xp,
                                                 cond_0_1_2_3_0_1_2,
-                                                lambda tmp_0_0_1: as_ln(
-                                                    xp, device, tmp_0_0_1
+                                                lambda tmp_0_0: as_ln(
+                                                    xp, device, tmp_0_0
                                                 ),
                                                 tmp_0_1_0,
                                                 ...,
-                                                tmp_0_0_1=tmp_0_0_1,
+                                                tmp_0_0=tmp_0_0,
                                             )
                                             lp = utils._apply_where_with_out(
                                                 xp,
@@ -2141,10 +2199,54 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                             if xp.any(cond_0_1_2_0_1):
                                 if True:  # scope
-                                    tmp_0_0_1_2: utils.ShapedArray[
+                                    tmp_0_1_2_3_4: utils.ShapedArray[
                                         Shape, Device, utils.float64
                                     ] = xp.zeros((), dtype=xp.float64, device=device)
-                                    tmp_0_0_1_2 = utils._apply_where_with_out(
+                                    tmp_0_1_2_3_4 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_0_1,
+                                        lambda z: (
+                                            (
+                                                (
+                                                    (z)
+                                                    - (
+                                                        xp.full(
+                                                            (),
+                                                            1,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
+                                                * (
+                                                    (z)
+                                                    - (
+                                                        xp.full(
+                                                            (),
+                                                            2,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                            * (
+                                                xp.full(
+                                                    (),
+                                                    4.949273735344536,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                        ),
+                                        tmp_0_1_2_3_4,
+                                        ...,
+                                        z=z,
+                                    )
+                                    tmp_0_0_1: utils.ShapedArray[
+                                        Shape, Device, utils.float64
+                                    ] = xp.zeros((), dtype=xp.float64, device=device)
+                                    tmp_0_0_1 = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1,
                                         lambda z: as_r7(
@@ -2155,7 +2257,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                 xp, device, lut_0_1_2_3_4_5_6_7_8
                                             ),
                                         ),
-                                        tmp_0_0_1_2,
+                                        tmp_0_0_1,
                                         ...,
                                         z=z,
                                     )
@@ -2180,14 +2282,15 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     f = utils._apply_where_with_out(
                                         xp,
                                         cond_0_1_2_0_1,
-                                        lambda tmp_0_1_0_1, tmp_0_0_1_2: (
-                                            ((tmp_0_1_0_1) * (tmp_0_0_1_2))
+                                        lambda tmp_0_1_2_3_4, tmp_0_0_1, tmp_0_1_0_1: (
+                                            ((tmp_0_1_2_3_4) * (tmp_0_0_1))
                                             / (tmp_0_1_0_1)
                                         ),
                                         f,
                                         ...,
+                                        tmp_0_1_2_3_4=tmp_0_1_2_3_4,
+                                        tmp_0_0_1=tmp_0_0_1,
                                         tmp_0_1_0_1=tmp_0_1_0_1,
-                                        tmp_0_0_1_2=tmp_0_0_1_2,
                                     )
 
                                 if True:  # scope
@@ -3143,7 +3246,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                             if (
                                                                                 True
                                                                             ):  # scope
-                                                                                tmp_0_1_0_1_2: utils.ShapedArray[
+                                                                                tmp_0_1_2_0: utils.ShapedArray[
                                                                                     Shape,
                                                                                     Device,
                                                                                     utils.float64,
@@ -3152,17 +3255,49 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                     dtype=xp.float64,
                                                                                     device=device,
                                                                                 )
-                                                                                tmp_0_1_0_1_2 = utils._apply_where_with_out(
+                                                                                tmp_0_1_2_0 = utils._apply_where_with_out(
+                                                                                    xp,
+                                                                                    cond_0_1_2_3_4_5_6_0,
+                                                                                    lambda x, fx: (
+                                                                                        as_sinpi(
+                                                                                            xp,
+                                                                                            device,
+                                                                                            xp.astype(
+                                                                                                (
+                                                                                                    x
+                                                                                                )
+                                                                                                - (
+                                                                                                    fx
+                                                                                                ),
+                                                                                                xp.float64,
+                                                                                            ),
+                                                                                        )
+                                                                                    ),
+                                                                                    tmp_0_1_2_0,
+                                                                                    ...,
+                                                                                    x=x,
+                                                                                    fx=fx,
+                                                                                )
+                                                                                tmp_0_1_2_3_0: utils.ShapedArray[
+                                                                                    Shape,
+                                                                                    Device,
+                                                                                    utils.float64,
+                                                                                ] = xp.zeros(
+                                                                                    (),
+                                                                                    dtype=xp.float64,
+                                                                                    device=device,
+                                                                                )
+                                                                                tmp_0_1_2_3_0 = utils._apply_where_with_out(
                                                                                     xp,
                                                                                     cond_0_1_2_3_4_5_6_0,
                                                                                     lambda z: (
                                                                                         z
                                                                                     ),
-                                                                                    tmp_0_1_0_1_2,
+                                                                                    tmp_0_1_2_3_0,
                                                                                     ...,
                                                                                     z=z,
                                                                                 )
-                                                                                tmp_0_0_0: utils.ShapedArray[
+                                                                                tmp_0_1_2_3_4_0: utils.ShapedArray[
                                                                                     Shape,
                                                                                     Device,
                                                                                     utils.float64,
@@ -3171,35 +3306,35 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                                     dtype=xp.float64,
                                                                                     device=device,
                                                                                 )
-                                                                                tmp_0_0_0 = utils._apply_where_with_out(
+                                                                                tmp_0_1_2_3_4_0 = utils._apply_where_with_out(
                                                                                     xp,
                                                                                     cond_0_1_2_3_4_5_6_0,
-                                                                                    lambda tmp_0_0_0, tmp_0_1_0_1_2: (
+                                                                                    lambda tmp_0_1_2_0, tmp_0_1_2_3_0: (
                                                                                         as_ln(
                                                                                             xp,
                                                                                             device,
                                                                                             (
-                                                                                                tmp_0_0_0
+                                                                                                tmp_0_1_2_0
                                                                                             )
                                                                                             * (
-                                                                                                tmp_0_1_0_1_2
+                                                                                                tmp_0_1_2_3_0
                                                                                             ),
                                                                                         )
                                                                                     ),
-                                                                                    tmp_0_0_0,
+                                                                                    tmp_0_1_2_3_4_0,
                                                                                     ...,
-                                                                                    tmp_0_0_0=tmp_0_0_0,
-                                                                                    tmp_0_1_0_1_2=tmp_0_1_0_1_2,
+                                                                                    tmp_0_1_2_0=tmp_0_1_2_0,
+                                                                                    tmp_0_1_2_3_0=tmp_0_1_2_3_0,
                                                                                 )
                                                                                 lp_0 = utils._apply_where_with_out(
                                                                                     xp,
                                                                                     cond_0_1_2_3_4_5_6_0,
-                                                                                    lambda tmp_0_0_0: (
-                                                                                        tmp_0_0_0
+                                                                                    lambda tmp_0_1_2_3_4_0: (
+                                                                                        tmp_0_1_2_3_4_0
                                                                                     ),
                                                                                     lp_0,
                                                                                     ...,
-                                                                                    tmp_0_0_0=tmp_0_0_0,
+                                                                                    tmp_0_1_2_3_4_0=tmp_0_1_2_3_4_0,
                                                                                 )
 
                                                                             f = utils._apply_where_with_out(
@@ -3327,21 +3462,12 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out

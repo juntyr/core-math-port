@@ -498,24 +498,15 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return xp.full((), float("nan"), dtype=xp.float32, device=device)
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out
 
 
 def acosh[Shape: tuple[int, ...], Device: utils.Device](
@@ -1818,21 +1809,12 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     r_return=r_return,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out

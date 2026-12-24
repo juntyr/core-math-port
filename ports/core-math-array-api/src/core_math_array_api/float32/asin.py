@@ -161,24 +161,15 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return xp.full((), float("nan"), dtype=xp.float32, device=device)
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out
 
 
 def poly12[Shape: tuple[int, ...], Device: utils.Device](
@@ -1086,13 +1077,21 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                         r = utils._apply_where_with_out(
                             xp,
                             cond_0_1_0_1_2,
-                            lambda tmp_0_1_0, tmp_0_0: (
-                                (tmp_0_1_0) - ((tmp_0_0) * (tmp_0_1_0))
+                            lambda tmp_0_0, tmp_0_1_0: (
+                                (
+                                    xp.full(
+                                        (),
+                                        1.5707963267948966,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                - ((tmp_0_0) * (tmp_0_1_0))
                             ),
                             r,
                             ...,
-                            tmp_0_1_0=tmp_0_1_0,
                             tmp_0_0=tmp_0_0,
+                            tmp_0_1_0=tmp_0_1_0,
                         )
 
                     r = utils._apply_where_with_out(
@@ -1138,21 +1137,12 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out

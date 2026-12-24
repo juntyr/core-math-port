@@ -18573,6 +18573,32 @@ impl ExplicitBorrowInReadWrite {
         }
     }
 
+    #[expect(clippy::unwrap_used)]
+    fn allocate_variable(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
     #[expect(clippy::unreachable)]
     fn resolve_variable(&self, name: &str) -> String {
         for frame in self.frames.iter().rev() {
@@ -18609,7 +18635,7 @@ impl ExplicitBorrowInReadWrite {
 
                 match arg {
                     AnyExpression::F64(ExpressionF64::AsMut(id)) => {
-                        let name = self.define_variable(format!("{name}_{id}"));
+                        let name = self.allocate_variable(format!("{name}_{id}"));
                         prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
                             name: name.clone(),
                             ty: Type::Out(Box::new(Type::F64)),
@@ -18633,7 +18659,7 @@ impl ExplicitBorrowInReadWrite {
                         AnyExpression::F64(ExpressionF64::Identifier(name))
                     }
                     AnyExpression::I32(ExpressionI32::AsMut(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
+                        let name: String = self.allocate_variable(format!("{name}_{id}"));
                         prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
                             name: name.clone(),
                             ty: Type::Out(Box::new(Type::I32)),
@@ -18657,7 +18683,7 @@ impl ExplicitBorrowInReadWrite {
                         AnyExpression::I32(ExpressionI32::Identifier(name))
                     }
                     AnyExpression::U64(ExpressionU64::AsMut(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
+                        let name: String = self.allocate_variable(format!("{name}_{id}"));
                         prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
                             name: name.clone(),
                             ty: Type::Out(Box::new(Type::U64)),
@@ -18681,7 +18707,7 @@ impl ExplicitBorrowInReadWrite {
                         AnyExpression::U64(ExpressionU64::Identifier(name))
                     }
                     AnyExpression::I64(ExpressionI64::AsMut(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
+                        let name: String = self.allocate_variable(format!("{name}_{id}"));
                         prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
                             name: name.clone(),
                             ty: Type::Out(Box::new(Type::I64)),
@@ -18705,7 +18731,7 @@ impl ExplicitBorrowInReadWrite {
                         AnyExpression::I64(ExpressionI64::Identifier(name))
                     }
                     AnyExpression::U128(ExpressionU128::AsMut(id)) => {
-                        let name: String = self.define_variable(format!("{name}_{id}"));
+                        let name: String = self.allocate_variable(format!("{name}_{id}"));
                         prefix.push(PortedStatement::VariableDeclaration(VariableDeclaration {
                             name: name.clone(),
                             ty: Type::Out(Box::new(Type::U128)),
@@ -19042,6 +19068,32 @@ impl ExplicitSeparateElse {
         }
     }
 
+    #[expect(clippy::unwrap_used)]
+    fn allocate_variable(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
     #[expect(clippy::unreachable)]
     fn resolve_variable(&self, name: &str) -> String {
         for frame in self.frames.iter().rev() {
@@ -19158,7 +19210,7 @@ impl Mapper for ExplicitSeparateElse {
         let r#else = self.map_scoped_statements(r#else);
 
         self.frames.push(VecMap::new());
-        let name = self.define_variable(String::from("cond"));
+        let name = self.allocate_variable(String::from("cond"));
         self.frames.pop();
 
         PortedStatement::Scope(vec![
@@ -19252,6 +19304,32 @@ impl ExplicitControlFlowConditions {
         }
     }
 
+    #[expect(clippy::unwrap_used)]
+    fn allocate_variable(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
     #[expect(clippy::unreachable)]
     fn resolve_variable(&self, name: &str) -> String {
         for frame in self.frames.iter().rev() {
@@ -19311,12 +19389,23 @@ impl Mapper for ExplicitControlFlowConditions {
         let parameters = self.map_parameters(name, parameters);
 
         self.frames.push(VecMap::new());
-        self.r#return = ReturnState::None(self.define_variable(String::from("return")));
+        self.r#return = ReturnState::None(self.allocate_variable(String::from("return")));
         let mut new_statements_pre_return = Vec::new();
         let mut cond_post_return = None;
         let mut new_statements_post_return = Vec::new();
 
-        for statement in statements {
+        let mut statements = statements.into_iter().peekable();
+
+        let mut final_return = None;
+
+        while let Some(statement) = statements.next() {
+            if statements.peek().is_none()
+                && let PortedStatement::Return(expr) = statement
+            {
+                final_return = Some(expr);
+                break;
+            }
+
             let no_return = matches!(self.r#return, ReturnState::None(_));
             let new_statement = self.map_statement(statement.clone());
             if no_return && let ReturnState::Some(r#return) = &self.r#return {
@@ -19333,7 +19422,7 @@ impl Mapper for ExplicitControlFlowConditions {
                     },
                 ));
 
-                let cond = self.define_variable(String::from("cond"));
+                let cond = self.allocate_variable(String::from("cond"));
 
                 new_statements_pre_return.push(PortedStatement::VariableDeclaration(
                     VariableDeclaration {
@@ -19365,6 +19454,38 @@ impl Mapper for ExplicitControlFlowConditions {
                 then: new_statements_post_return,
                 r#else: None,
             });
+        }
+        if let Some(expr) = final_return {
+            if let ReturnState::Some(r#return) = &self.r#return {
+                let r#return = r#return.clone();
+                let sanity = self.allocate_variable(String::from("sanity"));
+                new_statements_pre_return.push(PortedStatement::VariableDeclaration(
+                    VariableDeclaration {
+                        name: sanity.clone(),
+                        ty: Type::Bool,
+                    },
+                ));
+                new_statements_pre_return.push(PortedStatement::VariableAssignment(
+                    VariableAssignment::Normal {
+                        name: sanity.clone(),
+                        expr: Box::new(AnyExpression::Bool(ExpressionBool::Not(Box::new(
+                            ExpressionBool::Identifier(r#return),
+                        )))),
+                    },
+                ));
+                new_statements_pre_return.push(PortedStatement::If {
+                    condition: Box::new(ExpressionBool::Identifier(sanity)),
+                    then: vec![
+                        PortedStatement::Print {
+                            format: vec![String::from("not all paths returned")],
+                            arguments: vec![],
+                        },
+                        PortedStatement::Panic,
+                    ],
+                    r#else: None,
+                });
+            }
+            new_statements_pre_return.push(PortedStatement::Return(expr));
         }
         let statements = new_statements_pre_return;
 
@@ -19423,7 +19544,7 @@ impl Mapper for ExplicitControlFlowConditions {
         let condition = self.map_expression_bool(condition);
 
         self.frames.push(VecMap::new());
-        let name = self.define_variable(String::from("cond"));
+        let name = self.allocate_variable(String::from("cond"));
 
         self.conditions.push(name.clone());
 
@@ -19484,7 +19605,7 @@ impl Mapper for ExplicitControlFlowConditions {
         body: Vec<PortedStatement<T>>,
     ) -> PortedStatement<T> {
         self.frames.push(VecMap::new());
-        let name = self.define_variable(String::from("break"));
+        let name = self.allocate_variable(String::from("break"));
 
         self.loop_breaks.push(name.clone());
         self.in_loop_conditions.push(self.conditions.len());
@@ -19655,6 +19776,32 @@ impl ExplicitReturnVariable {
         }
     }
 
+    #[expect(clippy::unwrap_used)]
+    fn allocate_variable(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
     #[expect(clippy::unreachable)]
     fn resolve_variable(&self, name: &str) -> String {
         for frame in self.frames.iter().rev() {
@@ -19710,7 +19857,7 @@ impl Mapper for ExplicitReturnVariable {
         self.frames.push(VecMap::new());
         let parameters = self.map_parameters(name, parameters);
 
-        let out = self.define_variable(String::from("out"));
+        let out = self.allocate_variable(String::from("out"));
         let declaration = T::declare_variable(out.clone());
         if declaration.is_some() {
             self.out = Some(out);
@@ -19871,6 +20018,32 @@ impl LiftImpureExpressions {
         }
     }
 
+    #[expect(clippy::unwrap_used)]
+    fn allocate_variable(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
     #[expect(clippy::unreachable)]
     fn resolve_variable(&self, name: &str) -> String {
         for frame in self.frames.iter().rev() {
@@ -19882,7 +20055,7 @@ impl LiftImpureExpressions {
     }
 
     fn add_to_prefix<T: TypedExpression>(&mut self, expr: T) -> T {
-        let tmp = self.define_variable(String::from("tmp"));
+        let tmp = self.allocate_variable(String::from("tmp"));
         #[expect(clippy::expect_used)]
         self.prefix.push(MiniPortedStatement::VariableDeclaration(
             expr.declare_variable_like(tmp.clone())
@@ -19923,7 +20096,7 @@ impl LiftImpureExpressions {
         if matches!(purity, Purity::Impure) {
             let pre_prefix = std::mem::take(&mut self.prefix);
 
-            let tmp = self.define_variable(String::from("tmp"));
+            let tmp = self.allocate_variable(String::from("tmp"));
 
             let condition = self.map_expression_bool(condition);
             let mut condition_prefix = std::mem::take(&mut self.prefix);
@@ -23468,6 +23641,32 @@ impl MatchIntoIfs {
         }
     }
 
+    #[expect(clippy::unwrap_used)]
+    fn allocate_variable(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
     #[expect(clippy::unreachable)]
     fn resolve_variable(&self, name: &str) -> String {
         for frame in self.frames.iter().rev() {
@@ -23570,7 +23769,7 @@ impl Mapper for MatchIntoIfs {
         expression: ExpressionI32,
         cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
     ) -> PortedStatement<T> {
-        let expr = self.define_variable(String::from("expr"));
+        let expr = self.allocate_variable(String::from("expr"));
 
         let mut statements = Vec::with_capacity(2 + cases.len());
         statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
@@ -25398,5 +25597,136 @@ impl Mapper for DeadCodeElimination {
             self.resolve_variable(&name, false),
             self.map_any_expression(expression),
         )
+    }
+}
+
+pub struct DebugTrace {
+    frames: Vec<String>,
+    loops: usize,
+    ifs: usize,
+    matches: usize,
+}
+
+impl DebugTrace {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            frames: Vec::new(),
+            loops: 0,
+            ifs: 0,
+            matches: 0,
+        }
+        .map_port(port)
+    }
+}
+
+impl Mapper for DebugTrace {
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(format!("fn-{name}"));
+        self.loops = 0;
+        self.ifs = 0;
+        self.matches = 0;
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        let mut statements: Vec<PortedStatement<T>> = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+
+        statements.insert(
+            0,
+            PortedStatement::Print {
+                format: vec![format!("{} >>>\\n", self.frames.join(","))],
+                arguments: vec![],
+            },
+        );
+        statements.push(PortedStatement::Print {
+            format: vec![format!("<<< {}\\n", self.frames.join(","))],
+            arguments: vec![],
+        });
+
+        statements
+    }
+
+    fn map_loop<T: TypedExpression>(
+        &mut self,
+        body: Vec<PortedStatement<T>>,
+    ) -> PortedStatement<T> {
+        self.frames.push(format!("loop-{}", self.loops));
+        self.loops += 1;
+        let body = self.map_scoped_statements(body);
+        self.frames.pop();
+        PortedStatement::Loop(body)
+    }
+
+    fn map_if_statement<T: TypedExpression>(
+        &mut self,
+        condition: ExpressionBool,
+        then: Vec<PortedStatement<T>>,
+        r#else: Option<Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        let condition = self.map_expression_bool(condition);
+
+        self.frames.push(format!("if-{}", self.ifs));
+        let then = self.map_scoped_statements(then);
+        self.frames.pop();
+
+        let r#else = match r#else {
+            Some(r#else) => {
+                self.frames.push(format!("else-{}", self.ifs));
+                let r#else = self.map_scoped_statements(r#else);
+                self.frames.pop();
+                Some(r#else)
+            }
+            None => None,
+        };
+
+        self.ifs += 1;
+
+        PortedStatement::If {
+            condition: Box::new(condition),
+            then,
+            r#else,
+        }
+    }
+
+    fn map_match_i32<T: TypedExpression>(
+        &mut self,
+        expression: ExpressionI32,
+        cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
+    ) -> PortedStatement<T> {
+        let expression = self.map_expression_i32(expression);
+
+        let cases = cases
+            .into_iter()
+            .map(|(case, statements)| {
+                (case, {
+                    self.frames.push(format!("match-{}-{case:?}", self.matches));
+                    let statements = self.map_scoped_statements(statements);
+                    self.frames.pop();
+                    statements
+                })
+            })
+            .collect();
+
+        self.matches += 1;
+
+        PortedStatement::MatchI32 {
+            expression: Box::new(expression),
+            cases,
+        }
     }
 }

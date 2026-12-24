@@ -2287,24 +2287,24 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
             if xp.any(cond_0_0_1_2_3):
                 if True:  # scope
-                    tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.float64] = (
+                    tmp_0_1_0: utils.ShapedArray[Shape, Device, utils.float64] = (
                         xp.zeros((), dtype=xp.float64, device=device)
                     )
-                    tmp_0_1_2 = utils._apply_where_with_out(
+                    tmp_0_1_0 = utils._apply_where_with_out(
                         xp,
                         cond_0_0_1_2_3,
                         lambda: as_hypot_overflow(xp, device),
-                        tmp_0_1_2,
+                        tmp_0_1_0,
                         ...,
                     )
                     if True:  # scope
                         out = utils._apply_where_with_out(
                             xp,
                             cond_0_0_1_2_3,
-                            lambda tmp_0_1_2: tmp_0_1_2,
+                            lambda tmp_0_1_0: tmp_0_1_0,
                             out,
                             ...,
-                            tmp_0_1_2=tmp_0_1_2,
+                            tmp_0_1_0=tmp_0_1_0,
                         )
                         if True:  # scope
                             r_return = utils._apply_where_with_out(
@@ -2360,21 +2360,12 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out

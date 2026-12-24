@@ -222,14 +222,14 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
                 sy=sy,
             )
-            tmp_0_0: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
+            tmp_0_1_2: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
                 (), dtype=xp.int32, device=device
             )
-            tmp_0_0 = utils._apply_where_with_out(
+            tmp_0_1_2 = utils._apply_where_with_out(
                 xp,
                 cond,
                 lambda sx: is_qnan(xp, device, utils._view_float16_as_uint16(xp, sx)),
-                tmp_0_0,
+                tmp_0_1_2,
                 ...,
                 sx=sx,
             )
@@ -240,7 +240,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                 cond_0_0 = utils._apply_where_with_out(
                     xp,
                     cond,
-                    lambda tmp_0_1, tmp_0_0: (
+                    lambda tmp_0_1, tmp_0_1_2: (
                         (
                             utils._cast_bool(
                                 xp,
@@ -251,7 +251,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                         & (
                             utils._cast_bool(
                                 xp,
-                                (tmp_0_0)
+                                (tmp_0_1_2)
                                 != (xp.full((), 0, dtype=xp.int32, device=device)),
                             )
                         )
@@ -259,7 +259,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_0,
                     ...,
                     tmp_0_1=tmp_0_1,
-                    tmp_0_0=tmp_0_0,
+                    tmp_0_1_2=tmp_0_1_2,
                 )
                 if xp.any(cond_0_0):
                     if True:  # scope
@@ -330,21 +330,12 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                     ...,
                 )
 
-        if True:  # scope
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-            )
-            if xp.all(r_return):
-                return out
+    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        (), dtype=xp.bool, device=device
+    )
+    sanity = ~(r_return)
+    if xp.any(sanity):
+        print("not all paths returned", end="")
+        raise RuntimeError()
 
-            cond = utils._apply_where_with_out(
-                xp,
-                cond,
-                lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond,
-                ...,
-            )
+    return out
