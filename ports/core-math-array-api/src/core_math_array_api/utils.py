@@ -137,12 +137,15 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
 
         out = then_(*args, **kwargs)  # type: ignore
 
-        assert all(dtype == out.dtype for dtype in all_out_args)
+        assert all(dtype == out.dtype for dtype in all_out_dtypes)
+
+        if out is None and len(all_out_dtypes) == 0:
+            return 0  # type: ignore
 
         return xp.reshape(
             xp.stack(
                 [
-                    out,
+                    *([] if out is None else [out]),
                     *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
                     *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
                 ]
@@ -156,7 +159,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
         *(arg.shape for arg in args_),
         *(arg.shape for arg in kwargs_.values()),
     )
-    stacked_shape = (1 + len(all_out_args) + len(all_out_kwargs), *stacked_shape)
+    stacked_shape = (1 + len(all_out_dtypes), *stacked_shape)
 
     out, *outs = xp.unstack(
         _apply_where(
@@ -247,12 +250,15 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
 
         out = then_(*args, **kwargs)  # type: ignore
 
-        assert all(dtype == out.dtype for dtype in all_out_args)
+        assert all(dtype == out.dtype for dtype in all_out_dtypes)
+
+        if out is None and len(all_out_dtypes) == 0:
+            return 0  # type: ignore
 
         return xp.reshape(
             xp.stack(
                 [
-                    out,
+                    *([] if out is None else [out]),
                     *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
                     *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
                 ]
@@ -266,7 +272,7 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
         *(arg.shape for arg in args_),
         *(arg.shape for arg in kwargs_.values()),
     )
-    stacked_shape = (1 + len(all_out_args) + len(all_out_kwargs), *stacked_shape)
+    stacked_shape = (1 + len(all_out_dtypes), *stacked_shape)
 
     out, *outs = xp.unstack(
         _apply_where_else_fill(
@@ -709,7 +715,7 @@ def _round_to_odd_float32[S: tuple[int, ...], D: Device](
     xu = _view_float32_as_uint32(xp, x)
 
     # the result is exact
-    is_exact = xp.isfinite(x) | (e == 0)
+    is_exact = ~xp.isfinite(x) | (e == 0)
     # the mantissa is already odd
     is_odd = (xu & 1) != 0
 
@@ -766,7 +772,7 @@ def _round_to_odd_float64[S: tuple[int, ...], D: Device](
     xu = _view_float64_as_uint64(xp, x)
 
     # the result is exact
-    is_exact = xp.isfinite(x) | (e == 0)
+    is_exact = ~xp.isfinite(x) | (e == 0)
     # the mantissa is already odd
     is_odd = (xu & 1) != 0
 
