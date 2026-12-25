@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut_0_1: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[128]], utils.Device, utils.float64]
     ]
@@ -494,9 +494,11 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_0,
                 lambda iq: xp.astype(
-                    (utils.Constant.eval(xp, device, lut_0_1))[
-                        xp.astype(iq, xp.uint64)
-                    ],
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        xp.astype(iq, xp.uint64),
+                    ),
                     xp.float32,
                 ),
                 out,
@@ -843,9 +845,9 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         ts = utils._apply_where_with_out(
             xp,
             cond,
-            lambda r_is: (utils.Constant.eval(xp, device, lut_0_1))[
-                xp.astype(r_is, xp.uint64)
-            ],
+            lambda r_is: utils._index_array(
+                xp, utils.Constant.eval(xp, device, clut), xp.astype(r_is, xp.uint64)
+            ),
             ts,
             ...,
             r_is=r_is,
@@ -856,9 +858,9 @@ def sinpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         tc = utils._apply_where_with_out(
             xp,
             cond,
-            lambda ic: (utils.Constant.eval(xp, device, lut_0_1))[
-                xp.astype(ic, xp.uint64)
-            ],
+            lambda ic: utils._index_array(
+                xp, utils.Constant.eval(xp, device, clut), xp.astype(ic, xp.uint64)
+            ),
             tc,
             ...,
             ic=ic,

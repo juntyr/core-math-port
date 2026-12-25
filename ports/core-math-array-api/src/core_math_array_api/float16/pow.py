@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-lut_0: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.float64]
+        utils.ShapedArray[tuple[typing.Literal[192]], utils.Device, utils.float64]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -81,17 +81,6 @@ lut_0: typing.Final[
             xp.full((), 1.1368683772161603e-16, dtype=xp.float64, device=device),
             xp.full((), 1.1278456123176193e-16, dtype=xp.float64, device=device),
             xp.full((), 1.1189649382048822e-16, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.0, dtype=xp.float64, device=device),
             xp.full((), 0.015504186535965254, dtype=xp.float64, device=device),
             xp.full((), 0.030771658666753687, dtype=xp.float64, device=device),
@@ -156,17 +145,6 @@ lut: typing.Final[
             xp.full((), 0.6694306539426292, dtype=xp.float64, device=device),
             xp.full((), 0.6773988235918061, dtype=xp.float64, device=device),
             xp.full((), 0.6853040030989194, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), 1.0108892860517005, dtype=xp.float64, device=device),
             xp.full((), 1.0218971486541166, dtype=xp.float64, device=device),
@@ -1898,7 +1876,11 @@ def log_in_pow[Shape: tuple[int, ...], Device: utils.Device](
             & (xp.full((), 70368744177663, dtype=xp.uint64, device=device)),
             xp.float64,
         )
-    ) * ((utils.Constant.eval(xp, device, lut_0))[xp.astype(i, xp.uint64)])
+    ) * (
+        utils._index_array(
+            xp, utils.Constant.eval(xp, device, clut), xp.astype(i, xp.uint64)
+        )
+    )
     xd = (xd) * (
         utils.mul_add_float64(
             xp,
@@ -1926,7 +1908,15 @@ def log_in_pow[Shape: tuple[int, ...], Device: utils.Device](
         xp,
         xp.full((), 0.6931471805599453, dtype=xp.float64, device=device),
         xp.astype(expo, xp.float64),
-        ((utils.Constant.eval(xp, device, lut))[xp.astype(i, xp.uint64)]) + (xd),
+        (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (xp.full((), 64, dtype=xp.uint64, device=device))
+                + (xp.astype(i, xp.uint64)),
+            )
+        )
+        + (xd),
     )
     return out
     return out
@@ -2317,7 +2307,14 @@ def exp_in_pow[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda r_xp, i: (
                 (r_xp)
-                * ((utils.Constant.eval(xp, device, lut_0_1))[xp.astype(i, xp.uint64)])
+                * (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (xp.full((), 128, dtype=xp.uint64, device=device))
+                        + (xp.astype(i, xp.uint64)),
+                    )
+                )
             ),
             ret,
             ...,

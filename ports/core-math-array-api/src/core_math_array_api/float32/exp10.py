@@ -10,26 +10,15 @@ import typing
 
 from .. import utils
 
-lut_0_1_2_3: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+        utils.ShapedArray[tuple[typing.Literal[12]], utils.Device, utils.float32]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
             xp.full((), float("inf"), dtype=xp.float32, device=device),
             xp.full((), 0.0, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1_2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[10]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 10.0, dtype=xp.float32, device=device),
             xp.full((), 100.0, dtype=xp.float32, device=device),
             xp.full((), 1000.0, dtype=xp.float32, device=device),
@@ -44,7 +33,7 @@ lut_0_1_2: typing.Final[
         axis=0,
     )
 )
-lut_0_1: typing.Final[
+clut_0: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.uint64]
     ]
@@ -306,13 +295,15 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                 out = utils._apply_where_with_out(
                     xp,
                     cond_0_1_0,
-                    lambda t: (utils.Constant.eval(xp, device, lut_0_1_2_3))[
+                    lambda t: utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
                         xp.astype(
                             (utils._view_float32_as_uint32(xp, t))
                             >> (xp.full((), 31, dtype=xp.uint32, device=device)),
                             xp.uint64,
-                        )
-                    ],
+                        ),
+                    ),
                     out,
                     ...,
                     t=t,
@@ -570,36 +561,41 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
                     out = utils._apply_where_with_out(
                         xp,
                         cond_0_1_2_0,
-                        lambda bt: (utils.Constant.eval(xp, device, lut_0_1_2))[
-                            xp.astype(
+                        lambda bt: utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            (xp.full((), 2, dtype=xp.uint64, device=device))
+                            + (
                                 xp.astype(
-                                    utils._bitwise_count(
-                                        xp,
-                                        (
-                                            xp.full(
-                                                (),
-                                                123015425,
-                                                dtype=xp.uint32,
-                                                device=device,
-                                            )
-                                        )
-                                        & (
-                                            (bt)
-                                            - (
+                                    xp.astype(
+                                        utils._bitwise_count(
+                                            xp,
+                                            (
                                                 xp.full(
                                                     (),
-                                                    1,
+                                                    123015425,
                                                     dtype=xp.uint32,
                                                     device=device,
                                                 )
                                             )
+                                            & (
+                                                (bt)
+                                                - (
+                                                    xp.full(
+                                                        (),
+                                                        1,
+                                                        dtype=xp.uint32,
+                                                        device=device,
+                                                    )
+                                                )
+                                            ),
                                         ),
+                                        xp.int32,
                                     ),
-                                    xp.int32,
-                                ),
-                                xp.uint64,
-                            )
-                        ],
+                                    xp.uint64,
+                                )
+                            ),
+                        ),
                         out,
                         ...,
                         bt=bt,
@@ -681,12 +677,14 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda ja: utils._view_uint64_as_float64(
                 xp,
                 (
-                    (utils.Constant.eval(xp, device, lut_0_1))[
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut_0),
                         xp.astype(
                             (ja) & (xp.full((), 31, dtype=xp.int64, device=device)),
                             xp.uint64,
-                        )
-                    ]
+                        ),
+                    )
                 )
                 + (
                     (

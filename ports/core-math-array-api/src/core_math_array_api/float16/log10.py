@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-T3: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[1024]], utils.Device, utils.float32]
+        utils.ShapedArray[tuple[typing.Literal[2080]], utils.Device, utils.float32]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -1041,17 +1041,6 @@ T3: typing.Final[
             xp.full((), -4.215694, dtype=xp.float32, device=device),
             xp.full((), -4.215269, dtype=xp.float32, device=device),
             xp.full((), -4.214844, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-T1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), -4.21442, dtype=xp.float32, device=device),
             xp.full((), -3.91339, dtype=xp.float32, device=device),
@@ -1084,17 +1073,6 @@ T1: typing.Final[
             xp.full((), 4.21442, dtype=xp.float32, device=device),
             xp.full((), 4.51545, dtype=xp.float32, device=device),
             xp.full((), 0.0, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-T2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[1024]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), 0.00042390876, dtype=xp.float32, device=device),
             xp.full((), 0.0008474041, dtype=xp.float32, device=device),
@@ -2310,7 +2288,11 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_0_1,
                 lambda i2: xp.astype(
-                    (utils.Constant.eval(xp, device, T3))[xp.astype(i2, xp.uint64)],
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        xp.astype(i2, xp.uint64),
+                    ),
                     utils._float16(xp),
                 ),
                 out,
@@ -2342,8 +2324,22 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda i1, i2: xp.astype(
-                ((utils.Constant.eval(xp, device, T1))[xp.astype(i1, xp.uint64)])
-                + ((utils.Constant.eval(xp, device, T2))[xp.astype(i2, xp.uint64)]),
+                (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (xp.full((), 1024, dtype=xp.uint64, device=device))
+                        + (xp.astype(i1, xp.uint64)),
+                    )
+                )
+                + (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (xp.full((), 1056, dtype=xp.uint64, device=device))
+                        + (xp.astype(i2, xp.uint64)),
+                    )
+                ),
                 utils._float16(xp),
             ),
             out,

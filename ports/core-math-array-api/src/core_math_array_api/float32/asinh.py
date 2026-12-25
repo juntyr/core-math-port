@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-lut: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[129]], utils.Device, utils.float64]
+        utils.ShapedArray[tuple[typing.Literal[258]], utils.Device, utils.float64]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -146,17 +146,6 @@ lut: typing.Final[
             xp.full((), 0.5039370078739012, dtype=xp.float64, device=device),
             xp.full((), 0.501960784313269, dtype=xp.float64, device=device),
             xp.full((), 0.5, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[129]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.0, dtype=xp.float64, device=device),
             xp.full((), 0.007782140442282323, dtype=xp.float64, device=device),
             xp.full((), 0.01550418653573788, dtype=xp.float64, device=device),
@@ -785,9 +774,11 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (
                         (w)
                         * (
-                            (utils.Constant.eval(xp, device, lut))[
-                                xp.astype(j, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut),
+                                xp.astype(j, xp.uint64),
+                            )
                         )
                     )
                     - (xp.full((), 1.0, dtype=xp.float64, device=device))
@@ -824,9 +815,12 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 * (xp.astype(e, xp.float64))
                             )
                             + (
-                                (utils.Constant.eval(xp, device, lut_0))[
-                                    xp.astype(j, xp.uint64)
-                                ]
+                                utils._index_array(
+                                    xp,
+                                    utils.Constant.eval(xp, device, clut),
+                                    (xp.full((), 129, dtype=xp.uint64, device=device))
+                                    + (xp.astype(j, xp.uint64)),
+                                )
                             )
                         )
                         + (
@@ -1027,9 +1021,16 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             + (
                                 (Ll)
                                 + (
-                                    (utils.Constant.eval(xp, device, lut_0))[
-                                        xp.astype(j, xp.uint64)
-                                    ]
+                                    utils._index_array(
+                                        xp,
+                                        utils.Constant.eval(xp, device, clut),
+                                        (
+                                            xp.full(
+                                                (), 129, dtype=xp.uint64, device=device
+                                            )
+                                        )
+                                        + (xp.astype(j, xp.uint64)),
+                                    )
                                 )
                             )
                         )
@@ -1074,9 +1075,19 @@ def asinh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 + (
                                     (Ll)
                                     + (
-                                        (utils.Constant.eval(xp, device, lut_0))[
-                                            xp.astype(j, xp.uint64)
-                                        ]
+                                        utils._index_array(
+                                            xp,
+                                            utils.Constant.eval(xp, device, clut),
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    129,
+                                                    dtype=xp.uint64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (xp.astype(j, xp.uint64)),
+                                        )
                                     )
                                 )
                             )

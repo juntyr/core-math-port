@@ -977,7 +977,8 @@ impl NumPyPort {
                                 | Type::I32
                                 | Type::U64
                                 | Type::I64
-                                | Type::U128) => {
+                                | Type::U128
+                                | Type::Usize) => {
                                     if i > 0 {
                                         writer.write_str(", ")?;
                                     }
@@ -1025,7 +1026,8 @@ impl NumPyPort {
                         | Type::I32
                         | Type::U64
                         | Type::I64
-                        | Type::U128) => {
+                        | Type::U128
+                        | Type::Usize) => {
                             writer.write_str("numpy.ndarray[utils.S_co, numpy.dtype[")?;
                             Self::write_type(ty, writer)?;
                             writer.write_str("]]")?;
@@ -1081,7 +1083,8 @@ impl NumPyPort {
                                 | Type::I32
                                 | Type::U64
                                 | Type::I64
-                                | Type::U128 => {
+                                | Type::U128
+                                | Type::Usize => {
                                     if i > 0 {
                                         writer.write_str(", ")?;
                                     }
@@ -1138,7 +1141,8 @@ impl NumPyPort {
                                     | Type::I32
                                     | Type::U64
                                     | Type::I64
-                                    | Type::U128) => {
+                                    | Type::U128
+                                    | Type::Usize) => {
                                         if i > 0 {
                                             writer.write_str(", ")?;
                                             signature.push(',');
@@ -1191,7 +1195,8 @@ impl NumPyPort {
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128) => {
+                            | Type::U128
+                            | Type::Usize) => {
                                 writer.write_str("utils.Scalar[")?;
                                 Self::write_type(ty, writer)?;
                                 writer.write_char(']')?;
@@ -1858,6 +1863,7 @@ impl NumPyPort {
             Type::U64 => writer.write_str("numpy.uint64"),
             Type::I64 => writer.write_str("numpy.int64"),
             Type::U128 => writer.write_str("utils.uint128"),
+            Type::Usize => writer.write_str("numpy.uintp"),
             Type::ArrayU16 { shape } => {
                 writer.write_str("numpy.ndarray[tuple[")?;
                 if let TableShapeVec::Slice(shape) = shape {
@@ -2434,7 +2440,8 @@ impl NumPyPort {
             | Type::I32
             | Type::U64
             | Type::I64
-            | Type::U128 => {
+            | Type::U128
+            | Type::Usize => {
                 writer.write_str("numpy.ndarray[tuple[()], numpy.dtype[")?;
                 Self::write_type(ty, writer)?;
                 writer.write_str("]] = numpy.zeros((), dtype=")?;
@@ -2520,6 +2527,7 @@ impl NumPyPort {
             AnyExpression::U64(expr) => Self::write_expression_u64(expr, writer),
             AnyExpression::I64(expr) => Self::write_expression_i64(expr, writer),
             AnyExpression::U128(expr) => Self::write_expression_u128(expr, writer),
+            AnyExpression::Usize(expr) => Self::write_expression_usize(expr, writer),
             AnyExpression::TableF16(expr) => Self::write_expression_table_f16(expr, writer),
             AnyExpression::TableF32(expr) => Self::write_expression_table_f32(expr, writer),
             AnyExpression::TableF64(expr) => Self::write_expression_table_f64(expr, writer),
@@ -3943,6 +3951,7 @@ impl NumPyPort {
     fn write_expression_usize(expr: &ExpressionUsize, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionUsize::Constant(value) => Self::write_usize(*value, writer),
+            ExpressionUsize::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionUsize::UsizeFromU16(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(expr, writer)?;
@@ -3967,6 +3976,33 @@ impl NumPyPort {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
                 writer.write_str(").astype(numpy.uintp, casting='unsafe')")
+            }
+            ExpressionUsize::Add { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_usize(left, writer)?;
+                writer.write_str(") + (")?;
+                Self::write_expression_usize(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionUsize::Multiply { left, right } => {
+                writer.write_char('(')?;
+                Self::write_expression_usize(left, writer)?;
+                writer.write_str(") * (")?;
+                Self::write_expression_usize(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionUsize::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("( ")?;
+                Self::write_expression_usize(then, writer)?;
+                writer.write_str(") if (")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(") else (")?;
+                Self::write_expression_usize(r#else, writer)?;
+                writer.write_str(" )")
             }
         }
     }
@@ -4603,6 +4639,7 @@ impl NumPyPort {
             | AnyExpression::U64(ExpressionU64::Identifier(_) | ExpressionU64::AsMut(_))
             | AnyExpression::I64(ExpressionI64::Identifier(_) | ExpressionI64::AsMut(_))
             | AnyExpression::U128(ExpressionU128::Identifier(_) | ExpressionU128::AsMut(_))
+            | AnyExpression::Usize(ExpressionUsize::Identifier(_))
             | AnyExpression::TableF16(_)
             | AnyExpression::TableF32(_)
             | AnyExpression::TableF64(_)
@@ -4620,7 +4657,8 @@ impl NumPyPort {
             | AnyExpression::I32(_)
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
-            | AnyExpression::U128(_) => true,
+            | AnyExpression::U128(_)
+            | AnyExpression::Usize(_) => true,
         }
     }
 }

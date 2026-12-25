@@ -77,10 +77,6 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     bf = xp.astype(xp.astype(b, xp.int64), xp.float64)
-    underflow: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
-        (), dtype=xp.int32, device=device
-    )
-    underflow = xp.full((), 0, dtype=xp.int32, device=device)
     a = (a) << (xp.full((), 1, dtype=xp.uint64, device=device))
     b = (b) << (xp.full((), 1, dtype=xp.uint64, device=device))
     rm: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
@@ -202,12 +198,6 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
         xp.uint32,
     )
     rm = xp.astype((tm) >> (xp.full((), 1, dtype=xp.int64, device=device)), xp.uint64)
-    underflow = xp.astype(
-        utils._cast_bool(
-            xp, (rm) < (xp.full((), 4503599627370496, dtype=xp.uint64, device=device))
-        ),
-        xp.uint32,
-    )
     cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
     )
@@ -271,14 +261,6 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
                 rm=rm,
                 rb2=rb2,
             )
-            if xp.any(cond_0_1_2_0):
-                underflow = utils._apply_where_with_out(
-                    xp,
-                    cond_0_1_2_0,
-                    lambda: xp.full((), 0, dtype=xp.int32, device=device),
-                    underflow,
-                    ...,
-                )
 
         cond_0_1_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
@@ -341,14 +323,6 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
                     rm=rm,
                     tm=tm,
                 )
-                if xp.any(cond_0_1_2_3):
-                    underflow = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_2_3,
-                        lambda: xp.full((), 0, dtype=xp.int32, device=device),
-                        underflow,
-                        ...,
-                    )
 
     xi: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device

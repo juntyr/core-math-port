@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[3]], utils.Device, utils.float64]
     ]
@@ -289,7 +289,10 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             xp,
             cond,
             lambda it: utils._view_float64_as_uint64(
-                xp, (utils.Constant.eval(xp, device, lut))[xp.astype(it, xp.uint64)]
+                xp,
+                utils._index_array(
+                    xp, utils.Constant.eval(xp, device, clut), xp.astype(it, xp.uint64)
+                ),
             ),
             isc,
             ...,

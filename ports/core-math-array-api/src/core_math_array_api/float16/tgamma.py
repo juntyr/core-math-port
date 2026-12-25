@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
     ]
@@ -636,12 +636,14 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda k: xp.astype(
                     (xp.full((), 5.877472e-39, dtype=xp.float32, device=device))
                     * (
-                        (utils.Constant.eval(xp, device, lut))[
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
                             xp.astype(
                                 (k) & (xp.full((), 1, dtype=xp.int32, device=device)),
                                 xp.uint64,
-                            )
-                        ]
+                            ),
+                        )
                     ),
                     utils._float16(xp),
                 ),

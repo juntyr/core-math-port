@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-lut: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.float64]
+        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.float64]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -49,17 +49,6 @@ lut: typing.Final[
             xp.full((), 0.5203251838684082, dtype=xp.float64, device=device),
             xp.full((), 0.5119999647140503, dtype=xp.float64, device=device),
             xp.full((), 0.5039370059967041, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.015504246151250851, dtype=xp.float64, device=device),
             xp.full((), 0.04580949692638588, dtype=xp.float64, device=device),
             xp.full((), 0.07522340262177525, dtype=xp.float64, device=device),
@@ -830,9 +819,11 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (
                         (xd)
                         * (
-                            (utils.Constant.eval(xp, device, lut))[
-                                xp.astype(j, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut),
+                                xp.astype(j, xp.uint64),
+                            )
                         )
                     )
                     - (xp.full((), 1.0, dtype=xp.float64, device=device))
@@ -868,9 +859,12 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                             * (xp.astype(e, xp.float64))
                         )
                         + (
-                            (utils.Constant.eval(xp, device, lut_0))[
-                                xp.astype(j, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut),
+                                (xp.full((), 32, dtype=xp.uint64, device=device))
+                                + (xp.astype(j, xp.uint64)),
+                            )
                         )
                     )
                     + (
@@ -1077,9 +1071,12 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
                     cond_0_1_2_0_1,
                     lambda j: (
                         (
-                            (utils.Constant.eval(xp, device, lut_0))[
-                                xp.astype(j, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut),
+                                (xp.full((), 32, dtype=xp.uint64, device=device))
+                                + (xp.astype(j, xp.uint64)),
+                            )
                         )
                         - (
                             xp.full(

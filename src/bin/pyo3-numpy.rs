@@ -482,7 +482,8 @@ impl PyO3NumPyPort {
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128) => {
+                            | Type::U128
+                            | Type::Usize) => {
                                 reference_param.get_or_insert(name.as_str());
                                 writer.write_str(", ")?;
                                 Self::write_identifier(name, writer)?;
@@ -529,7 +530,8 @@ impl PyO3NumPyPort {
                     | Type::I32
                     | Type::U64
                     | Type::I64
-                    | Type::U128) => {
+                    | Type::U128
+                    | Type::Usize) => {
                         writer.write_str("numpy::pyo3::Bound<'py, numpy::PyArrayDyn<")?;
                         Self::write_type(ty, writer)?;
                         writer.write_str(">>")?;
@@ -596,7 +598,8 @@ impl PyO3NumPyPort {
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128 => {
+                            | Type::U128
+                            | Type::Usize => {
                                 Self::write_identifier(name, writer)?;
                                 writer.write_str(".as_array()")?;
                             }
@@ -622,7 +625,8 @@ impl PyO3NumPyPort {
                                 | Type::I32
                                 | Type::U64
                                 | Type::I64
-                                | Type::U128 => {
+                                | Type::U128
+                                | Type::Usize => {
                                     writer.write_str("numpy::PyArrayMethods::readwrite(&")?;
                                     Self::write_identifier(name, writer)?;
                                     writer.write_str(").as_array_mut()")?;
@@ -706,7 +710,8 @@ impl PyO3NumPyPort {
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128 => {
+                            | Type::U128
+                            | Type::Usize => {
                                 if i > 0 {
                                     writer.write_str(", ")?;
                                 }
@@ -774,6 +779,7 @@ impl PyO3NumPyPort {
             Type::U64 => writer.write_str("u64"),
             Type::I64 => writer.write_str("i64"),
             Type::U128 => writer.write_str("u128"),
+            Type::Usize => writer.write_str("usize"),
             #[expect(clippy::unimplemented)]
             Type::ArrayU16 { .. }
             | Type::ArrayU32 { .. }

@@ -3037,7 +3037,7 @@ impl Function {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum Type {
     Bool,
     F16,
@@ -3049,6 +3049,7 @@ pub enum Type {
     U64,
     I64,
     U128,
+    Usize,
     ArrayU16 { shape: TableShapeVec },
     ArrayU32 { shape: TableShapeVec },
     ArrayI32 { shape: TableShapeVec },
@@ -3293,6 +3294,7 @@ impl TypedExpression for ExpressionF16 {
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -3516,6 +3518,7 @@ impl TypedExpression for ExpressionF32 {
             | AnyExpression::U16(_)
             | AnyExpression::U64(_)
             | AnyExpression::U128(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -3836,6 +3839,7 @@ impl TypedExpression for ExpressionF64 {
             | AnyExpression::U16(_)
             | AnyExpression::U32(_)
             | AnyExpression::U128(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -4156,6 +4160,7 @@ impl TypedExpression for ExpressionU16 {
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -4356,6 +4361,7 @@ impl TypedExpression for ExpressionU32 {
             AnyExpression::F16(_)
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -4693,6 +4699,7 @@ impl TypedExpression for ExpressionI32 {
             AnyExpression::I64(expr) => Some(Self::I64AsI32(Box::new(expr))),
             AnyExpression::U128(expr) => Some(Self::U128AsI32(Box::new(expr))),
             AnyExpression::F16(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -5031,6 +5038,7 @@ impl TypedExpression for ExpressionU64 {
             AnyExpression::F64(expr) => Some(Self::F64AsU64(Box::new(expr))),
             AnyExpression::F16(_)
             | AnyExpression::F32(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -5336,6 +5344,7 @@ impl TypedExpression for ExpressionI64 {
             AnyExpression::F16(_)
             | AnyExpression::F32(_)
             | AnyExpression::U128(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -5592,6 +5601,7 @@ impl TypedExpression for ExpressionU128 {
             | AnyExpression::F64(_)
             | AnyExpression::U16(_)
             | AnyExpression::U32(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -5836,11 +5846,12 @@ impl TypedExpression for ExpressionUsize {
         functions: &VecMap<String, Function>,
     ) -> Option<Self> {
         match AnyExpression::parse(node, variables, functions)? {
-            AnyExpression::U16(index) => Some(Self::UsizeFromU16(Box::new(index))),
-            AnyExpression::U32(index) => Some(Self::U32AsUsize(Box::new(index))),
-            AnyExpression::I32(index) => Some(Self::I32AsUsize(Box::new(index))),
-            AnyExpression::U64(index) => Some(Self::U64AsUsize(Box::new(index))),
-            AnyExpression::I64(index) => Some(Self::I64AsUsize(Box::new(index))),
+            AnyExpression::U16(expr) => Some(Self::UsizeFromU16(Box::new(expr))),
+            AnyExpression::U32(expr) => Some(Self::U32AsUsize(Box::new(expr))),
+            AnyExpression::I32(expr) => Some(Self::I32AsUsize(Box::new(expr))),
+            AnyExpression::U64(expr) => Some(Self::U64AsUsize(Box::new(expr))),
+            AnyExpression::I64(expr) => Some(Self::I64AsUsize(Box::new(expr))),
+            AnyExpression::Usize(expr) => Some(expr),
             _ => None,
         }
     }
@@ -5848,7 +5859,7 @@ impl TypedExpression for ExpressionUsize {
     #[expect(clippy::option_if_let_else)]
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) => self,
+            Self::Constant(_) | Self::Identifier(_) => self,
             Self::UsizeFromU16(expr) => match expr.constant_fold() {
                 ExpressionU16::Constant(value) => Self::Constant(usize::from(value)),
                 expr => Self::UsizeFromU16(Box::new(expr)),
@@ -5881,6 +5892,47 @@ impl TypedExpression for ExpressionUsize {
                 },
                 expr => Self::I64AsUsize(Box::new(expr)),
             },
+            Self::Add { left, right } => match (left.constant_fold(), right.constant_fold()) {
+                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left + right),
+                (Self::Constant(0), right) => right,
+                (left, Self::Constant(0)) => left,
+                (left, right) => Self::Add {
+                    left: Box::new(left),
+                    right: Box::new(right),
+                },
+            },
+            Self::Multiply { left, right } => match (left.constant_fold(), right.constant_fold()) {
+                (Self::Constant(left), Self::Constant(right)) => Self::Constant(left * right),
+                (Self::Constant(0), _right) => Self::Constant(0),
+                (_left, Self::Constant(0)) => Self::Constant(0),
+                (Self::Constant(1), right) => right,
+                (left, Self::Constant(1)) => left,
+                (left, right) => Self::Multiply {
+                    left: Box::new(left),
+                    right: Box::new(right),
+                },
+            },
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => match condition.constant_fold() {
+                ExpressionBool::Constant(condition) => {
+                    if condition {
+                        then.constant_fold()
+                    } else {
+                        r#else.constant_fold()
+                    }
+                }
+                condition => match (then.constant_fold(), r#else.constant_fold()) {
+                    (Self::Constant(a), Self::Constant(b)) if a == b => Self::Constant(a),
+                    (then, r#else) => Self::Conditional {
+                        condition: Box::new(condition),
+                        then: Box::new(then.constant_fold()),
+                        r#else: Box::new(r#else.constant_fold()),
+                    },
+                },
+            },
         }
     }
 
@@ -5888,17 +5940,19 @@ impl TypedExpression for ExpressionUsize {
         mapper.map_expression_usize(self)
     }
 
-    fn declare_variable(_name: String) -> Option<VariableDeclaration> {
-        None
+    fn declare_variable(name: String) -> Option<VariableDeclaration> {
+        Some(VariableDeclaration {
+            name,
+            ty: Type::Usize,
+        })
     }
 
     fn declare_variable_like(&self, name: String) -> Option<VariableDeclaration> {
         Self::declare_variable(name)
     }
 
-    #[expect(clippy::unimplemented)]
-    fn identifier(_name: String) -> Self {
-        unimplemented!("usize variable")
+    fn identifier(name: String) -> Self {
+        Self::Identifier(name)
     }
 
     fn identifier_like(&self, name: String) -> Self {
@@ -5908,30 +5962,54 @@ impl TypedExpression for ExpressionUsize {
     fn purity(&self) -> Purity {
         match self {
             Self::Constant(_) => Purity::Pure,
+            Self::Identifier(_) => Purity::MaybePure,
             Self::UsizeFromU16(expr) => expr.purity(),
             Self::U32AsUsize(expr) => expr.purity(),
             Self::I32AsUsize(expr) => expr.purity(),
             Self::U64AsUsize(expr) => expr.purity(),
             Self::I64AsUsize(expr) => expr.purity(),
+            Self::Add { left, right } | Self::Multiply { left, right } => {
+                left.purity().min(right.purity())
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => condition.purity().min(then.purity()).min(r#else.purity()),
         }
     }
 
     fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
         match self {
             Self::Constant(_) => (),
+            Self::Identifier(name) => {
+                set.insert(name);
+            }
             Self::UsizeFromU16(expr) => expr.variables(set),
             Self::U32AsUsize(expr) => expr.variables(set),
             Self::I32AsUsize(expr) => expr.variables(set),
             Self::U64AsUsize(expr) => expr.variables(set),
             Self::I64AsUsize(expr) => expr.variables(set),
+            Self::Add { left, right } | Self::Multiply { left, right } => {
+                left.variables(set);
+                right.variables(set);
+            }
+            Self::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                condition.variables(set);
+                then.variables(set);
+                r#else.variables(set);
+            }
         }
     }
 }
 
 impl From<ExpressionUsize> for AnyExpression {
-    #[expect(clippy::unimplemented)]
-    fn from(_value: ExpressionUsize) -> Self {
-        unimplemented!("any usize expression")
+    fn from(expr: ExpressionUsize) -> Self {
+        Self::Usize(expr)
     }
 }
 
@@ -8510,6 +8588,12 @@ impl VariableAssignment {
                         rhs, variables, functions,
                     )?)),
                 }),
+                Type::Usize => Some(VariableAssignment::Normal {
+                    name: String::from(name),
+                    expr: Box::new(AnyExpression::Usize(ExpressionUsize::parse(
+                        rhs, variables, functions,
+                    )?)),
+                }),
                 Type::ArrayU16 { shape } => {
                     match AnyExpression::parse(rhs, variables, functions)? {
                         AnyExpression::TableU16(table)
@@ -8798,6 +8882,7 @@ pub enum AnyExpression {
     U64(ExpressionU64),
     I64(ExpressionI64),
     U128(ExpressionU128),
+    Usize(ExpressionUsize),
     TableU16(ExpressionTableU16),
     TableU32(ExpressionTableU32),
     TableI32(ExpressionTableI32),
@@ -8984,6 +9069,7 @@ impl TypedExpression for AnyExpression {
             Self::U64(expr) => Self::U64(expr.constant_fold()),
             Self::I64(expr) => Self::I64(expr.constant_fold()),
             Self::U128(expr) => Self::U128(expr.constant_fold()),
+            Self::Usize(expr) => Self::Usize(expr.constant_fold()),
             Self::TableF16(expr) => Self::TableF16(expr.constant_fold()),
             Self::TableF32(expr) => Self::TableF32(expr.constant_fold()),
             Self::TableF64(expr) => Self::TableF64(expr.constant_fold()),
@@ -9016,6 +9102,7 @@ impl TypedExpression for AnyExpression {
             Self::U64(expr) => expr.declare_variable_like(name),
             Self::I64(expr) => expr.declare_variable_like(name),
             Self::U128(expr) => expr.declare_variable_like(name),
+            Self::Usize(expr) => expr.declare_variable_like(name),
             Self::TableF16(expr) => expr.declare_variable_like(name),
             Self::TableF32(expr) => expr.declare_variable_like(name),
             Self::TableF64(expr) => expr.declare_variable_like(name),
@@ -9045,6 +9132,7 @@ impl TypedExpression for AnyExpression {
             Self::U64(expr) => expr.identifier_like(name).into(),
             Self::I64(expr) => expr.identifier_like(name).into(),
             Self::U128(expr) => expr.identifier_like(name).into(),
+            Self::Usize(expr) => expr.identifier_like(name).into(),
             Self::TableF16(expr) => expr.identifier_like(name).into(),
             Self::TableF32(expr) => expr.identifier_like(name).into(),
             Self::TableF64(expr) => expr.identifier_like(name).into(),
@@ -9069,6 +9157,7 @@ impl TypedExpression for AnyExpression {
             Self::U64(expr) => expr.purity(),
             Self::I64(expr) => expr.purity(),
             Self::U128(expr) => expr.purity(),
+            Self::Usize(expr) => expr.purity(),
             Self::TableF16(expr) => expr.purity(),
             Self::TableF32(expr) => expr.purity(),
             Self::TableF64(expr) => expr.purity(),
@@ -9093,6 +9182,7 @@ impl TypedExpression for AnyExpression {
             Self::U64(expr) => expr.variables(set),
             Self::I64(expr) => expr.variables(set),
             Self::U128(expr) => expr.variables(set),
+            Self::Usize(expr) => expr.variables(set),
             Self::TableF16(expr) => expr.variables(set),
             Self::TableF32(expr) => expr.variables(set),
             Self::TableF64(expr) => expr.variables(set),
@@ -9374,6 +9464,7 @@ impl AnyExpression {
             Type::U64 => Some(Self::U64(ExpressionU64::Identifier(String::from(name)))),
             Type::I64 => Some(Self::I64(ExpressionI64::Identifier(String::from(name)))),
             Type::U128 => Some(Self::U128(ExpressionU128::Identifier(String::from(name)))),
+            Type::Usize => Some(Self::Usize(ExpressionUsize::Identifier(String::from(name)))),
             Type::ArrayU16 { shape } => Some(Self::TableU16(ExpressionTableU16::Identifier {
                 name: String::from(name),
                 shape: shape.clone(),
@@ -10485,7 +10576,8 @@ impl AnyExpression {
             | Self::I32(_)
             | Self::U64(_)
             | Self::I64(_)
-            | Self::U128(_) => Some(expr),
+            | Self::U128(_)
+            | Self::Usize(_) => Some(expr),
             Self::Bool(_)
             | Self::TableU16(_)
             | Self::TableU32(_)
@@ -10698,6 +10790,7 @@ impl AnyExpression {
                 Type::U64 => Self::U64(ExpressionU64::parse(arg, variables, functions)?),
                 Type::I64 => Self::I64(ExpressionI64::parse(arg, variables, functions)?),
                 Type::U128 => Self::U128(ExpressionU128::parse(arg, variables, functions)?),
+                Type::Usize => Self::Usize(ExpressionUsize::parse(arg, variables, functions)?),
                 Type::ArrayF16 { shape } => {
                     let expr = ExpressionTableF16::parse(arg, variables, functions)?;
                     if !expr.shape().is_compatible(shape.as_ref()) {
@@ -10985,6 +11078,7 @@ impl AnyExpression {
             | Self::U64(_)
             | Self::I64(_)
             | Self::U128(_)
+            | Self::Usize(_)
             | Self::TableU16(_)
             | Self::TableU32(_)
             | Self::TableI32(_)
@@ -11582,7 +11676,7 @@ impl AnyExpression {
                 TableShapeRef::Array(x) => x.iter().copied().product::<usize>() * 16,
                 TableShapeRef::Slice(_) => return None,
             },
-            Self::FloatingException(_) => return None,
+            Self::Usize(_) | Self::FloatingException(_) => return None,
         };
         // TODO: return as usize
         #[expect(clippy::cast_possible_truncation)] // FIXME
@@ -11969,11 +12063,25 @@ pub enum ExpressionU128 {
 #[derive(Clone)]
 pub enum ExpressionUsize {
     Constant(usize),
+    Identifier(String),
     UsizeFromU16(Box<ExpressionU16>),
     U32AsUsize(Box<ExpressionU32>),
     I32AsUsize(Box<ExpressionI32>),
     U64AsUsize(Box<ExpressionU64>),
     I64AsUsize(Box<ExpressionI64>),
+    Add {
+        left: Box<Self>,
+        right: Box<Self>,
+    },
+    Multiply {
+        left: Box<Self>,
+        right: Box<Self>,
+    },
+    Conditional {
+        condition: Box<ExpressionBool>,
+        then: Box<Self>,
+        r#else: Box<Self>,
+    },
 }
 
 #[derive(Clone)]
@@ -12399,7 +12507,7 @@ impl TableShapeRef<'_> {
     }
 }
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub enum TableShapeVec {
     Array(Vec<usize>),
     Slice(Vec<usize>),
@@ -13242,6 +13350,7 @@ impl TypedExpression for ExpressionFloatingException {
             | AnyExpression::U64(_)
             | AnyExpression::I64(_)
             | AnyExpression::U128(_)
+            | AnyExpression::Usize(_)
             | AnyExpression::TableU16(_)
             | AnyExpression::TableU32(_)
             | AnyExpression::TableI32(_)
@@ -14032,6 +14141,7 @@ impl VariableDeclaration {
                             | AnyExpression::U64(_)
                             | AnyExpression::I64(_)
                             | AnyExpression::U128(_)
+                            | AnyExpression::Usize(_)
                             | AnyExpression::FloatingException(_) => {
                                 return None;
                             }
@@ -14862,6 +14972,27 @@ impl VariableDeclaration {
                             },
                         ));
                     }
+                    Type::Usize => {
+                        let Node {
+                            node: Initializer::Expression(initializer),
+                            ..
+                        } = initializer
+                        else {
+                            return None;
+                        };
+                        let expr = ExpressionUsize::parse(initializer, variables, functions)?;
+                        variables.insert(varname.clone(), Type::Usize);
+                        statements.push(PortedStatement::VariableDeclaration(Self {
+                            name: varname.clone(),
+                            ty: Type::Usize,
+                        }));
+                        statements.push(PortedStatement::VariableAssignment(
+                            VariableAssignment::Normal {
+                                name: varname,
+                                expr: Box::new(AnyExpression::Usize(expr.constant_fold())),
+                            },
+                        ));
+                    }
                     Type::FloatingException => {
                         let Node {
                             node: Initializer::Expression(initializer),
@@ -15403,6 +15534,9 @@ pub trait Mapper: Sized {
             }
             AnyExpression::U128(expression) => {
                 AnyExpression::U128(self.map_expression_u128(expression))
+            }
+            AnyExpression::Usize(expression) => {
+                AnyExpression::Usize(self.map_expression_usize(expression))
             }
             AnyExpression::TableF16(expression) => {
                 AnyExpression::TableF16(self.map_expression_table_f16(expression))
@@ -17693,16 +17827,30 @@ pub trait Mapper: Sized {
     fn map_expression_usize(&mut self, expression: ExpressionUsize) -> ExpressionUsize {
         match expression {
             ExpressionUsize::Constant(value) => self.map_expression_usize_constant(value),
+            ExpressionUsize::Identifier(name) => self.map_expression_usize_identifier(name),
             ExpressionUsize::I32AsUsize(expr) => self.map_expression_i32_as_usize(*expr),
             ExpressionUsize::I64AsUsize(expr) => self.map_expression_i64_as_usize(*expr),
             ExpressionUsize::U32AsUsize(expr) => self.map_expression_u32_as_usize(*expr),
             ExpressionUsize::U64AsUsize(expr) => self.map_expression_u64_as_usize(*expr),
             ExpressionUsize::UsizeFromU16(expr) => self.map_expression_usize_from_u16(*expr),
+            ExpressionUsize::Add { left, right } => self.map_expression_usize_add(*left, *right),
+            ExpressionUsize::Multiply { left, right } => {
+                self.map_expression_usize_multiply(*left, *right)
+            }
+            ExpressionUsize::Conditional {
+                condition,
+                then,
+                r#else,
+            } => self.map_expression_usize_conditional(*condition, *then, *r#else),
         }
     }
 
     fn map_expression_usize_constant(&mut self, value: usize) -> ExpressionUsize {
         ExpressionUsize::Constant(value)
+    }
+
+    fn map_expression_usize_identifier(&mut self, name: String) -> ExpressionUsize {
+        ExpressionUsize::Identifier(self.map_any_identifier(name))
     }
 
     fn map_expression_i32_as_usize(&mut self, expr: ExpressionI32) -> ExpressionUsize {
@@ -17723,6 +17871,41 @@ pub trait Mapper: Sized {
 
     fn map_expression_usize_from_u16(&mut self, expr: ExpressionU16) -> ExpressionUsize {
         ExpressionUsize::UsizeFromU16(Box::new(self.map_expression_u16(expr)))
+    }
+
+    fn map_expression_usize_add(
+        &mut self,
+        left: ExpressionUsize,
+        right: ExpressionUsize,
+    ) -> ExpressionUsize {
+        ExpressionUsize::Add {
+            left: Box::new(self.map_expression_usize(left)),
+            right: Box::new(self.map_expression_usize(right)),
+        }
+    }
+
+    fn map_expression_usize_multiply(
+        &mut self,
+        left: ExpressionUsize,
+        right: ExpressionUsize,
+    ) -> ExpressionUsize {
+        ExpressionUsize::Multiply {
+            left: Box::new(self.map_expression_usize(left)),
+            right: Box::new(self.map_expression_usize(right)),
+        }
+    }
+
+    fn map_expression_usize_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionUsize,
+        r#else: ExpressionUsize,
+    ) -> ExpressionUsize {
+        ExpressionUsize::Conditional {
+            condition: Box::new(self.map_expression_bool(condition)),
+            then: Box::new(self.map_expression_usize(then)),
+            r#else: Box::new(self.map_expression_usize(r#else)),
+        }
     }
 
     fn map_expression_table_u16(&mut self, expression: ExpressionTableU16) -> ExpressionTableU16 {
@@ -23320,6 +23503,67 @@ impl Mapper for LiftImpureExpressions {
         self.add_to_prefix(ExpressionU128::FunctionCall { name, arguments })
     }
 
+    fn map_expression_usize_add(
+        &mut self,
+        left: ExpressionUsize,
+        right: ExpressionUsize,
+    ) -> ExpressionUsize {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionUsize::Add {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_usize(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_usize(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_usize_multiply(
+        &mut self,
+        left: ExpressionUsize,
+        right: ExpressionUsize,
+    ) -> ExpressionUsize {
+        let purity = left.purity().min(right.purity());
+
+        ExpressionUsize::Multiply {
+            left: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                left.purity(),
+                self.map_expression_usize(left),
+                self,
+            )),
+            right: Box::new(Self::prefix_subexpression_if_maybe_pure(
+                purity,
+                right.purity(),
+                self.map_expression_usize(right),
+                self,
+            )),
+        }
+    }
+
+    fn map_expression_usize_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionUsize,
+        r#else: ExpressionUsize,
+    ) -> ExpressionUsize {
+        self.map_any_conditional(condition, then, r#else, |condition, then, r#else| {
+            ExpressionUsize::Conditional {
+                condition: Box::new(condition),
+                then: Box::new(then),
+                r#else: Box::new(r#else),
+            }
+        })
+    }
+
     fn map_expression_table_f16_index(
         &mut self,
         table: ExpressionTableF16,
@@ -23599,6 +23843,7 @@ impl Mapper for LiftImpureExpressions {
     }
 }
 
+// translate a match statement into successive if statements
 pub struct MatchIntoIfs {
     frames: Vec<VecMap<String, String>>,
 }
@@ -23816,6 +24061,7 @@ impl Mapper for MatchIntoIfs {
     }
 }
 
+// constant fold through expressions and variable assignments
 pub struct ConstantFolder {
     constants: VecMap<String, ConstantExpression>,
     frames: Vec<VecMap<String, (bool, Option<ConstantExpression>)>>,
@@ -24914,6 +25160,7 @@ impl Mapper for ConstantFolder {
     }
 }
 
+// lift constant table expressions into global constants
 pub struct LiftConstantTables {
     frames: Vec<VecMap<String, String>>,
     new_constants: VecMap<String, ConstantExpression>,
@@ -25172,6 +25419,7 @@ impl Mapper for LiftConstantTables {
     }
 }
 
+// eliminate dead code: empty branches and never-read variables
 pub struct DeadCodeElimination {
     frames: Vec<VecMap<String, String>>,
     found: Vec<VecSet<String>>,
@@ -25593,6 +25841,8 @@ impl Mapper for DeadCodeElimination {
     }
 }
 
+// insert debug prints that trace the entry into / exit from functions, loops,
+// ifs, and matches
 pub struct DebugTrace {
     frames: Vec<String>,
     loops: usize,
@@ -25724,6 +25974,8 @@ impl Mapper for DebugTrace {
     }
 }
 
+// fold inner scopes into outer scopes
+// must only be used if scopes have no meaning in the target language
 pub struct FoldScopes {
     _private: (),
 }
@@ -25753,5 +26005,1006 @@ impl Mapper for FoldScopes {
         }
 
         new_statements
+    }
+}
+
+// replace n-d indexing into constant arrays with integer calculations of the
+//  flat index, and only use flat 1D indexing into combined tables at the end
+// constant and dynamic table expressions are not supported, so this should
+//  only be used after lifting them
+pub struct FlattenConstantArrayIndexing {
+    frames: Vec<VecMap<String, String>>,
+    old_constants: VecMap<String, ConstantExpression>,
+    new_constants: VecMap<String, ConstantExpression>,
+    new_combined: VecMap<Type, String>,
+    new_indices: VecMap<String, usize>,
+    flat_stack: ExpressionUsize,
+}
+
+impl FlattenConstantArrayIndexing {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            frames: Vec::new(),
+            old_constants: VecMap::new(),
+            new_constants: VecMap::new(),
+            new_combined: VecMap::new(),
+            new_indices: VecMap::new(),
+            flat_stack: ExpressionUsize::Constant(0),
+        }
+        .map_port(port)
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_constant(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .first_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable(&self, name: &str) -> String {
+        for frame in self.frames.iter().rev() {
+            if let Some(new) = frame.get(name) {
+                return String::from(new);
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+
+    fn map_table_identifier(&mut self, name: String, ty: Type) -> ExpressionUsize {
+        fn merge_constants<T: Copy>(
+            combined: &mut ndarray::Array<T, IxDyn>,
+            old: &ndarray::Array<T, IxDyn>,
+        ) -> usize {
+            let index = combined.len();
+            assert_eq!(combined.ndim(), 1);
+            let mut merged: Vec<T> = combined.iter().copied().collect();
+            merged.extend(old.iter().copied());
+            *combined = ndarray::Array::from_vec(merged).into_dyn();
+            index
+        }
+
+        if let Some(old_constant) = self.old_constants.get(&name) {
+            let old_constant = old_constant.clone();
+
+            if let Some(index) = self.new_indices.get(&name) {
+                return ExpressionUsize::Constant(*index);
+            }
+
+            let new = if let Some(new) = self.new_combined.get(&ty) {
+                new.clone()
+            } else {
+                let new = self.define_constant(String::from("clut"));
+                self.new_combined.insert(ty, new.clone());
+                new
+            };
+
+            let index = if let Some(combined_constant) = self.new_constants.get_mut(&new) {
+                match (combined_constant, old_constant) {
+                    (ConstantExpression::TableF16(combined), ConstantExpression::TableF16(old)) => {
+                        merge_constants(combined, &old)
+                    }
+                    (ConstantExpression::TableF32(combined), ConstantExpression::TableF32(old)) => {
+                        merge_constants(combined, &old)
+                    }
+                    (ConstantExpression::TableF64(combined), ConstantExpression::TableF64(old)) => {
+                        merge_constants(combined, &old)
+                    }
+                    (ConstantExpression::TableU16(combined), ConstantExpression::TableU16(old)) => {
+                        merge_constants(combined, &old)
+                    }
+                    (ConstantExpression::TableU32(combined), ConstantExpression::TableU32(old)) => {
+                        merge_constants(combined, &old)
+                    }
+                    (ConstantExpression::TableI32(combined), ConstantExpression::TableI32(old)) => {
+                        merge_constants(combined, &old)
+                    }
+                    (ConstantExpression::TableU64(combined), ConstantExpression::TableU64(old)) => {
+                        merge_constants(combined, &old)
+                    }
+                    (
+                        ConstantExpression::TableU128(combined),
+                        ConstantExpression::TableU128(old),
+                    ) => merge_constants(combined, &old),
+                    #[expect(clippy::unreachable)]
+                    _ => unreachable!("not a table"),
+                }
+            } else {
+                self.new_constants.insert(
+                    new,
+                    match old_constant {
+                        ConstantExpression::TableF16(x) => {
+                            ConstantExpression::TableF16(x.into_flat().into_dyn())
+                        }
+                        ConstantExpression::TableF32(x) => {
+                            ConstantExpression::TableF32(x.into_flat().into_dyn())
+                        }
+                        ConstantExpression::TableF64(x) => {
+                            ConstantExpression::TableF64(x.into_flat().into_dyn())
+                        }
+                        ConstantExpression::TableU16(x) => {
+                            ConstantExpression::TableU16(x.into_flat().into_dyn())
+                        }
+                        ConstantExpression::TableU32(x) => {
+                            ConstantExpression::TableU32(x.into_flat().into_dyn())
+                        }
+                        ConstantExpression::TableI32(x) => {
+                            ConstantExpression::TableI32(x.into_flat().into_dyn())
+                        }
+                        ConstantExpression::TableU64(x) => {
+                            ConstantExpression::TableU64(x.into_flat().into_dyn())
+                        }
+                        ConstantExpression::TableU128(x) => {
+                            ConstantExpression::TableU128(x.into_flat().into_dyn())
+                        }
+                        #[expect(clippy::unreachable)]
+                        _ => unreachable!("not a table"),
+                    },
+                );
+                0_usize
+            };
+
+            self.new_indices.insert(name, index);
+
+            ExpressionUsize::Constant(index)
+        } else {
+            ExpressionUsize::Identifier(name)
+        }
+    }
+
+    #[expect(clippy::unused_self)]
+    fn map_table_index_table(
+        &self,
+        table: ExpressionUsize,
+        shape: TableShapeRef,
+        index: ExpressionUsize,
+    ) -> ExpressionUsize {
+        ExpressionUsize::Add {
+            left: Box::new(table),
+            right: Box::new(ExpressionUsize::Multiply {
+                left: Box::new(index),
+                right: match shape {
+                    TableShapeRef::Array([_, rest @ ..]) | TableShapeRef::Slice(rest) => {
+                        Box::new(ExpressionUsize::Constant(rest.iter().copied().product()))
+                    }
+                    #[expect(clippy::unreachable)]
+                    TableShapeRef::Array([]) => unreachable!("table is 0d"),
+                },
+            }),
+        }
+        .constant_fold()
+    }
+
+    #[expect(clippy::unused_self)]
+    fn map_table_slice_from(
+        &self,
+        table: ExpressionUsize,
+        shape: TableShapeRef,
+        start: ExpressionUsize,
+    ) -> ExpressionUsize {
+        ExpressionUsize::Add {
+            left: Box::new(table),
+            right: Box::new(ExpressionUsize::Multiply {
+                left: Box::new(start),
+                right: match shape {
+                    TableShapeRef::Array([_, rest @ ..]) | TableShapeRef::Slice(rest) => {
+                        Box::new(ExpressionUsize::Constant(rest.iter().copied().product()))
+                    }
+                    #[expect(clippy::unreachable)]
+                    TableShapeRef::Array([]) => unreachable!("table is 0d"),
+                },
+            }),
+        }
+        .constant_fold()
+    }
+
+    fn map_table_index_element(
+        &mut self,
+        table: ExpressionUsize,
+        ty: &Type,
+        shape: TableShapeRef,
+        index: ExpressionUsize,
+    ) -> (String, TableShapeVec, ExpressionUsize) {
+        let name = if let Some(name) = self.new_combined.get(ty) {
+            name.clone()
+        } else {
+            let name = self.define_constant(String::from("clut"));
+            self.new_combined.insert(ty.clone(), name.clone());
+            name
+        };
+        let index = self.map_table_index_table(table, shape, index);
+        (name, TableShapeVec::Slice(Vec::new()), index)
+    }
+}
+
+impl Mapper for FlattenConstantArrayIndexing {
+    fn map_port(&mut self, port: Port) -> Port {
+        let Port {
+            constants,
+            functions,
+        } = port;
+
+        let constants = self.map_constants(constants);
+        let functions = self.map_functions(functions);
+
+        assert!(constants.is_empty());
+
+        let mut constants = std::mem::take(&mut self.old_constants);
+        constants.append(&mut self.new_constants);
+
+        Port {
+            constants,
+            functions,
+        }
+    }
+
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.frames.push(VecMap::new());
+
+        let constants: VecMap<String, ConstantExpression> = constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect();
+
+        for name in constants.keys() {
+            self.define_variable(name.clone());
+        }
+
+        self.old_constants = constants;
+
+        VecMap::new()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(VecMap::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| {
+                let name = self.define_variable(name);
+                let mut r#type = self.map_type(r#type);
+
+                if matches!(
+                    r#type,
+                    Type::ArrayF16 { .. }
+                        | Type::ArrayF32 { .. }
+                        | Type::ArrayF64 { .. }
+                        | Type::ArrayU16 { .. }
+                        | Type::ArrayU32 { .. }
+                        | Type::ArrayI32 { .. }
+                        | Type::ArrayU64 { .. }
+                        | Type::ArrayU128 { .. }
+                ) {
+                    r#type = Type::Usize;
+                }
+
+                (name, r#type)
+            })
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        let statements = statements
+            .into_iter()
+            .map(|statement| self.map_statement(statement))
+            .collect();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        let VariableDeclaration { name, mut ty } = declaration;
+        let name = self.define_variable(name);
+
+        if matches!(
+            ty,
+            Type::ArrayF16 { .. }
+                | Type::ArrayF32 { .. }
+                | Type::ArrayF64 { .. }
+                | Type::ArrayU16 { .. }
+                | Type::ArrayU32 { .. }
+                | Type::ArrayI32 { .. }
+                | Type::ArrayU64 { .. }
+                | Type::ArrayU128 { .. }
+        ) {
+            ty = Type::Usize;
+        }
+
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name)
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_f16_constant(
+        &mut self,
+        _value: ndarray::Array<f16, IxDyn>,
+    ) -> ExpressionTableF16 {
+        unimplemented!("constant array not supported")
+    }
+
+    fn map_expression_table_f16_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF16 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::F16);
+        ExpressionTableF16::Identifier { name, shape }
+    }
+
+    fn map_expression_table_f16_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionTableF16,
+        r#else: ExpressionTableF16,
+    ) -> ExpressionTableF16 {
+        self.flat_stack = ExpressionUsize::Constant(42);
+        let condition = self.map_expression_bool(condition);
+        assert!(matches!(self.flat_stack, ExpressionUsize::Constant(42)));
+
+        let then = self.map_expression_table_f16(then);
+        let then_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let r#else = self.map_expression_table_f16(r#else);
+        let else_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        self.flat_stack = ExpressionUsize::Conditional {
+            condition: Box::new(condition.clone()),
+            then: Box::new(then_index),
+            r#else: Box::new(else_index),
+        };
+
+        ExpressionTableF16::Conditional {
+            condition: Box::new(condition),
+            then: Box::new(then),
+            r#else: Box::new(r#else),
+        }
+    }
+
+    fn map_expression_table_f16_index(
+        &mut self,
+        table: ExpressionTableF16,
+        index: ExpressionUsize,
+    ) -> ExpressionTableF16 {
+        let table = self.map_expression_table_f16(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableF16::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_f16_index(
+        &mut self,
+        table: ExpressionTableF16,
+        index: ExpressionUsize,
+    ) -> ExpressionF16 {
+        let table = self.map_expression_table_f16(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::F16, table.shape(), index);
+        ExpressionF16::Index {
+            table: Box::new(ExpressionTableF16::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_f32_constant(
+        &mut self,
+        _value: ndarray::Array<f32, IxDyn>,
+    ) -> ExpressionTableF32 {
+        unimplemented!("constant array not supported")
+    }
+
+    fn map_expression_table_f32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF32 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::F32);
+        ExpressionTableF32::Identifier { name, shape }
+    }
+
+    fn map_expression_table_f32_conditional(
+        &mut self,
+        condition: ExpressionBool,
+        then: ExpressionTableF32,
+        r#else: ExpressionTableF32,
+    ) -> ExpressionTableF32 {
+        self.flat_stack = ExpressionUsize::Constant(42);
+        let condition = self.map_expression_bool(condition);
+        assert!(matches!(self.flat_stack, ExpressionUsize::Constant(42)));
+
+        let then = self.map_expression_table_f32(then);
+        let then_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let r#else = self.map_expression_table_f32(r#else);
+        let else_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        self.flat_stack = ExpressionUsize::Conditional {
+            condition: Box::new(condition.clone()),
+            then: Box::new(then_index),
+            r#else: Box::new(else_index),
+        };
+
+        ExpressionTableF32::Conditional {
+            condition: Box::new(condition),
+            then: Box::new(then),
+            r#else: Box::new(r#else),
+        }
+    }
+
+    fn map_expression_table_f32_index(
+        &mut self,
+        table: ExpressionTableF32,
+        index: ExpressionUsize,
+    ) -> ExpressionTableF32 {
+        let table = self.map_expression_table_f32(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableF32::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_f32_index(
+        &mut self,
+        table: ExpressionTableF32,
+        index: ExpressionUsize,
+    ) -> ExpressionF32 {
+        let table = self.map_expression_table_f32(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::F32, table.shape(), index);
+        ExpressionF32::Index {
+            table: Box::new(ExpressionTableF32::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_f64_constant(
+        &mut self,
+        _value: ndarray::Array<f64, IxDyn>,
+    ) -> ExpressionTableF64 {
+        unimplemented!("constant array not supported")
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_f64_dynamic(
+        &mut self,
+        _value: ndarray::Array<ExpressionF64, IxDyn>,
+    ) -> ExpressionTableF64 {
+        unimplemented!("dynamic array not supported")
+    }
+
+    fn map_expression_table_f64_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableF64 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::F64);
+        ExpressionTableF64::Identifier { name, shape }
+    }
+
+    fn map_expression_table_f64_index(
+        &mut self,
+        table: ExpressionTableF64,
+        index: ExpressionUsize,
+    ) -> ExpressionTableF64 {
+        let table = self.map_expression_table_f64(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableF64::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_table_f64_slice_from(
+        &mut self,
+        table: ExpressionTableF64,
+        start: ExpressionUsize,
+    ) -> ExpressionTableF64 {
+        let table = self.map_expression_table_f64(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let start = self.map_expression_usize(start);
+
+        self.flat_stack = self.map_table_slice_from(table_index, table.shape(), start.clone());
+
+        ExpressionTableF64::SliceFrom {
+            table: Box::new(table),
+            start: Box::new(start),
+        }
+    }
+
+    fn map_expression_f64_index(
+        &mut self,
+        table: ExpressionTableF64,
+        index: ExpressionUsize,
+    ) -> ExpressionF64 {
+        let table = self.map_expression_table_f64(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::F64, table.shape(), index);
+        ExpressionF64::Index {
+            table: Box::new(ExpressionTableF64::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_u16_constant(
+        &mut self,
+        _value: ndarray::Array<u16, IxDyn>,
+    ) -> ExpressionTableU16 {
+        unimplemented!("constant array not supported")
+    }
+
+    fn map_expression_table_u16_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU16 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::U16);
+        ExpressionTableU16::Identifier { name, shape }
+    }
+
+    fn map_expression_table_u16_index(
+        &mut self,
+        table: ExpressionTableU16,
+        index: ExpressionUsize,
+    ) -> ExpressionTableU16 {
+        let table = self.map_expression_table_u16(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableU16::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_u16_index(
+        &mut self,
+        table: ExpressionTableU16,
+        index: ExpressionUsize,
+    ) -> ExpressionU16 {
+        let table = self.map_expression_table_u16(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::U16, table.shape(), index);
+        ExpressionU16::Index {
+            table: Box::new(ExpressionTableU16::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_u32_constant(
+        &mut self,
+        _value: ndarray::Array<u32, IxDyn>,
+    ) -> ExpressionTableU32 {
+        unimplemented!("constant array not supported")
+    }
+
+    fn map_expression_table_u32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU32 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::U32);
+        ExpressionTableU32::Identifier { name, shape }
+    }
+
+    fn map_expression_table_u32_index(
+        &mut self,
+        table: ExpressionTableU32,
+        index: ExpressionUsize,
+    ) -> ExpressionTableU32 {
+        let table = self.map_expression_table_u32(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableU32::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_u32_index(
+        &mut self,
+        table: ExpressionTableU32,
+        index: ExpressionUsize,
+    ) -> ExpressionU32 {
+        let table = self.map_expression_table_u32(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::U32, table.shape(), index);
+        ExpressionU32::Index {
+            table: Box::new(ExpressionTableU32::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_i32_constant(
+        &mut self,
+        _value: ndarray::Array<i32, IxDyn>,
+    ) -> ExpressionTableI32 {
+        unimplemented!("constant array not supported")
+    }
+
+    fn map_expression_table_i32_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableI32 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::I32);
+        ExpressionTableI32::Identifier { name, shape }
+    }
+
+    fn map_expression_table_i32_index(
+        &mut self,
+        table: ExpressionTableI32,
+        index: ExpressionUsize,
+    ) -> ExpressionTableI32 {
+        let table = self.map_expression_table_i32(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableI32::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_i32_index(
+        &mut self,
+        table: ExpressionTableI32,
+        index: ExpressionUsize,
+    ) -> ExpressionI32 {
+        let table = self.map_expression_table_i32(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::I32, table.shape(), index);
+        ExpressionI32::Index {
+            table: Box::new(ExpressionTableI32::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_u64_constant(
+        &mut self,
+        _value: ndarray::Array<u64, IxDyn>,
+    ) -> ExpressionTableU64 {
+        unimplemented!("constant array not supported")
+    }
+
+    fn map_expression_table_u64_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU64 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::U64);
+        ExpressionTableU64::Identifier { name, shape }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_f64_to_bits(
+        &mut self,
+        _table: ExpressionTableF64,
+    ) -> ExpressionTableU64 {
+        unimplemented!("tablef64 to bits not supported")
+    }
+
+    fn map_expression_table_u64_index(
+        &mut self,
+        table: ExpressionTableU64,
+        index: ExpressionUsize,
+    ) -> ExpressionTableU64 {
+        let table = self.map_expression_table_u64(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableU64::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_u64_index(
+        &mut self,
+        table: ExpressionTableU64,
+        index: ExpressionUsize,
+    ) -> ExpressionU64 {
+        let table = self.map_expression_table_u64(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::U64, table.shape(), index);
+        ExpressionU64::Index {
+            table: Box::new(ExpressionTableU64::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    #[expect(clippy::unimplemented)]
+    fn map_expression_table_u128_constant(
+        &mut self,
+        _value: ndarray::Array<u128, IxDyn>,
+    ) -> ExpressionTableU128 {
+        unimplemented!("constant array not supported")
+    }
+
+    fn map_expression_table_u128_identifier(
+        &mut self,
+        name: String,
+        shape: TableShapeVec,
+    ) -> ExpressionTableU128 {
+        let name = self.map_any_identifier(name);
+        self.flat_stack = self.map_table_identifier(name.clone(), Type::U128);
+        ExpressionTableU128::Identifier { name, shape }
+    }
+
+    fn map_expression_table_u128_index(
+        &mut self,
+        table: ExpressionTableU128,
+        index: ExpressionUsize,
+    ) -> ExpressionTableU128 {
+        let table = self.map_expression_table_u128(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        self.flat_stack = self.map_table_index_table(table_index, table.shape(), index.clone());
+
+        ExpressionTableU128::Index {
+            table: Box::new(table),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_expression_u128_index(
+        &mut self,
+        table: ExpressionTableU128,
+        index: ExpressionUsize,
+    ) -> ExpressionU128 {
+        let table = self.map_expression_table_u128(table);
+        let table_index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+
+        let index = self.map_expression_usize(index);
+
+        let (name, shape, index) =
+            self.map_table_index_element(table_index, &Type::U128, table.shape(), index);
+        ExpressionU128::Index {
+            table: Box::new(ExpressionTableU128::Identifier { name, shape }),
+            index: Box::new(index),
+        }
+    }
+
+    fn map_any_expression(&mut self, expression: AnyExpression) -> AnyExpression {
+        match expression {
+            AnyExpression::Bool(expression) => {
+                AnyExpression::Bool(self.map_expression_bool(expression))
+            }
+            AnyExpression::F16(expression) => {
+                AnyExpression::F16(self.map_expression_f16(expression))
+            }
+            AnyExpression::F32(expression) => {
+                AnyExpression::F32(self.map_expression_f32(expression))
+            }
+            AnyExpression::F64(expression) => {
+                AnyExpression::F64(self.map_expression_f64(expression))
+            }
+            AnyExpression::U16(expression) => {
+                AnyExpression::U16(self.map_expression_u16(expression))
+            }
+            AnyExpression::U32(expression) => {
+                AnyExpression::U32(self.map_expression_u32(expression))
+            }
+            AnyExpression::I32(expression) => {
+                AnyExpression::I32(self.map_expression_i32(expression))
+            }
+            AnyExpression::U64(expression) => {
+                AnyExpression::U64(self.map_expression_u64(expression))
+            }
+            AnyExpression::I64(expression) => {
+                AnyExpression::I64(self.map_expression_i64(expression))
+            }
+            AnyExpression::U128(expression) => {
+                AnyExpression::U128(self.map_expression_u128(expression))
+            }
+            AnyExpression::Usize(expression) => {
+                AnyExpression::Usize(self.map_expression_usize(expression))
+            }
+            AnyExpression::TableF16(expression) => {
+                let _table = self.map_expression_table_f16(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::TableF32(expression) => {
+                let _table = self.map_expression_table_f32(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::TableF64(expression) => {
+                let _table = self.map_expression_table_f64(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::TableU16(expression) => {
+                let _table = self.map_expression_table_u16(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::TableU32(expression) => {
+                let _table = self.map_expression_table_u32(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::TableI32(expression) => {
+                let _table = self.map_expression_table_i32(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::TableU64(expression) => {
+                let _table = self.map_expression_table_u64(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::TableU128(expression) => {
+                let _table = self.map_expression_table_u128(expression);
+                let index = std::mem::replace(&mut self.flat_stack, ExpressionUsize::Constant(0));
+                AnyExpression::Usize(index)
+            }
+            AnyExpression::FloatingException(expression) => {
+                AnyExpression::FloatingException(self.map_expression_floating_exception(expression))
+            }
+        }
     }
 }

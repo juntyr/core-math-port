@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut_0_1_2: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
     ]
@@ -23,7 +23,7 @@ lut_0_1_2: typing.Final[
         axis=0,
     )
 )
-lut_0_1: typing.Final[
+clut_0: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.uint64]
     ]
@@ -302,13 +302,15 @@ def exp_impl[Shape: tuple[int, ...], Device: utils.Device](
                 out = utils._apply_where_with_out(
                     xp,
                     cond_0_1_0,
-                    lambda t: (utils.Constant.eval(xp, device, lut_0_1_2))[
+                    lambda t: utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
                         xp.astype(
                             (utils._view_float32_as_uint32(xp, t))
                             >> (xp.full((), 31, dtype=xp.uint32, device=device)),
                             xp.uint64,
-                        )
-                    ],
+                        ),
+                    ),
                     out,
                     ...,
                     t=t,
@@ -525,10 +527,12 @@ def exp_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda u: utils._view_uint64_as_float64(
                 xp,
                 (
-                    (utils.Constant.eval(xp, device, lut_0_1))[
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut_0),
                         (utils._view_float64_as_uint64(xp, u))
-                        & (xp.full((), 63, dtype=xp.uint64, device=device))
-                    ]
+                        & (xp.full((), 63, dtype=xp.uint64, device=device)),
+                    )
                 )
                 + (
                     (

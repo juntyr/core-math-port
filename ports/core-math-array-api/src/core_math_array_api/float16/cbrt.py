@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-lut: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.uint16]
+        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.uint16]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -33,11 +33,27 @@ lut: typing.Final[
             xp.full((), 255, dtype=xp.uint16, device=device),
             xp.full((), 255, dtype=xp.uint16, device=device),
             xp.full((), 16, dtype=xp.uint16, device=device),
+            xp.full((), 15360, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 15744, dtype=xp.uint16, device=device),
+            xp.full((), 16128, dtype=xp.uint16, device=device),
+            xp.full((), 15488, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 15872, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 0, dtype=xp.uint16, device=device),
+            xp.full((), 15616, dtype=xp.uint16, device=device),
         ],
         axis=0,
     )
 )
-lut_0: typing.Final[
+clut_0: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.int32]
     ]
@@ -64,67 +80,15 @@ lut_0: typing.Final[
         axis=0,
     )
 )
-lut_0_1: typing.Final[
+clut_0_1: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.uint16]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 15360, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 15744, dtype=xp.uint16, device=device),
-            xp.full((), 16128, dtype=xp.uint16, device=device),
-            xp.full((), 15488, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 15872, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 0, dtype=xp.uint16, device=device),
-            xp.full((), 15616, dtype=xp.uint16, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1_2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+        utils.ShapedArray[tuple[typing.Literal[66]], utils.Device, utils.float32]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
             xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), -1.0, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1_2_3: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[3]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
-            xp.full((), 1.0, dtype=xp.float64, device=device),
-            xp.full((), 1.2599210739135742, dtype=xp.float64, device=device),
-            xp.full((), 1.5874011516571045, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-T1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), 1.0051814, dtype=xp.float32, device=device),
             xp.full((), 1.01031, dtype=xp.float32, device=device),
@@ -189,6 +153,20 @@ T1: typing.Final[
             xp.full((), 1.25, dtype=xp.float32, device=device),
             xp.full((), 1.2533245, dtype=xp.float32, device=device),
             xp.full((), 1.2566314, dtype=xp.float32, device=device),
+        ],
+        axis=0,
+    )
+)
+clut_0_1_2: typing.Final[
+    utils.Constant[
+        utils.ShapedArray[tuple[typing.Literal[3]], utils.Device, utils.float64]
+    ]
+] = utils.Constant(
+    lambda xp, device: xp.stack(
+        [
+            xp.full((), 1.0, dtype=xp.float64, device=device),
+            xp.full((), 1.2599210739135742, dtype=xp.float64, device=device),
+            xp.full((), 1.5874011516571045, dtype=xp.float64, device=device),
         ],
         axis=0,
     )
@@ -334,7 +312,9 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 (
                     xp.astype(
-                        (utils.Constant.eval(xp, device, lut))[
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
                             xp.astype(
                                 (
                                     (utils._view_float32_as_uint32(xp, xf))
@@ -342,8 +322,8 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                                 % (xp.full((), 16, dtype=xp.uint32, device=device)),
                                 xp.uint64,
-                            )
-                        ],
+                            ),
+                        ),
                         xp.uint32,
                     )
                 )
@@ -387,7 +367,9 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda xf, expo: utils._cast_bool(
                     xp,
                     (
-                        (utils.Constant.eval(xp, device, lut_0))[
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut_0),
                             xp.astype(
                                 (
                                     (utils._view_float32_as_uint32(xp, xf))
@@ -395,8 +377,8 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                                 % (xp.full((), 16, dtype=xp.uint32, device=device)),
                                 xp.uint64,
-                            )
-                        ]
+                            ),
+                        )
                     )
                     == (
                         ((expo) + (xp.full((), 2, dtype=xp.int32, device=device)))
@@ -448,11 +430,11 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                     )
                                                 )
                                                 - (
-                                                    (
+                                                    utils._index_array(
+                                                        xp,
                                                         utils.Constant.eval(
-                                                            xp, device, lut_0
-                                                        )
-                                                    )[
+                                                            xp, device, clut_0
+                                                        ),
                                                         xp.astype(
                                                             (
                                                                 (
@@ -478,8 +460,8 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                                 )
                                                             ),
                                                             xp.uint64,
-                                                        )
-                                                    ]
+                                                        ),
+                                                    )
                                                 )
                                             )
                                             // (
@@ -495,30 +477,43 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                             + (
                                 xp.astype(
-                                    (utils.Constant.eval(xp, device, lut_0_1))[
-                                        xp.astype(
-                                            (
-                                                (utils._view_float32_as_uint32(xp, xf))
-                                                >> (
+                                    utils._index_array(
+                                        xp,
+                                        utils.Constant.eval(xp, device, clut),
+                                        (
+                                            xp.full(
+                                                (), 16, dtype=xp.uint64, device=device
+                                            )
+                                        )
+                                        + (
+                                            xp.astype(
+                                                (
+                                                    (
+                                                        utils._view_float32_as_uint32(
+                                                            xp, xf
+                                                        )
+                                                    )
+                                                    >> (
+                                                        xp.full(
+                                                            (),
+                                                            19,
+                                                            dtype=xp.uint32,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
+                                                % (
                                                     xp.full(
                                                         (),
-                                                        19,
+                                                        16,
                                                         dtype=xp.uint32,
                                                         device=device,
                                                     )
-                                                )
+                                                ),
+                                                xp.uint64,
                                             )
-                                            % (
-                                                xp.full(
-                                                    (),
-                                                    16,
-                                                    dtype=xp.uint32,
-                                                    device=device,
-                                                )
-                                            ),
-                                            xp.uint64,
-                                        )
-                                    ],
+                                        ),
+                                    ),
                                     xp.uint32,
                                 )
                             ),
@@ -570,13 +565,15 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         sgn = utils._apply_where_with_out(
             xp,
             cond,
-            lambda xf: (utils.Constant.eval(xp, device, lut_0_1_2))[
+            lambda xf: utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut_0_1),
                 xp.astype(
                     (utils._view_float32_as_uint32(xp, xf))
                     >> (xp.full((), 31, dtype=xp.uint32, device=device)),
                     xp.uint64,
-                )
-            ],
+                ),
+            ),
             sgn,
             ...,
             xf=xf,
@@ -756,16 +753,21 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (
                         (xp.astype(sgn, xp.float64))
                         * (
-                            (utils.Constant.eval(xp, device, lut_0_1_2_3))[
-                                xp.astype(i, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut_0_1_2),
+                                xp.astype(i, xp.uint64),
+                            )
                         )
                     )
                     * (
                         xp.astype(
-                            (utils.Constant.eval(xp, device, T1))[
-                                xp.astype(j, xp.uint64)
-                            ],
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut_0_1),
+                                (xp.full((), 2, dtype=xp.uint64, device=device))
+                                + (xp.astype(j, xp.uint64)),
+                            ),
                             xp.float64,
                         )
                     )

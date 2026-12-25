@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut_0_1: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.float32]
     ]
@@ -37,9 +37,9 @@ lut_0_1: typing.Final[
         axis=0,
     )
 )
-lut: typing.Final[
+clut_0: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[65]], utils.Device, utils.float64]
+        utils.ShapedArray[tuple[typing.Literal[130]], utils.Device, utils.float64]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -109,17 +109,6 @@ lut: typing.Final[
             xp.full((), 0.5079365074634552, dtype=xp.float64, device=device),
             xp.full((), 0.5039370078593493, dtype=xp.float64, device=device),
             xp.full((), 0.5, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[65]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), -1.5987211554602254e-14, dtype=xp.float64, device=device),
             xp.full((), 0.006733382254484161, dtype=xp.float64, device=device),
             xp.full((), 0.01336396196243377, dtype=xp.float64, device=device),
@@ -481,7 +470,9 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                 == (
                     utils._view_float32_as_uint32(
                         xp,
-                        (utils.Constant.eval(xp, device, lut_0_1))[
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
                             xp.astype(
                                 (
                                     (ux)
@@ -489,8 +480,8 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                                 & (xp.full((), 15, dtype=xp.uint32, device=device)),
                                 xp.uint64,
-                            )
-                        ],
+                            ),
+                        ),
                     )
                 ),
             ),
@@ -732,7 +723,13 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda tz, j: (
                 (
                     (tz)
-                    * ((utils.Constant.eval(xp, device, lut))[xp.astype(j, xp.uint64)])
+                    * (
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut_0),
+                            xp.astype(j, xp.uint64),
+                        )
+                    )
                 )
                 - (xp.full((), 1.0, dtype=xp.float64, device=device))
             ),
@@ -766,9 +763,12 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                         )
                         + (
-                            (utils.Constant.eval(xp, device, lut_0))[
-                                xp.astype(j, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut_0),
+                                (xp.full((), 65, dtype=xp.uint64, device=device))
+                                + (xp.astype(j, xp.uint64)),
+                            )
                         )
                     )
                     + (
@@ -972,9 +972,12 @@ def log10_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (f)
                     + (
                         (
-                            (utils.Constant.eval(xp, device, lut_0))[
-                                xp.astype(j, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut_0),
+                                (xp.full((), 65, dtype=xp.uint64, device=device))
+                                + (xp.astype(j, xp.uint64)),
+                            )
                         )
                         - (
                             xp.full(

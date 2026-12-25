@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut_0_1: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.float64]
     ]
@@ -689,10 +689,12 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
                 (
                     utils._view_float64_as_uint64(
                         xp,
-                        (utils.Constant.eval(xp, device, lut_0_1))[
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
                             (utils._view_float64_as_uint64(xp, u))
-                            & (xp.full((), 31, dtype=xp.uint64, device=device))
-                        ],
+                            & (xp.full((), 31, dtype=xp.uint64, device=device)),
+                        ),
                     )
                 )
                 + (

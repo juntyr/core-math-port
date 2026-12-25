@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-lut_0_1_2: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.float64]
+        utils.ShapedArray[tuple[typing.Literal[63]], utils.Device, utils.float64]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -33,17 +33,6 @@ lut_0_1_2: typing.Final[
             xp.full((), 0.5517241379310345, dtype=xp.float64, device=device),
             xp.full((), 0.5333333333333333, dtype=xp.float64, device=device),
             xp.full((), 0.5161290322580645, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 9.372730068330667e-18, dtype=xp.float64, device=device),
             xp.full((), 0.06062462181643487, dtype=xp.float64, device=device),
             xp.full((), 0.11778303565638353, dtype=xp.float64, device=device),
@@ -60,17 +49,6 @@ lut_0_1: typing.Final[
             xp.full((), 0.5947071077466928, dtype=xp.float64, device=device),
             xp.full((), 0.6286086594223742, dtype=xp.float64, device=device),
             xp.full((), 0.661398482245365, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1_2_3: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[8]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), -21.02242974712385, dtype=xp.float64, device=device),
             xp.full((), -5.2778355372066486, dtype=xp.float64, device=device),
             xp.full((), 1.0000000000070894, dtype=xp.float64, device=device),
@@ -79,17 +57,6 @@ lut_0_1_2_3: typing.Final[
             xp.full((), -1.291958597504499, dtype=xp.float64, device=device),
             xp.full((), -1.1075438471412518, dtype=xp.float64, device=device),
             xp.full((), -1.0223486918257203, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1_2_3_4: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[8]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), -41.71231062445876, dtype=xp.float64, device=device),
             xp.full((), -8.19318858118602, dtype=xp.float64, device=device),
             xp.full((), -3.5633472115484848, dtype=xp.float64, device=device),
@@ -98,17 +65,6 @@ lut_0_1_2_3_4: typing.Final[
             xp.full((), -1.2138533890414456, dtype=xp.float64, device=device),
             xp.full((), -1.0760801136819742, dtype=xp.float64, device=device),
             xp.full((), -1.0134457501866234, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1_2_3_4_5_6_7_8: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[7]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), -44.80915068895768, dtype=xp.float64, device=device),
             xp.full((), -9.412835290371454, dtype=xp.float64, device=device),
             xp.full((), -3.443662014713007, dtype=xp.float64, device=device),
@@ -116,17 +72,6 @@ lut_0_1_2_3_4_5_6_7_8: typing.Final[
             xp.full((), -0.6141091163391442, dtype=xp.float64, device=device),
             xp.full((), -0.23157674609865453, dtype=xp.float64, device=device),
             xp.full((), -0.048874810545154704, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1_2_3_4_5_6_7_8_9: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[8]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), -82.27591560063709, dtype=xp.float64, device=device),
             xp.full((), -14.56281571764002, dtype=xp.float64, device=device),
             xp.full((), -5.201990312146981, dtype=xp.float64, device=device),
@@ -145,15 +90,82 @@ def as_r7[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
-    c: utils.ShapedArray[tuple[int], Device, utils.float64],
+    c: utils.usize,
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
     x = xp.asarray(x, copy=True)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
     out = (
-        (((x) - ((c)[0])) * ((x) - ((c)[1]))) * (((x) - ((c)[2])) * ((x) - ((c)[3])))
-    ) * ((((x) - ((c)[4])) * ((x) - ((c)[5]))) * ((x) - ((c)[6])))
+        (
+            ((x) - (utils._index_array(xp, utils.Constant.eval(xp, device, clut), c)))
+            * (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 1, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+        )
+        * (
+            (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 2, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+            * (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 3, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+        )
+    ) * (
+        (
+            (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 4, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+            * (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 5, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+        )
+        * (
+            (x)
+            - (
+                utils._index_array(
+                    xp,
+                    utils.Constant.eval(xp, device, clut),
+                    (c) + (xp.full((), 6, dtype=xp.uint64, device=device)),
+                )
+            )
+        )
+    )
     return out
     return out
 
@@ -162,15 +174,94 @@ def as_r8[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
-    c: utils.ShapedArray[tuple[int], Device, utils.float64],
+    c: utils.usize,
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
     x = xp.asarray(x, copy=True)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
     out = (
-        (((x) - ((c)[0])) * ((x) - ((c)[1]))) * (((x) - ((c)[2])) * ((x) - ((c)[3])))
-    ) * ((((x) - ((c)[4])) * ((x) - ((c)[5]))) * (((x) - ((c)[6])) * ((x) - ((c)[7]))))
+        (
+            ((x) - (utils._index_array(xp, utils.Constant.eval(xp, device, clut), c)))
+            * (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 1, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+        )
+        * (
+            (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 2, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+            * (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 3, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+        )
+    ) * (
+        (
+            (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 4, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+            * (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 5, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+        )
+        * (
+            (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 6, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+            * (
+                (x)
+                - (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (c) + (xp.full((), 7, dtype=xp.uint64, device=device)),
+                    )
+                )
+            )
+        )
+    )
     return out
     return out
 
@@ -323,7 +414,12 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.float64, device=device
     )
     z = (
-        ((utils.Constant.eval(xp, device, lut_0_1_2))[xp.astype(i, xp.uint64)]) * (t)
+        (
+            utils._index_array(
+                xp, utils.Constant.eval(xp, device, clut), xp.astype(i, xp.uint64)
+            )
+        )
+        * (t)
     ) - (xp.full((), 1.0, dtype=xp.float64, device=device))
     z2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
@@ -338,7 +434,14 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
             (xp.astype(e, xp.float64))
             * (xp.full((), 0.6931471805599453, dtype=xp.float64, device=device))
         )
-        + ((utils.Constant.eval(xp, device, lut_0_1))[xp.astype(i, xp.uint64)])
+        + (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (xp.full((), 16, dtype=xp.uint64, device=device))
+                + (xp.astype(i, xp.uint64)),
+            )
+        )
     ) + (
         (z)
         * (
@@ -888,7 +991,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_0_1_2_3_4,
                 lambda s: as_r8(
-                    xp, device, s, utils.Constant.eval(xp, device, lut_0_1_2_3)
+                    xp, device, s, xp.full((), 32, dtype=xp.uint64, device=device)
                 ),
                 tmp_0,
                 ...,
@@ -901,7 +1004,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_0_1_2_3_4,
                 lambda s: as_r8(
-                    xp, device, s, utils.Constant.eval(xp, device, lut_0_1_2_3_4)
+                    xp, device, s, xp.full((), 40, dtype=xp.uint64, device=device)
                 ),
                 tmp_0_1,
                 ...,
@@ -1749,10 +1852,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_1_2_0_1,
                     lambda z: as_r7(
-                        xp,
-                        device,
-                        z,
-                        utils.Constant.eval(xp, device, lut_0_1_2_3_4_5_6_7_8),
+                        xp, device, z, xp.full((), 48, dtype=xp.uint64, device=device)
                     ),
                     tmp_0_0_1,
                     ...,
@@ -1765,10 +1865,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_1_2_0_1,
                     lambda z: as_r8(
-                        xp,
-                        device,
-                        z,
-                        utils.Constant.eval(xp, device, lut_0_1_2_3_4_5_6_7_8_9),
+                        xp, device, z, xp.full((), 55, dtype=xp.uint64, device=device)
                     ),
                     tmp_0_1_0_1,
                     ...,

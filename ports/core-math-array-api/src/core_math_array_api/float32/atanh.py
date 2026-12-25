@@ -10,26 +10,15 @@ import typing
 
 from .. import utils
 
-lut_0_1_2_3: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float64]
+        utils.ShapedArray[tuple[typing.Literal[154]], utils.Device, utils.float64]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
             xp.full((), 1.0, dtype=xp.float64, device=device),
             xp.full((), -1.0, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.9922480620443821, dtype=xp.float64, device=device),
             xp.full((), 0.9770992361009121, dtype=xp.float64, device=device),
             xp.full((), 0.9624060150235891, dtype=xp.float64, device=device),
@@ -94,17 +83,6 @@ lut: typing.Final[
             xp.full((), 0.5099601596593857, dtype=xp.float64, device=device),
             xp.full((), 0.5059288535267115, dtype=xp.float64, device=device),
             xp.full((), 0.5019607841968536, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.0038910702064755593, dtype=xp.float64, device=device),
             xp.full((), 0.011583529917253579, dtype=xp.float64, device=device),
             xp.full((), 0.01915943215834426, dtype=xp.float64, device=device),
@@ -169,17 +147,6 @@ lut_0: typing.Final[
             xp.full((), 0.33671133731504505, dtype=xp.float64, device=device),
             xp.full((), 0.34067961262950625, dtype=xp.float64, device=device),
             xp.full((), 0.3446166407358198, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[24]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.34657359016697264, dtype=xp.float64, device=device),
             xp.full((), 0.6931471804469453, dtype=xp.float64, device=device),
             xp.full((), 1.039720770726918, dtype=xp.float64, device=device),
@@ -700,11 +667,13 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         sgn = utils._apply_where_with_out(
             xp,
             cond,
-            lambda ux: (utils.Constant.eval(xp, device, lut_0_1_2_3))[
+            lambda ux: utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
                 xp.astype(
                     (ux) >> (xp.full((), 31, dtype=xp.uint32, device=device)), xp.uint64
-                )
-            ],
+                ),
+            ),
             sgn,
             ...,
             ux=ux,
@@ -838,7 +807,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda tn, jn: (
                 (
                     (tn)
-                    * ((utils.Constant.eval(xp, device, lut))[xp.astype(jn, xp.uint64)])
+                    * (
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            (xp.full((), 2, dtype=xp.uint64, device=device))
+                            + (xp.astype(jn, xp.uint64)),
+                        )
+                    )
                 )
                 - (xp.full((), 1.0, dtype=xp.float64, device=device))
             ),
@@ -856,7 +832,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda td, jd: (
                 (
                     (td)
-                    * ((utils.Constant.eval(xp, device, lut))[xp.astype(jd, xp.uint64)])
+                    * (
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            (xp.full((), 2, dtype=xp.uint64, device=device))
+                            + (xp.astype(jd, xp.uint64)),
+                        )
+                    )
                 )
                 - (xp.full((), 1.0, dtype=xp.float64, device=device))
             ),
@@ -887,18 +870,30 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 (
                     (
                         (
-                            (utils.Constant.eval(xp, device, lut_0))[
-                                xp.astype(jn, xp.uint64)
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut),
+                                (xp.full((), 66, dtype=xp.uint64, device=device))
+                                + (xp.astype(jn, xp.uint64)),
+                            )
                         )
                         - (
-                            (utils.Constant.eval(xp, device, lut_0_1))[
-                                xp.astype(
-                                    (nz)
-                                    - (xp.full((), 1, dtype=xp.int32, device=device)),
-                                    xp.uint64,
-                                )
-                            ]
+                            utils._index_array(
+                                xp,
+                                utils.Constant.eval(xp, device, clut),
+                                (xp.full((), 130, dtype=xp.uint64, device=device))
+                                + (
+                                    xp.astype(
+                                        (nz)
+                                        - (
+                                            xp.full(
+                                                (), 1, dtype=xp.int32, device=device
+                                            )
+                                        ),
+                                        xp.uint64,
+                                    )
+                                ),
+                            )
                         )
                     )
                     + (
@@ -947,7 +942,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda jd, zd, zd2: (
                 (
-                    ((utils.Constant.eval(xp, device, lut_0))[xp.astype(jd, xp.uint64)])
+                    (
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            (xp.full((), 66, dtype=xp.uint64, device=device))
+                            + (xp.astype(jd, xp.uint64)),
+                        )
+                    )
                     + (
                         (zd)
                         * (
@@ -1167,9 +1169,12 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda fn, jn: (
                     (fn)
                     + (
-                        (utils.Constant.eval(xp, device, lut_0))[
-                            xp.astype(jn, xp.uint64)
-                        ]
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            (xp.full((), 66, dtype=xp.uint64, device=device))
+                            + (xp.astype(jn, xp.uint64)),
+                        )
                     )
                 ),
                 fn,
@@ -1291,9 +1296,12 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 lambda fd, jd: (
                     (fd)
                     + (
-                        (utils.Constant.eval(xp, device, lut_0))[
-                            xp.astype(jd, xp.uint64)
-                        ]
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            (xp.full((), 66, dtype=xp.uint64, device=device))
+                            + (xp.astype(jd, xp.uint64)),
+                        )
                     )
                 ),
                 fd,

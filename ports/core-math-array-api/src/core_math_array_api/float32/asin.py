@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-lut_0: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[12]], utils.Device, utils.float64]
+        utils.ShapedArray[tuple[typing.Literal[24]], utils.Device, utils.float64]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -29,17 +29,6 @@ lut_0: typing.Final[
             xp.full((), 0.019772599269663224, dtype=xp.float64, device=device),
             xp.full((), -0.016582844751635805, dtype=xp.float64, device=device),
             xp.full((), 0.03214361520381252, dtype=xp.float64, device=device),
-        ],
-        axis=0,
-    )
-)
-lut_0_1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[12]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 1.4142135623730947, dtype=xp.float64, device=device),
             xp.full((), 0.11785113019794026, dtype=xp.float64, device=device),
             xp.full((), 0.026516504277464867, dtype=xp.float64, device=device),
@@ -164,7 +153,7 @@ def poly12[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
     device: Device,
     z: utils.ShapedArray[Shape, Device, utils.float64],
-    c: utils.ShapedArray[tuple[int], Device, utils.float64],
+    c: utils.usize,
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
     z = xp.asarray(z, copy=True)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
@@ -181,27 +170,111 @@ def poly12[Shape: tuple[int, ...], Device: utils.Device](
     c0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c0 = ((c)[0]) + ((z) * ((c)[1]))
+    c0 = (utils._index_array(xp, utils.Constant.eval(xp, device, clut), c)) + (
+        (z)
+        * (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (c) + (xp.full((), 1, dtype=xp.uint64, device=device)),
+            )
+        )
+    )
     c2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c2 = ((c)[2]) + ((z) * ((c)[3]))
+    c2 = (
+        utils._index_array(
+            xp,
+            utils.Constant.eval(xp, device, clut),
+            (c) + (xp.full((), 2, dtype=xp.uint64, device=device)),
+        )
+    ) + (
+        (z)
+        * (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (c) + (xp.full((), 3, dtype=xp.uint64, device=device)),
+            )
+        )
+    )
     c4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c4 = ((c)[4]) + ((z) * ((c)[5]))
+    c4 = (
+        utils._index_array(
+            xp,
+            utils.Constant.eval(xp, device, clut),
+            (c) + (xp.full((), 4, dtype=xp.uint64, device=device)),
+        )
+    ) + (
+        (z)
+        * (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (c) + (xp.full((), 5, dtype=xp.uint64, device=device)),
+            )
+        )
+    )
     c6: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c6 = ((c)[6]) + ((z) * ((c)[7]))
+    c6 = (
+        utils._index_array(
+            xp,
+            utils.Constant.eval(xp, device, clut),
+            (c) + (xp.full((), 6, dtype=xp.uint64, device=device)),
+        )
+    ) + (
+        (z)
+        * (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (c) + (xp.full((), 7, dtype=xp.uint64, device=device)),
+            )
+        )
+    )
     c8: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c8 = ((c)[8]) + ((z) * ((c)[9]))
+    c8 = (
+        utils._index_array(
+            xp,
+            utils.Constant.eval(xp, device, clut),
+            (c) + (xp.full((), 8, dtype=xp.uint64, device=device)),
+        )
+    ) + (
+        (z)
+        * (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (c) + (xp.full((), 9, dtype=xp.uint64, device=device)),
+            )
+        )
+    )
     c10: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         (), dtype=xp.float64, device=device
     )
-    c10 = ((c)[10]) + ((z) * ((c)[11]))
+    c10 = (
+        utils._index_array(
+            xp,
+            utils.Constant.eval(xp, device, clut),
+            (c) + (xp.full((), 10, dtype=xp.uint64, device=device)),
+        )
+    ) + (
+        (z)
+        * (
+            utils._index_array(
+                xp,
+                utils.Constant.eval(xp, device, clut),
+                (c) + (xp.full((), 11, dtype=xp.uint64, device=device)),
+            )
+        )
+    )
     c0 = (c0) + ((c2) * (z2))
     c4 = (c4) + ((c6) * (z2))
     c8 = (c8) + ((z2) * (c10))
@@ -739,7 +812,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_0_1,
                 lambda z2_0: poly12(
-                    xp, device, z2_0, utils.Constant.eval(xp, device, lut_0)
+                    xp, device, z2_0, xp.full((), 0, dtype=xp.uint64, device=device)
                 ),
                 tmp_0,
                 ...,
@@ -942,7 +1015,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_1_0_1_2,
                 lambda z_0_1: poly12(
-                    xp, device, z_0_1, utils.Constant.eval(xp, device, lut_0_1)
+                    xp, device, z_0_1, xp.full((), 12, dtype=xp.uint64, device=device)
                 ),
                 tmp_0_1_0,
                 ...,

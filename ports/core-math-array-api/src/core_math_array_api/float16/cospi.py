@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-C1: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2048]], utils.Device, utils.float32]
+        utils.ShapedArray[tuple[typing.Literal[8192]], utils.Device, utils.float32]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -2065,17 +2065,6 @@ C1: typing.Final[
             xp.full((), float("nan"), dtype=xp.float32, device=device),
             xp.full((), float("nan"), dtype=xp.float32, device=device),
             xp.full((), float("nan"), dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-C2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2048]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), 1.0, dtype=xp.float32, device=device),
@@ -4124,17 +4113,6 @@ C2: typing.Final[
             xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), 0.0, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-S1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2048]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.0, dtype=xp.float32, device=device),
             xp.full((), 5.9921126e-6, dtype=xp.float32, device=device),
             xp.full((), 1.1984225e-5, dtype=xp.float32, device=device),
@@ -6183,17 +6161,6 @@ S1: typing.Final[
             xp.full((), float("nan"), dtype=xp.float32, device=device),
             xp.full((), float("nan"), dtype=xp.float32, device=device),
             xp.full((), float("nan"), dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-S2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2048]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), -0.0, dtype=xp.float32, device=device),
             xp.full((), -1.8725352e-7, dtype=xp.float32, device=device),
             xp.full((), -3.7450704e-7, dtype=xp.float32, device=device),
@@ -8571,10 +8538,31 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
             cond,
             lambda i1, i2: utils.mul_add_float32(
                 xp,
-                (utils.Constant.eval(xp, device, C1))[xp.astype(i1, xp.uint64)],
-                (utils.Constant.eval(xp, device, C2))[xp.astype(i2, xp.uint64)],
-                ((utils.Constant.eval(xp, device, S1))[xp.astype(i1, xp.uint64)])
-                * ((utils.Constant.eval(xp, device, S2))[xp.astype(i2, xp.uint64)]),
+                utils._index_array(
+                    xp, utils.Constant.eval(xp, device, clut), xp.astype(i1, xp.uint64)
+                ),
+                utils._index_array(
+                    xp,
+                    utils.Constant.eval(xp, device, clut),
+                    (xp.full((), 2048, dtype=xp.uint64, device=device))
+                    + (xp.astype(i2, xp.uint64)),
+                ),
+                (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (xp.full((), 4096, dtype=xp.uint64, device=device))
+                        + (xp.astype(i1, xp.uint64)),
+                    )
+                )
+                * (
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (xp.full((), 6144, dtype=xp.uint64, device=device))
+                        + (xp.astype(i2, xp.uint64)),
+                    )
+                ),
             ),
             res,
             ...,

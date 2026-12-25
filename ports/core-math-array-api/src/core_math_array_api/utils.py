@@ -35,6 +35,9 @@ class uint64(DType, Protocol): ...
 class uint128(DType, Protocol): ...
 
 
+class usize(DType, Protocol): ...
+
+
 class float16(DType, Protocol): ...
 
 
@@ -374,50 +377,20 @@ def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
     return x  # type: ignore
 
 
-def _index_flat[S: tuple[int, ...], I: tuple[int, ...], D: Device, T: DType](
+def _index_array[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    x: ShapedArray[tuple[int, *S], D, T],
-    index: ShapedArray[I, D, uint64] | int,
-) -> ShapedArray[tuple[*S, *I], D, uint64]:
-    if isinstance(index, int):
-        return x[index, ...]  # type: ignore
-
-    # FIXME
-    if (type(x).__module__ == "array_api_strict") or (
-        type(x).__module__.startswith("array_api_strict.")
-    ):
-        indexed = type(x)._new(x._array[index._array, ...], device=x.device)  # type: ignore
-    else:
-        indexed = x[index, ...]  # type: ignore
-
-    return xp.moveaxis(
-        indexed,
-        tuple(range(index.ndim)),
-        tuple(-index.ndim + i for i in range(index.ndim)),
-    )
+    x: ShapedArray[tuple[int], D, T],
+    index: ShapedArray[S, D, uint64],
+) -> ShapedArray[S, D, T]:
+    return x[index]  # type: ignore
 
 
-def _index_flat_uint128[S: tuple[int, ...], I: tuple[int, ...], D: Device](
+def _index_array_uint128[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    x: ShapedArray[tuple[int, *S], D, uint128],
-    index: ShapedArray[I, D, uint64] | int,
-) -> ShapedArray[tuple[*S, *I], D, uint128]:
-    if isinstance(index, int):
-        return x[:, index, ...]  # type: ignore
-
-    # FIXME
-    if (type(x).__module__ == "array_api_strict") or (
-        type(x).__module__.startswith("array_api_strict.")
-    ):
-        indexed = type(x)._new(x._array[:, index._array, ...], device=x.device)  # type: ignore
-    else:
-        indexed = x[:, index, ...]  # type: ignore
-
-    return xp.moveaxis(
-        indexed,
-        tuple(i + 1 for i in range(index.ndim)),
-        tuple(-index.ndim + i for i in range(index.ndim)),
-    )
+    x: ShapedArray[tuple[int], D, uint128],
+    index: ShapedArray[S, D, uint64],
+) -> ShapedArray[S, D, uint128]:
+    return x[:, index]  # type: ignore
 
 
 def _frexp_exp_uint32[S: tuple[int, ...], D: Device](

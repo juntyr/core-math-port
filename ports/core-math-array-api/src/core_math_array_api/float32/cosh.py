@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut_0_1: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.uint64]
     ]
@@ -463,12 +463,14 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda jp: utils._view_uint64_as_float64(
                 xp,
                 (
-                    (utils.Constant.eval(xp, device, lut_0_1))[
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
                         xp.astype(
                             (jp) & (xp.full((), 31, dtype=xp.int64, device=device)),
                             xp.uint64,
-                        )
-                    ]
+                        ),
+                    )
                 )
                 + (
                     (
@@ -493,12 +495,14 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda jm: utils._view_uint64_as_float64(
                 xp,
                 (
-                    (utils.Constant.eval(xp, device, lut_0_1))[
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
                         xp.astype(
                             (jm) & (xp.full((), 31, dtype=xp.int64, device=device)),
                             xp.uint64,
-                        )
-                    ]
+                        ),
+                    )
                 )
                 + (
                     (

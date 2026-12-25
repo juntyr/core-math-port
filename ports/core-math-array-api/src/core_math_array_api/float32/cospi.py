@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut_0_1: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[128]], utils.Device, utils.float64]
     ]
@@ -551,13 +551,15 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_0_1,
                 lambda iq: xp.astype(
-                    (utils.Constant.eval(xp, device, lut_0_1))[
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
                         xp.astype(
                             ((iq) + (xp.full((), 32, dtype=xp.int32, device=device)))
                             & (xp.full((), 127, dtype=xp.int32, device=device)),
                             xp.uint64,
-                        )
-                    ],
+                        ),
+                    ),
                     xp.float32,
                 ),
                 out,
@@ -631,13 +633,15 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
                 xp,
                 cond_0_0_1_2,
                 lambda iq_0: xp.astype(
-                    (utils.Constant.eval(xp, device, lut_0_1))[
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
                         xp.astype(
                             ((iq_0) + (xp.full((), 32, dtype=xp.int32, device=device)))
                             & (xp.full((), 127, dtype=xp.int32, device=device)),
                             xp.uint64,
-                        )
-                    ],
+                        ),
+                    ),
                     xp.float32,
                 ),
                 out,
@@ -805,9 +809,9 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
         ts = utils._apply_where_with_out(
             xp,
             cond,
-            lambda ic: (utils.Constant.eval(xp, device, lut_0_1))[
-                xp.astype(ic, xp.uint64)
-            ],
+            lambda ic: utils._index_array(
+                xp, utils.Constant.eval(xp, device, clut), xp.astype(ic, xp.uint64)
+            ),
             ts,
             ...,
             ic=ic,
@@ -818,9 +822,9 @@ def cospi_impl[Shape: tuple[int, ...], Device: utils.Device](
         tc = utils._apply_where_with_out(
             xp,
             cond,
-            lambda r_is: (utils.Constant.eval(xp, device, lut_0_1))[
-                xp.astype(r_is, xp.uint64)
-            ],
+            lambda r_is: utils._index_array(
+                xp, utils.Constant.eval(xp, device, clut), xp.astype(r_is, xp.uint64)
+            ),
             tc,
             ...,
             r_is=r_is,

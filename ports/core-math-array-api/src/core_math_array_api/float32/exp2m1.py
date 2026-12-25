@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut_0_1_2_3_4_5_6_7: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.float64]
     ]
@@ -1672,9 +1672,11 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                     s = utils._apply_where_with_out(
                         xp,
                         cond_0_1_2_3_0_1,
-                        lambda j: (
-                            utils.Constant.eval(xp, device, lut_0_1_2_3_4_5_6_7)
-                        )[xp.astype(j, xp.uint64)],
+                        lambda j: utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            xp.astype(j, xp.uint64),
+                        ),
                         s,
                         ...,
                         j=j,

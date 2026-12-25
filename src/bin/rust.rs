@@ -1071,7 +1071,8 @@ impl RustPort {
                                     | Type::I32
                                     | Type::U64
                                     | Type::I64
-                                    | Type::U128) => {
+                                    | Type::U128
+                                    | Type::Usize) => {
                                         if i > 0 {
                                             writer.write_str(", ")?;
                                         }
@@ -1117,7 +1118,8 @@ impl RustPort {
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128) => {
+                            | Type::U128
+                            | Type::Usize) => {
                                 Self::write_type(ty, writer)?;
                             }
                             #[expect(clippy::unimplemented)]
@@ -1437,6 +1439,7 @@ impl RustPort {
             Type::U64 => writer.write_str("u64"),
             Type::I64 => writer.write_str("i64"),
             Type::U128 => writer.write_str("u128"),
+            Type::Usize => writer.write_str("usize"),
             Type::ArrayU16 { shape } => {
                 if let TableShapeVec::Slice(_) = shape {
                     writer.write_char('[')?;
@@ -2007,7 +2010,8 @@ impl RustPort {
             | Type::I32
             | Type::U64
             | Type::I64
-            | Type::U128 => {
+            | Type::U128
+            | Type::Usize => {
                 Self::write_type(ty, writer)?;
                 writer.write_str(" = 0_")?;
                 Self::write_type(ty, writer)?;
@@ -2074,6 +2078,7 @@ impl RustPort {
             AnyExpression::U64(expr) => Self::write_expression_u64(expr, writer),
             AnyExpression::I64(expr) => Self::write_expression_i64(expr, writer),
             AnyExpression::U128(expr) => Self::write_expression_u128(expr, writer),
+            AnyExpression::Usize(expr) => Self::write_expression_usize(expr, writer),
             AnyExpression::TableF16(expr) => Self::write_expression_table_f16(expr, writer),
             AnyExpression::TableF32(expr) => Self::write_expression_table_f32(expr, writer),
             AnyExpression::TableF64(expr) => Self::write_expression_table_f64(expr, writer),
@@ -3384,6 +3389,7 @@ impl RustPort {
     fn write_expression_usize(expr: &ExpressionUsize, writer: &mut impl fmt::Write) -> fmt::Result {
         match expr {
             ExpressionUsize::Constant(value) => Self::write_usize(*value, writer),
+            ExpressionUsize::Identifier(name) => Self::write_identifier(name, writer),
             ExpressionUsize::UsizeFromU16(expr) => {
                 writer.write_str("usize::from(")?;
                 Self::write_expression_u16(expr, writer)?;
@@ -3408,6 +3414,33 @@ impl RustPort {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
                 writer.write_str(") as usize")
+            }
+            ExpressionUsize::Add { left, right } => {
+                writer.write_str("u128::wrapping_add(")?; // FIXME
+                Self::write_expression_usize(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_usize(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionUsize::Multiply { left, right } => {
+                writer.write_str("u128::wrapping_mul(")?; // FIXME
+                Self::write_expression_usize(left, writer)?;
+                writer.write_str(", ")?;
+                Self::write_expression_usize(right, writer)?;
+                writer.write_char(')')
+            }
+            ExpressionUsize::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                writer.write_str("if ")?;
+                Self::write_expression_bool(condition, writer)?;
+                writer.write_str(" { ")?;
+                Self::write_expression_usize(then, writer)?;
+                writer.write_str(" } else { ")?;
+                Self::write_expression_usize(r#else, writer)?;
+                writer.write_str(" }")
             }
         }
     }

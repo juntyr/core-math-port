@@ -10,7 +10,7 @@ import typing
 
 from .. import utils
 
-lut: typing.Final[
+clut: typing.Final[
     utils.Constant[
         utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
     ]
@@ -132,12 +132,14 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             out = utils._apply_where_with_out(
                 xp,
                 cond_0,
-                lambda ux: (utils.Constant.eval(xp, device, lut))[
+                lambda ux: utils._index_array(
+                    xp,
+                    utils.Constant.eval(xp, device, clut),
                     xp.astype(
                         (ux) >> (xp.full((), 31, dtype=xp.uint32, device=device)),
                         xp.uint64,
-                    )
-                ],
+                    ),
+                ),
                 out,
                 ...,
                 ux=ux,

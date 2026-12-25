@@ -10,26 +10,15 @@ import typing
 
 from .. import utils
 
-lut: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
+        utils.ShapedArray[tuple[typing.Literal[1026]], utils.Device, utils.float32]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
         [
             xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), -1.0, dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-T1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[1024]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 0.54930615, dtype=xp.float32, device=device),
             xp.full((), 0.5499574, dtype=xp.float32, device=device),
             xp.full((), 0.55060905, dtype=xp.float32, device=device),
@@ -1259,9 +1248,9 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
         s = utils._apply_where_with_out(
             xp,
             cond,
-            lambda neg: (utils.Constant.eval(xp, device, lut))[
-                xp.astype(neg, xp.uint64)
-            ],
+            lambda neg: utils._index_array(
+                xp, utils.Constant.eval(xp, device, clut), xp.astype(neg, xp.uint64)
+            ),
             s,
             ...,
             neg=neg,
@@ -1300,7 +1289,14 @@ def atanh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 cond_0_0,
                 lambda s, i: xp.astype(
                     (s)
-                    * ((utils.Constant.eval(xp, device, T1))[xp.astype(i, xp.uint64)]),
+                    * (
+                        utils._index_array(
+                            xp,
+                            utils.Constant.eval(xp, device, clut),
+                            (xp.full((), 2, dtype=xp.uint64, device=device))
+                            + (xp.astype(i, xp.uint64)),
+                        )
+                    ),
                     utils._float16(xp),
                 ),
                 out,

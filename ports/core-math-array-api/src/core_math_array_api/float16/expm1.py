@@ -10,9 +10,9 @@ import typing
 
 from .. import utils
 
-T1: typing.Final[
+clut: typing.Final[
     utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2048]], utils.Device, utils.float32]
+        utils.ShapedArray[tuple[typing.Literal[4096]], utils.Device, utils.float32]
     ]
 ] = utils.Constant(
     lambda xp, device: xp.stack(
@@ -2065,17 +2065,6 @@ T1: typing.Final[
             xp.full((), float("nan"), dtype=xp.float32, device=device),
             xp.full((), float("nan"), dtype=xp.float32, device=device),
             xp.full((), float("nan"), dtype=xp.float32, device=device),
-        ],
-        axis=0,
-    )
-)
-T2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2048]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device: xp.stack(
-        [
             xp.full((), 1.0, dtype=xp.float32, device=device),
             xp.full((), 1.0000001, dtype=xp.float32, device=device),
             xp.full((), 1.0000001, dtype=xp.float32, device=device),
@@ -4496,8 +4485,17 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
             lambda i1, i2: xp.astype(
                 utils.mul_add_float32(
                     xp,
-                    (utils.Constant.eval(xp, device, T1))[xp.astype(i1, xp.uint64)],
-                    (utils.Constant.eval(xp, device, T2))[xp.astype(i2, xp.uint64)],
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        xp.astype(i1, xp.uint64),
+                    ),
+                    utils._index_array(
+                        xp,
+                        utils.Constant.eval(xp, device, clut),
+                        (xp.full((), 2048, dtype=xp.uint64, device=device))
+                        + (xp.astype(i2, xp.uint64)),
+                    ),
                     xp.full((), -1.0, dtype=xp.float32, device=device),
                 ),
                 utils._float16(xp),

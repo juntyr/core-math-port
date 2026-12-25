@@ -92,22 +92,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     let mut module_all = Vec::with_capacity(paths.len());
 
     'skip: for (path, parent, name) in paths {
-        if [
-            "acosh",    // n-d index
-            "asinh",    // n-d index
-            "atan",     // n-d conditional
-            "atan2",    // n-d index
-            "atan2pi",  // n-d index
-            "atanpi",   // n-d assignment
-            "compound", // n-d index
-            "erf",      // n-d index
-            "erfc",     // n-d index
-            "log10p1",  // n-d index
-            "log1p",    // n-d index
-            "log2p1",   // n-d index
-        ]
-        .contains(&name.as_str())
-        {
+        if [].contains(&name.as_str()) {
             println!("| f16 | {name} | ❌ |");
             continue 'skip;
         }
@@ -133,6 +118,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = ConstantFolder::apply(port);
         let port = LiftConstantTables::apply(port);
         let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = FlattenConstantArrayIndexing::apply(port);
         let port = DeadCodeElimination::apply(port);
         let port = FoldScopes::apply(port);
         let mut ported = String::new();
@@ -363,23 +350,15 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 
     'skip: for (path, parent, name) in paths {
         if [
-            "acospi",   // n-d index
-            "asinpi",   // n-d index
-            "atan2",    // n-d index
-            "atan2pi",  // n-d index
-            "compound", // n-d index
-            "cos",      // see rust port
-            "erf",      // n-d index
-            "erfc",     // n-d index
-            "lgamma",   // see rust port
-            "log10p1",  // see rust port
-            "log2p1",   // see rust port
-            "pow",      // n-d index
-            "sin",      // see rust port
-            "sincos",   // see rust port
-            "sinh",     // see rust port
-            "tan",      // see rust port
-            "tgamma",   // see rust port
+            "cos",     // see rust port
+            "lgamma",  // see rust port
+            "log10p1", // see rust port
+            "log2p1",  // see rust port
+            "sin",     // see rust port
+            "sincos",  // see rust port
+            "sinh",    // see rust port
+            "tan",     // see rust port
+            "tgamma",  // see rust port
         ]
         .contains(&name.as_str())
         {
@@ -408,6 +387,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = ConstantFolder::apply(port);
         let port = LiftConstantTables::apply(port);
         let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = FlattenConstantArrayIndexing::apply(port);
         let port = DeadCodeElimination::apply(port);
         let port = FoldScopes::apply(port);
         let mut ported = String::new();
@@ -597,45 +578,27 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 
     'skip: for (path, parent, name) in paths {
         if [
-            "acos",    // n-d index
             "acosh",   // see rust port
             "acospi",  // see rust port
-            "asin",    // n-d index
             "asinh",   // see rust port
             "asinpi",  // see rust port
-            "atan",    // n-d index
             "atan2",   // see rust port
             "atan2pi", // see rust port
             "atanh",   // see rust port
-            "atanpi",  // n-d index
             "cbrt",    // see rust port
-            "cos",     // n-d index
-            "cosh",    // n-d index
             "cospi",   // see rust port
-            "erf",     // n-d index
-            "erfc",    // n-d index
-            "exp",     // n-d index
-            "exp10",   // n-d index
-            "exp10m1", // n-d index
-            "exp2",    // n-d index
-            "exp2m1",  // n-d index
-            "expm1",   // n-d index
             "lgamma",  // see rust port
             "log",     // see rust port
             "log10",   // see rust port
             "log10p1", // see rust port
-            "log1p",   // n-d index
+            "log1p",   // dynamic n-d array
             "log2",    // see rust port
             "log2p1",  // see rust port
             "pow",     // see rust port
             "rsqrt",   // see rust port
-            "sin",     // n-d index
             "sincos",  // see rust port
-            "sinh",    // n-d index
             "sinpi",   // see rust port
             "tan",     // see rust port
-            "tanh",    // n-d index
-            "tanpi",   // n-d index
             "tgamma",  // see rust port
         ]
         .contains(&name.as_str())
@@ -665,6 +628,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = ConstantFolder::apply(port);
         let port = LiftConstantTables::apply(port);
         let port = DeadCodeElimination::apply(port);
+        let port = DeadCodeElimination::apply(port);
+        let port = FlattenConstantArrayIndexing::apply(port);
         let port = DeadCodeElimination::apply(port);
         let port = FoldScopes::apply(port);
         let mut ported = String::new();
@@ -1209,7 +1174,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                                 | Type::I32
                                 | Type::U64
                                 | Type::I64
-                                | Type::U128) => {
+                                | Type::U128
+                                | Type::Usize) => {
                                     reference_param.get_or_insert(name.as_str());
                                     if i > 0 {
                                         porter.writer.write_str(", ")?;
@@ -1260,7 +1226,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         | Type::I32
                         | Type::U64
                         | Type::I64
-                        | Type::U128) => {
+                        | Type::U128
+                        | Type::Usize) => {
                             porter
                                 .writer
                                 .write_str("utils.ShapedArray[Shape, Device, ")?;
@@ -2062,7 +2029,10 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     }
 
     fn write_usize(&mut self, x: usize) -> fmt::Result {
-        self.writer.write_fmt(format_args!("{x}"))
+        self.writer
+            .write_fmt(format_args!("xp.full((), {x}, dtype="))?;
+        self.write_dtype(&Type::U64)?;
+        self.writer.write_str(", device=device)")
     }
 
     fn write_bool(&mut self, x: bool) -> fmt::Result {
@@ -2090,6 +2060,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             Type::U64 => self.writer.write_str("utils.uint64"),
             Type::I64 => self.writer.write_str("utils.int64"),
             Type::U128 => self.writer.write_str("utils.uint128"),
+            Type::Usize => self.writer.write_str("utils.usize"),
             Type::ArrayU16 { shape } => {
                 self.writer.write_str("utils.ShapedArray[tuple[")?;
                 if let TableShapeVec::Slice(shape) = shape {
@@ -2292,7 +2263,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             Type::U16 => self.writer.write_str("xp.uint16"),
             Type::U32 => self.writer.write_str("xp.uint32"),
             Type::I32 => self.writer.write_str("xp.int32"),
-            Type::U64 => self.writer.write_str("xp.uint64"),
+            Type::U64 | Type::Usize => self.writer.write_str("xp.uint64"),
             Type::I64 => self.writer.write_str("xp.int64"),
             Type::FloatingException => self.writer.write_str("xp.uint8"),
             #[expect(clippy::unimplemented)]
@@ -2743,6 +2714,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             | Type::U64
             | Type::I64
             | Type::U128
+            | Type::Usize
             | Type::FloatingException => {
                 self.writer.write_str("utils.ShapedArray[Shape, Device, ")?;
                 self.write_type(ty)?;
@@ -2869,6 +2841,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             AnyExpression::U64(expr) => self.write_expression_u64(expr),
             AnyExpression::I64(expr) => self.write_expression_i64(expr),
             AnyExpression::U128(expr) => self.write_expression_u128(expr),
+            AnyExpression::Usize(expr) => self.write_expression_usize(expr),
             AnyExpression::TableF16(expr) => self.write_expression_table_f16(expr),
             AnyExpression::TableF32(expr) => self.write_expression_table_f32(expr),
             AnyExpression::TableF64(expr) => self.write_expression_table_f64(expr),
@@ -2981,11 +2954,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF16::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array(xp, ")?;
                 self.write_expression_table_f16(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionF16::Negate(expr) => {
                 self.writer.write_str("-(")?;
@@ -3164,11 +3137,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array(xp, ")?;
                 self.write_expression_table_f32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionF32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3337,11 +3310,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionF64::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array(xp, ")?;
                 self.write_expression_table_f64(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionF64::Conditional {
                 condition,
@@ -3444,11 +3417,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU16::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array(xp, ")?;
                 self.write_expression_table_u16(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU16::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3661,11 +3634,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array(xp, ")?;
                 self.write_expression_table_u32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -3983,11 +3956,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionI32::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array(xp, ")?;
                 self.write_expression_table_i32(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionI32::FunctionCall { name, arguments } => {
                 self.write_identifier(name)?;
@@ -4146,11 +4119,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU64::Index { table, index } => {
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array(xp, ")?;
                 self.write_expression_table_u64(table)?;
-                self.writer.write_str(")[")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU64::Conditional {
                 condition,
@@ -4423,12 +4396,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU128::Index { table, index } => {
-                // FIXME: add special index function
-                self.writer.write_char('(')?;
+                self.writer.write_str("utils._index_array_u128(xp, ")?;
                 self.write_expression_table_u128(table)?;
-                self.writer.write_str(")[:, ")?;
+                self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;
-                self.writer.write_char(']')
+                self.writer.write_char(')')
             }
             ExpressionU128::Conditional {
                 condition,
@@ -4458,6 +4430,16 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
     fn write_expression_usize(&mut self, expr: &ExpressionUsize) -> fmt::Result {
         match expr {
             ExpressionUsize::Constant(value) => self.write_usize(*value),
+            ExpressionUsize::Identifier(name) => {
+                if self.constants.contains(name) {
+                    self.writer.write_str("utils.Constant.eval(xp, device, ")?;
+                }
+                self.write_identifier(name)?;
+                if self.constants.contains(name) {
+                    self.writer.write_char(')')?;
+                }
+                Ok(())
+            }
             ExpressionUsize::UsizeFromU16(expr) => {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_u16(expr)?;
@@ -4485,6 +4467,33 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.write_expression_i64(expr)?;
                 self.writer.write_str(", ")?;
                 self.write_dtype(&Type::U64)?;
+                self.writer.write_char(')')
+            }
+            ExpressionUsize::Add { left, right } => {
+                self.writer.write_char('(')?;
+                self.write_expression_usize(left)?;
+                self.writer.write_str(") + (")?;
+                self.write_expression_usize(right)?;
+                self.writer.write_char(')')
+            }
+            ExpressionUsize::Multiply { left, right } => {
+                self.writer.write_char('(')?;
+                self.write_expression_usize(left)?;
+                self.writer.write_str(") * (")?;
+                self.write_expression_usize(right)?;
+                self.writer.write_char(')')
+            }
+            ExpressionUsize::Conditional {
+                condition,
+                then,
+                r#else,
+            } => {
+                self.writer.write_str("xp.where(")?;
+                self.write_expression_bool(condition)?;
+                self.writer.write_str(", ")?;
+                self.write_expression_usize(then)?;
+                self.writer.write_str(", ")?;
+                self.write_expression_usize(r#else)?;
                 self.writer.write_char(')')
             }
         }
