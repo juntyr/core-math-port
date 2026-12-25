@@ -30,8 +30,6 @@ def sqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     out: utils.ShapedArray[Shape, Device, utils.float16] = xp.zeros(
         (), dtype=utils._float16(xp), device=device
     )
-    if True:  # scope
-        out = xp.astype(xp.sqrt(xp.astype(x, xp.float32)), utils._float16(xp))
-        return out
-
+    out = xp.astype(xp.sqrt(xp.astype(x, xp.float32)), utils._float16(xp))
+    return out
     return out

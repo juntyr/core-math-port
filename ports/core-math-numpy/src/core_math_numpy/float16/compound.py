@@ -763,25 +763,22 @@ def p2(
         (), dtype=numpy.float64
     )
     h[()] = numpy.float64(0.11105797113583867)
-    if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
-        )
-        i = numpy.array(numpy.int32(12))
-        while True:
-            if (i) < (numpy.int32(7)):
-                break
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    i = numpy.array(numpy.int32(12))
+    while True:
+        if (i) < (numpy.int32(7)):
+            break
 
-            h[()] = utils.mul_add_float64(
-                numpy.array(h),
-                numpy.array(zh),
-                numpy.array(
-                    (lut_0)[
-                        ((numpy.int32(4)) + (i)).astype(numpy.uintp, casting="unsafe")
-                    ]
-                ),
-            )
-            i = numpy.array((i) - (numpy.int32(1)))
+        h[()] = utils.mul_add_float64(
+            numpy.array(h),
+            numpy.array(zh),
+            numpy.array(
+                (lut_0)[((numpy.int32(4)) + (i)).astype(numpy.uintp, casting="unsafe")]
+            ),
+        )
+        i = numpy.array((i) - (numpy.int32(1)))
 
     s_mul(h, l, numpy.array(h), zh, zl)
     fast_two_sum(h, t, numpy.array(numpy.float64(-0.24044917348149364)), numpy.array(h))
@@ -1130,17 +1127,16 @@ def is_exact_or_midpoint(
             (), dtype=numpy.uint64
         )
         my = numpy.array((m).astype(numpy.uint64, casting="safe"))
-        if True:  # scope
-            i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-                (), dtype=numpy.int32
-            )
-            i = numpy.array(numpy.int32(1))
-            while True:
-                if (i) >= (y_int):
-                    break
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
+        )
+        i = numpy.array(numpy.int32(1))
+        while True:
+            if (i) >= (y_int):
+                break
 
-                my = numpy.array((my) * ((m).astype(numpy.uint64, casting="safe")))
-                i = numpy.array((i) + (numpy.int32(1)))
+            my = numpy.array((my) * ((m).astype(numpy.uint64, casting="safe")))
+            i = numpy.array((i) + (numpy.int32(1)))
 
         t = numpy.array(
             (numpy.int32(32))

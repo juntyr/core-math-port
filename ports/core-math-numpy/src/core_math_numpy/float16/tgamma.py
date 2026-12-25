@@ -104,27 +104,28 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
             (), dtype=numpy.float64
         )
         x0 = numpy.array(numpy.float64(1.0))
-        if True:  # scope
-            i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-                (), dtype=numpy.int32
-            )
-            i = numpy.array(numpy.int32(1))
-            while True:
-                if (i) >= (k):
-                    break
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
+        )
+        i = numpy.array(numpy.int32(1))
+        while True:
+            if (i) >= (k):
+                break
 
-                t0 = numpy.array((t0) * (x0))
-                i = numpy.array((i) + (numpy.int32(1)))
-                x0 = numpy.array((x0) + (numpy.float64(1.0)))
+            t0 = numpy.array((t0) * (x0))
+            i = numpy.array((i) + (numpy.int32(1)))
+            x0 = numpy.array((x0) + (numpy.float64(1.0)))
 
         return numpy.array((t0).astype(numpy.float16, casting="unsafe"))
 
     if (x) < (numpy.float32(-16.0)):
+        sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+        sgn = lut
         return numpy.array(
             (
                 (numpy.float32(5.877472e-39))
                 * (
-                    (lut)[
+                    (sgn)[
                         ((k) & (numpy.int32(1))).astype(numpy.uintp, casting="unsafe")
                     ]
                 )
@@ -240,20 +241,17 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
     if (jm) != (numpy.int32(0)):
         z = numpy.array((z) - ((numpy.float64(0.5)) + ((step) * (numpy.float64(0.5)))))
         w = numpy.array(z)
-        if True:  # scope
-            j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-                (), dtype=numpy.int32
-            )
-            j = numpy.array((jm) - (numpy.int32(1)))
-            while True:
-                if (j) == (numpy.int32(0)):
-                    break
+        j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
+        )
+        j = numpy.array((jm) - (numpy.int32(1)))
+        while True:
+            if (j) == (numpy.int32(0)):
+                break
 
-                if True:  # scope
-                    z = numpy.array((z) - (step))
-                    w = numpy.array((w) * (z))
-
-                j = numpy.array((j) - (numpy.int32(1)))
+            z = numpy.array((z) - (step))
+            w = numpy.array((w) * (z))
+            j = numpy.array((j) - (numpy.int32(1)))
 
     if (i_0) <= (numpy.float64(-0.5)):
         w = numpy.array((numpy.float64(1.0)) / (w))

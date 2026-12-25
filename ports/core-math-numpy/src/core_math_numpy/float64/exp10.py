@@ -717,28 +717,26 @@ def as_exp10_database(
                     )
                     & (numpy.uint64(3))
                 )
-                if True:  # scope
-                    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
-                        (), dtype=numpy.int64
+                k: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+                    (), dtype=numpy.int64
+                )
+                k = numpy.array(numpy.int64(-1))
+                while True:
+                    if (k) > (numpy.int64(1)):
+                        break
+
+                    r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
+                        numpy.zeros((), dtype=numpy.float64)
                     )
-                    k = numpy.array(numpy.int64(-1))
-                    while True:
-                        if (k) > (numpy.int64(1)):
-                            break
+                    r = numpy.array(
+                        (((jf).view(numpy.uint64)) + ((k).view(numpy.uint64))).view(
+                            numpy.float64
+                        )
+                    )
+                    if (((r).view(numpy.uint64)) & (numpy.uint64(3))) == (p):
+                        return numpy.array((r) + (d))
 
-                        if True:  # scope
-                            r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                                numpy.zeros((), dtype=numpy.float64)
-                            )
-                            r = numpy.array(
-                                (
-                                    ((jf).view(numpy.uint64)) + ((k).view(numpy.uint64))
-                                ).view(numpy.float64)
-                            )
-                            if (((r).view(numpy.uint64)) & (numpy.uint64(3))) == (p):
-                                return numpy.array((r) + (d))
-
-                        k = numpy.array((k) + (numpy.int64(1)))
+                    k = numpy.array((k) + (numpy.int64(1)))
 
             else:
                 b = numpy.array((m) - (numpy.int32(1)))
@@ -953,17 +951,16 @@ def exp10_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                         numpy.zeros((), dtype=numpy.float64)
                     )
                     r = numpy.array(numpy.float64(1.0))
-                    if True:  # scope
-                        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = (
-                            numpy.zeros((), dtype=numpy.int64)
-                        )
-                        i = numpy.array(numpy.int64(0))
-                        while True:
-                            if (i) >= (k):
-                                break
+                    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+                        (), dtype=numpy.int64
+                    )
+                    i = numpy.array(numpy.int64(0))
+                    while True:
+                        if (i) >= (k):
+                            break
 
-                            r = numpy.array((r) * (numpy.float64(10.0)))
-                            i = numpy.array((i) + (numpy.int64(1)))
+                        r = numpy.array((r) * (numpy.float64(10.0)))
+                        i = numpy.array((i) + (numpy.int64(1)))
 
                     return numpy.array(r)
 

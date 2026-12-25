@@ -194,7 +194,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     ax = numpy.array((ux) << (numpy.uint32(1)))
     if (ax) == (numpy.uint32(0)):
         t = numpy.array(numpy.float32(-numpy.inf))
-        return numpy.array(numpy.float32(-numpy.inf))
+        return numpy.array(t)
 
     if (ux) == (numpy.uint32(2139095040)):
         return numpy.array(x)
@@ -203,7 +203,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         return numpy.array((x) + (x))
 
     t = numpy.array(numpy.uint32(4290772992).view(numpy.float32))
-    return numpy.array(numpy.uint32(4290772992).view(numpy.float32))
+    return numpy.array(t)
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")

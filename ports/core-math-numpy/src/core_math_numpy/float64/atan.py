@@ -906,38 +906,41 @@ def as_atan_refine2(
         )
         > (numpy.uint64(103))
     ):
-        if True:  # scope
-            j: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
-                (), dtype=numpy.uint32
-            )
-            j = numpy.array(numpy.uint32(0))
-            while True:
-                if (j) >= (numpy.uint32(12)):
-                    break
+        db: numpy.ndarray[
+            tuple[typing.Literal[12], typing.Literal[3]], numpy.dtype[numpy.float64]
+        ]
+        db = lut_0_1
+        j: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+            (), dtype=numpy.uint32
+        )
+        j = numpy.array(numpy.uint32(0))
+        while True:
+            if (j) >= (numpy.uint32(12)):
+                break
 
-                if (ax) == (
-                    ((lut_0_1)[(j).astype(numpy.uintp, casting="safe")])[numpy.uintp(0)]
-                ):
-                    return numpy.array(
-                        (
-                            numpy.copysign(
-                                ((lut_0_1)[(j).astype(numpy.uintp, casting="safe")])[
-                                    numpy.uintp(1)
-                                ],
-                                x,
-                            )
-                        )
-                        + (
-                            (numpy.copysign(numpy.float64(1.0), x))
-                            * (
-                                ((lut_0_1)[(j).astype(numpy.uintp, casting="safe")])[
-                                    numpy.uintp(2)
-                                ]
-                            )
+            if (ax) == (
+                ((lut_0_1)[(j).astype(numpy.uintp, casting="safe")])[numpy.uintp(0)]
+            ):
+                return numpy.array(
+                    (
+                        numpy.copysign(
+                            ((db)[(j).astype(numpy.uintp, casting="safe")])[
+                                numpy.uintp(1)
+                            ],
+                            x,
                         )
                     )
+                    + (
+                        (numpy.copysign(numpy.float64(1.0), x))
+                        * (
+                            ((db)[(j).astype(numpy.uintp, casting="safe")])[
+                                numpy.uintp(2)
+                            ]
+                        )
+                    )
+                )
 
-                j = numpy.array((j) + (numpy.uint32(1)))
+            j = numpy.array((j) + (numpy.uint32(1)))
 
         if (((t1).view(numpy.uint64)) & (numpy.uint64(4503599627370495))) == (
             numpy.uint64(0)

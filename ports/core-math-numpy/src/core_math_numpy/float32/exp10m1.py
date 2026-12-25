@@ -12,6 +12,16 @@ import numpy
 
 from .. import utils
 
+lut_0_1: typing.Final[
+    numpy.ndarray[
+        tuple[typing.Literal[2], typing.Literal[2]], numpy.dtype[numpy.float32]
+    ]
+] = numpy.array(
+    [
+        numpy.array([numpy.float32(3.4028235e38), numpy.float32(3.4028235e38)]),
+        numpy.array([numpy.float32(-1.0), numpy.float32(1.4901161e-8)]),
+    ]
+)
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
 ] = numpy.array(
@@ -46,6 +56,10 @@ def exp10m1(
 
 def exp10m1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
+    q: numpy.ndarray[
+        tuple[typing.Literal[2], typing.Literal[2]], numpy.dtype[numpy.float32]
+    ]
+    q = lut_0_1
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -66,13 +80,23 @@ def exp10m1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32
         if (ax) > (numpy.uint32(2139095040)):
             return numpy.array((x) + (x))
 
-        return numpy.array(numpy.float32(-1.0))
+        return numpy.array(
+            (((q)[numpy.uintp(1)])[numpy.uintp(0)])
+            if ((ux) == (numpy.uint32(4286578688)))
+            else (
+                (((q)[numpy.uintp(1)])[numpy.uintp(0)])
+                + (((q)[numpy.uintp(1)])[numpy.uintp(1)])
+            )
+        )
     else:
         if (ax) > (numpy.uint32(1109008538)):
             if (ax) >= (numpy.uint32(2139095040)):
                 return numpy.array((x) + (x))
 
-            return numpy.array(numpy.float32(numpy.inf))
+            return numpy.array(
+                (((q)[numpy.uintp(0)])[numpy.uintp(0)])
+                + (((q)[numpy.uintp(0)])[numpy.uintp(1)])
+            )
         else:
             if (ax) < (numpy.uint32(1032439300)):
                 z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(

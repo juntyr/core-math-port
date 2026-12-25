@@ -1070,13 +1070,15 @@ def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     )
     au = numpy.array((u) & (numpy.uint32(2147483647)))
     if (au) >= (numpy.uint32(1065353216)):
+        inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+            (), dtype=numpy.float32
+        )
+        inf = numpy.array(numpy.float32(numpy.inf))
         if (au) == (numpy.uint32(1065353216)):
             return numpy.array(
-                (
-                    (numpy.float32(numpy.inf))
-                    if ((au) == (u))
-                    else (numpy.float32(-numpy.inf))
-                ).astype(numpy.float16, casting="unsafe")
+                ((inf) if ((au) == (u)) else (-(inf))).astype(
+                    numpy.float16, casting="unsafe"
+                )
             )
 
         if (au) > (numpy.uint32(2139095040)):

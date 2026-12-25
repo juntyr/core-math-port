@@ -129,23 +129,37 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
         kwargs_[key] = arg
 
     def then_wrapped(*args, **kwargs) -> ShapedArray[tuple[int, *S], D, T]:
-        args = tuple([arg] if i in all_out_args else arg for i, arg in enumerate(args))
+        some = None
+        for arg in args:
+            some = arg
+        for arg in kwargs.values():
+            some = arg
+        subset = (
+            slice(None)
+            if some is None
+            else slice(0, some.size // (1 + len(all_out_dtypes)))
+        )
+
+        args = tuple(
+            [arg[subset]] if i in all_out_args else arg[subset]
+            for i, arg in enumerate(args)
+        )
         kwargs = {
-            key: ([arg] if key in all_out_kwargs else arg)
+            key: ([arg[subset]] if key in all_out_kwargs else arg[subset])
             for key, arg in kwargs.items()
         }
 
         out = then_(*args, **kwargs)  # type: ignore
 
-        assert all(dtype == out.dtype for dtype in all_out_dtypes)
+        if out is None:
+            out = xp.zeros((), dtype=else_.dtype, device=else_.device)
 
-        if out is None and len(all_out_dtypes) == 0:
-            return 0  # type: ignore
+        assert all(dtype == out.dtype for dtype in all_out_dtypes)
 
         return xp.reshape(
             xp.stack(
                 [
-                    *([] if out is None else [out]),
+                    out,
                     *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
                     *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
                 ]
@@ -242,23 +256,40 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
         kwargs_[key] = arg
 
     def then_wrapped(*args, **kwargs) -> ShapedArray[tuple[int, *S], D, T]:
-        args = tuple([arg] if i in all_out_args else arg for i, arg in enumerate(args))
+        some = None
+        for arg in args:
+            some = arg
+        for arg in kwargs.values():
+            some = arg
+        subset = (
+            slice(None)
+            if some is None
+            else slice(0, some.size // (1 + len(all_out_dtypes)))
+        )
+
+        args = tuple(
+            [arg[subset]] if i in all_out_args else arg[subset]
+            for i, arg in enumerate(args)
+        )
         kwargs = {
-            key: ([arg] if key in all_out_kwargs else arg)
+            key: ([arg[subset]] if key in all_out_kwargs else arg[subset])
             for key, arg in kwargs.items()
         }
 
         out = then_(*args, **kwargs)  # type: ignore
 
-        assert all(dtype == out.dtype for dtype in all_out_dtypes)
+        if out is None:
+            if isinstance(fill_, int | float | complex):
+                out = xp.asarray(fill_)
+            else:
+                out = xp.zeros((), dtype=fill_.dtype, device=fill_.device)
 
-        if out is None and len(all_out_dtypes) == 0:
-            return 0  # type: ignore
+        assert all(dtype == out.dtype for dtype in all_out_dtypes)
 
         return xp.reshape(
             xp.stack(
                 [
-                    *([] if out is None else [out]),
+                    out,
                     *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
                     *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
                 ]

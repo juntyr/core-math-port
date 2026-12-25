@@ -106,8 +106,7 @@ def as_hypot_denorm(
     sb = numpy.array(numpy.uint32((D) != (numpy.int64(0))))
     rm = numpy.array(((tm) >> (numpy.int64(1))).view(numpy.uint64))
     if (sb) != (numpy.int32(0)):
-        if True:  # scope
-            rm = numpy.array((rm) + ((rb).astype(numpy.uint64, casting="unsafe")))
+        rm = numpy.array((rm) + ((rb).astype(numpy.uint64, casting="unsafe")))
 
     xi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -176,23 +175,21 @@ def as_hypot_hard(
         ).astype(numpy.int32, casting="unsafe")
     )
     rm = numpy.array((rm) | (numpy.uint64(4503599627370496)))
-    if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
-        )
-        i = numpy.array(numpy.int32(0))
-        while True:
-            if (i) >= (numpy.int32(3)):
-                break
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    i = numpy.array(numpy.int32(0))
+    while True:
+        if (i) >= (numpy.int32(3)):
+            break
 
-            if True:  # scope
-                if (rm) == (numpy.uint64(4503599627370496)):
-                    rm = numpy.array(numpy.uint64(9007199254740991))
-                    re = numpy.array((re) - (numpy.int32(1)))
-                else:
-                    rm = numpy.array((rm) - (numpy.uint64(1)))
+        if (rm) == (numpy.uint64(4503599627370496)):
+            rm = numpy.array(numpy.uint64(9007199254740991))
+            re = numpy.array((re) - (numpy.int32(1)))
+        else:
+            rm = numpy.array((rm) - (numpy.uint64(1)))
 
-            i = numpy.array((i) + (numpy.int32(1)))
+        i = numpy.array((i) + (numpy.int32(1)))
 
     bm = numpy.array((bm) << (numpy.uint64(2)))
     m2: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
@@ -292,45 +289,41 @@ def as_hypot_hard(
     if (D) == (numpy.int64(0)):
         set_flags(flag)
     else:
-        if True:  # scope
-            tm_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
-                (), dtype=numpy.uint64
+        tm_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
+        )
+        tm_0 = numpy.array(
+            ((rm) << ((k).astype(numpy.uint64, casting="unsafe")))
+            - (
+                (
+                    (numpy.int32(1))
+                    << ((k) - (numpy.uint32((rm) <= (numpy.uint64(9007199254740992)))))
+                ).astype(numpy.uint64, casting="unsafe")
             )
-            tm_0 = numpy.array(
-                ((rm) << ((k).astype(numpy.uint64, casting="unsafe")))
+        )
+        D = numpy.array(((m2) - ((tm_0) * (tm_0))).view(numpy.int64))
+        if (D) != (numpy.int64(0)):
+            rm = numpy.array((rm) + (((D) >> (numpy.int64(63))).view(numpy.uint64)))
+        else:
+            rm = numpy.array(
+                (rm)
                 - (
-                    (
-                        (numpy.int32(1))
-                        << (
-                            (k)
-                            - (numpy.uint32((rm) <= (numpy.uint64(9007199254740992))))
-                        )
-                    ).astype(numpy.uint64, casting="unsafe")
-                )
-            )
-            D = numpy.array(((m2) - ((tm_0) * (tm_0))).view(numpy.int64))
-            if (D) != (numpy.int64(0)):
-                rm = numpy.array((rm) + (((D) >> (numpy.int64(63))).view(numpy.uint64)))
-            else:
-                rm = numpy.array(
                     (rm)
-                    - (
-                        (rm)
-                        & (
-                            (
+                    & (
+                        (
+                            (numpy.int32(1))
+                            << (
                                 (numpy.int32(1))
-                                << (
-                                    (numpy.int32(1))
-                                    - (
-                                        numpy.uint32(
-                                            (rm) <= (numpy.uint64(9007199254740992))
-                                        )
+                                - (
+                                    numpy.uint32(
+                                        (rm) <= (numpy.uint64(9007199254740992))
                                     )
                                 )
-                            ).astype(numpy.uint64, casting="unsafe")
-                        )
+                            )
+                        ).astype(numpy.uint64, casting="unsafe")
                     )
                 )
+            )
 
     if (rm) >= (numpy.uint64(9007199254740992)):
         rm = numpy.array((rm) >> (numpy.uint64(1)))
@@ -351,7 +344,11 @@ def as_hypot_hard(
 
 
 def as_hypot_overflow() -> utils.Scalar[numpy.float64]:
-    return numpy.array(numpy.float64(numpy.inf))
+    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    f = numpy.array(numpy.float64(numpy.inf))
+    return numpy.array(f)
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -399,6 +396,10 @@ def hypot_scalar(
             (), dtype=numpy.uint64
         )
         wy = numpy.array(((yi).view(numpy.uint64)) << (numpy.uint64(1)))
+        wm: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
+            (), dtype=numpy.uint64
+        )
+        wm = numpy.array(numpy.uint64(18437736874454810624))
         ninf: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
         )
@@ -418,11 +419,7 @@ def hypot_scalar(
             )
         )
         if ((ninf) != (numpy.int32(0))) and ((nqnn) != (numpy.int32(0))):
-            return numpy.array(
-                ((x) * (x))
-                if ((wx) == (numpy.uint64(18437736874454810624)))
-                else ((y) * (y))
-            )
+            return numpy.array(((x) * (x)) if ((wx) == (wm)) else ((y) * (y)))
 
         return numpy.array((x) + (y))
 

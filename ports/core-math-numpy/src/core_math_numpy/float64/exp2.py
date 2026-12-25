@@ -745,28 +745,26 @@ def as_exp2_database(
                         << (numpy.uint64(48))
                     ).view(numpy.float64)
                 )
-                if True:  # scope
-                    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
-                        (), dtype=numpy.int64
+                i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+                    (), dtype=numpy.int64
+                )
+                i = numpy.array(numpy.int64(-1))
+                while True:
+                    if (i) > (numpy.int64(1)):
+                        break
+
+                    y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
+                        numpy.zeros((), dtype=numpy.float64)
                     )
-                    i = numpy.array(numpy.int64(-1))
-                    while True:
-                        if (i) > (numpy.int64(1)):
-                            break
+                    y = numpy.array(
+                        (((jf).view(numpy.uint64)) + ((i).view(numpy.uint64))).view(
+                            numpy.float64
+                        )
+                    )
+                    if (((y).view(numpy.uint64)) & (numpy.uint64(3))) == (p):
+                        return numpy.array((y) + (dy))
 
-                        if True:  # scope
-                            y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = (
-                                numpy.zeros((), dtype=numpy.float64)
-                            )
-                            y = numpy.array(
-                                (
-                                    ((jf).view(numpy.uint64)) + ((i).view(numpy.uint64))
-                                ).view(numpy.float64)
-                            )
-                            if (((y).view(numpy.uint64)) & (numpy.uint64(3))) == (p):
-                                return numpy.array((y) + (dy))
-
-                        i = numpy.array((i) + (numpy.int64(1)))
+                    i = numpy.array((i) + (numpy.int64(1)))
 
             else:
                 b = numpy.array((m) - (numpy.int32(1)))
@@ -976,7 +974,11 @@ def exp2_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
         if (((ix).view(numpy.uint64)) >> (numpy.uint64(63))) != (numpy.uint64(0)):
             if ((ix).view(numpy.uint64)) >= (numpy.uint64(13875814752300564480)):
-                return numpy.array(numpy.float64(0.0))
+                z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                z = numpy.array(numpy.float64(2.2250738585072014e-308))
+                return numpy.array((z) * (z))
 
         else:
             return numpy.array((numpy.float64(8.98846567431158e307)) * (x))

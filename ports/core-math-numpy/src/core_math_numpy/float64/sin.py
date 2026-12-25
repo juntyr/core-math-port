@@ -4054,7 +4054,7 @@ def sin_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
 
     if (e) == (numpy.int32(2047)):
         t = numpy.array(numpy.uint64(9221120237041090560).view(numpy.float64))
-        return numpy.array(numpy.uint64(9221120237041090560).view(numpy.float64))
+        return numpy.array(t)
 
     return numpy.array(cr_sin_large(x))
 

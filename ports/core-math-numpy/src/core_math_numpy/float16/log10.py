@@ -2146,19 +2146,31 @@ def log10_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             numpy.uint16, casting="unsafe"
         )
     )
+    nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
+    )
+    nan = numpy.array(numpy.uint16(31745).view(numpy.float16))
+    inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
+    )
+    inf = numpy.array(numpy.float16(numpy.inf))
+    minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
+        (), dtype=numpy.float16
+    )
+    minus_inf = numpy.array(numpy.float16(-numpy.inf))
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(15))) != (
         numpy.int32(0)
     ):
         return numpy.array(
-            (numpy.float16(-numpy.inf))
+            (minus_inf)
             if (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(32768)))
-            else ((x) + (numpy.uint16(31745).view(numpy.float16)))
+            else ((x) + (nan))
         )
 
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))) == (
         numpy.int32(31)
     ):
-        return numpy.array((numpy.float16(numpy.inf)) + (x))
+        return numpy.array((inf) + (x))
 
     if ((i1).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
         return numpy.array(

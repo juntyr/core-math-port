@@ -968,10 +968,18 @@ def exp_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                 return numpy.array(x)
 
         if (((ix).view(numpy.uint64)) >> (numpy.uint64(63))) == (numpy.uint64(0)):
-            return numpy.array(numpy.float64(numpy.inf))
+            z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
+            )
+            z = numpy.array(numpy.float64(8.98846567431158e307))
+            return numpy.array((z) * (z))
 
         if (aix) >= (numpy.uint64(4649765476928139346)):
-            return numpy.array(numpy.float64(0.0))
+            z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
+            )
+            z_0 = numpy.array(numpy.float64(2.2250738585072014e-308))
+            return numpy.array((z_0) * (z_0))
 
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64

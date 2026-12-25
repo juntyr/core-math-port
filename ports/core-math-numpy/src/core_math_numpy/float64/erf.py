@@ -4601,21 +4601,19 @@ def cr_erf_accurate_tiny(
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
         (), dtype=numpy.uint64
     )
-    if True:  # scope
-        i = numpy.array(numpy.uint64(0))
-        j = numpy.array(numpy.uint64(171))
-        while True:
-            if ((i) + (numpy.uint64(1))) >= (j):
-                break
+    i = numpy.array(numpy.uint64(0))
+    j = numpy.array(numpy.uint64(171))
+    while True:
+        if ((i) + (numpy.uint64(1))) >= (j):
+            break
 
-            if True:  # scope
-                k = numpy.array(((i) + (j)) // (numpy.uint64(2)))
-                if (
-                    ((lut_0)[(k).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
-                ) <= (z):
-                    i = numpy.array(k)
-                else:
-                    j = numpy.array(k)
+        k = numpy.array(((i) + (j)) // (numpy.uint64(2)))
+        if (((lut_0)[(k).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) <= (
+            z
+        ):
+            i = numpy.array(k)
+        else:
+            j = numpy.array(k)
 
     if (z) == (((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]):
         h[()] = ((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
@@ -4633,102 +4631,85 @@ def cr_erf_accurate_tiny(
         (), dtype=numpy.float64
     )
     h[()] = numpy.float64(5.223262589242022e-8)
-    if True:  # scope
-        a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
-        )
-        a = numpy.array(numpy.int32(19))
-        while True:
-            if (a) <= (numpy.int32(11)):
-                break
+    a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    a = numpy.array(numpy.int32(19))
+    while True:
+        if (a) <= (numpy.int32(11)):
+            break
 
-            h[()] = utils.mul_add_float64(
-                numpy.array(h),
-                numpy.array(z2),
-                numpy.array(
-                    (lut_0_1)[
-                        (((a) // (numpy.int32(2))) + (numpy.int32(4))).astype(
-                            numpy.uintp, casting="unsafe"
-                        )
-                    ]
-                ),
-            )
-            a = numpy.array((a) - (numpy.int32(2)))
+        h[()] = utils.mul_add_float64(
+            numpy.array(h),
+            numpy.array(z2),
+            numpy.array(
+                (lut_0_1)[
+                    (((a) // (numpy.int32(2))) + (numpy.int32(4))).astype(
+                        numpy.uintp, casting="unsafe"
+                    )
+                ]
+            ),
+        )
+        a = numpy.array((a) - (numpy.int32(2)))
 
     l[()] = numpy.float64(0.0)
-    if True:  # scope
-        a_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
+    a_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    a_0 = numpy.array(numpy.int32(11))
+    while True:
+        if (a_0) <= (numpy.int32(7)):
+            break
+
+        a_mul(th, tl, numpy.array(h), z)
+        tl = numpy.array(
+            utils.mul_add_float64(numpy.array(l), numpy.array(z), numpy.array(tl))
         )
-        a_0 = numpy.array(numpy.int32(11))
-        while True:
-            if (a_0) <= (numpy.int32(7)):
-                break
-
-            if True:  # scope
-                a_mul(th, tl, numpy.array(h), z)
-                tl = numpy.array(
-                    utils.mul_add_float64(
-                        numpy.array(l), numpy.array(z), numpy.array(tl)
+        a_mul(h, l, th, z)
+        l[()] = utils.mul_add_float64(numpy.array(tl), numpy.array(z), numpy.array(l))
+        fast_two_sum(
+            h,
+            tl,
+            numpy.array(
+                (lut_0_1)[
+                    (((a_0) // (numpy.int32(2))) + (numpy.int32(4))).astype(
+                        numpy.uintp, casting="unsafe"
                     )
-                )
-                a_mul(h, l, th, z)
-                l[()] = utils.mul_add_float64(
-                    numpy.array(tl), numpy.array(z), numpy.array(l)
-                )
-                fast_two_sum(
-                    h,
-                    tl,
-                    numpy.array(
-                        (lut_0_1)[
-                            (((a_0) // (numpy.int32(2))) + (numpy.int32(4))).astype(
-                                numpy.uintp, casting="unsafe"
-                            )
-                        ]
-                    ),
-                    numpy.array(h),
-                )
-                l[()] = (l) + (tl)
-
-            a_0 = numpy.array((a_0) - (numpy.int32(2)))
-
-    if True:  # scope
-        a_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
+                ]
+            ),
+            numpy.array(h),
         )
-        a_0_1 = numpy.array(numpy.int32(7))
-        while True:
-            if (a_0_1) < (numpy.int32(1)):
-                break
+        l[()] = (l) + (tl)
+        a_0 = numpy.array((a_0) - (numpy.int32(2)))
 
-            if True:  # scope
-                a_mul(th, tl, numpy.array(h), z)
-                tl = numpy.array(
-                    utils.mul_add_float64(
-                        numpy.array(l), numpy.array(z), numpy.array(tl)
-                    )
-                )
-                a_mul(h, l, th, z)
-                l[()] = utils.mul_add_float64(
-                    numpy.array(tl), numpy.array(z), numpy.array(l)
-                )
-                fast_two_sum(
-                    h,
-                    tl,
-                    numpy.array(
-                        (lut_0_1)[
-                            ((a_0_1) - (numpy.int32(1))).astype(
-                                numpy.uintp, casting="unsafe"
-                            )
-                        ]
-                    ),
-                    numpy.array(h),
-                )
-                l[()] = (l) + (
-                    ((lut_0_1)[(a_0_1).astype(numpy.uintp, casting="unsafe")]) + (tl)
-                )
+    a_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    a_0_1 = numpy.array(numpy.int32(7))
+    while True:
+        if (a_0_1) < (numpy.int32(1)):
+            break
 
-            a_0_1 = numpy.array((a_0_1) - (numpy.int32(2)))
+        a_mul(th, tl, numpy.array(h), z)
+        tl = numpy.array(
+            utils.mul_add_float64(numpy.array(l), numpy.array(z), numpy.array(tl))
+        )
+        a_mul(h, l, th, z)
+        l[()] = utils.mul_add_float64(numpy.array(tl), numpy.array(z), numpy.array(l))
+        fast_two_sum(
+            h,
+            tl,
+            numpy.array(
+                (lut_0_1)[
+                    ((a_0_1) - (numpy.int32(1))).astype(numpy.uintp, casting="unsafe")
+                ]
+            ),
+            numpy.array(h),
+        )
+        l[()] = (l) + (
+            ((lut_0_1)[(a_0_1).astype(numpy.uintp, casting="unsafe")]) + (tl)
+        )
+        a_0_1 = numpy.array((a_0_1) - (numpy.int32(2)))
 
     a_mul(h, tl, numpy.array(h), z)
     l[()] = utils.mul_add_float64(numpy.array(l), numpy.array(z), numpy.array(tl))
@@ -4741,27 +4722,26 @@ def cr_erf_accurate(
     z: utils.Scalar[numpy.float64],
 ) -> None:
     z = numpy.array(z, copy=True)
-    if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
-        )
-        i = numpy.array(numpy.int32(0))
-        while True:
-            if (i) >= (numpy.int32(5)):
-                break
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    i = numpy.array(numpy.int32(0))
+    while True:
+        if (i) >= (numpy.int32(5)):
+            break
 
-            if (z) == (
-                ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
-            ):
-                h[()] = ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[
-                    numpy.uintp(1)
-                ]
-                l[()] = ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[
-                    numpy.uintp(2)
-                ]
-                return
+        if (z) == (
+            ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
+        ):
+            h[()] = ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[
+                numpy.uintp(1)
+            ]
+            l[()] = ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[
+                numpy.uintp(2)
+            ]
+            return
 
-            i = numpy.array((i) + (numpy.int32(1)))
+        i = numpy.array((i) + (numpy.int32(1)))
 
     th: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -4787,97 +4767,78 @@ def cr_erf_accurate(
     p: numpy.ndarray[tuple[typing.Literal[27]], numpy.dtype[numpy.float64]]
     p = (C2)[((i_0) - (numpy.uint32(1))).astype(numpy.uintp, casting="safe")]
     h[()] = (p)[numpy.uintp(26)]
-    if True:  # scope
-        j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
-        )
-        j = numpy.array(numpy.int32(17))
-        while True:
-            if (j) <= (numpy.int32(10)):
-                break
+    j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    j = numpy.array(numpy.int32(17))
+    while True:
+        if (j) <= (numpy.int32(10)):
+            break
 
-            h[()] = utils.mul_add_float64(
-                numpy.array(h),
-                numpy.array(z),
-                numpy.array(
-                    (p)[((numpy.int32(8)) + (j)).astype(numpy.uintp, casting="unsafe")]
-                ),
-            )
-            j = numpy.array((j) - (numpy.int32(1)))
+        h[()] = utils.mul_add_float64(
+            numpy.array(h),
+            numpy.array(z),
+            numpy.array(
+                (p)[((numpy.int32(8)) + (j)).astype(numpy.uintp, casting="unsafe")]
+            ),
+        )
+        j = numpy.array((j) - (numpy.int32(1)))
 
     l[()] = numpy.float64(0.0)
-    if True:  # scope
-        j_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
+    j_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    j_0 = numpy.array(numpy.int32(10))
+    while True:
+        if (j_0) <= (numpy.int32(7)):
+            break
+
+        a_mul(th, tl, numpy.array(h), z)
+        tl = numpy.array(
+            utils.mul_add_float64(numpy.array(l), numpy.array(z), numpy.array(tl))
         )
-        j_0 = numpy.array(numpy.int32(10))
-        while True:
-            if (j_0) <= (numpy.int32(7)):
-                break
-
-            if True:  # scope
-                a_mul(th, tl, numpy.array(h), z)
-                tl = numpy.array(
-                    utils.mul_add_float64(
-                        numpy.array(l), numpy.array(z), numpy.array(tl)
-                    )
-                )
-                two_sum(
-                    h,
-                    l,
-                    numpy.array(
-                        (p)[
-                            ((numpy.int32(8)) + (j_0)).astype(
-                                numpy.uintp, casting="unsafe"
-                            )
-                        ]
-                    ),
-                    th,
-                )
-                l[()] = (l) + (tl)
-
-            j_0 = numpy.array((j_0) - (numpy.int32(1)))
-
-    if True:  # scope
-        j_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
+        two_sum(
+            h,
+            l,
+            numpy.array(
+                (p)[((numpy.int32(8)) + (j_0)).astype(numpy.uintp, casting="unsafe")]
+            ),
+            th,
         )
-        j_0_1 = numpy.array(numpy.int32(7))
-        while True:
-            if (j_0_1) < (numpy.int32(0)):
-                break
+        l[()] = (l) + (tl)
+        j_0 = numpy.array((j_0) - (numpy.int32(1)))
 
-            if True:  # scope
-                a_mul(th, tl, numpy.array(h), z)
-                tl = numpy.array(
-                    utils.mul_add_float64(
-                        numpy.array(l), numpy.array(z), numpy.array(tl)
-                    )
-                )
-                two_sum(
-                    h,
-                    l,
-                    numpy.array(
-                        (p)[
-                            ((numpy.int32(2)) * (j_0_1)).astype(
-                                numpy.uintp, casting="unsafe"
-                            )
-                        ]
-                    ),
-                    th,
-                )
-                l[()] = (l) + (
-                    (
-                        (p)[
-                            (((numpy.int32(2)) * (j_0_1)) + (numpy.int32(1))).astype(
-                                numpy.uintp, casting="unsafe"
-                            )
-                        ]
-                    )
-                    + (tl)
-                )
+    j_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    j_0_1 = numpy.array(numpy.int32(7))
+    while True:
+        if (j_0_1) < (numpy.int32(0)):
+            break
 
-            j_0_1 = numpy.array((j_0_1) - (numpy.int32(1)))
+        a_mul(th, tl, numpy.array(h), z)
+        tl = numpy.array(
+            utils.mul_add_float64(numpy.array(l), numpy.array(z), numpy.array(tl))
+        )
+        two_sum(
+            h,
+            l,
+            numpy.array(
+                (p)[((numpy.int32(2)) * (j_0_1)).astype(numpy.uintp, casting="unsafe")]
+            ),
+            th,
+        )
+        l[()] = (l) + (
+            (
+                (p)[
+                    (((numpy.int32(2)) * (j_0_1)) + (numpy.int32(1))).astype(
+                        numpy.uintp, casting="unsafe"
+                    )
+                ]
+            )
+            + (tl)
+        )
+        j_0_1 = numpy.array((j_0_1) - (numpy.int32(1)))
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")

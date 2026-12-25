@@ -1129,6 +1129,10 @@ def as_asin_database(
 ) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     f = numpy.array(f, copy=True)
+    db: numpy.ndarray[
+        tuple[typing.Literal[29], typing.Literal[3]], numpy.dtype[numpy.float64]
+    ]
+    db = lut_0_1_2
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -1159,37 +1163,16 @@ def as_asin_database(
     return numpy.array(
         (
             (
-                (
-                    ((lut_0_1_2)[(a).astype(numpy.uintp, casting="unsafe")])[
-                        numpy.uintp(1)
-                    ]
-                )
-                + (
-                    ((lut_0_1_2)[(a).astype(numpy.uintp, casting="unsafe")])[
-                        numpy.uintp(2)
-                    ]
-                )
+                (((db)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+                + (((db)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
             )
             if ((x) > (numpy.float64(0.0)))
             else (
-                (
-                    -(
-                        ((lut_0_1_2)[(a).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(1)
-                        ]
-                    )
-                )
-                - (
-                    ((lut_0_1_2)[(a).astype(numpy.uintp, casting="unsafe")])[
-                        numpy.uintp(2)
-                    ]
-                )
+                (-(((db)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]))
+                - (((db)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
             )
         )
-        if (
-            (((lut_0_1_2)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
-            == (ax)
-        )
+        if ((((db)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]) == (ax))
         else (f)
     )
 

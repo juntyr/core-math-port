@@ -49,8 +49,10 @@ def tanh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         if ((ux) << (numpy.uint32(9))) != (numpy.uint32(0)):
             return numpy.array((x) + (x))
 
+        ir: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+        ir = lut
         return numpy.array(
-            (lut)[((ux) >> (numpy.uint32(31))).astype(numpy.uintp, casting="safe")]
+            (ir)[((ux) >> (numpy.uint32(31))).astype(numpy.uintp, casting="safe")]
         )
 
     if (e) < (numpy.int32(115)):

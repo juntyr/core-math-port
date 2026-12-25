@@ -8308,8 +8308,6 @@ def sinh_impl[Shape: tuple[int, ...], Device: utils.Device](
         ((utils.Constant.eval(xp, device, C1))[xp.astype(i1, xp.uint64)])
         * ((utils.Constant.eval(xp, device, S2))[xp.astype(i2, xp.uint64)]),
     )
-    if True:  # scope
-        out = xp.astype(res, utils._float16(xp))
-        return out
-
+    out = xp.astype(res, utils._float16(xp))
+    return out
     return out

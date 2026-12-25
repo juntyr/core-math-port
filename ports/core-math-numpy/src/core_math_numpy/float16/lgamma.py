@@ -12,26 +12,32 @@ import numpy
 
 from .. import utils
 
-lut_0_1_2: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
+lut: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
 ] = numpy.array(
     [
-        numpy.float64(1.0),
-        numpy.float64(0.9411764705882353),
-        numpy.float64(0.8888888888888888),
-        numpy.float64(0.8421052631578947),
-        numpy.float64(0.8),
-        numpy.float64(0.7619047619047619),
-        numpy.float64(0.7272727272727273),
-        numpy.float64(0.6956521739130435),
-        numpy.float64(0.6666666666666666),
-        numpy.float64(0.64),
-        numpy.float64(0.6153846153846154),
-        numpy.float64(0.5925925925925926),
-        numpy.float64(0.5714285714285714),
-        numpy.float64(0.5517241379310345),
-        numpy.float64(0.5333333333333333),
-        numpy.float64(0.5161290322580645),
+        numpy.float64(4.0),
+        numpy.float64(-3.7392088021786822),
+        numpy.float64(1.2780132969493234),
+        numpy.float64(-0.22899788751887007),
+        numpy.float64(0.025330969591019943),
+        numpy.float64(-0.0019036696909283705),
+        numpy.float64(0.00010351520901665411),
+        numpy.float64(-4.131827870010798e-6),
+    ]
+)
+lut_0: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(0.9999999999999756),
+        numpy.float64(-0.4999999999895039),
+        numpy.float64(0.33333333159684553),
+        numpy.float64(-0.2499998558809608),
+        numpy.float64(0.19999326364239384),
+        numpy.float64(-0.16648082067582767),
+        numpy.float64(0.13983949497072432),
+        numpy.float64(-0.09792103500684109),
     ]
 )
 lut_0_1: typing.Final[
@@ -54,6 +60,28 @@ lut_0_1: typing.Final[
         numpy.float64(0.5947071077466928),
         numpy.float64(0.6286086594223742),
         numpy.float64(0.661398482245365),
+    ]
+)
+lut_0_1_2: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
+] = numpy.array(
+    [
+        numpy.float64(1.0),
+        numpy.float64(0.9411764705882353),
+        numpy.float64(0.8888888888888888),
+        numpy.float64(0.8421052631578947),
+        numpy.float64(0.8),
+        numpy.float64(0.7619047619047619),
+        numpy.float64(0.7272727272727273),
+        numpy.float64(0.6956521739130435),
+        numpy.float64(0.6666666666666666),
+        numpy.float64(0.64),
+        numpy.float64(0.6153846153846154),
+        numpy.float64(0.5925925925925926),
+        numpy.float64(0.5714285714285714),
+        numpy.float64(0.5517241379310345),
+        numpy.float64(0.5333333333333333),
+        numpy.float64(0.5161290322580645),
     ]
 )
 lut_0_1_2_3: typing.Final[
@@ -149,6 +177,8 @@ def as_r8(
 
 def as_sinpi(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
+    c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
+    c = lut
     x = numpy.array((x) - (numpy.float64(0.5)))
     x2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -166,29 +196,14 @@ def as_sinpi(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
         ((numpy.float64(0.25)) - (x2))
         * (
             (
-                ((numpy.float64(4.0)) + ((x2) * (numpy.float64(-3.7392088021786822))))
-                + (
-                    (x4)
-                    * (
-                        (numpy.float64(1.2780132969493234))
-                        + ((x2) * (numpy.float64(-0.22899788751887007)))
-                    )
-                )
+                (((c)[numpy.uintp(0)]) + ((x2) * ((c)[numpy.uintp(1)])))
+                + ((x4) * (((c)[numpy.uintp(2)]) + ((x2) * ((c)[numpy.uintp(3)]))))
             )
             + (
                 (x8)
                 * (
-                    (
-                        (numpy.float64(0.025330969591019943))
-                        + ((x2) * (numpy.float64(-0.0019036696909283705)))
-                    )
-                    + (
-                        (x4)
-                        * (
-                            (numpy.float64(0.00010351520901665411))
-                            + ((x2) * (numpy.float64(-4.131827870010798e-6)))
-                        )
-                    )
+                    (((c)[numpy.uintp(4)]) + ((x2) * ((c)[numpy.uintp(5)])))
+                    + ((x4) * (((c)[numpy.uintp(6)]) + ((x2) * ((c)[numpy.uintp(7)]))))
                 )
             )
         )
@@ -209,6 +224,10 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             (((t).view(numpy.uint64)) >> (numpy.uint64(52))) - (numpy.uint64(1023))
         ).astype(numpy.int32, casting="unsafe")
     )
+    c: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
+    c = lut_0
+    il: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
+    il = lut_0_1
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
@@ -244,37 +263,22 @@ def as_ln(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                 ((e).astype(numpy.float64, casting="safe"))
                 * (numpy.float64(0.6931471805599453))
             )
-            + ((lut_0_1)[(i).astype(numpy.uintp, casting="unsafe")])
+            + ((il)[(i).astype(numpy.uintp, casting="unsafe")])
         )
         + (
             (z)
             * (
                 (
-                    (
-                        (numpy.float64(0.9999999999999756))
-                        + ((z) * (numpy.float64(-0.4999999999895039)))
-                    )
-                    + (
-                        (z2)
-                        * (
-                            (numpy.float64(0.33333333159684553))
-                            + ((z) * (numpy.float64(-0.2499998558809608)))
-                        )
-                    )
+                    (((c)[numpy.uintp(0)]) + ((z) * ((c)[numpy.uintp(1)])))
+                    + ((z2) * (((c)[numpy.uintp(2)]) + ((z) * ((c)[numpy.uintp(3)]))))
                 )
                 + (
                     (z4)
                     * (
-                        (
-                            (numpy.float64(0.19999326364239384))
-                            + ((z) * (numpy.float64(-0.16648082067582767)))
-                        )
+                        (((c)[numpy.uintp(4)]) + ((z) * ((c)[numpy.uintp(5)])))
                         + (
                             (z2)
-                            * (
-                                (numpy.float64(0.13983949497072432))
-                                + ((z) * (numpy.float64(-0.09792103500684109)))
-                            )
+                            * (((c)[numpy.uintp(6)]) + ((z) * ((c)[numpy.uintp(7)])))
                         )
                     )
                 )

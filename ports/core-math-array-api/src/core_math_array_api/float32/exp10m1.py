@@ -85,2191 +85,626 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     cond = xp.full((), True, dtype=xp.bool, device=device)
     if xp.any(cond):
-        if True:  # scope
-            cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            (), dtype=xp.bool, device=device
+        )
+        cond_0 = utils._apply_where_with_out(
+            xp,
+            cond,
+            lambda ux: utils._cast_bool(
+                xp, (ux) > (xp.full((), 3237008113, dtype=xp.uint32, device=device))
+            ),
+            cond_0,
+            ...,
+            ux=ux,
+        )
+        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            (), dtype=xp.bool, device=device
+        )
+        cond_0_1 = utils._apply_where_with_out(
+            xp, cond, lambda cond_0: cond_0, cond_0_1, ..., cond_0=cond_0
+        )
+        if xp.any(cond_0_1):
+            cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
-            cond_0 = utils._apply_where_with_out(
+            cond_0_1_2 = utils._apply_where_with_out(
                 xp,
-                cond,
-                lambda ux: utils._cast_bool(
-                    xp, (ux) > (xp.full((), 3237008113, dtype=xp.uint32, device=device))
+                cond_0_1,
+                lambda ax: utils._cast_bool(
+                    xp, (ax) > (xp.full((), 2139095040, dtype=xp.uint32, device=device))
                 ),
-                cond_0,
+                cond_0_1_2,
                 ...,
-                ux=ux,
+                ax=ax,
             )
-            if True:  # scope
-                cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            if xp.any(cond_0_1_2):
+                out = utils._apply_where_with_out(
+                    xp, cond_0_1_2, lambda x: (x) + (x), out, ..., x=x
+                )
+                r_return = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2,
+                    lambda: xp.full((), True, dtype=xp.bool, device=device),
+                    r_return,
+                    ...,
+                )
+                if xp.all(r_return):
+                    return out
+
+                cond_0_1_2 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    cond_0_1_2,
+                    ...,
+                )
+
+            cond_0_1 = utils._apply_where_with_out(
+                xp,
+                cond_0_1,
+                lambda r_return: ~(r_return),
+                cond_0_1,
+                ...,
+                r_return=r_return,
+            )
+            out = utils._apply_where_with_out(
+                xp,
+                cond_0_1,
+                lambda: xp.full((), -1.0, dtype=xp.float32, device=device),
+                out,
+                ...,
+            )
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond_0_1,
+                lambda: xp.full((), True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+            )
+            if xp.all(r_return):
+                return out
+
+            cond_0_1 = utils._apply_where_with_out(
+                xp,
+                cond_0_1,
+                lambda: xp.full((), False, dtype=xp.bool, device=device),
+                cond_0_1,
+                ...,
+            )
+
+        cond = utils._apply_where_with_out(
+            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        )
+        cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            (), dtype=xp.bool, device=device
+        )
+        cond_0_1_0 = utils._apply_where_with_out(
+            xp, cond, lambda cond_0: ~(cond_0), cond_0_1_0, ..., cond_0=cond_0
+        )
+        if xp.any(cond_0_1_0):
+            cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_0 = utils._apply_where_with_out(
+                xp,
+                cond_0_1_0,
+                lambda ax: utils._cast_bool(
+                    xp, (ax) > (xp.full((), 1109008538, dtype=xp.uint32, device=device))
+                ),
+                cond_0_0,
+                ...,
+                ax=ax,
+            )
+            cond_0_1_2_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_1_2_0 = utils._apply_where_with_out(
+                xp,
+                cond_0_1_0,
+                lambda cond_0_0: cond_0_0,
+                cond_0_1_2_0,
+                ...,
+                cond_0_0=cond_0_0,
+            )
+            if xp.any(cond_0_1_2_0):
+                cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                     (), dtype=xp.bool, device=device
                 )
-                cond_0_1 = utils._apply_where_with_out(
-                    xp, cond, lambda cond_0: cond_0, cond_0_1, ..., cond_0=cond_0
-                )
-                if xp.any(cond_0_1):
-                    if True:  # scope
-                        cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = (
-                            xp.zeros((), dtype=xp.bool, device=device)
-                        )
-                        cond_0_1_2 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1,
-                            lambda ax: utils._cast_bool(
-                                xp,
-                                (ax)
-                                > (
-                                    xp.full(
-                                        (), 2139095040, dtype=xp.uint32, device=device
-                                    )
-                                ),
-                            ),
-                            cond_0_1_2,
-                            ...,
-                            ax=ax,
-                        )
-                        if xp.any(cond_0_1_2):
-                            if True:  # scope
-                                out = utils._apply_where_with_out(
-                                    xp, cond_0_1_2, lambda x: (x) + (x), out, ..., x=x
-                                )
-                                if True:  # scope
-                                    r_return = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2,
-                                        lambda: xp.full(
-                                            (), True, dtype=xp.bool, device=device
-                                        ),
-                                        r_return,
-                                        ...,
-                                    )
-                                    if xp.all(r_return):
-                                        return out
-
-                                    cond_0_1_2 = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2,
-                                        lambda: xp.full(
-                                            (), False, dtype=xp.bool, device=device
-                                        ),
-                                        cond_0_1_2,
-                                        ...,
-                                    )
-
-                        cond_0_1 = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1,
-                            lambda cond_0_1, r_return: (cond_0_1) & (~(r_return)),
-                            cond_0_1,
-                            ...,
-                            cond_0_1=cond_0_1,
-                            r_return=r_return,
-                        )
-
-                    if True:  # scope
-                        out = utils._apply_where_with_out(
-                            xp,
-                            cond_0_1,
-                            lambda: xp.full((), -1.0, dtype=xp.float32, device=device),
-                            out,
-                            ...,
-                        )
-                        if True:  # scope
-                            r_return = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1,
-                                lambda: xp.full((), True, dtype=xp.bool, device=device),
-                                r_return,
-                                ...,
-                            )
-                            if xp.all(r_return):
-                                return xp.full(
-                                    (), -1.0, dtype=xp.float32, device=device
-                                )
-
-                            cond_0_1 = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1,
-                                lambda: xp.full(
-                                    (), False, dtype=xp.bool, device=device
-                                ),
-                                cond_0_1,
-                                ...,
-                            )
-
-                cond = utils._apply_where_with_out(
+                cond_0_1_2_3 = utils._apply_where_with_out(
                     xp,
-                    cond,
-                    lambda cond, r_return: (cond) & (~(r_return)),
-                    cond,
+                    cond_0_1_2_0,
+                    lambda ax: utils._cast_bool(
+                        xp,
+                        (ax)
+                        >= (xp.full((), 2139095040, dtype=xp.uint32, device=device)),
+                    ),
+                    cond_0_1_2_3,
                     ...,
-                    cond=cond,
+                    ax=ax,
+                )
+                if xp.any(cond_0_1_2_3):
+                    out = utils._apply_where_with_out(
+                        xp, cond_0_1_2_3, lambda x: (x) + (x), out, ..., x=x
+                    )
+                    r_return = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3,
+                        lambda: xp.full((), True, dtype=xp.bool, device=device),
+                        r_return,
+                        ...,
+                    )
+                    if xp.all(r_return):
+                        return out
+
+                    cond_0_1_2_3 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3,
+                        lambda: xp.full((), False, dtype=xp.bool, device=device),
+                        cond_0_1_2_3,
+                        ...,
+                    )
+
+                cond_0_1_2_0 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0,
+                    lambda r_return: ~(r_return),
+                    cond_0_1_2_0,
+                    ...,
                     r_return=r_return,
                 )
+                out = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0,
+                    lambda: xp.full((), float("inf"), dtype=xp.float32, device=device),
+                    out,
+                    ...,
+                )
+                r_return = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0,
+                    lambda: xp.full((), True, dtype=xp.bool, device=device),
+                    r_return,
+                    ...,
+                )
+                if xp.all(r_return):
+                    return out
 
-            if True:  # scope
-                cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                cond_0_1_2_0 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0,
+                    lambda: xp.full((), False, dtype=xp.bool, device=device),
+                    cond_0_1_2_0,
+                    ...,
+                )
+
+            cond_0_1_0 = utils._apply_where_with_out(
+                xp,
+                cond_0_1_0,
+                lambda r_return: ~(r_return),
+                cond_0_1_0,
+                ...,
+                r_return=r_return,
+            )
+            cond_0_1_2_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                (), dtype=xp.bool, device=device
+            )
+            cond_0_1_2_0_1 = utils._apply_where_with_out(
+                xp,
+                cond_0_1_0,
+                lambda cond_0_0: ~(cond_0_0),
+                cond_0_1_2_0_1,
+                ...,
+                cond_0_0=cond_0_0,
+            )
+            if xp.any(cond_0_1_2_0_1):
+                cond_0_1_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                     (), dtype=xp.bool, device=device
                 )
-                cond_0_1_0 = utils._apply_where_with_out(
-                    xp, cond, lambda cond_0: ~(cond_0), cond_0_1_0, ..., cond_0=cond_0
+                cond_0_1_0_0 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0_1,
+                    lambda ax: utils._cast_bool(
+                        xp,
+                        (ax)
+                        < (xp.full((), 1032439300, dtype=xp.uint32, device=device)),
+                    ),
+                    cond_0_1_0_0,
+                    ...,
+                    ax=ax,
                 )
-                if xp.any(cond_0_1_0):
-                    if True:  # scope
-                        cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = (
-                            xp.zeros((), dtype=xp.bool, device=device)
-                        )
-                        cond_0_0 = utils._apply_where_with_out(
+                cond_0_1_2_3_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    (), dtype=xp.bool, device=device
+                )
+                cond_0_1_2_3_0 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0_1,
+                    lambda cond_0_1_0_0: cond_0_1_0_0,
+                    cond_0_1_2_3_0,
+                    ...,
+                    cond_0_1_0_0=cond_0_1_0_0,
+                )
+                if xp.any(cond_0_1_2_3_0):
+                    z2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    z2 = utils._apply_where_with_out(
+                        xp, cond_0_1_2_3_0, lambda z: (z) * (z), z2, ..., z=z
+                    )
+                    r: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    cond_0_1_2_0_0: utils.ShapedArray[Shape, Device, utils.bool] = (
+                        xp.zeros((), dtype=xp.bool, device=device)
+                    )
+                    cond_0_1_2_0_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda ax: utils._cast_bool(
                             xp,
-                            cond_0_1_0,
+                            (ax)
+                            < (xp.full((), 1024860923, dtype=xp.uint32, device=device)),
+                        ),
+                        cond_0_1_2_0_0,
+                        ...,
+                        ax=ax,
+                    )
+                    cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = (
+                        xp.zeros((), dtype=xp.bool, device=device)
+                    )
+                    cond_0_1_2_3_4 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda cond_0_1_2_0_0: cond_0_1_2_0_0,
+                        cond_0_1_2_3_4,
+                        ...,
+                        cond_0_1_2_0_0=cond_0_1_2_0_0,
+                    )
+                    if xp.any(cond_0_1_2_3_4):
+                        cond_0_1_2_3_0_0: utils.ShapedArray[
+                            Shape, Device, utils.bool
+                        ] = xp.zeros((), dtype=xp.bool, device=device)
+                        cond_0_1_2_3_0_0 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4,
                             lambda ax: utils._cast_bool(
                                 xp,
                                 (ax)
-                                > (
+                                < (
                                     xp.full(
-                                        (), 1109008538, dtype=xp.uint32, device=device
+                                        (), 1015772835, dtype=xp.uint32, device=device
                                     )
                                 ),
                             ),
-                            cond_0_0,
+                            cond_0_1_2_3_0_0,
                             ...,
                             ax=ax,
                         )
-                        if True:  # scope
-                            cond_0_1_2_0: utils.ShapedArray[
+                        cond_0_1_2_3_4_5: utils.ShapedArray[
+                            Shape, Device, utils.bool
+                        ] = xp.zeros((), dtype=xp.bool, device=device)
+                        cond_0_1_2_3_4_5 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4,
+                            lambda cond_0_1_2_3_0_0: cond_0_1_2_3_0_0,
+                            cond_0_1_2_3_4_5,
+                            ...,
+                            cond_0_1_2_3_0_0=cond_0_1_2_3_0_0,
+                        )
+                        if xp.any(cond_0_1_2_3_4_5):
+                            cond_0_1_2_3_4_0: utils.ShapedArray[
                                 Shape, Device, utils.bool
                             ] = xp.zeros((), dtype=xp.bool, device=device)
-                            cond_0_1_2_0 = utils._apply_where_with_out(
+                            cond_0_1_2_3_4_0 = utils._apply_where_with_out(
                                 xp,
-                                cond_0_1_0,
-                                lambda cond_0_0: cond_0_0,
-                                cond_0_1_2_0,
-                                ...,
-                                cond_0_0=cond_0_0,
-                            )
-                            if xp.any(cond_0_1_2_0):
-                                if True:  # scope
-                                    cond_0_1_2_3: utils.ShapedArray[
-                                        Shape, Device, utils.bool
-                                    ] = xp.zeros((), dtype=xp.bool, device=device)
-                                    cond_0_1_2_3 = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2_0,
-                                        lambda ax: utils._cast_bool(
-                                            xp,
-                                            (ax)
-                                            >= (
-                                                xp.full(
-                                                    (),
-                                                    2139095040,
-                                                    dtype=xp.uint32,
-                                                    device=device,
-                                                )
-                                            ),
-                                        ),
-                                        cond_0_1_2_3,
-                                        ...,
-                                        ax=ax,
-                                    )
-                                    if xp.any(cond_0_1_2_3):
-                                        if True:  # scope
-                                            out = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3,
-                                                lambda x: (x) + (x),
-                                                out,
-                                                ...,
-                                                x=x,
-                                            )
-                                            if True:  # scope
-                                                r_return = utils._apply_where_with_out(
-                                                    xp,
-                                                    cond_0_1_2_3,
-                                                    lambda: xp.full(
-                                                        (),
-                                                        True,
-                                                        dtype=xp.bool,
-                                                        device=device,
-                                                    ),
-                                                    r_return,
-                                                    ...,
-                                                )
-                                                if xp.all(r_return):
-                                                    return out
-
-                                                cond_0_1_2_3 = (
-                                                    utils._apply_where_with_out(
-                                                        xp,
-                                                        cond_0_1_2_3,
-                                                        lambda: xp.full(
-                                                            (),
-                                                            False,
-                                                            dtype=xp.bool,
-                                                            device=device,
-                                                        ),
-                                                        cond_0_1_2_3,
-                                                        ...,
-                                                    )
-                                                )
-
-                                    cond_0_1_2_0 = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2_0,
-                                        lambda cond_0_1_2_0, r_return: (
-                                            (cond_0_1_2_0) & (~(r_return))
-                                        ),
-                                        cond_0_1_2_0,
-                                        ...,
-                                        cond_0_1_2_0=cond_0_1_2_0,
-                                        r_return=r_return,
-                                    )
-
-                                if True:  # scope
-                                    out = utils._apply_where_with_out(
-                                        xp,
-                                        cond_0_1_2_0,
-                                        lambda: xp.full(
+                                cond_0_1_2_3_4_5,
+                                lambda ax: utils._cast_bool(
+                                    xp,
+                                    (ax)
+                                    < (
+                                        xp.full(
                                             (),
-                                            float("inf"),
-                                            dtype=xp.float32,
+                                            1003285764,
+                                            dtype=xp.uint32,
                                             device=device,
-                                        ),
-                                        out,
-                                        ...,
-                                    )
-                                    if True:  # scope
-                                        r_return = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2_0,
-                                            lambda: xp.full(
-                                                (), True, dtype=xp.bool, device=device
-                                            ),
-                                            r_return,
-                                            ...,
                                         )
-                                        if xp.all(r_return):
-                                            return xp.full(
+                                    ),
+                                ),
+                                cond_0_1_2_3_4_0,
+                                ...,
+                                ax=ax,
+                            )
+                            cond_0_1_2_3_4_5_6: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5,
+                                lambda cond_0_1_2_3_4_0: cond_0_1_2_3_4_0,
+                                cond_0_1_2_3_4_5_6,
+                                ...,
+                                cond_0_1_2_3_4_0=cond_0_1_2_3_4_0,
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6):
+                                cond_0_1_2_3_4_5_0: utils.ShapedArray[
+                                    Shape, Device, utils.bool
+                                ] = xp.zeros((), dtype=xp.bool, device=device)
+                                cond_0_1_2_3_4_5_0 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6,
+                                    lambda ax: utils._cast_bool(
+                                        xp,
+                                        (ax)
+                                        < (
+                                            xp.full(
                                                 (),
-                                                float("inf"),
-                                                dtype=xp.float32,
+                                                986657771,
+                                                dtype=xp.uint32,
                                                 device=device,
                                             )
-
-                                        cond_0_1_2_0 = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2_0,
-                                            lambda: xp.full(
-                                                (), False, dtype=xp.bool, device=device
-                                            ),
-                                            cond_0_1_2_0,
-                                            ...,
-                                        )
-
-                            cond_0_1_0 = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_0,
-                                lambda cond_0_1_0, r_return: (
-                                    (cond_0_1_0) & (~(r_return))
-                                ),
-                                cond_0_1_0,
-                                ...,
-                                cond_0_1_0=cond_0_1_0,
-                                r_return=r_return,
-                            )
-
-                        if True:  # scope
-                            cond_0_1_2_0_1: utils.ShapedArray[
-                                Shape, Device, utils.bool
-                            ] = xp.zeros((), dtype=xp.bool, device=device)
-                            cond_0_1_2_0_1 = utils._apply_where_with_out(
-                                xp,
-                                cond_0_1_0,
-                                lambda cond_0_0: ~(cond_0_0),
-                                cond_0_1_2_0_1,
-                                ...,
-                                cond_0_0=cond_0_0,
-                            )
-                            if xp.any(cond_0_1_2_0_1):
-                                if True:  # scope
-                                    cond_0_1_0_0: utils.ShapedArray[
+                                        ),
+                                    ),
+                                    cond_0_1_2_3_4_5_0,
+                                    ...,
+                                    ax=ax,
+                                )
+                                cond_0_1_2_3_4_5_6_7: utils.ShapedArray[
+                                    Shape, Device, utils.bool
+                                ] = xp.zeros((), dtype=xp.bool, device=device)
+                                cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6,
+                                    lambda cond_0_1_2_3_4_5_0: cond_0_1_2_3_4_5_0,
+                                    cond_0_1_2_3_4_5_6_7,
+                                    ...,
+                                    cond_0_1_2_3_4_5_0=cond_0_1_2_3_4_5_0,
+                                )
+                                if xp.any(cond_0_1_2_3_4_5_6_7):
+                                    cond_0_1_2_3_4_5_6_0: utils.ShapedArray[
                                         Shape, Device, utils.bool
                                     ] = xp.zeros((), dtype=xp.bool, device=device)
-                                    cond_0_1_0_0 = utils._apply_where_with_out(
+                                    cond_0_1_2_3_4_5_6_0 = utils._apply_where_with_out(
                                         xp,
-                                        cond_0_1_2_0_1,
+                                        cond_0_1_2_3_4_5_6_7,
                                         lambda ax: utils._cast_bool(
                                             xp,
                                             (ax)
                                             < (
                                                 xp.full(
                                                     (),
-                                                    1032439300,
+                                                    962238059,
                                                     dtype=xp.uint32,
                                                     device=device,
                                                 )
                                             ),
                                         ),
-                                        cond_0_1_0_0,
+                                        cond_0_1_2_3_4_5_6_0,
                                         ...,
                                         ax=ax,
                                     )
-                                    if True:  # scope
-                                        cond_0_1_2_3_0: utils.ShapedArray[
+                                    cond_0_1_2_3_4_5_6_7_8: utils.ShapedArray[
+                                        Shape, Device, utils.bool
+                                    ] = xp.zeros((), dtype=xp.bool, device=device)
+                                    cond_0_1_2_3_4_5_6_7_8 = (
+                                        utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3_4_5_6_7,
+                                            lambda cond_0_1_2_3_4_5_6_0: (
+                                                cond_0_1_2_3_4_5_6_0
+                                            ),
+                                            cond_0_1_2_3_4_5_6_7_8,
+                                            ...,
+                                            cond_0_1_2_3_4_5_6_0=cond_0_1_2_3_4_5_6_0,
+                                        )
+                                    )
+                                    if xp.any(cond_0_1_2_3_4_5_6_7_8):
+                                        cond_0_1_2_3_4_5_6_7_0: utils.ShapedArray[
                                             Shape, Device, utils.bool
                                         ] = xp.zeros((), dtype=xp.bool, device=device)
-                                        cond_0_1_2_3_0 = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2_0_1,
-                                            lambda cond_0_1_0_0: cond_0_1_0_0,
-                                            cond_0_1_2_3_0,
-                                            ...,
-                                            cond_0_1_0_0=cond_0_1_0_0,
-                                        )
-                                        if xp.any(cond_0_1_2_3_0):
-                                            z2: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            z2 = utils._apply_where_with_out(
+                                        cond_0_1_2_3_4_5_6_7_0 = (
+                                            utils._apply_where_with_out(
                                                 xp,
-                                                cond_0_1_2_3_0,
-                                                lambda z: (z) * (z),
-                                                z2,
+                                                cond_0_1_2_3_4_5_6_7_8,
+                                                lambda ax: utils._cast_bool(
+                                                    xp,
+                                                    (ax)
+                                                    < (
+                                                        xp.full(
+                                                            (),
+                                                            922634827,
+                                                            dtype=xp.uint32,
+                                                            device=device,
+                                                        )
+                                                    ),
+                                                ),
+                                                cond_0_1_2_3_4_5_6_7_0,
                                                 ...,
-                                                z=z,
+                                                ax=ax,
                                             )
-                                            r: utils.ShapedArray[
-                                                Shape, Device, utils.float64
+                                        )
+                                        cond_0_1_2_3_4_5_6_7_8_9: utils.ShapedArray[
+                                            Shape, Device, utils.bool
+                                        ] = xp.zeros((), dtype=xp.bool, device=device)
+                                        cond_0_1_2_3_4_5_6_7_8_9 = utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3_4_5_6_7_8,
+                                            lambda cond_0_1_2_3_4_5_6_7_0: (
+                                                cond_0_1_2_3_4_5_6_7_0
+                                            ),
+                                            cond_0_1_2_3_4_5_6_7_8_9,
+                                            ...,
+                                            cond_0_1_2_3_4_5_6_7_0=cond_0_1_2_3_4_5_6_7_0,
+                                        )
+                                        if xp.any(cond_0_1_2_3_4_5_6_7_8_9):
+                                            cond_0_1_2_3_4_5_6_7_8_0: utils.ShapedArray[
+                                                Shape, Device, utils.bool
                                             ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
+                                                (), dtype=xp.bool, device=device
                                             )
-                                            if True:  # scope
-                                                cond_0_1_2_0_0: utils.ShapedArray[
+                                            cond_0_1_2_3_4_5_6_7_8_0 = (
+                                                utils._apply_where_with_out(
+                                                    xp,
+                                                    cond_0_1_2_3_4_5_6_7_8_9,
+                                                    lambda ax: utils._cast_bool(
+                                                        xp,
+                                                        (ax)
+                                                        < (
+                                                            xp.full(
+                                                                (),
+                                                                843087673,
+                                                                dtype=xp.uint32,
+                                                                device=device,
+                                                            )
+                                                        ),
+                                                    ),
+                                                    cond_0_1_2_3_4_5_6_7_8_0,
+                                                    ...,
+                                                    ax=ax,
+                                                )
+                                            )
+                                            cond_0_1_2_3_4_5_6_7_8_9_10: utils.ShapedArray[
+                                                Shape, Device, utils.bool
+                                            ] = xp.zeros(
+                                                (), dtype=xp.bool, device=device
+                                            )
+                                            cond_0_1_2_3_4_5_6_7_8_9_10 = utils._apply_where_with_out(
+                                                xp,
+                                                cond_0_1_2_3_4_5_6_7_8_9,
+                                                lambda cond_0_1_2_3_4_5_6_7_8_0: (
+                                                    cond_0_1_2_3_4_5_6_7_8_0
+                                                ),
+                                                cond_0_1_2_3_4_5_6_7_8_9_10,
+                                                ...,
+                                                cond_0_1_2_3_4_5_6_7_8_0=cond_0_1_2_3_4_5_6_7_8_0,
+                                            )
+                                            if xp.any(cond_0_1_2_3_4_5_6_7_8_9_10):
+                                                cond_0_1_2_3_4_5_6_7_8_9_0: utils.ShapedArray[
                                                     Shape, Device, utils.bool
                                                 ] = xp.zeros(
                                                     (), dtype=xp.bool, device=device
                                                 )
-                                                cond_0_1_2_0_0 = (
+                                                cond_0_1_2_3_4_5_6_7_8_9_0 = (
                                                     utils._apply_where_with_out(
                                                         xp,
-                                                        cond_0_1_2_3_0,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10,
                                                         lambda ax: utils._cast_bool(
                                                             xp,
                                                             (ax)
                                                             < (
                                                                 xp.full(
                                                                     (),
-                                                                    1024860923,
+                                                                    610163673,
                                                                     dtype=xp.uint32,
                                                                     device=device,
                                                                 )
                                                             ),
                                                         ),
-                                                        cond_0_1_2_0_0,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_0,
                                                         ...,
                                                         ax=ax,
                                                     )
                                                 )
-                                                if True:  # scope
-                                                    cond_0_1_2_3_4: utils.ShapedArray[
-                                                        Shape, Device, utils.bool
-                                                    ] = xp.zeros(
-                                                        (), dtype=xp.bool, device=device
-                                                    )
-                                                    cond_0_1_2_3_4 = utils._apply_where_with_out(
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_11: utils.ShapedArray[
+                                                    Shape, Device, utils.bool
+                                                ] = xp.zeros(
+                                                    (), dtype=xp.bool, device=device
+                                                )
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_11 = utils._apply_where_with_out(
+                                                    xp,
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10,
+                                                    lambda cond_0_1_2_3_4_5_6_7_8_9_0: (
+                                                        cond_0_1_2_3_4_5_6_7_8_9_0
+                                                    ),
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11,
+                                                    ...,
+                                                    cond_0_1_2_3_4_5_6_7_8_9_0=cond_0_1_2_3_4_5_6_7_8_9_0,
+                                                )
+                                                if xp.any(
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11
+                                                ):
+                                                    r = utils._apply_where_with_out(
                                                         xp,
-                                                        cond_0_1_2_3_0,
-                                                        lambda cond_0_1_2_0_0: (
-                                                            cond_0_1_2_0_0
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11,
+                                                        lambda: xp.full(
+                                                            (),
+                                                            2.302585092994046,
+                                                            dtype=xp.float64,
+                                                            device=device,
                                                         ),
-                                                        cond_0_1_2_3_4,
+                                                        r,
                                                         ...,
-                                                        cond_0_1_2_0_0=cond_0_1_2_0_0,
                                                     )
-                                                    if xp.any(cond_0_1_2_3_4):
-                                                        if True:  # scope
-                                                            cond_0_1_2_3_0_0: utils.ShapedArray[
-                                                                Shape,
-                                                                Device,
-                                                                utils.bool,
-                                                            ] = xp.zeros(
-                                                                (),
-                                                                dtype=xp.bool,
-                                                                device=device,
-                                                            )
-                                                            cond_0_1_2_3_0_0 = utils._apply_where_with_out(
-                                                                xp,
-                                                                cond_0_1_2_3_4,
-                                                                lambda ax: (
-                                                                    utils._cast_bool(
-                                                                        xp,
-                                                                        (ax)
-                                                                        < (
-                                                                            xp.full(
-                                                                                (),
-                                                                                1015772835,
-                                                                                dtype=xp.uint32,
-                                                                                device=device,
-                                                                            )
-                                                                        ),
-                                                                    )
-                                                                ),
-                                                                cond_0_1_2_3_0_0,
-                                                                ...,
-                                                                ax=ax,
-                                                            )
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4,
-                                                                    lambda cond_0_1_2_3_0_0: (
-                                                                        cond_0_1_2_3_0_0
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5,
-                                                                    ...,
-                                                                    cond_0_1_2_3_0_0=cond_0_1_2_3_0_0,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5
-                                                                ):
-                                                                    if True:  # scope
-                                                                        cond_0_1_2_3_4_0: utils.ShapedArray[
-                                                                            Shape,
-                                                                            Device,
-                                                                            utils.bool,
-                                                                        ] = xp.zeros(
-                                                                            (),
-                                                                            dtype=xp.bool,
-                                                                            device=device,
-                                                                        )
-                                                                        cond_0_1_2_3_4_0 = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5,
-                                                                            lambda ax: (
-                                                                                utils._cast_bool(
-                                                                                    xp,
-                                                                                    (ax)
-                                                                                    < (
-                                                                                        xp.full(
-                                                                                            (),
-                                                                                            1003285764,
-                                                                                            dtype=xp.uint32,
-                                                                                            device=device,
-                                                                                        )
-                                                                                    ),
-                                                                                )
-                                                                            ),
-                                                                            cond_0_1_2_3_4_0,
-                                                                            ...,
-                                                                            ax=ax,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            cond_0_1_2_3_4_5_6: utils.ShapedArray[
-                                                                                Shape,
-                                                                                Device,
-                                                                                utils.bool,
-                                                                            ] = xp.zeros(
-                                                                                (),
-                                                                                dtype=xp.bool,
-                                                                                device=device,
-                                                                            )
-                                                                            cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5,
-                                                                                lambda cond_0_1_2_3_4_0: (
-                                                                                    cond_0_1_2_3_4_0
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6,
-                                                                                ...,
-                                                                                cond_0_1_2_3_4_0=cond_0_1_2_3_4_0,
-                                                                            )
-                                                                            if xp.any(
-                                                                                cond_0_1_2_3_4_5_6
-                                                                            ):
-                                                                                if True:  # scope
-                                                                                    cond_0_1_2_3_4_5_0: utils.ShapedArray[
-                                                                                        Shape,
-                                                                                        Device,
-                                                                                        utils.bool,
-                                                                                    ] = xp.zeros(
-                                                                                        (),
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                    cond_0_1_2_3_4_5_0 = utils._apply_where_with_out(
-                                                                                        xp,
-                                                                                        cond_0_1_2_3_4_5_6,
-                                                                                        lambda ax: (
-                                                                                            utils._cast_bool(
-                                                                                                xp,
-                                                                                                (
-                                                                                                    ax
-                                                                                                )
-                                                                                                < (
-                                                                                                    xp.full(
-                                                                                                        (),
-                                                                                                        986657771,
-                                                                                                        dtype=xp.uint32,
-                                                                                                        device=device,
-                                                                                                    )
-                                                                                                ),
-                                                                                            )
-                                                                                        ),
-                                                                                        cond_0_1_2_3_4_5_0,
-                                                                                        ...,
-                                                                                        ax=ax,
-                                                                                    )
-                                                                                    if True:  # scope
-                                                                                        cond_0_1_2_3_4_5_6_7: utils.ShapedArray[
-                                                                                            Shape,
-                                                                                            Device,
-                                                                                            utils.bool,
-                                                                                        ] = xp.zeros(
-                                                                                            (),
-                                                                                            dtype=xp.bool,
-                                                                                            device=device,
-                                                                                        )
-                                                                                        cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
-                                                                                            xp,
-                                                                                            cond_0_1_2_3_4_5_6,
-                                                                                            lambda cond_0_1_2_3_4_5_0: (
-                                                                                                cond_0_1_2_3_4_5_0
-                                                                                            ),
-                                                                                            cond_0_1_2_3_4_5_6_7,
-                                                                                            ...,
-                                                                                            cond_0_1_2_3_4_5_0=cond_0_1_2_3_4_5_0,
-                                                                                        )
-                                                                                        if xp.any(
-                                                                                            cond_0_1_2_3_4_5_6_7
-                                                                                        ):
-                                                                                            if True:  # scope
-                                                                                                cond_0_1_2_3_4_5_6_0: utils.ShapedArray[
-                                                                                                    Shape,
-                                                                                                    Device,
-                                                                                                    utils.bool,
-                                                                                                ] = xp.zeros(
-                                                                                                    (),
-                                                                                                    dtype=xp.bool,
-                                                                                                    device=device,
-                                                                                                )
-                                                                                                cond_0_1_2_3_4_5_6_0 = utils._apply_where_with_out(
-                                                                                                    xp,
-                                                                                                    cond_0_1_2_3_4_5_6_7,
-                                                                                                    lambda ax: (
-                                                                                                        utils._cast_bool(
-                                                                                                            xp,
-                                                                                                            (
-                                                                                                                ax
-                                                                                                            )
-                                                                                                            < (
-                                                                                                                xp.full(
-                                                                                                                    (),
-                                                                                                                    962238059,
-                                                                                                                    dtype=xp.uint32,
-                                                                                                                    device=device,
-                                                                                                                )
-                                                                                                            ),
-                                                                                                        )
-                                                                                                    ),
-                                                                                                    cond_0_1_2_3_4_5_6_0,
-                                                                                                    ...,
-                                                                                                    ax=ax,
-                                                                                                )
-                                                                                                if True:  # scope
-                                                                                                    cond_0_1_2_3_4_5_6_7_8: utils.ShapedArray[
-                                                                                                        Shape,
-                                                                                                        Device,
-                                                                                                        utils.bool,
-                                                                                                    ] = xp.zeros(
-                                                                                                        (),
-                                                                                                        dtype=xp.bool,
-                                                                                                        device=device,
-                                                                                                    )
-                                                                                                    cond_0_1_2_3_4_5_6_7_8 = utils._apply_where_with_out(
-                                                                                                        xp,
-                                                                                                        cond_0_1_2_3_4_5_6_7,
-                                                                                                        lambda cond_0_1_2_3_4_5_6_0: (
-                                                                                                            cond_0_1_2_3_4_5_6_0
-                                                                                                        ),
-                                                                                                        cond_0_1_2_3_4_5_6_7_8,
-                                                                                                        ...,
-                                                                                                        cond_0_1_2_3_4_5_6_0=cond_0_1_2_3_4_5_6_0,
-                                                                                                    )
-                                                                                                    if xp.any(
-                                                                                                        cond_0_1_2_3_4_5_6_7_8
-                                                                                                    ):
-                                                                                                        if True:  # scope
-                                                                                                            cond_0_1_2_3_4_5_6_7_0: utils.ShapedArray[
-                                                                                                                Shape,
-                                                                                                                Device,
-                                                                                                                utils.bool,
-                                                                                                            ] = xp.zeros(
-                                                                                                                (),
-                                                                                                                dtype=xp.bool,
-                                                                                                                device=device,
-                                                                                                            )
-                                                                                                            cond_0_1_2_3_4_5_6_7_0 = utils._apply_where_with_out(
-                                                                                                                xp,
-                                                                                                                cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                lambda ax: (
-                                                                                                                    utils._cast_bool(
-                                                                                                                        xp,
-                                                                                                                        (
-                                                                                                                            ax
-                                                                                                                        )
-                                                                                                                        < (
-                                                                                                                            xp.full(
-                                                                                                                                (),
-                                                                                                                                922634827,
-                                                                                                                                dtype=xp.uint32,
-                                                                                                                                device=device,
-                                                                                                                            )
-                                                                                                                        ),
-                                                                                                                    )
-                                                                                                                ),
-                                                                                                                cond_0_1_2_3_4_5_6_7_0,
-                                                                                                                ...,
-                                                                                                                ax=ax,
-                                                                                                            )
-                                                                                                            if True:  # scope
-                                                                                                                cond_0_1_2_3_4_5_6_7_8_9: utils.ShapedArray[
-                                                                                                                    Shape,
-                                                                                                                    Device,
-                                                                                                                    utils.bool,
-                                                                                                                ] = xp.zeros(
-                                                                                                                    (),
-                                                                                                                    dtype=xp.bool,
-                                                                                                                    device=device,
-                                                                                                                )
-                                                                                                                cond_0_1_2_3_4_5_6_7_8_9 = utils._apply_where_with_out(
-                                                                                                                    xp,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    lambda cond_0_1_2_3_4_5_6_7_0: (
-                                                                                                                        cond_0_1_2_3_4_5_6_7_0
-                                                                                                                    ),
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                    ...,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_0=cond_0_1_2_3_4_5_6_7_0,
-                                                                                                                )
-                                                                                                                if xp.any(
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9
-                                                                                                                ):
-                                                                                                                    if True:  # scope
-                                                                                                                        cond_0_1_2_3_4_5_6_7_8_0: utils.ShapedArray[
-                                                                                                                            Shape,
-                                                                                                                            Device,
-                                                                                                                            utils.bool,
-                                                                                                                        ] = xp.zeros(
-                                                                                                                            (),
-                                                                                                                            dtype=xp.bool,
-                                                                                                                            device=device,
-                                                                                                                        )
-                                                                                                                        cond_0_1_2_3_4_5_6_7_8_0 = utils._apply_where_with_out(
-                                                                                                                            xp,
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                            lambda ax: (
-                                                                                                                                utils._cast_bool(
-                                                                                                                                    xp,
-                                                                                                                                    (
-                                                                                                                                        ax
-                                                                                                                                    )
-                                                                                                                                    < (
-                                                                                                                                        xp.full(
-                                                                                                                                            (),
-                                                                                                                                            843087673,
-                                                                                                                                            dtype=xp.uint32,
-                                                                                                                                            device=device,
-                                                                                                                                        )
-                                                                                                                                    ),
-                                                                                                                                )
-                                                                                                                            ),
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_0,
-                                                                                                                            ...,
-                                                                                                                            ax=ax,
-                                                                                                                        )
-                                                                                                                        if True:  # scope
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10: utils.ShapedArray[
-                                                                                                                                Shape,
-                                                                                                                                Device,
-                                                                                                                                utils.bool,
-                                                                                                                            ] = xp.zeros(
-                                                                                                                                (),
-                                                                                                                                dtype=xp.bool,
-                                                                                                                                device=device,
-                                                                                                                            )
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10 = utils._apply_where_with_out(
-                                                                                                                                xp,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                lambda cond_0_1_2_3_4_5_6_7_8_0: (
-                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_0
-                                                                                                                                ),
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                ...,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_0=cond_0_1_2_3_4_5_6_7_8_0,
-                                                                                                                            )
-                                                                                                                            if xp.any(
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10
-                                                                                                                            ):
-                                                                                                                                if True:  # scope
-                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_0: utils.ShapedArray[
-                                                                                                                                        Shape,
-                                                                                                                                        Device,
-                                                                                                                                        utils.bool,
-                                                                                                                                    ] = xp.zeros(
-                                                                                                                                        (),
-                                                                                                                                        dtype=xp.bool,
-                                                                                                                                        device=device,
-                                                                                                                                    )
-                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_0 = utils._apply_where_with_out(
-                                                                                                                                        xp,
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                        lambda ax: (
-                                                                                                                                            utils._cast_bool(
-                                                                                                                                                xp,
-                                                                                                                                                (
-                                                                                                                                                    ax
-                                                                                                                                                )
-                                                                                                                                                < (
-                                                                                                                                                    xp.full(
-                                                                                                                                                        (),
-                                                                                                                                                        610163673,
-                                                                                                                                                        dtype=xp.uint32,
-                                                                                                                                                        device=device,
-                                                                                                                                                    )
-                                                                                                                                                ),
-                                                                                                                                            )
-                                                                                                                                        ),
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_0,
-                                                                                                                                        ...,
-                                                                                                                                        ax=ax,
-                                                                                                                                    )
-                                                                                                                                    if True:  # scope
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11: utils.ShapedArray[
-                                                                                                                                            Shape,
-                                                                                                                                            Device,
-                                                                                                                                            utils.bool,
-                                                                                                                                        ] = xp.zeros(
-                                                                                                                                            (),
-                                                                                                                                            dtype=xp.bool,
-                                                                                                                                            device=device,
-                                                                                                                                        )
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11 = utils._apply_where_with_out(
-                                                                                                                                            xp,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            lambda cond_0_1_2_3_4_5_6_7_8_9_0: (
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_0
-                                                                                                                                            ),
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11,
-                                                                                                                                            ...,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_0=cond_0_1_2_3_4_5_6_7_8_9_0,
-                                                                                                                                        )
-                                                                                                                                        if xp.any(
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11
-                                                                                                                                        ):
-                                                                                                                                            r = utils._apply_where_with_out(
-                                                                                                                                                xp,
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11,
-                                                                                                                                                lambda: (
-                                                                                                                                                    xp.full(
-                                                                                                                                                        (),
-                                                                                                                                                        2.302585092994046,
-                                                                                                                                                        dtype=xp.float64,
-                                                                                                                                                        device=device,
-                                                                                                                                                    )
-                                                                                                                                                ),
-                                                                                                                                                r,
-                                                                                                                                                ...,
-                                                                                                                                            )
 
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10 = utils._apply_where_with_out(
-                                                                                                                                            xp,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            lambda cond_0_1_2_3_4_5_6_7_8_9_10, r_return: (
-                                                                                                                                                (
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10
-                                                                                                                                                )
-                                                                                                                                                & (
-                                                                                                                                                    ~(
-                                                                                                                                                        r_return
-                                                                                                                                                    )
-                                                                                                                                                )
-                                                                                                                                            ),
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            ...,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10=cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            r_return=r_return,
-                                                                                                                                        )
-
-                                                                                                                                    if True:  # scope
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0: utils.ShapedArray[
-                                                                                                                                            Shape,
-                                                                                                                                            Device,
-                                                                                                                                            utils.bool,
-                                                                                                                                        ] = xp.zeros(
-                                                                                                                                            (),
-                                                                                                                                            dtype=xp.bool,
-                                                                                                                                            device=device,
-                                                                                                                                        )
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0 = utils._apply_where_with_out(
-                                                                                                                                            xp,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            lambda cond_0_1_2_3_4_5_6_7_8_9_0: (
-                                                                                                                                                ~(
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_0
-                                                                                                                                                )
-                                                                                                                                            ),
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
-                                                                                                                                            ...,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_0=cond_0_1_2_3_4_5_6_7_8_9_0,
-                                                                                                                                        )
-                                                                                                                                        if xp.any(
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_0
-                                                                                                                                        ):
-                                                                                                                                            if True:  # scope
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_12: utils.ShapedArray[
-                                                                                                                                                    Shape,
-                                                                                                                                                    Device,
-                                                                                                                                                    utils.bool,
-                                                                                                                                                ] = xp.zeros(
-                                                                                                                                                    (),
-                                                                                                                                                    dtype=xp.bool,
-                                                                                                                                                    device=device,
-                                                                                                                                                )
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_12 = utils._apply_where_with_out(
-                                                                                                                                                    xp,
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
-                                                                                                                                                    lambda ux: (
-                                                                                                                                                        utils._cast_bool(
-                                                                                                                                                            xp,
-                                                                                                                                                            (
-                                                                                                                                                                ux
-                                                                                                                                                            )
-                                                                                                                                                            == (
-                                                                                                                                                                xp.full(
-                                                                                                                                                                    (),
-                                                                                                                                                                    748243835,
-                                                                                                                                                                    dtype=xp.uint32,
-                                                                                                                                                                    device=device,
-                                                                                                                                                                )
-                                                                                                                                                            ),
-                                                                                                                                                        )
-                                                                                                                                                    ),
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
-                                                                                                                                                    ...,
-                                                                                                                                                    ux=ux,
-                                                                                                                                                )
-                                                                                                                                                if xp.any(
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_12
-                                                                                                                                                ):
-                                                                                                                                                    if True:  # scope
-                                                                                                                                                        out = utils._apply_where_with_out(
-                                                                                                                                                            xp,
-                                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
-                                                                                                                                                            lambda: (
-                                                                                                                                                                xp.full(
-                                                                                                                                                                    (),
-                                                                                                                                                                    1.0032137e-11,
-                                                                                                                                                                    dtype=xp.float32,
-                                                                                                                                                                    device=device,
-                                                                                                                                                                )
-                                                                                                                                                            ),
-                                                                                                                                                            out,
-                                                                                                                                                            ...,
-                                                                                                                                                        )
-                                                                                                                                                        if True:  # scope
-                                                                                                                                                            r_return = utils._apply_where_with_out(
-                                                                                                                                                                xp,
-                                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
-                                                                                                                                                                lambda: (
-                                                                                                                                                                    xp.full(
-                                                                                                                                                                        (),
-                                                                                                                                                                        True,
-                                                                                                                                                                        dtype=xp.bool,
-                                                                                                                                                                        device=device,
-                                                                                                                                                                    )
-                                                                                                                                                                ),
-                                                                                                                                                                r_return,
-                                                                                                                                                                ...,
-                                                                                                                                                            )
-                                                                                                                                                            if xp.all(
-                                                                                                                                                                r_return
-                                                                                                                                                            ):
-                                                                                                                                                                return xp.full(
-                                                                                                                                                                    (),
-                                                                                                                                                                    1.0032137e-11,
-                                                                                                                                                                    dtype=xp.float32,
-                                                                                                                                                                    device=device,
-                                                                                                                                                                )
-
-                                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_12 = utils._apply_where_with_out(
-                                                                                                                                                                xp,
-                                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
-                                                                                                                                                                lambda: (
-                                                                                                                                                                    xp.full(
-                                                                                                                                                                        (),
-                                                                                                                                                                        False,
-                                                                                                                                                                        dtype=xp.bool,
-                                                                                                                                                                        device=device,
-                                                                                                                                                                    )
-                                                                                                                                                                ),
-                                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
-                                                                                                                                                                ...,
-                                                                                                                                                            )
-
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0 = utils._apply_where_with_out(
-                                                                                                                                                    xp,
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
-                                                                                                                                                    lambda cond_0_1_2_3_4_5_6_7_8_9_10_11_0, r_return: (
-                                                                                                                                                        (
-                                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_0
-                                                                                                                                                        )
-                                                                                                                                                        & (
-                                                                                                                                                            ~(
-                                                                                                                                                                r_return
-                                                                                                                                                            )
-                                                                                                                                                        )
-                                                                                                                                                    ),
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
-                                                                                                                                                    ...,
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0=cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
-                                                                                                                                                    r_return=r_return,
-                                                                                                                                                )
-
-                                                                                                                                            r = utils._apply_where_with_out(
-                                                                                                                                                xp,
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
-                                                                                                                                                lambda z: (
-                                                                                                                                                    (
-                                                                                                                                                        xp.full(
-                                                                                                                                                            (),
-                                                                                                                                                            2.302585092994046,
-                                                                                                                                                            dtype=xp.float64,
-                                                                                                                                                            device=device,
-                                                                                                                                                        )
-                                                                                                                                                    )
-                                                                                                                                                    + (
-                                                                                                                                                        (
-                                                                                                                                                            z
-                                                                                                                                                        )
-                                                                                                                                                        * (
-                                                                                                                                                            xp.full(
-                                                                                                                                                                (),
-                                                                                                                                                                2.650949055239199,
-                                                                                                                                                                dtype=xp.float64,
-                                                                                                                                                                device=device,
-                                                                                                                                                            )
-                                                                                                                                                        )
-                                                                                                                                                    )
-                                                                                                                                                ),
-                                                                                                                                                r,
-                                                                                                                                                ...,
-                                                                                                                                                z=z,
-                                                                                                                                            )
-
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10 = utils._apply_where_with_out(
-                                                                                                                                            xp,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            lambda cond_0_1_2_3_4_5_6_7_8_9_10, r_return: (
-                                                                                                                                                (
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10
-                                                                                                                                                )
-                                                                                                                                                & (
-                                                                                                                                                    ~(
-                                                                                                                                                        r_return
-                                                                                                                                                    )
-                                                                                                                                                )
-                                                                                                                                            ),
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            ...,
-                                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10=cond_0_1_2_3_4_5_6_7_8_9_10,
-                                                                                                                                            r_return=r_return,
-                                                                                                                                        )
-
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9 = utils._apply_where_with_out(
-                                                                                                                                xp,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                lambda cond_0_1_2_3_4_5_6_7_8_9, r_return: (
-                                                                                                                                    (
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9
-                                                                                                                                    )
-                                                                                                                                    & (
-                                                                                                                                        ~(
-                                                                                                                                            r_return
-                                                                                                                                        )
-                                                                                                                                    )
-                                                                                                                                ),
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                ...,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9=cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                r_return=r_return,
-                                                                                                                            )
-
-                                                                                                                        if True:  # scope
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_0: utils.ShapedArray[
-                                                                                                                                Shape,
-                                                                                                                                Device,
-                                                                                                                                utils.bool,
-                                                                                                                            ] = xp.zeros(
-                                                                                                                                (),
-                                                                                                                                dtype=xp.bool,
-                                                                                                                                device=device,
-                                                                                                                            )
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9_10_0 = utils._apply_where_with_out(
-                                                                                                                                xp,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                lambda cond_0_1_2_3_4_5_6_7_8_0: (
-                                                                                                                                    ~(
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_0
-                                                                                                                                    )
-                                                                                                                                ),
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_0,
-                                                                                                                                ...,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_0=cond_0_1_2_3_4_5_6_7_8_0,
-                                                                                                                            )
-                                                                                                                            if xp.any(
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_0
-                                                                                                                            ):
-                                                                                                                                if True:  # scope
-                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1: utils.ShapedArray[
-                                                                                                                                        Shape,
-                                                                                                                                        Device,
-                                                                                                                                        utils.bool,
-                                                                                                                                    ] = xp.zeros(
-                                                                                                                                        (),
-                                                                                                                                        dtype=xp.bool,
-                                                                                                                                        device=device,
-                                                                                                                                    )
-                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1 = utils._apply_where_with_out(
-                                                                                                                                        xp,
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_0,
-                                                                                                                                        lambda ux: (
-                                                                                                                                            utils._cast_bool(
-                                                                                                                                                xp,
-                                                                                                                                                (
-                                                                                                                                                    ux
-                                                                                                                                                )
-                                                                                                                                                == (
-                                                                                                                                                    xp.full(
-                                                                                                                                                        (),
-                                                                                                                                                        3069845851,
-                                                                                                                                                        dtype=xp.uint32,
-                                                                                                                                                        device=device,
-                                                                                                                                                    )
-                                                                                                                                                ),
-                                                                                                                                            )
-                                                                                                                                        ),
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
-                                                                                                                                        ...,
-                                                                                                                                        ux=ux,
-                                                                                                                                    )
-                                                                                                                                    if xp.any(
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1
-                                                                                                                                    ):
-                                                                                                                                        if True:  # scope
-                                                                                                                                            out = utils._apply_where_with_out(
-                                                                                                                                                xp,
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
-                                                                                                                                                lambda: (
-                                                                                                                                                    xp.full(
-                                                                                                                                                        (),
-                                                                                                                                                        -1.716439e-5,
-                                                                                                                                                        dtype=xp.float32,
-                                                                                                                                                        device=device,
-                                                                                                                                                    )
-                                                                                                                                                ),
-                                                                                                                                                out,
-                                                                                                                                                ...,
-                                                                                                                                            )
-                                                                                                                                            if True:  # scope
-                                                                                                                                                r_return = utils._apply_where_with_out(
-                                                                                                                                                    xp,
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
-                                                                                                                                                    lambda: (
-                                                                                                                                                        xp.full(
-                                                                                                                                                            (),
-                                                                                                                                                            True,
-                                                                                                                                                            dtype=xp.bool,
-                                                                                                                                                            device=device,
-                                                                                                                                                        )
-                                                                                                                                                    ),
-                                                                                                                                                    r_return,
-                                                                                                                                                    ...,
-                                                                                                                                                )
-                                                                                                                                                if xp.all(
-                                                                                                                                                    r_return
-                                                                                                                                                ):
-                                                                                                                                                    return xp.full(
-                                                                                                                                                        (),
-                                                                                                                                                        -1.716439e-5,
-                                                                                                                                                        dtype=xp.float32,
-                                                                                                                                                        device=device,
-                                                                                                                                                    )
-
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1 = utils._apply_where_with_out(
-                                                                                                                                                    xp,
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
-                                                                                                                                                    lambda: (
-                                                                                                                                                        xp.full(
-                                                                                                                                                            (),
-                                                                                                                                                            False,
-                                                                                                                                                            dtype=xp.bool,
-                                                                                                                                                            device=device,
-                                                                                                                                                        )
-                                                                                                                                                    ),
-                                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
-                                                                                                                                                    ...,
-                                                                                                                                                )
-
-                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_0 = utils._apply_where_with_out(
-                                                                                                                                        xp,
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_0,
-                                                                                                                                        lambda cond_0_1_2_3_4_5_6_7_8_9_10_0, r_return: (
-                                                                                                                                            (
-                                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_10_0
-                                                                                                                                            )
-                                                                                                                                            & (
-                                                                                                                                                ~(
-                                                                                                                                                    r_return
-                                                                                                                                                )
-                                                                                                                                            )
-                                                                                                                                        ),
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_0,
-                                                                                                                                        ...,
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_10_0=cond_0_1_2_3_4_5_6_7_8_9_10_0,
-                                                                                                                                        r_return=r_return,
-                                                                                                                                    )
-
-                                                                                                                                r = utils._apply_where_with_out(
-                                                                                                                                    xp,
-                                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_10_0,
-                                                                                                                                    lambda z: (
-                                                                                                                                        (
-                                                                                                                                            xp.full(
-                                                                                                                                                (),
-                                                                                                                                                2.302585092994046,
-                                                                                                                                                dtype=xp.float64,
-                                                                                                                                                device=device,
-                                                                                                                                            )
-                                                                                                                                        )
-                                                                                                                                        + (
-                                                                                                                                            (
-                                                                                                                                                z
-                                                                                                                                            )
-                                                                                                                                            * (
-                                                                                                                                                (
-                                                                                                                                                    xp.full(
-                                                                                                                                                        (),
-                                                                                                                                                        2.6509490552896504,
-                                                                                                                                                        dtype=xp.float64,
-                                                                                                                                                        device=device,
-                                                                                                                                                    )
-                                                                                                                                                )
-                                                                                                                                                + (
-                                                                                                                                                    (
-                                                                                                                                                        z
-                                                                                                                                                    )
-                                                                                                                                                    * (
-                                                                                                                                                        xp.full(
-                                                                                                                                                            (),
-                                                                                                                                                            2.034678592293455,
-                                                                                                                                                            dtype=xp.float64,
-                                                                                                                                                            device=device,
-                                                                                                                                                        )
-                                                                                                                                                    )
-                                                                                                                                                )
-                                                                                                                                            )
-                                                                                                                                        )
-                                                                                                                                    ),
-                                                                                                                                    r,
-                                                                                                                                    ...,
-                                                                                                                                    z=z,
-                                                                                                                                )
-
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8_9 = utils._apply_where_with_out(
-                                                                                                                                xp,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                lambda cond_0_1_2_3_4_5_6_7_8_9, r_return: (
-                                                                                                                                    (
-                                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9
-                                                                                                                                    )
-                                                                                                                                    & (
-                                                                                                                                        ~(
-                                                                                                                                            r_return
-                                                                                                                                        )
-                                                                                                                                    )
-                                                                                                                                ),
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                ...,
-                                                                                                                                cond_0_1_2_3_4_5_6_7_8_9=cond_0_1_2_3_4_5_6_7_8_9,
-                                                                                                                                r_return=r_return,
-                                                                                                                            )
-
-                                                                                                                cond_0_1_2_3_4_5_6_7_8 = utils._apply_where_with_out(
-                                                                                                                    xp,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    lambda cond_0_1_2_3_4_5_6_7_8, r_return: (
-                                                                                                                        (
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8
-                                                                                                                        )
-                                                                                                                        & (
-                                                                                                                            ~(
-                                                                                                                                r_return
-                                                                                                                            )
-                                                                                                                        )
-                                                                                                                    ),
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    ...,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8=cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    r_return=r_return,
-                                                                                                                )
-
-                                                                                                            if True:  # scope
-                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_0_1: utils.ShapedArray[
-                                                                                                                    Shape,
-                                                                                                                    Device,
-                                                                                                                    utils.bool,
-                                                                                                                ] = xp.zeros(
-                                                                                                                    (),
-                                                                                                                    dtype=xp.bool,
-                                                                                                                    device=device,
-                                                                                                                )
-                                                                                                                cond_0_1_2_3_4_5_6_7_8_9_0_1 = utils._apply_where_with_out(
-                                                                                                                    xp,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    lambda cond_0_1_2_3_4_5_6_7_0: (
-                                                                                                                        ~(
-                                                                                                                            cond_0_1_2_3_4_5_6_7_0
-                                                                                                                        )
-                                                                                                                    ),
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_0_1,
-                                                                                                                    ...,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_0=cond_0_1_2_3_4_5_6_7_0,
-                                                                                                                )
-                                                                                                                if xp.any(
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8_9_0_1
-                                                                                                                ):
-                                                                                                                    r = utils._apply_where_with_out(
-                                                                                                                        xp,
-                                                                                                                        cond_0_1_2_3_4_5_6_7_8_9_0_1,
-                                                                                                                        lambda z, z2: (
-                                                                                                                            (
-                                                                                                                                (
-                                                                                                                                    xp.full(
-                                                                                                                                        (),
-                                                                                                                                        2.3025850929940455,
-                                                                                                                                        dtype=xp.float64,
-                                                                                                                                        device=device,
-                                                                                                                                    )
-                                                                                                                                )
-                                                                                                                                + (
-                                                                                                                                    (
-                                                                                                                                        z
-                                                                                                                                    )
-                                                                                                                                    * (
-                                                                                                                                        xp.full(
-                                                                                                                                            (),
-                                                                                                                                            2.650949055239199,
-                                                                                                                                            dtype=xp.float64,
-                                                                                                                                            device=device,
-                                                                                                                                        )
-                                                                                                                                    )
-                                                                                                                                )
-                                                                                                                            )
-                                                                                                                            + (
-                                                                                                                                (
-                                                                                                                                    z2
-                                                                                                                                )
-                                                                                                                                * (
-                                                                                                                                    (
-                                                                                                                                        xp.full(
-                                                                                                                                            (),
-                                                                                                                                            2.034678615732987,
-                                                                                                                                            dtype=xp.float64,
-                                                                                                                                            device=device,
-                                                                                                                                        )
-                                                                                                                                    )
-                                                                                                                                    + (
-                                                                                                                                        (
-                                                                                                                                            z
-                                                                                                                                        )
-                                                                                                                                        * (
-                                                                                                                                            xp.full(
-                                                                                                                                                (),
-                                                                                                                                                1.1712551489193503,
-                                                                                                                                                dtype=xp.float64,
-                                                                                                                                                device=device,
-                                                                                                                                            )
-                                                                                                                                        )
-                                                                                                                                    )
-                                                                                                                                )
-                                                                                                                            )
-                                                                                                                        ),
-                                                                                                                        r,
-                                                                                                                        ...,
-                                                                                                                        z=z,
-                                                                                                                        z2=z2,
-                                                                                                                    )
-
-                                                                                                                cond_0_1_2_3_4_5_6_7_8 = utils._apply_where_with_out(
-                                                                                                                    xp,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    lambda cond_0_1_2_3_4_5_6_7_8, r_return: (
-                                                                                                                        (
-                                                                                                                            cond_0_1_2_3_4_5_6_7_8
-                                                                                                                        )
-                                                                                                                        & (
-                                                                                                                            ~(
-                                                                                                                                r_return
-                                                                                                                            )
-                                                                                                                        )
-                                                                                                                    ),
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    ...,
-                                                                                                                    cond_0_1_2_3_4_5_6_7_8=cond_0_1_2_3_4_5_6_7_8,
-                                                                                                                    r_return=r_return,
-                                                                                                                )
-
-                                                                                                    cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
-                                                                                                        xp,
-                                                                                                        cond_0_1_2_3_4_5_6_7,
-                                                                                                        lambda cond_0_1_2_3_4_5_6_7, r_return: (
-                                                                                                            (
-                                                                                                                cond_0_1_2_3_4_5_6_7
-                                                                                                            )
-                                                                                                            & (
-                                                                                                                ~(
-                                                                                                                    r_return
-                                                                                                                )
-                                                                                                            )
-                                                                                                        ),
-                                                                                                        cond_0_1_2_3_4_5_6_7,
-                                                                                                        ...,
-                                                                                                        cond_0_1_2_3_4_5_6_7=cond_0_1_2_3_4_5_6_7,
-                                                                                                        r_return=r_return,
-                                                                                                    )
-
-                                                                                                if True:  # scope
-                                                                                                    cond_0_1_2_3_4_5_6_7_8_0_1: utils.ShapedArray[
-                                                                                                        Shape,
-                                                                                                        Device,
-                                                                                                        utils.bool,
-                                                                                                    ] = xp.zeros(
-                                                                                                        (),
-                                                                                                        dtype=xp.bool,
-                                                                                                        device=device,
-                                                                                                    )
-                                                                                                    cond_0_1_2_3_4_5_6_7_8_0_1 = utils._apply_where_with_out(
-                                                                                                        xp,
-                                                                                                        cond_0_1_2_3_4_5_6_7,
-                                                                                                        lambda cond_0_1_2_3_4_5_6_0: (
-                                                                                                            ~(
-                                                                                                                cond_0_1_2_3_4_5_6_0
-                                                                                                            )
-                                                                                                        ),
-                                                                                                        cond_0_1_2_3_4_5_6_7_8_0_1,
-                                                                                                        ...,
-                                                                                                        cond_0_1_2_3_4_5_6_0=cond_0_1_2_3_4_5_6_0,
-                                                                                                    )
-                                                                                                    if xp.any(
-                                                                                                        cond_0_1_2_3_4_5_6_7_8_0_1
-                                                                                                    ):
-                                                                                                        r = utils._apply_where_with_out(
-                                                                                                            xp,
-                                                                                                            cond_0_1_2_3_4_5_6_7_8_0_1,
-                                                                                                            lambda z, z2: (
-                                                                                                                (
-                                                                                                                    (
-                                                                                                                        xp.full(
-                                                                                                                            (),
-                                                                                                                            2.302585092994046,
-                                                                                                                            dtype=xp.float64,
-                                                                                                                            device=device,
-                                                                                                                        )
-                                                                                                                    )
-                                                                                                                    + (
-                                                                                                                        (
-                                                                                                                            z
-                                                                                                                        )
-                                                                                                                        * (
-                                                                                                                            xp.full(
-                                                                                                                                (),
-                                                                                                                                2.650949055238795,
-                                                                                                                                dtype=xp.float64,
-                                                                                                                                device=device,
-                                                                                                                            )
-                                                                                                                        )
-                                                                                                                    )
-                                                                                                                )
-                                                                                                                + (
-                                                                                                                    (
-                                                                                                                        z2
-                                                                                                                    )
-                                                                                                                    * (
-                                                                                                                        (
-                                                                                                                            xp.full(
-                                                                                                                                (),
-                                                                                                                                2.034678592293874,
-                                                                                                                                dtype=xp.float64,
-                                                                                                                                device=device,
-                                                                                                                            )
-                                                                                                                        )
-                                                                                                                        + (
-                                                                                                                            (
-                                                                                                                                z
-                                                                                                                            )
-                                                                                                                            * (
-                                                                                                                                (
-                                                                                                                                    xp.full(
-                                                                                                                                        (),
-                                                                                                                                        1.1712557955234444,
-                                                                                                                                        dtype=xp.float64,
-                                                                                                                                        device=device,
-                                                                                                                                    )
-                                                                                                                                )
-                                                                                                                                + (
-                                                                                                                                    (
-                                                                                                                                        z
-                                                                                                                                    )
-                                                                                                                                    * (
-                                                                                                                                        xp.full(
-                                                                                                                                            (),
-                                                                                                                                            0.5393829294086526,
-                                                                                                                                            dtype=xp.float64,
-                                                                                                                                            device=device,
-                                                                                                                                        )
-                                                                                                                                    )
-                                                                                                                                )
-                                                                                                                            )
-                                                                                                                        )
-                                                                                                                    )
-                                                                                                                )
-                                                                                                            ),
-                                                                                                            r,
-                                                                                                            ...,
-                                                                                                            z=z,
-                                                                                                            z2=z2,
-                                                                                                        )
-
-                                                                                                    cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
-                                                                                                        xp,
-                                                                                                        cond_0_1_2_3_4_5_6_7,
-                                                                                                        lambda cond_0_1_2_3_4_5_6_7, r_return: (
-                                                                                                            (
-                                                                                                                cond_0_1_2_3_4_5_6_7
-                                                                                                            )
-                                                                                                            & (
-                                                                                                                ~(
-                                                                                                                    r_return
-                                                                                                                )
-                                                                                                            )
-                                                                                                        ),
-                                                                                                        cond_0_1_2_3_4_5_6_7,
-                                                                                                        ...,
-                                                                                                        cond_0_1_2_3_4_5_6_7=cond_0_1_2_3_4_5_6_7,
-                                                                                                        r_return=r_return,
-                                                                                                    )
-
-                                                                                        cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
-                                                                                            xp,
-                                                                                            cond_0_1_2_3_4_5_6,
-                                                                                            lambda cond_0_1_2_3_4_5_6, r_return: (
-                                                                                                (
-                                                                                                    cond_0_1_2_3_4_5_6
-                                                                                                )
-                                                                                                & (
-                                                                                                    ~(
-                                                                                                        r_return
-                                                                                                    )
-                                                                                                )
-                                                                                            ),
-                                                                                            cond_0_1_2_3_4_5_6,
-                                                                                            ...,
-                                                                                            cond_0_1_2_3_4_5_6=cond_0_1_2_3_4_5_6,
-                                                                                            r_return=r_return,
-                                                                                        )
-
-                                                                                    if True:  # scope
-                                                                                        cond_0_1_2_3_4_5_6_7_0_1: utils.ShapedArray[
-                                                                                            Shape,
-                                                                                            Device,
-                                                                                            utils.bool,
-                                                                                        ] = xp.zeros(
-                                                                                            (),
-                                                                                            dtype=xp.bool,
-                                                                                            device=device,
-                                                                                        )
-                                                                                        cond_0_1_2_3_4_5_6_7_0_1 = utils._apply_where_with_out(
-                                                                                            xp,
-                                                                                            cond_0_1_2_3_4_5_6,
-                                                                                            lambda cond_0_1_2_3_4_5_0: (
-                                                                                                ~(
-                                                                                                    cond_0_1_2_3_4_5_0
-                                                                                                )
-                                                                                            ),
-                                                                                            cond_0_1_2_3_4_5_6_7_0_1,
-                                                                                            ...,
-                                                                                            cond_0_1_2_3_4_5_0=cond_0_1_2_3_4_5_0,
-                                                                                        )
-                                                                                        if xp.any(
-                                                                                            cond_0_1_2_3_4_5_6_7_0_1
-                                                                                        ):
-                                                                                            r = utils._apply_where_with_out(
-                                                                                                xp,
-                                                                                                cond_0_1_2_3_4_5_6_7_0_1,
-                                                                                                lambda z, z2: (
-                                                                                                    (
-                                                                                                        (
-                                                                                                            xp.full(
-                                                                                                                (),
-                                                                                                                2.302585092994046,
-                                                                                                                dtype=xp.float64,
-                                                                                                                device=device,
-                                                                                                            )
-                                                                                                        )
-                                                                                                        + (
-                                                                                                            (
-                                                                                                                z
-                                                                                                            )
-                                                                                                            * (
-                                                                                                                xp.full(
-                                                                                                                    (),
-                                                                                                                    2.6509490552391983,
-                                                                                                                    dtype=xp.float64,
-                                                                                                                    device=device,
-                                                                                                                )
-                                                                                                            )
-                                                                                                        )
-                                                                                                    )
-                                                                                                    + (
-                                                                                                        (
-                                                                                                            z2
-                                                                                                        )
-                                                                                                        * (
-                                                                                                            (
-                                                                                                                (
-                                                                                                                    xp.full(
-                                                                                                                        (),
-                                                                                                                        2.0346785922348913,
-                                                                                                                        dtype=xp.float64,
-                                                                                                                        device=device,
-                                                                                                                    )
-                                                                                                                )
-                                                                                                                + (
-                                                                                                                    (
-                                                                                                                        z
-                                                                                                                    )
-                                                                                                                    * (
-                                                                                                                        xp.full(
-                                                                                                                            (),
-                                                                                                                            1.171255148951638,
-                                                                                                                            dtype=xp.float64,
-                                                                                                                            device=device,
-                                                                                                                        )
-                                                                                                                    )
-                                                                                                                )
-                                                                                                            )
-                                                                                                            + (
-                                                                                                                (
-                                                                                                                    z2
-                                                                                                                )
-                                                                                                                * (
-                                                                                                                    (
-                                                                                                                        xp.full(
-                                                                                                                            (),
-                                                                                                                            0.5393869237082198,
-                                                                                                                            dtype=xp.float64,
-                                                                                                                            device=device,
-                                                                                                                        )
-                                                                                                                    )
-                                                                                                                    + (
-                                                                                                                        (
-                                                                                                                            z
-                                                                                                                        )
-                                                                                                                        * (
-                                                                                                                            xp.full(
-                                                                                                                                (),
-                                                                                                                                0.20699584816918598,
-                                                                                                                                dtype=xp.float64,
-                                                                                                                                device=device,
-                                                                                                                            )
-                                                                                                                        )
-                                                                                                                    )
-                                                                                                                )
-                                                                                                            )
-                                                                                                        )
-                                                                                                    )
-                                                                                                ),
-                                                                                                r,
-                                                                                                ...,
-                                                                                                z=z,
-                                                                                                z2=z2,
-                                                                                            )
-
-                                                                                        cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
-                                                                                            xp,
-                                                                                            cond_0_1_2_3_4_5_6,
-                                                                                            lambda cond_0_1_2_3_4_5_6, r_return: (
-                                                                                                (
-                                                                                                    cond_0_1_2_3_4_5_6
-                                                                                                )
-                                                                                                & (
-                                                                                                    ~(
-                                                                                                        r_return
-                                                                                                    )
-                                                                                                )
-                                                                                            ),
-                                                                                            cond_0_1_2_3_4_5_6,
-                                                                                            ...,
-                                                                                            cond_0_1_2_3_4_5_6=cond_0_1_2_3_4_5_6,
-                                                                                            r_return=r_return,
-                                                                                        )
-
-                                                                            cond_0_1_2_3_4_5 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5,
-                                                                                lambda cond_0_1_2_3_4_5, r_return: (
-                                                                                    (
-                                                                                        cond_0_1_2_3_4_5
-                                                                                    )
-                                                                                    & (
-                                                                                        ~(
-                                                                                            r_return
-                                                                                        )
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5,
-                                                                                ...,
-                                                                                cond_0_1_2_3_4_5=cond_0_1_2_3_4_5,
-                                                                                r_return=r_return,
-                                                                            )
-
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            cond_0_1_2_3_4_5_6_0_1: utils.ShapedArray[
-                                                                                Shape,
-                                                                                Device,
-                                                                                utils.bool,
-                                                                            ] = xp.zeros(
-                                                                                (),
-                                                                                dtype=xp.bool,
-                                                                                device=device,
-                                                                            )
-                                                                            cond_0_1_2_3_4_5_6_0_1 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5,
-                                                                                lambda cond_0_1_2_3_4_0: (
-                                                                                    ~(
-                                                                                        cond_0_1_2_3_4_0
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1,
-                                                                                ...,
-                                                                                cond_0_1_2_3_4_0=cond_0_1_2_3_4_0,
-                                                                            )
-                                                                            if xp.any(
-                                                                                cond_0_1_2_3_4_5_6_0_1
-                                                                            ):
-                                                                                r = utils._apply_where_with_out(
-                                                                                    xp,
-                                                                                    cond_0_1_2_3_4_5_6_0_1,
-                                                                                    lambda z, z2: (
-                                                                                        (
-                                                                                            (
-                                                                                                xp.full(
-                                                                                                    (),
-                                                                                                    2.302585092994046,
-                                                                                                    dtype=xp.float64,
-                                                                                                    device=device,
-                                                                                                )
-                                                                                            )
-                                                                                            + (
-                                                                                                (
-                                                                                                    z
-                                                                                                )
-                                                                                                * (
-                                                                                                    xp.full(
-                                                                                                        (),
-                                                                                                        2.650949055239251,
-                                                                                                        dtype=xp.float64,
-                                                                                                        device=device,
-                                                                                                    )
-                                                                                                )
-                                                                                            )
-                                                                                        )
-                                                                                        + (
-                                                                                            (
-                                                                                                z2
-                                                                                            )
-                                                                                            * (
-                                                                                                (
-                                                                                                    (
-                                                                                                        xp.full(
-                                                                                                            (),
-                                                                                                            2.0346785922933694,
-                                                                                                            dtype=xp.float64,
-                                                                                                            device=device,
-                                                                                                        )
-                                                                                                    )
-                                                                                                    + (
-                                                                                                        (
-                                                                                                            z
-                                                                                                        )
-                                                                                                        * (
-                                                                                                            xp.full(
-                                                                                                                (),
-                                                                                                                1.1712551474718793,
-                                                                                                                dtype=xp.float64,
-                                                                                                                device=device,
-                                                                                                            )
-                                                                                                        )
-                                                                                                    )
-                                                                                                )
-                                                                                                + (
-                                                                                                    (
-                                                                                                        z2
-                                                                                                    )
-                                                                                                    * (
-                                                                                                        (
-                                                                                                            xp.full(
-                                                                                                                (),
-                                                                                                                0.5393829299326581,
-                                                                                                                dtype=xp.float64,
-                                                                                                                device=device,
-                                                                                                            )
-                                                                                                        )
-                                                                                                        + (
-                                                                                                            (
-                                                                                                                z
-                                                                                                            )
-                                                                                                            * (
-                                                                                                                (
-                                                                                                                    xp.full(
-                                                                                                                        (),
-                                                                                                                        0.20700578860031116,
-                                                                                                                        dtype=xp.float64,
-                                                                                                                        device=device,
-                                                                                                                    )
-                                                                                                                )
-                                                                                                                + (
-                                                                                                                    (
-                                                                                                                        z
-                                                                                                                    )
-                                                                                                                    * (
-                                                                                                                        xp.full(
-                                                                                                                            (),
-                                                                                                                            0.06808936498242465,
-                                                                                                                            dtype=xp.float64,
-                                                                                                                            device=device,
-                                                                                                                        )
-                                                                                                                    )
-                                                                                                                )
-                                                                                                            )
-                                                                                                        )
-                                                                                                    )
-                                                                                                )
-                                                                                            )
-                                                                                        )
-                                                                                    ),
-                                                                                    r,
-                                                                                    ...,
-                                                                                    z=z,
-                                                                                    z2=z2,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5,
-                                                                                lambda cond_0_1_2_3_4_5, r_return: (
-                                                                                    (
-                                                                                        cond_0_1_2_3_4_5
-                                                                                    )
-                                                                                    & (
-                                                                                        ~(
-                                                                                            r_return
-                                                                                        )
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5,
-                                                                                ...,
-                                                                                cond_0_1_2_3_4_5=cond_0_1_2_3_4_5,
-                                                                                r_return=r_return,
-                                                                            )
-
-                                                                cond_0_1_2_3_4 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4,
-                                                                    lambda cond_0_1_2_3_4, r_return: (
-                                                                        (cond_0_1_2_3_4)
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4=cond_0_1_2_3_4,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_0_1: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_0_1 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4,
-                                                                    lambda cond_0_1_2_3_0_0: (
-                                                                        ~(
-                                                                            cond_0_1_2_3_0_0
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1,
-                                                                    ...,
-                                                                    cond_0_1_2_3_0_0=cond_0_1_2_3_0_0,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_0_1
-                                                                ):
-                                                                    r = utils._apply_where_with_out(
-                                                                        xp,
-                                                                        cond_0_1_2_3_4_5_0_1,
-                                                                        lambda z, z2: (
-                                                                            (
-                                                                                (
-                                                                                    (
-                                                                                        xp.full(
-                                                                                            (),
-                                                                                            2.3025850929940455,
-                                                                                            dtype=xp.float64,
-                                                                                            device=device,
-                                                                                        )
-                                                                                    )
-                                                                                    + (
-                                                                                        (
-                                                                                            z
-                                                                                        )
-                                                                                        * (
-                                                                                            xp.full(
-                                                                                                (),
-                                                                                                2.6509490552391997,
-                                                                                                dtype=xp.float64,
-                                                                                                device=device,
-                                                                                            )
-                                                                                        )
-                                                                                    )
-                                                                                )
-                                                                                + (
-                                                                                    (z2)
-                                                                                    * (
-                                                                                        (
-                                                                                            xp.full(
-                                                                                                (),
-                                                                                                2.0346785922965154,
-                                                                                                dtype=xp.float64,
-                                                                                                device=device,
-                                                                                            )
-                                                                                        )
-                                                                                        + (
-                                                                                            (
-                                                                                                z
-                                                                                            )
-                                                                                            * (
-                                                                                                xp.full(
-                                                                                                    (),
-                                                                                                    1.1712551489080671,
-                                                                                                    dtype=xp.float64,
-                                                                                                    device=device,
-                                                                                                )
-                                                                                            )
-                                                                                        )
-                                                                                    )
-                                                                                )
-                                                                            )
-                                                                            + (
-                                                                                (
-                                                                                    (z2)
-                                                                                    * (
-                                                                                        z2
-                                                                                    )
-                                                                                )
-                                                                                * (
-                                                                                    (
-                                                                                        (
-                                                                                            xp.full(
-                                                                                                (),
-                                                                                                0.5393829178836791,
-                                                                                                dtype=xp.float64,
-                                                                                                device=device,
-                                                                                            )
-                                                                                        )
-                                                                                        + (
-                                                                                            (
-                                                                                                z
-                                                                                            )
-                                                                                            * (
-                                                                                                xp.full(
-                                                                                                    (),
-                                                                                                    0.20699585338612078,
-                                                                                                    dtype=xp.float64,
-                                                                                                    device=device,
-                                                                                                )
-                                                                                            )
-                                                                                        )
-                                                                                    )
-                                                                                    + (
-                                                                                        (
-                                                                                            z2
-                                                                                        )
-                                                                                        * (
-                                                                                            (
-                                                                                                xp.full(
-                                                                                                    (),
-                                                                                                    0.0681028377687012,
-                                                                                                    dtype=xp.float64,
-                                                                                                    device=device,
-                                                                                                )
-                                                                                            )
-                                                                                            + (
-                                                                                                (
-                                                                                                    z
-                                                                                                )
-                                                                                                * (
-                                                                                                    xp.full(
-                                                                                                        (),
-                                                                                                        0.01959769448346071,
-                                                                                                        dtype=xp.float64,
-                                                                                                        device=device,
-                                                                                                    )
-                                                                                                )
-                                                                                            )
-                                                                                        )
-                                                                                    )
-                                                                                )
-                                                                            )
-                                                                        ),
-                                                                        r,
-                                                                        ...,
-                                                                        z=z,
-                                                                        z2=z2,
-                                                                    )
-
-                                                                cond_0_1_2_3_4 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4,
-                                                                    lambda cond_0_1_2_3_4, r_return: (
-                                                                        (cond_0_1_2_3_4)
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4=cond_0_1_2_3_4,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                    cond_0_1_2_3_0 = utils._apply_where_with_out(
+                                                cond_0_1_2_3_4_5_6_7_8_9_10 = (
+                                                    utils._apply_where_with_out(
                                                         xp,
-                                                        cond_0_1_2_3_0,
-                                                        lambda cond_0_1_2_3_0, r_return: (
-                                                            (cond_0_1_2_3_0)
-                                                            & (~(r_return))
-                                                        ),
-                                                        cond_0_1_2_3_0,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10,
+                                                        lambda r_return: ~(r_return),
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10,
                                                         ...,
-                                                        cond_0_1_2_3_0=cond_0_1_2_3_0,
                                                         r_return=r_return,
                                                     )
-
-                                                if True:  # scope
-                                                    cond_0_1_2_3_4_0_1: utils.ShapedArray[
+                                                )
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0: utils.ShapedArray[
+                                                    Shape, Device, utils.bool
+                                                ] = xp.zeros(
+                                                    (), dtype=xp.bool, device=device
+                                                )
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0 = utils._apply_where_with_out(
+                                                    xp,
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10,
+                                                    lambda cond_0_1_2_3_4_5_6_7_8_9_0: (
+                                                        ~(cond_0_1_2_3_4_5_6_7_8_9_0)
+                                                    ),
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
+                                                    ...,
+                                                    cond_0_1_2_3_4_5_6_7_8_9_0=cond_0_1_2_3_4_5_6_7_8_9_0,
+                                                )
+                                                if xp.any(
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0
+                                                ):
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_12: utils.ShapedArray[
                                                         Shape, Device, utils.bool
                                                     ] = xp.zeros(
                                                         (), dtype=xp.bool, device=device
                                                     )
-                                                    cond_0_1_2_3_4_0_1 = utils._apply_where_with_out(
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_12 = utils._apply_where_with_out(
                                                         xp,
-                                                        cond_0_1_2_3_0,
-                                                        lambda cond_0_1_2_0_0: (
-                                                            ~(cond_0_1_2_0_0)
-                                                        ),
-                                                        cond_0_1_2_3_4_0_1,
-                                                        ...,
-                                                        cond_0_1_2_0_0=cond_0_1_2_0_0,
-                                                    )
-                                                    if xp.any(cond_0_1_2_3_4_0_1):
-                                                        r = utils._apply_where_with_out(
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
+                                                        lambda ux: utils._cast_bool(
                                                             xp,
-                                                            cond_0_1_2_3_4_0_1,
-                                                            lambda z, z2: (
-                                                                (
-                                                                    (
-                                                                        (
-                                                                            xp.full(
-                                                                                (),
-                                                                                2.3025850929940455,
-                                                                                dtype=xp.float64,
-                                                                                device=device,
-                                                                            )
-                                                                        )
-                                                                        + (
-                                                                            (z)
-                                                                            * (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    2.650949055239182,
-                                                                                    dtype=xp.float64,
-                                                                                    device=device,
-                                                                                )
-                                                                            )
-                                                                        )
-                                                                    )
-                                                                    + (
-                                                                        (z2)
-                                                                        * (
-                                                                            (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    2.0346785922935298,
-                                                                                    dtype=xp.float64,
-                                                                                    device=device,
-                                                                                )
-                                                                            )
-                                                                            + (
-                                                                                (z)
-                                                                                * (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        1.1712551489623777,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    )
-                                                                                )
-                                                                            )
-                                                                        )
-                                                                    )
-                                                                )
-                                                                + (
-                                                                    ((z2) * (z2))
-                                                                    * (
-                                                                        (
-                                                                            (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    0.5393829291431032,
-                                                                                    dtype=xp.float64,
-                                                                                    device=device,
-                                                                                )
-                                                                            )
-                                                                            + (
-                                                                                (z)
-                                                                                * (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        0.20699580881200672,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    )
-                                                                                )
-                                                                            )
-                                                                        )
-                                                                        + (
-                                                                            (z2)
-                                                                            * (
-                                                                                (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        0.06808937899251749,
-                                                                                        dtype=xp.float64,
-                                                                                        device=device,
-                                                                                    )
-                                                                                )
-                                                                                + (
-                                                                                    (z)
-                                                                                    * (
-                                                                                        (
-                                                                                            xp.full(
-                                                                                                (),
-                                                                                                0.019609449708105794,
-                                                                                                dtype=xp.float64,
-                                                                                                device=device,
-                                                                                            )
-                                                                                        )
-                                                                                        + (
-                                                                                            (
-                                                                                                z
-                                                                                            )
-                                                                                            * (
-                                                                                                xp.full(
-                                                                                                    (),
-                                                                                                    0.005013928912273835,
-                                                                                                    dtype=xp.float64,
-                                                                                                    device=device,
-                                                                                                )
-                                                                                            )
-                                                                                        )
-                                                                                    )
-                                                                                )
-                                                                            )
-                                                                        )
-                                                                    )
+                                                            (ux)
+                                                            == (
+                                                                xp.full(
+                                                                    (),
+                                                                    748243835,
+                                                                    dtype=xp.uint32,
+                                                                    device=device,
                                                                 )
                                                             ),
-                                                            r,
-                                                            ...,
-                                                            z=z,
-                                                            z2=z2,
-                                                        )
-
-                                                    cond_0_1_2_3_0 = utils._apply_where_with_out(
-                                                        xp,
-                                                        cond_0_1_2_3_0,
-                                                        lambda cond_0_1_2_3_0, r_return: (
-                                                            (cond_0_1_2_3_0)
-                                                            & (~(r_return))
                                                         ),
-                                                        cond_0_1_2_3_0,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
                                                         ...,
-                                                        cond_0_1_2_3_0=cond_0_1_2_3_0,
-                                                        r_return=r_return,
+                                                        ux=ux,
                                                     )
-
-                                            r = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0,
-                                                lambda r, z: (r) * (z),
-                                                r,
-                                                ...,
-                                                r=r,
-                                                z=z,
-                                            )
-                                            if True:  # scope
-                                                out = utils._apply_where_with_out(
-                                                    xp,
-                                                    cond_0_1_2_3_0,
-                                                    lambda r: xp.astype(r, xp.float32),
-                                                    out,
-                                                    ...,
-                                                    r=r,
-                                                )
-                                                if True:  # scope
-                                                    r_return = (
-                                                        utils._apply_where_with_out(
+                                                    if xp.any(
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_12
+                                                    ):
+                                                        out = utils._apply_where_with_out(
                                                             xp,
-                                                            cond_0_1_2_3_0,
+                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
+                                                            lambda: xp.full(
+                                                                (),
+                                                                1.0032137e-11,
+                                                                dtype=xp.float32,
+                                                                device=device,
+                                                            ),
+                                                            out,
+                                                            ...,
+                                                        )
+                                                        r_return = utils._apply_where_with_out(
+                                                            xp,
+                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
                                                             lambda: xp.full(
                                                                 (),
                                                                 True,
@@ -2279,1345 +714,1782 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                                             r_return,
                                                             ...,
                                                         )
-                                                    )
-                                                    if xp.all(r_return):
-                                                        return out
+                                                        if xp.all(r_return):
+                                                            return out
 
-                                                    cond_0_1_2_3_0 = (
-                                                        utils._apply_where_with_out(
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_12 = utils._apply_where_with_out(
                                                             xp,
-                                                            cond_0_1_2_3_0,
+                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
                                                             lambda: xp.full(
                                                                 (),
                                                                 False,
                                                                 dtype=xp.bool,
                                                                 device=device,
                                                             ),
-                                                            cond_0_1_2_3_0,
+                                                            cond_0_1_2_3_4_5_6_7_8_9_10_11_12,
                                                             ...,
                                                         )
+
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0 = utils._apply_where_with_out(
+                                                        xp,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
+                                                        lambda r_return: ~(r_return),
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
+                                                        ...,
+                                                        r_return=r_return,
+                                                    )
+                                                    r = utils._apply_where_with_out(
+                                                        xp,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0,
+                                                        lambda z: (
+                                                            (
+                                                                xp.full(
+                                                                    (),
+                                                                    2.302585092994046,
+                                                                    dtype=xp.float64,
+                                                                    device=device,
+                                                                )
+                                                            )
+                                                            + (
+                                                                (z)
+                                                                * (
+                                                                    xp.full(
+                                                                        (),
+                                                                        2.650949055239199,
+                                                                        dtype=xp.float64,
+                                                                        device=device,
+                                                                    )
+                                                                )
+                                                            )
+                                                        ),
+                                                        r,
+                                                        ...,
+                                                        z=z,
                                                     )
 
-                                        cond_0_1_2_0_1 = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2_0_1,
-                                            lambda cond_0_1_2_0_1, r_return: (
-                                                (cond_0_1_2_0_1) & (~(r_return))
-                                            ),
-                                            cond_0_1_2_0_1,
-                                            ...,
-                                            cond_0_1_2_0_1=cond_0_1_2_0_1,
-                                            r_return=r_return,
-                                        )
+                                                cond_0_1_2_3_4_5_6_7_8_9_10 = (
+                                                    utils._apply_where_with_out(
+                                                        xp,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10,
+                                                        lambda r_return: ~(r_return),
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10,
+                                                        ...,
+                                                        r_return=r_return,
+                                                    )
+                                                )
 
-                                    if True:  # scope
-                                        cond_0_1_2_3_0_1: utils.ShapedArray[
-                                            Shape, Device, utils.bool
-                                        ] = xp.zeros((), dtype=xp.bool, device=device)
-                                        cond_0_1_2_3_0_1 = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2_0_1,
-                                            lambda cond_0_1_0_0: ~(cond_0_1_0_0),
-                                            cond_0_1_2_3_0_1,
-                                            ...,
-                                            cond_0_1_0_0=cond_0_1_0_0,
-                                        )
-                                        if xp.any(cond_0_1_2_3_0_1):
-                                            if True:  # scope
-                                                cond_0_1_2_3_4_0_1_2: utils.ShapedArray[
+                                            cond_0_1_2_3_4_5_6_7_8_9 = (
+                                                utils._apply_where_with_out(
+                                                    xp,
+                                                    cond_0_1_2_3_4_5_6_7_8_9,
+                                                    lambda r_return: ~(r_return),
+                                                    cond_0_1_2_3_4_5_6_7_8_9,
+                                                    ...,
+                                                    r_return=r_return,
+                                                )
+                                            )
+                                            cond_0_1_2_3_4_5_6_7_8_9_10_0: utils.ShapedArray[
+                                                Shape, Device, utils.bool
+                                            ] = xp.zeros(
+                                                (), dtype=xp.bool, device=device
+                                            )
+                                            cond_0_1_2_3_4_5_6_7_8_9_10_0 = utils._apply_where_with_out(
+                                                xp,
+                                                cond_0_1_2_3_4_5_6_7_8_9,
+                                                lambda cond_0_1_2_3_4_5_6_7_8_0: (
+                                                    ~(cond_0_1_2_3_4_5_6_7_8_0)
+                                                ),
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_0,
+                                                ...,
+                                                cond_0_1_2_3_4_5_6_7_8_0=cond_0_1_2_3_4_5_6_7_8_0,
+                                            )
+                                            if xp.any(cond_0_1_2_3_4_5_6_7_8_9_10_0):
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1: utils.ShapedArray[
                                                     Shape, Device, utils.bool
                                                 ] = xp.zeros(
                                                     (), dtype=xp.bool, device=device
                                                 )
-                                                cond_0_1_2_3_4_0_1_2 = utils._apply_where_with_out(
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1 = utils._apply_where_with_out(
                                                     xp,
-                                                    cond_0_1_2_3_0_1,
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_0,
                                                     lambda ux: utils._cast_bool(
                                                         xp,
-                                                        (
-                                                            (ux)
-                                                            << (
-                                                                xp.full(
-                                                                    (),
-                                                                    11,
-                                                                    dtype=xp.uint32,
-                                                                    device=device,
-                                                                )
-                                                            )
-                                                        )
+                                                        (ux)
                                                         == (
                                                             xp.full(
                                                                 (),
-                                                                0,
+                                                                3069845851,
                                                                 dtype=xp.uint32,
                                                                 device=device,
                                                             )
                                                         ),
                                                     ),
-                                                    cond_0_1_2_3_4_0_1_2,
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
                                                     ...,
                                                     ux=ux,
                                                 )
-                                                if xp.any(cond_0_1_2_3_4_0_1_2):
-                                                    k: utils.ShapedArray[
-                                                        Shape, Device, utils.uint32
-                                                    ] = xp.zeros(
-                                                        (),
-                                                        dtype=xp.uint32,
-                                                        device=device,
-                                                    )
-                                                    k = utils._apply_where_with_out(
+                                                if xp.any(
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1
+                                                ):
+                                                    out = utils._apply_where_with_out(
                                                         xp,
-                                                        cond_0_1_2_3_4_0_1_2,
-                                                        lambda ux: (
-                                                            (
-                                                                (ux)
-                                                                >> (
-                                                                    xp.full(
-                                                                        (),
-                                                                        21,
-                                                                        dtype=xp.uint32,
-                                                                        device=device,
-                                                                    )
-                                                                )
-                                                            )
-                                                            - (
-                                                                xp.full(
-                                                                    (),
-                                                                    508,
-                                                                    dtype=xp.uint32,
-                                                                    device=device,
-                                                                )
-                                                            )
-                                                        ),
-                                                        k,
-                                                        ...,
-                                                        ux=ux,
-                                                    )
-                                                    if True:  # scope
-                                                        cond_0_1_2_3_4_5_0_1_2: utils.ShapedArray[
-                                                            Shape, Device, utils.bool
-                                                        ] = xp.zeros(
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
+                                                        lambda: xp.full(
                                                             (),
+                                                            -1.716439e-5,
+                                                            dtype=xp.float32,
+                                                            device=device,
+                                                        ),
+                                                        out,
+                                                        ...,
+                                                    )
+                                                    r_return = utils._apply_where_with_out(
+                                                        xp,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
+                                                        lambda: xp.full(
+                                                            (),
+                                                            True,
                                                             dtype=xp.bool,
                                                             device=device,
+                                                        ),
+                                                        r_return,
+                                                        ...,
+                                                    )
+                                                    if xp.all(r_return):
+                                                        return out
+
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1 = utils._apply_where_with_out(
+                                                        xp,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
+                                                        lambda: xp.full(
+                                                            (),
+                                                            False,
+                                                            dtype=xp.bool,
+                                                            device=device,
+                                                        ),
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_11_0_1,
+                                                        ...,
+                                                    )
+
+                                                cond_0_1_2_3_4_5_6_7_8_9_10_0 = (
+                                                    utils._apply_where_with_out(
+                                                        xp,
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_0,
+                                                        lambda r_return: ~(r_return),
+                                                        cond_0_1_2_3_4_5_6_7_8_9_10_0,
+                                                        ...,
+                                                        r_return=r_return,
+                                                    )
+                                                )
+                                                r = utils._apply_where_with_out(
+                                                    xp,
+                                                    cond_0_1_2_3_4_5_6_7_8_9_10_0,
+                                                    lambda z: (
+                                                        (
+                                                            xp.full(
+                                                                (),
+                                                                2.302585092994046,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
                                                         )
-                                                        cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                            xp,
-                                                            cond_0_1_2_3_4_0_1_2,
-                                                            lambda k: utils._cast_bool(
-                                                                xp,
-                                                                (k)
-                                                                <= (
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                (
                                                                     xp.full(
                                                                         (),
-                                                                        11,
-                                                                        dtype=xp.uint32,
+                                                                        2.6509490552896504,
+                                                                        dtype=xp.float64,
                                                                         device=device,
                                                                     )
-                                                                ),
-                                                            ),
-                                                            cond_0_1_2_3_4_5_0_1_2,
-                                                            ...,
-                                                            k=k,
+                                                                )
+                                                                + (
+                                                                    (z)
+                                                                    * (
+                                                                        xp.full(
+                                                                            (),
+                                                                            2.034678592293455,
+                                                                            dtype=xp.float64,
+                                                                            device=device,
+                                                                        )
+                                                                    )
+                                                                )
+                                                            )
                                                         )
-                                                        if xp.any(
-                                                            cond_0_1_2_3_4_5_0_1_2
-                                                        ):
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_6_0_1_2: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_6_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda k: (
-                                                                        utils._cast_bool(
-                                                                            xp,
-                                                                            (k)
-                                                                            == (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    0,
-                                                                                    dtype=xp.uint32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_6_0_1_2,
-                                                                    ...,
-                                                                    k=k,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_6_0_1_2
-                                                                ):
-                                                                    if True:  # scope
-                                                                        out = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5_6_0_1_2,
-                                                                            lambda: (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    9.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                            out,
-                                                                            ...,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            r_return = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        True,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                r_return,
-                                                                                ...,
-                                                                            )
-                                                                            if xp.all(
-                                                                                r_return
-                                                                            ):
-                                                                                return xp.full(
-                                                                                    (),
-                                                                                    9.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5_6_0_1_2 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        False,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1_2,
-                                                                                ...,
-                                                                            )
-
-                                                                cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda cond_0_1_2_3_4_5_0_1_2, r_return: (
-                                                                        (
-                                                                            cond_0_1_2_3_4_5_0_1_2
-                                                                        )
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4_5_0_1_2=cond_0_1_2_3_4_5_0_1_2,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda k: (
-                                                                        utils._cast_bool(
-                                                                            xp,
-                                                                            (k)
-                                                                            == (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    4,
-                                                                                    dtype=xp.uint32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3,
-                                                                    ...,
-                                                                    k=k,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3
-                                                                ):
-                                                                    if True:  # scope
-                                                                        out = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3,
-                                                                            lambda: (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    99.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                            out,
-                                                                            ...,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            r_return = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        True,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                r_return,
-                                                                                ...,
-                                                                            )
-                                                                            if xp.all(
-                                                                                r_return
-                                                                            ):
-                                                                                return xp.full(
-                                                                                    (),
-                                                                                    99.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        False,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3,
-                                                                                ...,
-                                                                            )
-
-                                                                cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda cond_0_1_2_3_4_5_0_1_2, r_return: (
-                                                                        (
-                                                                            cond_0_1_2_3_4_5_0_1_2
-                                                                        )
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4_5_0_1_2=cond_0_1_2_3_4_5_0_1_2,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda k: (
-                                                                        utils._cast_bool(
-                                                                            xp,
-                                                                            (k)
-                                                                            == (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    6,
-                                                                                    dtype=xp.uint32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4,
-                                                                    ...,
-                                                                    k=k,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4
-                                                                ):
-                                                                    if True:  # scope
-                                                                        out = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4,
-                                                                            lambda: (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                            out,
-                                                                            ...,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            r_return = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        True,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                r_return,
-                                                                                ...,
-                                                                            )
-                                                                            if xp.all(
-                                                                                r_return
-                                                                            ):
-                                                                                return xp.full(
-                                                                                    (),
-                                                                                    999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        False,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4,
-                                                                                ...,
-                                                                            )
-
-                                                                cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda cond_0_1_2_3_4_5_0_1_2, r_return: (
-                                                                        (
-                                                                            cond_0_1_2_3_4_5_0_1_2
-                                                                        )
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4_5_0_1_2=cond_0_1_2_3_4_5_0_1_2,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda k: (
-                                                                        utils._cast_bool(
-                                                                            xp,
-                                                                            (k)
-                                                                            == (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    8,
-                                                                                    dtype=xp.uint32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
-                                                                    ...,
-                                                                    k=k,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5
-                                                                ):
-                                                                    if True:  # scope
-                                                                        out = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
-                                                                            lambda: (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    9999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                            out,
-                                                                            ...,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            r_return = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        True,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                r_return,
-                                                                                ...,
-                                                                            )
-                                                                            if xp.all(
-                                                                                r_return
-                                                                            ):
-                                                                                return xp.full(
-                                                                                    (),
-                                                                                    9999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        False,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
-                                                                                ...,
-                                                                            )
-
-                                                                cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda cond_0_1_2_3_4_5_0_1_2, r_return: (
-                                                                        (
-                                                                            cond_0_1_2_3_4_5_0_1_2
-                                                                        )
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4_5_0_1_2=cond_0_1_2_3_4_5_0_1_2,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda k: (
-                                                                        utils._cast_bool(
-                                                                            xp,
-                                                                            (k)
-                                                                            == (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    9,
-                                                                                    dtype=xp.uint32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
-                                                                    ...,
-                                                                    k=k,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6
-                                                                ):
-                                                                    if True:  # scope
-                                                                        out = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
-                                                                            lambda: (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    99999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                            out,
-                                                                            ...,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            r_return = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        True,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                r_return,
-                                                                                ...,
-                                                                            )
-                                                                            if xp.all(
-                                                                                r_return
-                                                                            ):
-                                                                                return xp.full(
-                                                                                    (),
-                                                                                    99999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        False,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
-                                                                                ...,
-                                                                            )
-
-                                                                cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda cond_0_1_2_3_4_5_0_1_2, r_return: (
-                                                                        (
-                                                                            cond_0_1_2_3_4_5_0_1_2
-                                                                        )
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4_5_0_1_2=cond_0_1_2_3_4_5_0_1_2,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda k: (
-                                                                        utils._cast_bool(
-                                                                            xp,
-                                                                            (k)
-                                                                            == (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    10,
-                                                                                    dtype=xp.uint32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
-                                                                    ...,
-                                                                    k=k,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7
-                                                                ):
-                                                                    if True:  # scope
-                                                                        out = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
-                                                                            lambda: (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    999999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                            out,
-                                                                            ...,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            r_return = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        True,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                r_return,
-                                                                                ...,
-                                                                            )
-                                                                            if xp.all(
-                                                                                r_return
-                                                                            ):
-                                                                                return xp.full(
-                                                                                    (),
-                                                                                    999999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        False,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
-                                                                                ...,
-                                                                            )
-
-                                                                cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda cond_0_1_2_3_4_5_0_1_2, r_return: (
-                                                                        (
-                                                                            cond_0_1_2_3_4_5_0_1_2
-                                                                        )
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4_5_0_1_2=cond_0_1_2_3_4_5_0_1_2,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                            if True:  # scope
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8: utils.ShapedArray[
-                                                                    Shape,
-                                                                    Device,
-                                                                    utils.bool,
-                                                                ] = xp.zeros(
-                                                                    (),
-                                                                    dtype=xp.bool,
-                                                                    device=device,
-                                                                )
-                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda k: (
-                                                                        utils._cast_bool(
-                                                                            xp,
-                                                                            (k)
-                                                                            == (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    11,
-                                                                                    dtype=xp.uint32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                        )
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
-                                                                    ...,
-                                                                    k=k,
-                                                                )
-                                                                if xp.any(
-                                                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8
-                                                                ):
-                                                                    if True:  # scope
-                                                                        out = utils._apply_where_with_out(
-                                                                            xp,
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
-                                                                            lambda: (
-                                                                                xp.full(
-                                                                                    (),
-                                                                                    9999999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-                                                                            ),
-                                                                            out,
-                                                                            ...,
-                                                                        )
-                                                                        if (
-                                                                            True
-                                                                        ):  # scope
-                                                                            r_return = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        True,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                r_return,
-                                                                                ...,
-                                                                            )
-                                                                            if xp.all(
-                                                                                r_return
-                                                                            ):
-                                                                                return xp.full(
-                                                                                    (),
-                                                                                    9999999.0,
-                                                                                    dtype=xp.float32,
-                                                                                    device=device,
-                                                                                )
-
-                                                                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8 = utils._apply_where_with_out(
-                                                                                xp,
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
-                                                                                lambda: (
-                                                                                    xp.full(
-                                                                                        (),
-                                                                                        False,
-                                                                                        dtype=xp.bool,
-                                                                                        device=device,
-                                                                                    )
-                                                                                ),
-                                                                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
-                                                                                ...,
-                                                                            )
-
-                                                                cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
-                                                                    xp,
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    lambda cond_0_1_2_3_4_5_0_1_2, r_return: (
-                                                                        (
-                                                                            cond_0_1_2_3_4_5_0_1_2
-                                                                        )
-                                                                        & (~(r_return))
-                                                                    ),
-                                                                    cond_0_1_2_3_4_5_0_1_2,
-                                                                    ...,
-                                                                    cond_0_1_2_3_4_5_0_1_2=cond_0_1_2_3_4_5_0_1_2,
-                                                                    r_return=r_return,
-                                                                )
-
-                                                        cond_0_1_2_3_4_0_1_2 = utils._apply_where_with_out(
-                                                            xp,
-                                                            cond_0_1_2_3_4_0_1_2,
-                                                            lambda cond_0_1_2_3_4_0_1_2, r_return: (
-                                                                (cond_0_1_2_3_4_0_1_2)
-                                                                & (~(r_return))
-                                                            ),
-                                                            cond_0_1_2_3_4_0_1_2,
-                                                            ...,
-                                                            cond_0_1_2_3_4_0_1_2=cond_0_1_2_3_4_0_1_2,
-                                                            r_return=r_return,
-                                                        )
-
-                                                cond_0_1_2_3_0_1 = utils._apply_where_with_out(
-                                                    xp,
-                                                    cond_0_1_2_3_0_1,
-                                                    lambda cond_0_1_2_3_0_1, r_return: (
-                                                        (cond_0_1_2_3_0_1)
-                                                        & (~(r_return))
                                                     ),
-                                                    cond_0_1_2_3_0_1,
+                                                    r,
                                                     ...,
-                                                    cond_0_1_2_3_0_1=cond_0_1_2_3_0_1,
-                                                    r_return=r_return,
+                                                    z=z,
                                                 )
 
-                                            a: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
+                                            cond_0_1_2_3_4_5_6_7_8_9 = (
+                                                utils._apply_where_with_out(
+                                                    xp,
+                                                    cond_0_1_2_3_4_5_6_7_8_9,
+                                                    lambda r_return: ~(r_return),
+                                                    cond_0_1_2_3_4_5_6_7_8_9,
+                                                    ...,
+                                                    r_return=r_return,
+                                                )
                                             )
-                                            a = utils._apply_where_with_out(
+
+                                        cond_0_1_2_3_4_5_6_7_8 = (
+                                            utils._apply_where_with_out(
                                                 xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda z: (
+                                                cond_0_1_2_3_4_5_6_7_8,
+                                                lambda r_return: ~(r_return),
+                                                cond_0_1_2_3_4_5_6_7_8,
+                                                ...,
+                                                r_return=r_return,
+                                            )
+                                        )
+                                        cond_0_1_2_3_4_5_6_7_8_9_0_1: utils.ShapedArray[
+                                            Shape, Device, utils.bool
+                                        ] = xp.zeros((), dtype=xp.bool, device=device)
+                                        cond_0_1_2_3_4_5_6_7_8_9_0_1 = utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3_4_5_6_7_8,
+                                            lambda cond_0_1_2_3_4_5_6_7_0: (
+                                                ~(cond_0_1_2_3_4_5_6_7_0)
+                                            ),
+                                            cond_0_1_2_3_4_5_6_7_8_9_0_1,
+                                            ...,
+                                            cond_0_1_2_3_4_5_6_7_0=cond_0_1_2_3_4_5_6_7_0,
+                                        )
+                                        if xp.any(cond_0_1_2_3_4_5_6_7_8_9_0_1):
+                                            r = utils._apply_where_with_out(
+                                                xp,
+                                                cond_0_1_2_3_4_5_6_7_8_9_0_1,
+                                                lambda z, z2: (
                                                     (
-                                                        xp.full(
-                                                            (),
-                                                            53.15084946155548,
-                                                            dtype=xp.float64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                    * (z)
-                                                ),
-                                                a,
-                                                ...,
-                                                z=z,
-                                            )
-                                            ia: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            ia = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda a: xp.floor(a),
-                                                ia,
-                                                ...,
-                                                a=a,
-                                            )
-                                            h: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            h = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda a, ia, z: (
-                                                    ((a) - (ia))
-                                                    + (
                                                         (
                                                             xp.full(
                                                                 (),
-                                                                5.664231660889386e-8,
+                                                                2.3025850929940455,
                                                                 dtype=xp.float64,
                                                                 device=device,
                                                             )
                                                         )
-                                                        * (z)
-                                                    )
-                                                ),
-                                                h,
-                                                ...,
-                                                a=a,
-                                                ia=ia,
-                                                z=z,
-                                            )
-                                            i: utils.ShapedArray[
-                                                Shape, Device, utils.int64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.int64, device=device
-                                            )
-                                            i = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda ia: xp.astype(ia, xp.int64),
-                                                i,
-                                                ...,
-                                                ia=ia,
-                                            )
-                                            j: utils.ShapedArray[
-                                                Shape, Device, utils.int64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.int64, device=device
-                                            )
-                                            j = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda i: (
-                                                    (i)
-                                                    & (
-                                                        xp.full(
-                                                            (),
-                                                            15,
-                                                            dtype=xp.int64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                ),
-                                                j,
-                                                ...,
-                                                i=i,
-                                            )
-                                            e: utils.ShapedArray[
-                                                Shape, Device, utils.int64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.int64, device=device
-                                            )
-                                            e = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda i, j: (i) - (j),
-                                                e,
-                                                ...,
-                                                i=i,
-                                                j=j,
-                                            )
-                                            e = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda e: (
-                                                    (e)
-                                                    >> (
-                                                        xp.full(
-                                                            (),
-                                                            4,
-                                                            dtype=xp.int64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                ),
-                                                e,
-                                                ...,
-                                                e=e,
-                                            )
-                                            s: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            s = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda j: (
-                                                    utils.Constant.eval(
-                                                        xp, device, lut_0
-                                                    )
-                                                )[xp.astype(j, xp.uint64)],
-                                                s,
-                                                ...,
-                                                j=j,
-                                            )
-                                            su: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            su = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda e: utils._view_uint64_as_float64(
-                                                    xp,
-                                                    xp.astype(
-                                                        (
-                                                            (e)
-                                                            + (
+                                                        + (
+                                                            (z)
+                                                            * (
                                                                 xp.full(
                                                                     (),
-                                                                    1023,
-                                                                    dtype=xp.int64,
-                                                                    device=device,
-                                                                )
-                                                            )
-                                                        )
-                                                        << (
-                                                            xp.full(
-                                                                (),
-                                                                52,
-                                                                dtype=xp.int64,
-                                                                device=device,
-                                                            )
-                                                        ),
-                                                        xp.uint64,
-                                                    ),
-                                                ),
-                                                su,
-                                                ...,
-                                                e=e,
-                                            )
-                                            s = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda s, su: (s) * (su),
-                                                s,
-                                                ...,
-                                                s=s,
-                                                su=su,
-                                            )
-                                            h2: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            h2 = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda h: (h) * (h),
-                                                h2,
-                                                ...,
-                                                h=h,
-                                            )
-                                            c0: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            c0 = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda h: (
-                                                    (
-                                                        xp.full(
-                                                            (),
-                                                            0.043321698784995886,
-                                                            dtype=xp.float64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                    + (
-                                                        (h)
-                                                        * (
-                                                            xp.full(
-                                                                (),
-                                                                0.0009383847928200837,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            )
-                                                        )
-                                                    )
-                                                ),
-                                                c0,
-                                                ...,
-                                                h=h,
-                                            )
-                                            c2: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            c2 = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda h: (
-                                                    (
-                                                        xp.full(
-                                                            (),
-                                                            1.3550807712983854e-5,
-                                                            dtype=xp.float64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                    + (
-                                                        (h)
-                                                        * (
-                                                            xp.full(
-                                                                (),
-                                                                1.4676119301623784e-7,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            )
-                                                        )
-                                                    )
-                                                ),
-                                                c2,
-                                                ...,
-                                                h=h,
-                                            )
-                                            c4: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            c4 = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda h: (
-                                                    (
-                                                        xp.full(
-                                                            (),
-                                                            1.271309415715539e-9,
-                                                            dtype=xp.float64,
-                                                            device=device,
-                                                        )
-                                                    )
-                                                    + (
-                                                        (h)
-                                                        * (
-                                                            xp.full(
-                                                                (),
-                                                                9.382438953978075e-12,
-                                                                dtype=xp.float64,
-                                                                device=device,
-                                                            )
-                                                        )
-                                                    )
-                                                ),
-                                                c4,
-                                                ...,
-                                                h=h,
-                                            )
-                                            c0 = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda c0, h2, c2, c4: (
-                                                    (c0)
-                                                    + ((h2) * ((c2) + ((h2) * (c4))))
-                                                ),
-                                                c0,
-                                                ...,
-                                                c0=c0,
-                                                h2=h2,
-                                                c2=c2,
-                                                c4=c4,
-                                            )
-                                            w: utils.ShapedArray[
-                                                Shape, Device, utils.float64
-                                            ] = xp.zeros(
-                                                (), dtype=xp.float64, device=device
-                                            )
-                                            w = utils._apply_where_with_out(
-                                                xp,
-                                                cond_0_1_2_3_0_1,
-                                                lambda s, h: (s) * (h),
-                                                w,
-                                                ...,
-                                                s=s,
-                                                h=h,
-                                            )
-                                            if True:  # scope
-                                                out = utils._apply_where_with_out(
-                                                    xp,
-                                                    cond_0_1_2_3_0_1,
-                                                    lambda s, w, c0: xp.astype(
-                                                        (
-                                                            (s)
-                                                            - (
-                                                                xp.full(
-                                                                    (),
-                                                                    1.0,
+                                                                    2.650949055239199,
                                                                     dtype=xp.float64,
                                                                     device=device,
                                                                 )
                                                             )
                                                         )
-                                                        + ((w) * (c0)),
-                                                        xp.float32,
-                                                    ),
-                                                    out,
-                                                    ...,
-                                                    s=s,
-                                                    w=w,
-                                                    c0=c0,
-                                                )
-                                                if True:  # scope
-                                                    r_return = (
-                                                        utils._apply_where_with_out(
-                                                            xp,
-                                                            cond_0_1_2_3_0_1,
-                                                            lambda: xp.full(
-                                                                (),
-                                                                True,
-                                                                dtype=xp.bool,
-                                                                device=device,
-                                                            ),
-                                                            r_return,
-                                                            ...,
+                                                    )
+                                                    + (
+                                                        (z2)
+                                                        * (
+                                                            (
+                                                                xp.full(
+                                                                    (),
+                                                                    2.034678615732987,
+                                                                    dtype=xp.float64,
+                                                                    device=device,
+                                                                )
+                                                            )
+                                                            + (
+                                                                (z)
+                                                                * (
+                                                                    xp.full(
+                                                                        (),
+                                                                        1.1712551489193503,
+                                                                        dtype=xp.float64,
+                                                                        device=device,
+                                                                    )
+                                                                )
+                                                            )
                                                         )
                                                     )
-                                                    if xp.all(r_return):
-                                                        return out
+                                                ),
+                                                r,
+                                                ...,
+                                                z=z,
+                                                z2=z2,
+                                            )
 
-                                                    cond_0_1_2_3_0_1 = (
-                                                        utils._apply_where_with_out(
-                                                            xp,
-                                                            cond_0_1_2_3_0_1,
-                                                            lambda: xp.full(
-                                                                (),
-                                                                False,
-                                                                dtype=xp.bool,
-                                                                device=device,
-                                                            ),
-                                                            cond_0_1_2_3_0_1,
-                                                            ...,
-                                                        )
-                                                    )
-
-                                        cond_0_1_2_0_1 = utils._apply_where_with_out(
-                                            xp,
-                                            cond_0_1_2_0_1,
-                                            lambda cond_0_1_2_0_1, r_return: (
-                                                (cond_0_1_2_0_1) & (~(r_return))
-                                            ),
-                                            cond_0_1_2_0_1,
-                                            ...,
-                                            cond_0_1_2_0_1=cond_0_1_2_0_1,
-                                            r_return=r_return,
+                                        cond_0_1_2_3_4_5_6_7_8 = (
+                                            utils._apply_where_with_out(
+                                                xp,
+                                                cond_0_1_2_3_4_5_6_7_8,
+                                                lambda r_return: ~(r_return),
+                                                cond_0_1_2_3_4_5_6_7_8,
+                                                ...,
+                                                r_return=r_return,
+                                            )
                                         )
 
-                            cond_0_1_0 = utils._apply_where_with_out(
+                                    cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_7,
+                                        lambda r_return: ~(r_return),
+                                        cond_0_1_2_3_4_5_6_7,
+                                        ...,
+                                        r_return=r_return,
+                                    )
+                                    cond_0_1_2_3_4_5_6_7_8_0_1: utils.ShapedArray[
+                                        Shape, Device, utils.bool
+                                    ] = xp.zeros((), dtype=xp.bool, device=device)
+                                    cond_0_1_2_3_4_5_6_7_8_0_1 = (
+                                        utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3_4_5_6_7,
+                                            lambda cond_0_1_2_3_4_5_6_0: (
+                                                ~(cond_0_1_2_3_4_5_6_0)
+                                            ),
+                                            cond_0_1_2_3_4_5_6_7_8_0_1,
+                                            ...,
+                                            cond_0_1_2_3_4_5_6_0=cond_0_1_2_3_4_5_6_0,
+                                        )
+                                    )
+                                    if xp.any(cond_0_1_2_3_4_5_6_7_8_0_1):
+                                        r = utils._apply_where_with_out(
+                                            xp,
+                                            cond_0_1_2_3_4_5_6_7_8_0_1,
+                                            lambda z, z2: (
+                                                (
+                                                    (
+                                                        xp.full(
+                                                            (),
+                                                            2.302585092994046,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                    + (
+                                                        (z)
+                                                        * (
+                                                            xp.full(
+                                                                (),
+                                                                2.650949055238795,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                                + (
+                                                    (z2)
+                                                    * (
+                                                        (
+                                                            xp.full(
+                                                                (),
+                                                                2.034678592293874,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                (
+                                                                    xp.full(
+                                                                        (),
+                                                                        1.1712557955234444,
+                                                                        dtype=xp.float64,
+                                                                        device=device,
+                                                                    )
+                                                                )
+                                                                + (
+                                                                    (z)
+                                                                    * (
+                                                                        xp.full(
+                                                                            (),
+                                                                            0.5393829294086526,
+                                                                            dtype=xp.float64,
+                                                                            device=device,
+                                                                        )
+                                                                    )
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            ),
+                                            r,
+                                            ...,
+                                            z=z,
+                                            z2=z2,
+                                        )
+
+                                    cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_7,
+                                        lambda r_return: ~(r_return),
+                                        cond_0_1_2_3_4_5_6_7,
+                                        ...,
+                                        r_return=r_return,
+                                    )
+
+                                cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6,
+                                    lambda r_return: ~(r_return),
+                                    cond_0_1_2_3_4_5_6,
+                                    ...,
+                                    r_return=r_return,
+                                )
+                                cond_0_1_2_3_4_5_6_7_0_1: utils.ShapedArray[
+                                    Shape, Device, utils.bool
+                                ] = xp.zeros((), dtype=xp.bool, device=device)
+                                cond_0_1_2_3_4_5_6_7_0_1 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6,
+                                    lambda cond_0_1_2_3_4_5_0: ~(cond_0_1_2_3_4_5_0),
+                                    cond_0_1_2_3_4_5_6_7_0_1,
+                                    ...,
+                                    cond_0_1_2_3_4_5_0=cond_0_1_2_3_4_5_0,
+                                )
+                                if xp.any(cond_0_1_2_3_4_5_6_7_0_1):
+                                    r = utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_7_0_1,
+                                        lambda z, z2: (
+                                            (
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        2.302585092994046,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            2.6509490552391983,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    (
+                                                        (
+                                                            xp.full(
+                                                                (),
+                                                                2.0346785922348913,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                xp.full(
+                                                                    (),
+                                                                    1.171255148951638,
+                                                                    dtype=xp.float64,
+                                                                    device=device,
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                    + (
+                                                        (z2)
+                                                        * (
+                                                            (
+                                                                xp.full(
+                                                                    (),
+                                                                    0.5393869237082198,
+                                                                    dtype=xp.float64,
+                                                                    device=device,
+                                                                )
+                                                            )
+                                                            + (
+                                                                (z)
+                                                                * (
+                                                                    xp.full(
+                                                                        (),
+                                                                        0.20699584816918598,
+                                                                        dtype=xp.float64,
+                                                                        device=device,
+                                                                    )
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        ),
+                                        r,
+                                        ...,
+                                        z=z,
+                                        z2=z2,
+                                    )
+
+                                cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6,
+                                    lambda r_return: ~(r_return),
+                                    cond_0_1_2_3_4_5_6,
+                                    ...,
+                                    r_return=r_return,
+                                )
+
+                            cond_0_1_2_3_4_5 = utils._apply_where_with_out(
                                 xp,
-                                cond_0_1_0,
-                                lambda cond_0_1_0, r_return: (
-                                    (cond_0_1_0) & (~(r_return))
-                                ),
-                                cond_0_1_0,
+                                cond_0_1_2_3_4_5,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5,
                                 ...,
-                                cond_0_1_0=cond_0_1_0,
+                                r_return=r_return,
+                            )
+                            cond_0_1_2_3_4_5_6_0_1: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5,
+                                lambda cond_0_1_2_3_4_0: ~(cond_0_1_2_3_4_0),
+                                cond_0_1_2_3_4_5_6_0_1,
+                                ...,
+                                cond_0_1_2_3_4_0=cond_0_1_2_3_4_0,
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1):
+                                r = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1,
+                                    lambda z, z2: (
+                                        (
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    2.302585092994046,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        2.650949055239251,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
+                                        )
+                                        + (
+                                            (z2)
+                                            * (
+                                                (
+                                                    (
+                                                        xp.full(
+                                                            (),
+                                                            2.0346785922933694,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                    + (
+                                                        (z)
+                                                        * (
+                                                            xp.full(
+                                                                (),
+                                                                1.1712551474718793,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                                + (
+                                                    (z2)
+                                                    * (
+                                                        (
+                                                            xp.full(
+                                                                (),
+                                                                0.5393829299326581,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                (
+                                                                    xp.full(
+                                                                        (),
+                                                                        0.20700578860031116,
+                                                                        dtype=xp.float64,
+                                                                        device=device,
+                                                                    )
+                                                                )
+                                                                + (
+                                                                    (z)
+                                                                    * (
+                                                                        xp.full(
+                                                                            (),
+                                                                            0.06808936498242465,
+                                                                            dtype=xp.float64,
+                                                                            device=device,
+                                                                        )
+                                                                    )
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    ),
+                                    r,
+                                    ...,
+                                    z=z,
+                                    z2=z2,
+                                )
+
+                            cond_0_1_2_3_4_5 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5,
+                                ...,
                                 r_return=r_return,
                             )
 
-                cond = utils._apply_where_with_out(
+                        cond_0_1_2_3_4 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4,
+                            lambda r_return: ~(r_return),
+                            cond_0_1_2_3_4,
+                            ...,
+                            r_return=r_return,
+                        )
+                        cond_0_1_2_3_4_5_0_1: utils.ShapedArray[
+                            Shape, Device, utils.bool
+                        ] = xp.zeros((), dtype=xp.bool, device=device)
+                        cond_0_1_2_3_4_5_0_1 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4,
+                            lambda cond_0_1_2_3_0_0: ~(cond_0_1_2_3_0_0),
+                            cond_0_1_2_3_4_5_0_1,
+                            ...,
+                            cond_0_1_2_3_0_0=cond_0_1_2_3_0_0,
+                        )
+                        if xp.any(cond_0_1_2_3_4_5_0_1):
+                            r = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1,
+                                lambda z, z2: (
+                                    (
+                                        (
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    2.3025850929940455,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        2.6509490552391997,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
+                                        )
+                                        + (
+                                            (z2)
+                                            * (
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        2.0346785922965154,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            1.1712551489080671,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                    + (
+                                        ((z2) * (z2))
+                                        * (
+                                            (
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        0.5393829178836791,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        xp.full(
+                                                            (),
+                                                            0.20699585338612078,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    (
+                                                        xp.full(
+                                                            (),
+                                                            0.0681028377687012,
+                                                            dtype=xp.float64,
+                                                            device=device,
+                                                        )
+                                                    )
+                                                    + (
+                                                        (z)
+                                                        * (
+                                                            xp.full(
+                                                                (),
+                                                                0.01959769448346071,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                ),
+                                r,
+                                ...,
+                                z=z,
+                                z2=z2,
+                            )
+
+                        cond_0_1_2_3_4 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4,
+                            lambda r_return: ~(r_return),
+                            cond_0_1_2_3_4,
+                            ...,
+                            r_return=r_return,
+                        )
+
+                    cond_0_1_2_3_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda r_return: ~(r_return),
+                        cond_0_1_2_3_0,
+                        ...,
+                        r_return=r_return,
+                    )
+                    cond_0_1_2_3_4_0_1: utils.ShapedArray[Shape, Device, utils.bool] = (
+                        xp.zeros((), dtype=xp.bool, device=device)
+                    )
+                    cond_0_1_2_3_4_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda cond_0_1_2_0_0: ~(cond_0_1_2_0_0),
+                        cond_0_1_2_3_4_0_1,
+                        ...,
+                        cond_0_1_2_0_0=cond_0_1_2_0_0,
+                    )
+                    if xp.any(cond_0_1_2_3_4_0_1):
+                        r = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4_0_1,
+                            lambda z, z2: (
+                                (
+                                    (
+                                        (
+                                            xp.full(
+                                                (),
+                                                2.3025850929940455,
+                                                dtype=xp.float64,
+                                                device=device,
+                                            )
+                                        )
+                                        + (
+                                            (z)
+                                            * (
+                                                xp.full(
+                                                    (),
+                                                    2.650949055239182,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                        )
+                                    )
+                                    + (
+                                        (z2)
+                                        * (
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    2.0346785922935298,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        1.1712551489623777,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                                + (
+                                    ((z2) * (z2))
+                                    * (
+                                        (
+                                            (
+                                                xp.full(
+                                                    (),
+                                                    0.5393829291431032,
+                                                    dtype=xp.float64,
+                                                    device=device,
+                                                )
+                                            )
+                                            + (
+                                                (z)
+                                                * (
+                                                    xp.full(
+                                                        (),
+                                                        0.20699580881200672,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                            )
+                                        )
+                                        + (
+                                            (z2)
+                                            * (
+                                                (
+                                                    xp.full(
+                                                        (),
+                                                        0.06808937899251749,
+                                                        dtype=xp.float64,
+                                                        device=device,
+                                                    )
+                                                )
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        (
+                                                            xp.full(
+                                                                (),
+                                                                0.019609449708105794,
+                                                                dtype=xp.float64,
+                                                                device=device,
+                                                            )
+                                                        )
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                xp.full(
+                                                                    (),
+                                                                    0.005013928912273835,
+                                                                    dtype=xp.float64,
+                                                                    device=device,
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            ),
+                            r,
+                            ...,
+                            z=z,
+                            z2=z2,
+                        )
+
+                    cond_0_1_2_3_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda r_return: ~(r_return),
+                        cond_0_1_2_3_0,
+                        ...,
+                        r_return=r_return,
+                    )
+                    r = utils._apply_where_with_out(
+                        xp, cond_0_1_2_3_0, lambda r, z: (r) * (z), r, ..., r=r, z=z
+                    )
+                    out = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda r: xp.astype(r, xp.float32),
+                        out,
+                        ...,
+                        r=r,
+                    )
+                    r_return = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda: xp.full((), True, dtype=xp.bool, device=device),
+                        r_return,
+                        ...,
+                    )
+                    if xp.all(r_return):
+                        return out
+
+                    cond_0_1_2_3_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0,
+                        lambda: xp.full((), False, dtype=xp.bool, device=device),
+                        cond_0_1_2_3_0,
+                        ...,
+                    )
+
+                cond_0_1_2_0_1 = utils._apply_where_with_out(
                     xp,
-                    cond,
-                    lambda cond, r_return: (cond) & (~(r_return)),
-                    cond,
+                    cond_0_1_2_0_1,
+                    lambda r_return: ~(r_return),
+                    cond_0_1_2_0_1,
                     ...,
-                    cond=cond,
                     r_return=r_return,
                 )
+                cond_0_1_2_3_0_1: utils.ShapedArray[Shape, Device, utils.bool] = (
+                    xp.zeros((), dtype=xp.bool, device=device)
+                )
+                cond_0_1_2_3_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0_1,
+                    lambda cond_0_1_0_0: ~(cond_0_1_0_0),
+                    cond_0_1_2_3_0_1,
+                    ...,
+                    cond_0_1_0_0=cond_0_1_0_0,
+                )
+                if xp.any(cond_0_1_2_3_0_1):
+                    cond_0_1_2_3_4_0_1_2: utils.ShapedArray[
+                        Shape, Device, utils.bool
+                    ] = xp.zeros((), dtype=xp.bool, device=device)
+                    cond_0_1_2_3_4_0_1_2 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda ux: utils._cast_bool(
+                            xp,
+                            ((ux) << (xp.full((), 11, dtype=xp.uint32, device=device)))
+                            == (xp.full((), 0, dtype=xp.uint32, device=device)),
+                        ),
+                        cond_0_1_2_3_4_0_1_2,
+                        ...,
+                        ux=ux,
+                    )
+                    if xp.any(cond_0_1_2_3_4_0_1_2):
+                        k: utils.ShapedArray[Shape, Device, utils.uint32] = xp.zeros(
+                            (), dtype=xp.uint32, device=device
+                        )
+                        k = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4_0_1_2,
+                            lambda ux: (
+                                (
+                                    (ux)
+                                    >> (xp.full((), 21, dtype=xp.uint32, device=device))
+                                )
+                                - (xp.full((), 508, dtype=xp.uint32, device=device))
+                            ),
+                            k,
+                            ...,
+                            ux=ux,
+                        )
+                        cond_0_1_2_3_4_5_0_1_2: utils.ShapedArray[
+                            Shape, Device, utils.bool
+                        ] = xp.zeros((), dtype=xp.bool, device=device)
+                        cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4_0_1_2,
+                            lambda k: utils._cast_bool(
+                                xp,
+                                (k)
+                                <= (xp.full((), 11, dtype=xp.uint32, device=device)),
+                            ),
+                            cond_0_1_2_3_4_5_0_1_2,
+                            ...,
+                            k=k,
+                        )
+                        if xp.any(cond_0_1_2_3_4_5_0_1_2):
+                            cond_0_1_2_3_4_5_6_0_1_2: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda k: utils._cast_bool(
+                                    xp,
+                                    (k)
+                                    == (xp.full((), 0, dtype=xp.uint32, device=device)),
+                                ),
+                                cond_0_1_2_3_4_5_6_0_1_2,
+                                ...,
+                                k=k,
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1_2):
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2,
+                                    lambda: xp.full(
+                                        (), 9.0, dtype=xp.float32, device=device
+                                    ),
+                                    out,
+                                    ...,
+                                )
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1_2_3_4_5_6_0_1_2 = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2,
+                                    lambda: xp.full(
+                                        (), False, dtype=xp.bool, device=device
+                                    ),
+                                    cond_0_1_2_3_4_5_6_0_1_2,
+                                    ...,
+                                )
+
+                            cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5_0_1_2,
+                                ...,
+                                r_return=r_return,
+                            )
+                            cond_0_1_2_3_4_5_6_0_1_2_3: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1_2_3 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda k: utils._cast_bool(
+                                    xp,
+                                    (k)
+                                    == (xp.full((), 4, dtype=xp.uint32, device=device)),
+                                ),
+                                cond_0_1_2_3_4_5_6_0_1_2_3,
+                                ...,
+                                k=k,
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1_2_3):
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3,
+                                    lambda: xp.full(
+                                        (), 99.0, dtype=xp.float32, device=device
+                                    ),
+                                    out,
+                                    ...,
+                                )
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1_2_3_4_5_6_0_1_2_3 = (
+                                    utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_0_1_2_3,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2_3_4_5_6_0_1_2_3,
+                                        ...,
+                                    )
+                                )
+
+                            cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5_0_1_2,
+                                ...,
+                                r_return=r_return,
+                            )
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda k: utils._cast_bool(
+                                    xp,
+                                    (k)
+                                    == (xp.full((), 6, dtype=xp.uint32, device=device)),
+                                ),
+                                cond_0_1_2_3_4_5_6_0_1_2_3_4,
+                                ...,
+                                k=k,
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1_2_3_4):
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4,
+                                    lambda: xp.full(
+                                        (), 999.0, dtype=xp.float32, device=device
+                                    ),
+                                    out,
+                                    ...,
+                                )
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1_2_3_4_5_6_0_1_2_3_4 = (
+                                    utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4,
+                                        ...,
+                                    )
+                                )
+
+                            cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5_0_1_2,
+                                ...,
+                                r_return=r_return,
+                            )
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5 = (
+                                utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_0_1_2,
+                                    lambda k: utils._cast_bool(
+                                        xp,
+                                        (k)
+                                        == (
+                                            xp.full(
+                                                (), 8, dtype=xp.uint32, device=device
+                                            )
+                                        ),
+                                    ),
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
+                                    ...,
+                                    k=k,
+                                )
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1_2_3_4_5):
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
+                                    lambda: xp.full(
+                                        (), 9999.0, dtype=xp.float32, device=device
+                                    ),
+                                    out,
+                                    ...,
+                                )
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5 = (
+                                    utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5,
+                                        ...,
+                                    )
+                                )
+
+                            cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5_0_1_2,
+                                ...,
+                                r_return=r_return,
+                            )
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6 = (
+                                utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_0_1_2,
+                                    lambda k: utils._cast_bool(
+                                        xp,
+                                        (k)
+                                        == (
+                                            xp.full(
+                                                (), 9, dtype=xp.uint32, device=device
+                                            )
+                                        ),
+                                    ),
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
+                                    ...,
+                                    k=k,
+                                )
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6):
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
+                                    lambda: xp.full(
+                                        (), 99999.0, dtype=xp.float32, device=device
+                                    ),
+                                    out,
+                                    ...,
+                                )
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6 = (
+                                    utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6,
+                                        ...,
+                                    )
+                                )
+
+                            cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5_0_1_2,
+                                ...,
+                                r_return=r_return,
+                            )
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7 = (
+                                utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_0_1_2,
+                                    lambda k: utils._cast_bool(
+                                        xp,
+                                        (k)
+                                        == (
+                                            xp.full(
+                                                (), 10, dtype=xp.uint32, device=device
+                                            )
+                                        ),
+                                    ),
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
+                                    ...,
+                                    k=k,
+                                )
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7):
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
+                                    lambda: xp.full(
+                                        (), 999999.0, dtype=xp.float32, device=device
+                                    ),
+                                    out,
+                                    ...,
+                                )
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7 = (
+                                    utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7,
+                                        ...,
+                                    )
+                                )
+
+                            cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5_0_1_2,
+                                ...,
+                                r_return=r_return,
+                            )
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8: utils.ShapedArray[
+                                Shape, Device, utils.bool
+                            ] = xp.zeros((), dtype=xp.bool, device=device)
+                            cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8 = (
+                                utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_0_1_2,
+                                    lambda k: utils._cast_bool(
+                                        xp,
+                                        (k)
+                                        == (
+                                            xp.full(
+                                                (), 11, dtype=xp.uint32, device=device
+                                            )
+                                        ),
+                                    ),
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
+                                    ...,
+                                    k=k,
+                                )
+                            )
+                            if xp.any(cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8):
+                                out = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
+                                    lambda: xp.full(
+                                        (), 9999999.0, dtype=xp.float32, device=device
+                                    ),
+                                    out,
+                                    ...,
+                                )
+                                r_return = utils._apply_where_with_out(
+                                    xp,
+                                    cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
+                                    lambda: xp.full(
+                                        (), True, dtype=xp.bool, device=device
+                                    ),
+                                    r_return,
+                                    ...,
+                                )
+                                if xp.all(r_return):
+                                    return out
+
+                                cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8 = (
+                                    utils._apply_where_with_out(
+                                        xp,
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
+                                        lambda: xp.full(
+                                            (), False, dtype=xp.bool, device=device
+                                        ),
+                                        cond_0_1_2_3_4_5_6_0_1_2_3_4_5_6_7_8,
+                                        ...,
+                                    )
+                                )
+
+                            cond_0_1_2_3_4_5_0_1_2 = utils._apply_where_with_out(
+                                xp,
+                                cond_0_1_2_3_4_5_0_1_2,
+                                lambda r_return: ~(r_return),
+                                cond_0_1_2_3_4_5_0_1_2,
+                                ...,
+                                r_return=r_return,
+                            )
+
+                        cond_0_1_2_3_4_0_1_2 = utils._apply_where_with_out(
+                            xp,
+                            cond_0_1_2_3_4_0_1_2,
+                            lambda r_return: ~(r_return),
+                            cond_0_1_2_3_4_0_1_2,
+                            ...,
+                            r_return=r_return,
+                        )
+
+                    cond_0_1_2_3_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda r_return: ~(r_return),
+                        cond_0_1_2_3_0_1,
+                        ...,
+                        r_return=r_return,
+                    )
+                    a: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    a = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda z: (
+                            (
+                                xp.full(
+                                    (),
+                                    53.15084946155548,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            * (z)
+                        ),
+                        a,
+                        ...,
+                        z=z,
+                    )
+                    ia: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    ia = utils._apply_where_with_out(
+                        xp, cond_0_1_2_3_0_1, lambda a: xp.floor(a), ia, ..., a=a
+                    )
+                    h: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    h = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda a, ia, z: (
+                            ((a) - (ia))
+                            + (
+                                (
+                                    xp.full(
+                                        (),
+                                        5.664231660889386e-8,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                                * (z)
+                            )
+                        ),
+                        h,
+                        ...,
+                        a=a,
+                        ia=ia,
+                        z=z,
+                    )
+                    i: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
+                        (), dtype=xp.int64, device=device
+                    )
+                    i = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda ia: xp.astype(ia, xp.int64),
+                        i,
+                        ...,
+                        ia=ia,
+                    )
+                    j: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
+                        (), dtype=xp.int64, device=device
+                    )
+                    j = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda i: (
+                            (i) & (xp.full((), 15, dtype=xp.int64, device=device))
+                        ),
+                        j,
+                        ...,
+                        i=i,
+                    )
+                    e: utils.ShapedArray[Shape, Device, utils.int64] = xp.zeros(
+                        (), dtype=xp.int64, device=device
+                    )
+                    e = utils._apply_where_with_out(
+                        xp, cond_0_1_2_3_0_1, lambda i, j: (i) - (j), e, ..., i=i, j=j
+                    )
+                    e = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda e: (
+                            (e) >> (xp.full((), 4, dtype=xp.int64, device=device))
+                        ),
+                        e,
+                        ...,
+                        e=e,
+                    )
+                    s: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    s = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda j: (utils.Constant.eval(xp, device, lut_0))[
+                            xp.astype(j, xp.uint64)
+                        ],
+                        s,
+                        ...,
+                        j=j,
+                    )
+                    su: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    su = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda e: utils._view_uint64_as_float64(
+                            xp,
+                            xp.astype(
+                                (
+                                    (e)
+                                    + (xp.full((), 1023, dtype=xp.int64, device=device))
+                                )
+                                << (xp.full((), 52, dtype=xp.int64, device=device)),
+                                xp.uint64,
+                            ),
+                        ),
+                        su,
+                        ...,
+                        e=e,
+                    )
+                    s = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda s, su: (s) * (su),
+                        s,
+                        ...,
+                        s=s,
+                        su=su,
+                    )
+                    h2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    h2 = utils._apply_where_with_out(
+                        xp, cond_0_1_2_3_0_1, lambda h: (h) * (h), h2, ..., h=h
+                    )
+                    c0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    c0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda h: (
+                            (
+                                xp.full(
+                                    (),
+                                    0.043321698784995886,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (h)
+                                * (
+                                    xp.full(
+                                        (),
+                                        0.0009383847928200837,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
+                        ),
+                        c0,
+                        ...,
+                        h=h,
+                    )
+                    c2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    c2 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda h: (
+                            (
+                                xp.full(
+                                    (),
+                                    1.3550807712983854e-5,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (h)
+                                * (
+                                    xp.full(
+                                        (),
+                                        1.4676119301623784e-7,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
+                        ),
+                        c2,
+                        ...,
+                        h=h,
+                    )
+                    c4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    c4 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda h: (
+                            (
+                                xp.full(
+                                    (),
+                                    1.271309415715539e-9,
+                                    dtype=xp.float64,
+                                    device=device,
+                                )
+                            )
+                            + (
+                                (h)
+                                * (
+                                    xp.full(
+                                        (),
+                                        9.382438953978075e-12,
+                                        dtype=xp.float64,
+                                        device=device,
+                                    )
+                                )
+                            )
+                        ),
+                        c4,
+                        ...,
+                        h=h,
+                    )
+                    c0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda c0, h2, c2, c4: (c0) + ((h2) * ((c2) + ((h2) * (c4)))),
+                        c0,
+                        ...,
+                        c0=c0,
+                        h2=h2,
+                        c2=c2,
+                        c4=c4,
+                    )
+                    w: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
+                        (), dtype=xp.float64, device=device
+                    )
+                    w = utils._apply_where_with_out(
+                        xp, cond_0_1_2_3_0_1, lambda s, h: (s) * (h), w, ..., s=s, h=h
+                    )
+                    out = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda s, w, c0: xp.astype(
+                            ((s) - (xp.full((), 1.0, dtype=xp.float64, device=device)))
+                            + ((w) * (c0)),
+                            xp.float32,
+                        ),
+                        out,
+                        ...,
+                        s=s,
+                        w=w,
+                        c0=c0,
+                    )
+                    r_return = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda: xp.full((), True, dtype=xp.bool, device=device),
+                        r_return,
+                        ...,
+                    )
+                    if xp.all(r_return):
+                        return out
+
+                    cond_0_1_2_3_0_1 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_0_1,
+                        lambda: xp.full((), False, dtype=xp.bool, device=device),
+                        cond_0_1_2_3_0_1,
+                        ...,
+                    )
+
+                cond_0_1_2_0_1 = utils._apply_where_with_out(
+                    xp,
+                    cond_0_1_2_0_1,
+                    lambda r_return: ~(r_return),
+                    cond_0_1_2_0_1,
+                    ...,
+                    r_return=r_return,
+                )
+
+            cond_0_1_0 = utils._apply_where_with_out(
+                xp,
+                cond_0_1_0,
+                lambda r_return: ~(r_return),
+                cond_0_1_0,
+                ...,
+                r_return=r_return,
+            )
+
+        cond = utils._apply_where_with_out(
+            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        )
 
     sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device

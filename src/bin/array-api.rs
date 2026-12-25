@@ -134,6 +134,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = LiftConstantTables::apply(port);
         let port = DeadCodeElimination::apply(port);
         let port = DeadCodeElimination::apply(port);
+        let port = FoldScopes::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -408,6 +409,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = LiftConstantTables::apply(port);
         let port = DeadCodeElimination::apply(port);
         let port = DeadCodeElimination::apply(port);
+        let port = FoldScopes::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();
@@ -664,6 +666,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = LiftConstantTables::apply(port);
         let port = DeadCodeElimination::apply(port);
         let port = DeadCodeElimination::apply(port);
+        let port = FoldScopes::apply(port);
         let mut ported = String::new();
         if let Some(comment) = comment {
             write!(ported, "# {comment}\n#\n").unwrap();

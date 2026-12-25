@@ -19574,24 +19574,18 @@ impl Mapper for ExplicitControlFlowConditions {
                 scope.push(PortedStatement::VariableAssignment(
                     VariableAssignment::Normal {
                         name: cond.clone(),
-                        expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
-                            lhs: Box::new(ExpressionBool::Identifier(cond.clone())),
-                            rhs: Box::new(ExpressionBool::Not(Box::new(
-                                ExpressionBool::Identifier(r#break.clone()),
-                            ))),
-                        })),
+                        expr: Box::new(AnyExpression::Bool(ExpressionBool::Not(Box::new(
+                            ExpressionBool::Identifier(r#break.clone()),
+                        )))),
                     },
                 ));
             } else if let ReturnState::Some(r#return) = &self.r#return {
                 scope.push(PortedStatement::VariableAssignment(
                     VariableAssignment::Normal {
                         name: cond.clone(),
-                        expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
-                            lhs: Box::new(ExpressionBool::Identifier(cond.clone())),
-                            rhs: Box::new(ExpressionBool::Not(Box::new(
-                                ExpressionBool::Identifier(r#return.clone()),
-                            ))),
-                        })),
+                        expr: Box::new(AnyExpression::Bool(ExpressionBool::Not(Box::new(
+                            ExpressionBool::Identifier(r#return.clone()),
+                        )))),
                     },
                 ));
             }
@@ -19656,12 +19650,9 @@ impl Mapper for ExplicitControlFlowConditions {
             scope.push(PortedStatement::VariableAssignment(
                 VariableAssignment::Normal {
                     name: cond.clone(),
-                    expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
-                        lhs: Box::new(ExpressionBool::Identifier(cond.clone())),
-                        rhs: Box::new(ExpressionBool::Not(Box::new(ExpressionBool::Identifier(
-                            r#return.clone(),
-                        )))),
-                    })),
+                    expr: Box::new(AnyExpression::Bool(ExpressionBool::Not(Box::new(
+                        ExpressionBool::Identifier(r#return.clone()),
+                    )))),
                 },
             ));
         }
@@ -24903,7 +24894,9 @@ impl Mapper for ConstantFolder {
     }
 
     fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
-        PortedStatement::Return(Box::new(expression.map(self).constant_fold()))
+        // explicitly do not fold constants through variables here
+        //  so that vectorised out variables stay intact
+        PortedStatement::Return(Box::new(expression.constant_fold()))
     }
 
     fn map_print<T: TypedExpression>(
@@ -25728,5 +25721,37 @@ impl Mapper for DebugTrace {
             expression: Box::new(expression),
             cases,
         }
+    }
+}
+
+pub struct FoldScopes {
+    _private: (),
+}
+
+impl FoldScopes {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self { _private: () }.map_port(port)
+    }
+}
+
+impl Mapper for FoldScopes {
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        let mut new_statements = Vec::with_capacity(statements.len());
+
+        for statement in statements {
+            let statement = self.map_statement(statement);
+
+            if let PortedStatement::Scope(mut scope) = statement {
+                new_statements.append(&mut scope);
+            } else {
+                new_statements.push(statement);
+            }
+        }
+
+        new_statements
     }
 }

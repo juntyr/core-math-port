@@ -784,17 +784,16 @@ def is_exact(
             (), dtype=numpy.uint64
         )
         my = numpy.array(((m) * (m)).astype(numpy.uint64, casting="safe"))
-        if True:  # scope
-            i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-                (), dtype=numpy.int32
-            )
-            i = numpy.array(numpy.int32(2))
-            while True:
-                if (i) >= (y_int):
-                    break
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
+        )
+        i = numpy.array(numpy.int32(2))
+        while True:
+            if (i) >= (y_int):
+                break
 
-                my = numpy.array((my) * ((m).astype(numpy.uint64, casting="safe")))
-                i = numpy.array((i) + (numpy.int32(1)))
+            my = numpy.array((my) * ((m).astype(numpy.uint64, casting="safe")))
+            i = numpy.array((i) + (numpy.int32(1)))
 
         t = numpy.array(
             (numpy.int32(32))

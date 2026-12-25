@@ -1233,29 +1233,28 @@ def atanpi_tiny(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
             numpy.array(l),
         )
     )
-    if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
-        )
-        i = numpy.array(numpy.int32(0))
-        while True:
-            if (i) >= (numpy.int32(20)):
-                break
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    i = numpy.array(numpy.int32(0))
+    while True:
+        if (i) >= (numpy.int32(20)):
+            break
 
-            if (numpy.abs(x)) == (
-                ((lut)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
-            ):
-                h = numpy.array(
-                    (((lut)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-                    * (numpy.copysign(numpy.float64(1.0), x))
-                )
-                l = numpy.array(
-                    (((lut)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
-                    * (numpy.copysign(numpy.float64(1.0), x))
-                )
-                break
+        if (numpy.abs(x)) == (
+            ((lut)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
+        ):
+            h = numpy.array(
+                (((lut)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+                * (numpy.copysign(numpy.float64(1.0), x))
+            )
+            l = numpy.array(
+                (((lut)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
+                * (numpy.copysign(numpy.float64(1.0), x))
+            )
+            break
 
-            i = numpy.array((i) + (numpy.int32(1)))
+        i = numpy.array((i) + (numpy.int32(1)))
 
     return numpy.array((h) + (l))
 
@@ -1271,43 +1270,34 @@ def as_atan_refine2(
     if (numpy.abs(x)) < (numpy.float64(1.3242242857813835e-8)):
         return numpy.array(atanpi_tiny(x))
 
-    if True:  # scope
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
-        )
-        i = numpy.array(numpy.int32(0))
-        while True:
-            if (i) >= (numpy.int32(56)):
-                break
+    i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+        (), dtype=numpy.int32
+    )
+    i = numpy.array(numpy.int32(0))
+    while True:
+        if (i) >= (numpy.int32(56)):
+            break
 
-            if (numpy.abs(x)) == (
-                ((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
-            ):
-                h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-                    (), dtype=numpy.float64
-                )
-                h = numpy.array(
-                    (
-                        ((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(1)
-                        ]
-                    )
-                    * (numpy.copysign(numpy.float64(1.0), x))
-                )
-                l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-                    (), dtype=numpy.float64
-                )
-                l = numpy.array(
-                    (
-                        ((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(2)
-                        ]
-                    )
-                    * (numpy.copysign(numpy.float64(1.0), x))
-                )
-                return numpy.array((h) + (l))
+        if (numpy.abs(x)) == (
+            ((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
+        ):
+            h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
+            )
+            h = numpy.array(
+                (((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+                * (numpy.copysign(numpy.float64(1.0), x))
+            )
+            l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
+            )
+            l = numpy.array(
+                (((lut_0)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
+                * (numpy.copysign(numpy.float64(1.0), x))
+            )
+            return numpy.array((h) + (l))
 
-            i = numpy.array((i) + (numpy.int32(1)))
+        i = numpy.array((i) + (numpy.int32(1)))
 
     phi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
