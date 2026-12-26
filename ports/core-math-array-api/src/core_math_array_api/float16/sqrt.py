@@ -17,18 +17,19 @@ def sqrt[Shape: tuple[int, ...], Device: utils.Device](
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
-    out = sqrt_impl(xp, device, x)
-    return xp.broadcast_to(out, shape)
+    out = sqrt_impl(xp, shape, device, x)
+    return out
 
 
 def sqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
+    shape: Shape,
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     x = xp.asarray(x, copy=True)
     out: utils.ShapedArray[Shape, Device, utils.float16] = xp.zeros(
-        (), dtype=utils._float16(xp), device=device
+        shape, dtype=utils._float16(xp), device=device
     )
     out = xp.astype(xp.sqrt(xp.astype(x, xp.float32)), utils._float16(xp))
     return out

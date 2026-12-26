@@ -125,6 +125,8 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
 
     kwargs_ = {}
     for key, arg in kwargs.items():
+        if key == "shape":
+            continue
         if isinstance(arg, list):
             (arg,) = arg
             all_out_dtypes.append(arg.dtype)
@@ -152,7 +154,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             for key, arg in kwargs.items()
         }
 
-        out = then_(*args, **kwargs)  # type: ignore
+        out = then_(*args, **kwargs, shape=() if some is None else some[subset].shape)  # type: ignore
 
         if out is None:
             out = xp.zeros((), dtype=else_.dtype, device=else_.device)
@@ -252,6 +254,8 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
 
     kwargs_ = {}
     for key, arg in kwargs.items():
+        if key == "shape":
+            continue
         if isinstance(arg, list):
             (arg,) = arg
             all_out_dtypes.append(arg.dtype)
@@ -279,7 +283,7 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
             for key, arg in kwargs.items()
         }
 
-        out = then_(*args, **kwargs)  # type: ignore
+        out = then_(*args, **kwargs, shape=() if some is None else some[subset].shape)  # type: ignore
 
         if out is None:
             if isinstance(fill_, int | float | complex):
@@ -994,14 +998,15 @@ def int64_as_uint128[S: tuple[int, ...], D: Device](
     return uint128_from_high_low(xp, high, low)
 
 
-def uint128_zero[D: Device](
+def uint128_zero[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
+    shape: S,
     device: D,
-) -> ShapedArray[tuple[()], D, uint128]:
+) -> ShapedArray[S, D, uint128]:
     return uint128_from_high_low(
         xp,
-        xp.asarray(0, dtype=xp.uint64, device=device),
-        xp.asarray(0, dtype=xp.uint64, device=device),
+        xp.zeros(shape, dtype=xp.uint64, device=device),
+        xp.zeros(shape, dtype=xp.uint64, device=device),
     )
 
 
@@ -1009,7 +1014,7 @@ def uint128_from_uint64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, uint64],
 ) -> ShapedArray[S, D, uint128]:
-    return uint128_from_high_low(xp, xp.asarray(0, dtype=xp.uint64, device=a.device), a)
+    return uint128_from_high_low(xp, xp.zeros_like(a), a)
 
 
 def uint128_bitwise_and[S: tuple[int, ...], D: Device](
