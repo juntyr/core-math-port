@@ -185,7 +185,13 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             xp,
             xp.broadcast_to(cond_, stacked_shape),
             then_wrapped,
-            xp.broadcast_to(else_, stacked_shape),
+            xp.stack(
+                [
+                    xp.broadcast_to(else_, stacked_shape[1:]),
+                    *[arg for i, arg in enumerate(args_) if i in all_out_args],
+                    *[arg for key, arg in kwargs_.items() if key in all_out_kwargs],
+                ]
+            ),
             ...,
             *(xp.broadcast_to(arg, stacked_shape) for arg in args_),
             **{
@@ -330,13 +336,31 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
     stacked_shape = (1 + len(all_out_dtypes), *stacked_shape)
 
     out, *outs = xp.unstack(
-        _apply_where_else_fill(
+        _apply_where(
             xp,
             xp.broadcast_to(cond_, stacked_shape),
             then_wrapped,
-            fill_
-            if isinstance(fill_, int | float | complex)
-            else xp.broadcast_to(fill_, stacked_shape),
+            xp.stack(
+                [
+                    xp.broadcast_to(
+                        (
+                            xp.asarray(
+                                fill_,
+                                dtype=(
+                                    None
+                                    if len(all_out_dtypes) == 0
+                                    else all_out_dtypes[0]
+                                ),
+                            )
+                            if isinstance(fill_, int | float | complex)
+                            else fill_
+                        ),
+                        stacked_shape[1:],
+                    ),
+                    *[arg for i, arg in enumerate(args_) if i in all_out_args],
+                    *[arg for key, arg in kwargs_.items() if key in all_out_kwargs],
+                ]
+            ),
             ...,
             *(xp.broadcast_to(arg, stacked_shape) for arg in args_),
             **{
