@@ -177,7 +177,7 @@ def cbrt[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded cubic root of binary16 value."""
-    xp = utils.array_namespace(x)
+    xp = utils.array_namespace(x)  # type: ignore
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -214,17 +214,17 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
     )
-    cond = xp.full((), True, dtype=xp.bool, device=device)
-    if xp.any(cond):
-        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond_0 = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond_0):
+        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0 = utils._apply_where_with_out(
+        cond_0_1 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda e: (
                 (
                     utils._cast_bool(
@@ -237,17 +237,17 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                 )
             ),
-            cond_0,
+            cond_0_1,
             ...,
             e=e,
         )
-        if xp.any(cond_0):
+        if xp.any(cond_0_1):
             out = utils._apply_where_with_out(
-                xp, cond_0, lambda x: (x) + (x), out, ..., x=x
+                xp, cond_0_1, lambda x: (x) + (x), out, ..., x=x
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0,
+                cond_0_1,
                 lambda: xp.full((), True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -255,35 +255,37 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0 = utils._apply_where_with_out(
+            cond_0_1 = utils._apply_where_with_out(
                 xp,
-                cond_0,
+                cond_0_1,
                 lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond_0,
+                cond_0_1,
                 ...,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0 = utils._apply_where_with_out(
+            xp, cond_0, lambda r_return: ~(r_return), cond_0, ..., r_return=r_return
         )
-        cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0_0 = utils._apply_where_with_out(
+        cond_0_1_2 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: utils._cast_bool(
                 xp, (xf) == (xp.full((), 0.0, dtype=xp.float32, device=device))
             ),
-            cond_0_0,
+            cond_0_1_2,
             ...,
             xf=xf,
         )
-        if xp.any(cond_0_0):
-            out = utils._apply_where_with_out(xp, cond_0_0, lambda x: x, out, ..., x=x)
+        if xp.any(cond_0_1_2):
+            out = utils._apply_where_with_out(
+                xp, cond_0_1_2, lambda x: x, out, ..., x=x
+            )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0_0,
+                cond_0_1_2,
                 lambda: xp.full((), True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -291,23 +293,23 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0_0 = utils._apply_where_with_out(
+            cond_0_1_2 = utils._apply_where_with_out(
                 xp,
-                cond_0_0,
+                cond_0_1_2,
                 lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond_0_0,
+                cond_0_1_2,
                 ...,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0 = utils._apply_where_with_out(
+            xp, cond_0, lambda r_return: ~(r_return), cond_0, ..., r_return=r_return
         )
-        cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0_0_1 = utils._apply_where_with_out(
+        cond_0_1_2_3 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: utils._cast_bool(
                 xp,
                 (
@@ -335,17 +337,17 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                     % (xp.full((), 64, dtype=xp.uint32, device=device))
                 ),
             ),
-            cond_0_0_1,
+            cond_0_1_2_3,
             ...,
             xf=xf,
         )
-        if xp.any(cond_0_0_1):
+        if xp.any(cond_0_1_2_3):
             expo: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
                 (), dtype=xp.int32, device=device
             )
             expo = utils._apply_where_with_out(
                 xp,
-                cond_0_0_1,
+                cond_0_1_2_3,
                 lambda xf: xp.astype(
                     (
                         (utils._view_float32_as_uint32(xp, xf))
@@ -358,12 +360,12 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
                 xf=xf,
             )
-            cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
-            cond_0_1 = utils._apply_where_with_out(
+            cond_0_1_2_3_4 = utils._apply_where_with_out(
                 xp,
-                cond_0_0_1,
+                cond_0_1_2_3,
                 lambda xf, expo: utils._cast_bool(
                     xp,
                     (
@@ -385,15 +387,15 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                         % (xp.full((), 3, dtype=xp.int32, device=device))
                     ),
                 ),
-                cond_0_1,
+                cond_0_1_2_3_4,
                 ...,
                 xf=xf,
                 expo=expo,
             )
-            if xp.any(cond_0_1):
+            if xp.any(cond_0_1_2_3_4):
                 t = utils._apply_where_with_out(
                     xp,
-                    cond_0_1,
+                    cond_0_1_2_3_4,
                     lambda t, expo, xf: utils._view_uint16_as_float16(
                         xp,
                         xp.astype(
@@ -527,11 +529,11 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xf=xf,
                 )
                 out = utils._apply_where_with_out(
-                    xp, cond_0_1, lambda t: t, out, ..., t=t
+                    xp, cond_0_1_2_3_4, lambda t: t, out, ..., t=t
                 )
                 r_return = utils._apply_where_with_out(
                     xp,
-                    cond_0_1,
+                    cond_0_1_2_3_4,
                     lambda: xp.full((), True, dtype=xp.bool, device=device),
                     r_return,
                     ...,
@@ -539,32 +541,32 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
                 if xp.all(r_return):
                     return out
 
-                cond_0_1 = utils._apply_where_with_out(
+                cond_0_1_2_3_4 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1,
+                    cond_0_1_2_3_4,
                     lambda: xp.full((), False, dtype=xp.bool, device=device),
-                    cond_0_1,
+                    cond_0_1_2_3_4,
                     ...,
                 )
 
-            cond_0_0_1 = utils._apply_where_with_out(
+            cond_0_1_2_3 = utils._apply_where_with_out(
                 xp,
-                cond_0_0_1,
+                cond_0_1_2_3,
                 lambda r_return: ~(r_return),
-                cond_0_0_1,
+                cond_0_1_2_3,
                 ...,
                 r_return=r_return,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0 = utils._apply_where_with_out(
+            xp, cond_0, lambda r_return: ~(r_return), cond_0, ..., r_return=r_return
         )
         sgn: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
             (), dtype=xp.float32, device=device
         )
         sgn = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: utils._index_array(
                 xp,
                 utils.Constant.eval(xp, device, clut_0_1),
@@ -580,7 +582,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         xf = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: utils._view_uint32_as_float32(
                 xp,
                 (utils._view_float32_as_uint32(xp, xf))
@@ -592,7 +594,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         e = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda e: (
                 ((e) & (xp.full((), 255, dtype=xp.int32, device=device)))
                 + (xp.full((), 2, dtype=xp.int32, device=device))
@@ -606,7 +608,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         k = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda e: xp.astype(
                 ((e) // (xp.full((), 3, dtype=xp.int32, device=device)))
                 - (xp.full((), 43, dtype=xp.int32, device=device)),
@@ -618,7 +620,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         sgn = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda sgn, k: utils._view_uint32_as_float32(
                 xp,
                 (utils._view_float32_as_uint32(xp, sgn))
@@ -634,7 +636,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         i = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda e: (e) % (xp.full((), 3, dtype=xp.int32, device=device)),
             i,
             ...,
@@ -645,7 +647,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         j = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: xp.astype(
                 (
                     (utils._view_float32_as_uint32(xp, xf))
@@ -663,7 +665,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         x1 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: utils._view_uint32_as_float32(
                 xp,
                 (xp.full((), 1065353216, dtype=xp.uint32, device=device))
@@ -678,7 +680,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         xf = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: utils._view_uint32_as_float32(
                 xp,
                 (xp.full((), 1065353216, dtype=xp.uint32, device=device))
@@ -696,7 +698,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         x2 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda xf: (xf) - (xp.full((), 1.0, dtype=xp.float32, device=device)),
             x2,
             ...,
@@ -707,7 +709,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         r = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda x2, x1: xp.astype((x2) / (x1), xp.float64),
             r,
             ...,
@@ -716,7 +718,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         r = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda r: (
                 (xp.full((), 1.0, dtype=xp.float64, device=device))
                 + (
@@ -747,7 +749,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         out = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda sgn, i, j, r: xp.astype(
                 (
                     (
@@ -784,7 +786,7 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         r_return = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda: xp.full((), True, dtype=xp.bool, device=device),
             r_return,
             ...,
@@ -792,11 +794,11 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         if xp.all(r_return):
             return out
 
-        cond = utils._apply_where_with_out(
+        cond_0 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda: xp.full((), False, dtype=xp.bool, device=device),
-            cond,
+            cond_0,
             ...,
         )
 

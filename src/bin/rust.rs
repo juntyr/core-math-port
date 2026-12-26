@@ -1888,6 +1888,13 @@ impl RustPort {
                 }
                 writer.write_char('}')
             }
+            PortedStatement::Unscoped(statements) => {
+                for statement in statements {
+                    Self::write_statement(statement, writer)?;
+                    writer.write_char('\n')?;
+                }
+                Ok(())
+            }
             PortedStatement::If {
                 condition,
                 then,

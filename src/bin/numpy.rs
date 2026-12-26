@@ -2273,6 +2273,13 @@ impl NumPyPort {
                 }
                 Ok(())
             }
+            PortedStatement::Unscoped(statements) => {
+                for statement in statements {
+                    Self::write_statement(statement, writer, indent)?;
+                    writer.write_char('\n')?;
+                }
+                Ok(())
+            }
             PortedStatement::If {
                 condition,
                 then,

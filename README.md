@@ -139,7 +139,7 @@ Human-written automatic ports of [CORE-MATH], providing correctly-rounded math f
 | f64    | log      | ❌   | ❌    | ❌        |
 | f64    | log10    | ❌   | ❌    | ❌        |
 | f64    | log10p1  | ❌   | ❌    | ❌        |
-| f64    | log1p    | ✅   | ✅    | ❌        |
+| f64    | log1p    | ✅   | ✅    | ✅        |
 | f64    | log2     | ❌   | ❌    | ❌        |
 | f64    | log2p1   | ❌   | ❌    | ❌        |
 | f64    | pow      | ❌   | ❌    | ❌        |

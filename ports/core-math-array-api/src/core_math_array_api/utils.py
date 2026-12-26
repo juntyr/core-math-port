@@ -380,7 +380,7 @@ def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
 def _index_array[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[tuple[int], D, T],
-    index: ShapedArray[S, D, uint64],
+    index: ShapedArray[S, D, usize],
 ) -> ShapedArray[S, D, T]:
     return x[index]  # type: ignore
 
@@ -388,7 +388,7 @@ def _index_array[S: tuple[int, ...], D: Device, T: DType](
 def _index_array_uint128[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[tuple[int], D, uint128],
-    index: ShapedArray[S, D, uint64],
+    index: ShapedArray[S, D, usize],
 ) -> ShapedArray[S, D, uint128]:
     return x[:, index]  # type: ignore
 

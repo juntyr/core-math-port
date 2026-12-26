@@ -298,37 +298,37 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
     )
-    cond = xp.full((), True, dtype=xp.bool, device=device)
-    if xp.any(cond):
-        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond_0 = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond_0):
+        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0 = utils._apply_where_with_out(
+        cond_0_1 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda t: utils._cast_bool(
                 xp,
                 (utils._view_float32_as_uint32(xp, t))
                 == (xp.full((), 1065353216, dtype=xp.uint32, device=device)),
             ),
-            cond_0,
+            cond_0_1,
             ...,
             t=t,
         )
-        if xp.any(cond_0):
+        if xp.any(cond_0_1):
             out = utils._apply_where_with_out(
                 xp,
-                cond_0,
+                cond_0_1,
                 lambda: xp.full((), 0.0, dtype=xp.float32, device=device),
                 out,
                 ...,
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0,
+                cond_0_1,
                 lambda: xp.full((), True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -336,23 +336,23 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0 = utils._apply_where_with_out(
+            cond_0_1 = utils._apply_where_with_out(
                 xp,
-                cond_0,
+                cond_0_1,
                 lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond_0,
+                cond_0_1,
                 ...,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0 = utils._apply_where_with_out(
+            xp, cond_0, lambda r_return: ~(r_return), cond_0, ..., r_return=r_return
         )
-        cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0_0 = utils._apply_where_with_out(
+        cond_0_1_2 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda t: utils._cast_bool(
                 xp,
                 (
@@ -361,17 +361,17 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 > (xp.full((), 4278190080, dtype=xp.uint32, device=device)),
             ),
-            cond_0_0,
+            cond_0_1_2,
             ...,
             t=t,
         )
-        if xp.any(cond_0_0):
+        if xp.any(cond_0_1_2):
             out = utils._apply_where_with_out(
-                xp, cond_0_0, lambda x: (x) + (x), out, ..., x=x
+                xp, cond_0_1_2, lambda x: (x) + (x), out, ..., x=x
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0_0,
+                cond_0_1_2,
                 lambda: xp.full((), True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -379,39 +379,39 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0_0 = utils._apply_where_with_out(
+            cond_0_1_2 = utils._apply_where_with_out(
                 xp,
-                cond_0_0,
+                cond_0_1_2,
                 lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond_0_0,
+                cond_0_1_2,
                 ...,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0 = utils._apply_where_with_out(
+            xp, cond_0, lambda r_return: ~(r_return), cond_0, ..., r_return=r_return
         )
-        cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0_0_1 = utils._apply_where_with_out(
+        cond_0_1_2_3 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda t: utils._cast_bool(
                 xp,
                 (utils._view_float32_as_uint32(xp, t))
                 == (xp.full((), 2139095040, dtype=xp.uint32, device=device)),
             ),
-            cond_0_0_1,
+            cond_0_1_2_3,
             ...,
             t=t,
         )
-        if xp.any(cond_0_0_1):
+        if xp.any(cond_0_1_2_3):
             out = utils._apply_where_with_out(
-                xp, cond_0_0_1, lambda x: x, out, ..., x=x
+                xp, cond_0_1_2_3, lambda x: x, out, ..., x=x
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0_0_1,
+                cond_0_1_2_3,
                 lambda: xp.full((), True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -419,27 +419,27 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0_0_1 = utils._apply_where_with_out(
+            cond_0_1_2_3 = utils._apply_where_with_out(
                 xp,
-                cond_0_0_1,
+                cond_0_1_2_3,
                 lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond_0_0_1,
+                cond_0_1_2_3,
                 ...,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0 = utils._apply_where_with_out(
+            xp, cond_0, lambda r_return: ~(r_return), cond_0, ..., r_return=r_return
         )
         out = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda: xp.full((), float("nan"), dtype=xp.float32, device=device),
             out,
             ...,
         )
         r_return = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda: xp.full((), True, dtype=xp.bool, device=device),
             r_return,
             ...,
@@ -447,11 +447,11 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
         if xp.all(r_return):
             return out
 
-        cond = utils._apply_where_with_out(
+        cond_0 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0,
             lambda: xp.full((), False, dtype=xp.bool, device=device),
-            cond,
+            cond_0,
             ...,
         )
 
@@ -470,7 +470,7 @@ def acosh[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded inverse hyperbolic cosine function for binary32 format."""
-    xp = utils.array_namespace(x)
+    xp = utils.array_namespace(x)  # type: ignore
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -495,45 +495,50 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         (), dtype=xp.bool, device=device
     )
     r_return = xp.full((), False, dtype=xp.bool, device=device)
-    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         (), dtype=xp.bool, device=device
     )
-    cond = xp.full((), True, dtype=xp.bool, device=device)
-    if xp.any(cond):
-        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond_0_1_2 = xp.full((), True, dtype=xp.bool, device=device)
+    if xp.any(cond_0_1_2):
+        cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0 = utils._apply_where_with_out(
+        cond_0_1_2_3 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_0_1_2,
             lambda t: utils._cast_bool(
                 xp,
                 (utils._view_float32_as_uint32(xp, t))
                 <= (xp.full((), 1065353216, dtype=xp.uint32, device=device)),
             ),
-            cond_0,
+            cond_0_1_2_3,
             ...,
             t=t,
         )
-        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0_1 = utils._apply_where_with_out(
-            xp, cond, lambda cond_0: cond_0, cond_0_1, ..., cond_0=cond_0
+        cond = utils._apply_where_with_out(
+            xp,
+            cond_0_1_2,
+            lambda cond_0_1_2_3: cond_0_1_2_3,
+            cond,
+            ...,
+            cond_0_1_2_3=cond_0_1_2_3,
         )
-        if xp.any(cond_0_1):
+        if xp.any(cond):
             tmp: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
                 (), dtype=xp.float32, device=device
             )
             tmp = utils._apply_where_with_out(
-                xp, cond_0_1, lambda x: as_special(xp, device, x), tmp, ..., x=x
+                xp, cond, lambda x: as_special(xp, device, x), tmp, ..., x=x
             )
             out = utils._apply_where_with_out(
-                xp, cond_0_1, lambda tmp: tmp, out, ..., tmp=tmp
+                xp, cond, lambda tmp: tmp, out, ..., tmp=tmp
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0_1,
+                cond,
                 lambda: xp.full((), True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -541,30 +546,35 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0_1 = utils._apply_where_with_out(
+            cond = utils._apply_where_with_out(
                 xp,
-                cond_0_1,
+                cond,
                 lambda: xp.full((), False, dtype=xp.bool, device=device),
-                cond_0_1,
+                cond,
                 ...,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0_1_2 = utils._apply_where_with_out(
+            xp,
+            cond_0_1_2,
+            lambda r_return: ~(r_return),
+            cond_0_1_2,
+            ...,
+            r_return=r_return,
         )
-        cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0_1_2_3_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             (), dtype=xp.bool, device=device
         )
-        cond_0_1_0 = utils._apply_where_with_out(
-            xp, cond, lambda cond_0: ~(cond_0), cond_0_1_0, ..., cond_0=cond_0
+        cond_0_1_2_3_0 = utils._apply_where_with_out(
+            xp, cond_0_1_2, lambda cond: ~(cond), cond_0_1_2_3_0, ..., cond=cond
         )
-        if xp.any(cond_0_1_0):
+        if xp.any(cond_0_1_2_3_0):
             cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
             cond_0_0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_0,
+                cond_0_1_2_3_0,
                 lambda t: utils._cast_bool(
                     xp,
                     (utils._view_float32_as_uint32(xp, t))
@@ -574,24 +584,24 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 ...,
                 t=t,
             )
-            cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
-            cond_0_1_2 = utils._apply_where_with_out(
+            cond_0_1_2_3_4 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_0,
+                cond_0_1_2_3_0,
                 lambda cond_0_0: cond_0_0,
-                cond_0_1_2,
+                cond_0_1_2_3_4,
                 ...,
                 cond_0_0=cond_0_0,
             )
-            if xp.any(cond_0_1_2):
+            if xp.any(cond_0_1_2_3_4):
                 zf: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
                     (), dtype=xp.float32, device=device
                 )
                 zf = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_1_2_3_4,
                     lambda x: (x) - (xp.full((), 1.0, dtype=xp.float32, device=device)),
                     zf,
                     ...,
@@ -601,14 +611,19 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (), dtype=xp.float64, device=device
                 )
                 z = utils._apply_where_with_out(
-                    xp, cond_0_1_2, lambda zf: xp.astype(zf, xp.float64), z, ..., zf=zf
+                    xp,
+                    cond_0_1_2_3_4,
+                    lambda zf: xp.astype(zf, xp.float64),
+                    z,
+                    ...,
+                    zf=zf,
                 )
                 a: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                     (), dtype=xp.float64, device=device
                 )
                 a = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_1_2_3_4,
                     lambda z: xp.sqrt(
                         (xp.full((), 2.0, dtype=xp.float64, device=device)) * (z)
                     ),
@@ -620,20 +635,20 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (), dtype=xp.float64, device=device
                 )
                 z2 = utils._apply_where_with_out(
-                    xp, cond_0_1_2, lambda z: (z) * (z), z2, ..., z=z
+                    xp, cond_0_1_2_3_4, lambda z: (z) * (z), z2, ..., z=z
                 )
                 z4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                     (), dtype=xp.float64, device=device
                 )
                 z4 = utils._apply_where_with_out(
-                    xp, cond_0_1_2, lambda z2: (z2) * (z2), z4, ..., z2=z2
+                    xp, cond_0_1_2_3_4, lambda z2: (z2) * (z2), z4, ..., z2=z2
                 )
                 f: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                     (), dtype=xp.float64, device=device
                 )
                 f = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_1_2_3_4,
                     lambda z, z2, z4: (
                         (
                             (
@@ -744,7 +759,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 r = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_1_2_3_4,
                     lambda a, z, f: (a) + (((a) * (z)) * (f)),
                     r,
                     ...,
@@ -753,11 +768,16 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     f=f,
                 )
                 out = utils._apply_where_with_out(
-                    xp, cond_0_1_2, lambda r: xp.astype(r, xp.float32), out, ..., r=r
+                    xp,
+                    cond_0_1_2_3_4,
+                    lambda r: xp.astype(r, xp.float32),
+                    out,
+                    ...,
+                    r=r,
                 )
                 r_return = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_1_2_3_4,
                     lambda: xp.full((), True, dtype=xp.bool, device=device),
                     r_return,
                     ...,
@@ -765,67 +785,67 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                 if xp.all(r_return):
                     return out
 
-                cond_0_1_2 = utils._apply_where_with_out(
+                cond_0_1_2_3_4 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_1_2_3_4,
                     lambda: xp.full((), False, dtype=xp.bool, device=device),
-                    cond_0_1_2,
+                    cond_0_1_2_3_4,
                     ...,
                 )
 
-            cond_0_1_0 = utils._apply_where_with_out(
+            cond_0_1_2_3_0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_0,
+                cond_0_1_2_3_0,
                 lambda r_return: ~(r_return),
-                cond_0_1_0,
+                cond_0_1_2_3_0,
                 ...,
                 r_return=r_return,
             )
-            cond_0_1_2_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            cond_0_1_2_3_4_5: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 (), dtype=xp.bool, device=device
             )
-            cond_0_1_2_0 = utils._apply_where_with_out(
+            cond_0_1_2_3_4_5 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_0,
+                cond_0_1_2_3_0,
                 lambda cond_0_0: ~(cond_0_0),
-                cond_0_1_2_0,
+                cond_0_1_2_3_4_5,
                 ...,
                 cond_0_0=cond_0_0,
             )
-            if xp.any(cond_0_1_2_0):
-                cond_0_1_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            if xp.any(cond_0_1_2_3_4_5):
+                cond_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                     (), dtype=xp.bool, device=device
                 )
-                cond_0_1_0_0 = utils._apply_where_with_out(
+                cond_0_1_0 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_0,
+                    cond_0_1_2_3_4_5,
                     lambda t: utils._cast_bool(
                         xp,
                         (utils._view_float32_as_uint32(xp, t))
                         < (xp.full((), 2139095040, dtype=xp.uint32, device=device)),
                     ),
-                    cond_0_1_0_0,
+                    cond_0_1_0,
                     ...,
                     t=t,
                 )
-                cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                    (), dtype=xp.bool, device=device
+                cond_0_1_2_3_4_5_6: utils.ShapedArray[Shape, Device, utils.bool] = (
+                    xp.zeros((), dtype=xp.bool, device=device)
                 )
-                cond_0_1_2_3 = utils._apply_where_with_out(
+                cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_0,
-                    lambda cond_0_1_0_0: cond_0_1_0_0,
-                    cond_0_1_2_3,
+                    cond_0_1_2_3_4_5,
+                    lambda cond_0_1_0: cond_0_1_0,
+                    cond_0_1_2_3_4_5_6,
                     ...,
-                    cond_0_1_0_0=cond_0_1_0_0,
+                    cond_0_1_0=cond_0_1_0,
                 )
-                if xp.any(cond_0_1_2_3):
+                if xp.any(cond_0_1_2_3_4_5_6):
                     xd: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                         (), dtype=xp.float64, device=device
                     )
                     xd = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda x: xp.astype(x, xp.float64),
                         xd,
                         ...,
@@ -835,14 +855,14 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         (), dtype=xp.float64, device=device
                     )
                     x2 = utils._apply_where_with_out(
-                        xp, cond_0_1_2_3, lambda xd: (xd) * (xd), x2, ..., xd=xd
+                        xp, cond_0_1_2_3_4_5_6, lambda xd: (xd) * (xd), x2, ..., xd=xd
                     )
                     tp: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                         (), dtype=xp.float64, device=device
                     )
                     tp = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda xd, x2: (
                             (xd)
                             + (
@@ -866,7 +886,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     m = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda tp: (
                             (utils._view_float64_as_uint64(xp, tp))
                             & (
@@ -884,7 +904,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     j = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda m: xp.astype(
                             (
                                 (m)
@@ -909,7 +929,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     e = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda tp: xp.astype(
                             (
                                 (utils._view_float64_as_uint64(xp, tp))
@@ -927,7 +947,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     w = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda m: utils._view_uint64_as_float64(
                             xp,
                             (m)
@@ -949,7 +969,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     z_0 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda w, j: (
                             (
                                 (w)
@@ -972,14 +992,19 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         (), dtype=xp.float64, device=device
                     )
                     z2_0 = utils._apply_where_with_out(
-                        xp, cond_0_1_2_3, lambda z_0: (z_0) * (z_0), z2_0, ..., z_0=z_0
+                        xp,
+                        cond_0_1_2_3_4_5_6,
+                        lambda z_0: (z_0) * (z_0),
+                        z2_0,
+                        ...,
+                        z_0=z_0,
                     )
                     r_0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
                         (), dtype=xp.float64, device=device
                     )
                     r_0 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda e, j, z_0, z2_0: (
                             (
                                 (
@@ -1054,12 +1079,12 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         z_0=z_0,
                         z2_0=z2_0,
                     )
-                    cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = (
-                        xp.zeros((), dtype=xp.bool, device=device)
-                    )
-                    cond_0_1_2_3_4 = utils._apply_where_with_out(
+                    cond_0_1_2_3_4_5_6_7: utils.ShapedArray[
+                        Shape, Device, utils.bool
+                    ] = xp.zeros((), dtype=xp.bool, device=device)
+                    cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda r_0: utils._cast_bool(
                             xp,
                             (
@@ -1079,14 +1104,14 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                             < (xp.full((), 260000, dtype=xp.uint64, device=device)),
                         ),
-                        cond_0_1_2_3_4,
+                        cond_0_1_2_3_4_5_6_7,
                         ...,
                         r_0=r_0,
                     )
-                    if xp.any(cond_0_1_2_3_4):
+                    if xp.any(cond_0_1_2_3_4_5_6_7):
                         z2_0 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda z_0: (z_0) * (z_0),
                             z2_0,
                             ...,
@@ -1097,7 +1122,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         c0 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda z_0: (
                                 (xp.full((), 1.0, dtype=xp.float64, device=device))
                                 + (
@@ -1118,7 +1143,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         c2 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda z_0: (
                                 (
                                     xp.full(
@@ -1149,7 +1174,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         c4 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda z_0: (
                                 (
                                     xp.full(
@@ -1177,7 +1202,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         c0 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda c0, z2_0, c2, c4: (
                                 (c0) + ((z2_0) * ((c2) + ((z2_0) * (c4))))
                             ),
@@ -1193,7 +1218,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         Lh = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda e: (
                                 (
                                     xp.full(
@@ -1214,7 +1239,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         Ll = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda e: (
                                 (
                                     xp.full(
@@ -1232,7 +1257,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         r_0 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda z_0, c0, Ll, j, Lh: (
                                 (
                                     ((z_0) * (c0))
@@ -1265,12 +1290,12 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             j=j,
                             Lh=Lh,
                         )
-                        cond_0_1_2_3_4_5: utils.ShapedArray[
+                        cond_0_1_2_3_4_5_6_7_8: utils.ShapedArray[
                             Shape, Device, utils.bool
                         ] = xp.zeros((), dtype=xp.bool, device=device)
-                        cond_0_1_2_3_4_5 = utils._apply_where_with_out(
+                        cond_0_1_2_3_4_5_6_7_8 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda r_0: utils._cast_bool(
                                 xp,
                                 (
@@ -1286,17 +1311,17 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                                 == (xp.full((), 0, dtype=xp.uint64, device=device)),
                             ),
-                            cond_0_1_2_3_4_5,
+                            cond_0_1_2_3_4_5_6_7_8,
                             ...,
                             r_0=r_0,
                         )
-                        if xp.any(cond_0_1_2_3_4_5):
+                        if xp.any(cond_0_1_2_3_4_5_6_7_8):
                             h: utils.ShapedArray[Shape, Device, utils.float64] = (
                                 xp.zeros((), dtype=xp.float64, device=device)
                             )
                             h = utils._apply_where_with_out(
                                 xp,
-                                cond_0_1_2_3_4_5,
+                                cond_0_1_2_3_4_5_6_7_8,
                                 lambda z_0, c0, Ll, j, Lh, r_0: (
                                     (
                                         ((z_0) * (c0))
@@ -1334,7 +1359,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                             r_0 = utils._apply_where_with_out(
                                 xp,
-                                cond_0_1_2_3_4_5,
+                                cond_0_1_2_3_4_5_6_7_8,
                                 lambda r_0, h: (
                                     (r_0)
                                     + (
@@ -1355,26 +1380,26 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 h=h,
                             )
 
-                        cond_0_1_2_3_4 = utils._apply_where_with_out(
+                        cond_0_1_2_3_4_5_6_7 = utils._apply_where_with_out(
                             xp,
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             lambda r_return: ~(r_return),
-                            cond_0_1_2_3_4,
+                            cond_0_1_2_3_4_5_6_7,
                             ...,
                             r_return=r_return,
                         )
 
-                    cond_0_1_2_3 = utils._apply_where_with_out(
+                    cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda r_return: ~(r_return),
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         ...,
                         r_return=r_return,
                     )
                     out = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda r_0: xp.astype(r_0, xp.float32),
                         out,
                         ...,
@@ -1382,7 +1407,7 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     r_return = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda: xp.full((), True, dtype=xp.bool, device=device),
                         r_return,
                         ...,
@@ -1390,51 +1415,56 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     if xp.all(r_return):
                         return out
 
-                    cond_0_1_2_3 = utils._apply_where_with_out(
+                    cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         lambda: xp.full((), False, dtype=xp.bool, device=device),
-                        cond_0_1_2_3,
+                        cond_0_1_2_3_4_5_6,
                         ...,
                     )
 
-                cond_0_1_2_0 = utils._apply_where_with_out(
+                cond_0_1_2_3_4_5 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_0,
+                    cond_0_1_2_3_4_5,
                     lambda r_return: ~(r_return),
-                    cond_0_1_2_0,
+                    cond_0_1_2_3_4_5,
                     ...,
                     r_return=r_return,
                 )
-                cond_0_1_2_3_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-                    (), dtype=xp.bool, device=device
+                cond_0_1_2_3_4_5_6_7_0: utils.ShapedArray[Shape, Device, utils.bool] = (
+                    xp.zeros((), dtype=xp.bool, device=device)
                 )
-                cond_0_1_2_3_0 = utils._apply_where_with_out(
+                cond_0_1_2_3_4_5_6_7_0 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_0,
-                    lambda cond_0_1_0_0: ~(cond_0_1_0_0),
-                    cond_0_1_2_3_0,
+                    cond_0_1_2_3_4_5,
+                    lambda cond_0_1_0: ~(cond_0_1_0),
+                    cond_0_1_2_3_4_5_6_7_0,
                     ...,
-                    cond_0_1_0_0=cond_0_1_0_0,
+                    cond_0_1_0=cond_0_1_0,
                 )
-                if xp.any(cond_0_1_2_3_0):
+                if xp.any(cond_0_1_2_3_4_5_6_7_0):
                     tmp_0: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
                         (), dtype=xp.float32, device=device
                     )
                     tmp_0 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_0,
+                        cond_0_1_2_3_4_5_6_7_0,
                         lambda x: as_special(xp, device, x),
                         tmp_0,
                         ...,
                         x=x,
                     )
                     out = utils._apply_where_with_out(
-                        xp, cond_0_1_2_3_0, lambda tmp_0: tmp_0, out, ..., tmp_0=tmp_0
+                        xp,
+                        cond_0_1_2_3_4_5_6_7_0,
+                        lambda tmp_0: tmp_0,
+                        out,
+                        ...,
+                        tmp_0=tmp_0,
                     )
                     r_return = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_0,
+                        cond_0_1_2_3_4_5_6_7_0,
                         lambda: xp.full((), True, dtype=xp.bool, device=device),
                         r_return,
                         ...,
@@ -1442,34 +1472,39 @@ def acosh_impl[Shape: tuple[int, ...], Device: utils.Device](
                     if xp.all(r_return):
                         return out
 
-                    cond_0_1_2_3_0 = utils._apply_where_with_out(
+                    cond_0_1_2_3_4_5_6_7_0 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_0,
+                        cond_0_1_2_3_4_5_6_7_0,
                         lambda: xp.full((), False, dtype=xp.bool, device=device),
-                        cond_0_1_2_3_0,
+                        cond_0_1_2_3_4_5_6_7_0,
                         ...,
                     )
 
-                cond_0_1_2_0 = utils._apply_where_with_out(
+                cond_0_1_2_3_4_5 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_0,
+                    cond_0_1_2_3_4_5,
                     lambda r_return: ~(r_return),
-                    cond_0_1_2_0,
+                    cond_0_1_2_3_4_5,
                     ...,
                     r_return=r_return,
                 )
 
-            cond_0_1_0 = utils._apply_where_with_out(
+            cond_0_1_2_3_0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_0,
+                cond_0_1_2_3_0,
                 lambda r_return: ~(r_return),
-                cond_0_1_0,
+                cond_0_1_2_3_0,
                 ...,
                 r_return=r_return,
             )
 
-        cond = utils._apply_where_with_out(
-            xp, cond, lambda r_return: ~(r_return), cond, ..., r_return=r_return
+        cond_0_1_2 = utils._apply_where_with_out(
+            xp,
+            cond_0_1_2,
+            lambda r_return: ~(r_return),
+            cond_0_1_2,
+            ...,
+            r_return=r_return,
         )
 
     sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(

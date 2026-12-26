@@ -109,6 +109,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         });
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
@@ -378,6 +379,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         });
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
@@ -591,15 +593,15 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             "log",     // see rust port
             "log10",   // see rust port
             "log10p1", // see rust port
-            "log1p",   // dynamic n-d array
-            "log2",    // see rust port
-            "log2p1",  // see rust port
-            "pow",     // see rust port
-            "rsqrt",   // see rust port
-            "sincos",  // see rust port
-            "sinpi",   // see rust port
-            "tan",     // see rust port
-            "tgamma",  // see rust port
+            // "log1p",   // dynamic n-d array
+            "log2",   // see rust port
+            "log2p1", // see rust port
+            "pow",    // see rust port
+            "rsqrt",  // see rust port
+            "sincos", // see rust port
+            "sinpi",  // see rust port
+            "tan",    // see rust port
+            "tgamma", // see rust port
         ]
         .contains(&name.as_str())
         {
@@ -619,6 +621,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         });
         let port = MatchIntoIfs::apply(port);
         let port = LiftImpureExpressions::apply(port);
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = ExplicitSeparateElse::apply(port);
         let port = ExplicitBorrowInReadWrite::apply(port);
         let port = ExplicitReturnVariable::apply(port);
@@ -1289,7 +1292,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         }
                     }
                 }
-                porter.writer.write_str(")\n")?;
+                porter.writer.write_str(")  # type: ignore\n")?;
                 porter
                     .writer
                     .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
@@ -1459,6 +1462,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                                 | Type::U64
                                 | Type::I64
                                 | Type::U128
+                                | Type::Usize
                         ) {
                             porter
                                 .writer
@@ -1476,7 +1480,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                                 | Type::U64
                                 | Type::I64
                                 | Type::U128
-                                | Type::Out(_)
+                                | Type::Usize
                         ) {
                             porter.writer.write_char(']')?;
                         }
@@ -2552,6 +2556,13 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     self.writer
                         .write_fmt(format_args!("{:indent$}", "", indent = indent + 4))?;
                     self.writer.write_str("pass\n")?;
+                }
+                Ok(())
+            }
+            PortedStatement::Unscoped(statements) => {
+                for statement in statements {
+                    self.write_statement(statement, indent)?;
+                    self.writer.write_char('\n')?;
                 }
                 Ok(())
             }

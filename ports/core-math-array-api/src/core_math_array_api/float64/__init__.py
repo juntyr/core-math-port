@@ -20,6 +20,7 @@ __all__ = [
     "exp10m1",
     "expm1",
     "hypot",
+    "log1p",
     "sin",
     "sinh",
     "tanh",
@@ -41,6 +42,7 @@ from .exp10 import exp10
 from .exp10m1 import exp10m1
 from .expm1 import expm1
 from .hypot import hypot
+from .log1p import log1p
 from .sin import sin
 from .sinh import sinh
 from .tanh import tanh

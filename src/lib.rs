@@ -6355,11 +6355,7 @@ impl TypedExpression for ExpressionTableF64 {
         match self {
             Self::Constant(_) => Purity::Pure,
             Self::Identifier { .. } => Purity::MaybePure,
-            Self::Dynamic(expr) => expr
-                .iter()
-                .map(TypedExpression::purity)
-                .min()
-                .unwrap_or(Purity::Pure),
+            Self::Dynamic(_) => Purity::Impure,
             Self::Index { table, index } => table.purity().min(index.purity()),
             Self::SliceFrom { table, start } => table.purity().min(start.purity()),
         }
@@ -6830,6 +6826,7 @@ pub enum PortedStatement<T: TypedExpression> {
     VariableDeclaration(VariableDeclaration),
     VariableAssignment(VariableAssignment),
     Scope(Vec<Self>),
+    Unscoped(Vec<Self>),
     If {
         condition: Box<ExpressionBool>,
         then: Vec<Self>,
@@ -15331,6 +15328,13 @@ pub trait Mapper: Sized {
         &mut self,
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
+        self.map_unscoped_statements(statements)
+    }
+
+    fn map_unscoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
         statements
             .into_iter()
             .map(|statement| self.map_statement(statement))
@@ -15350,6 +15354,7 @@ pub trait Mapper: Sized {
                 self.map_variable_assignment(assignment)
             }
             PortedStatement::Scope(statements) => self.map_scope(statements),
+            PortedStatement::Unscoped(statements) => self.map_unscoped(statements),
             PortedStatement::If {
                 condition,
                 then,
@@ -15418,6 +15423,13 @@ pub trait Mapper: Sized {
         statements: Vec<PortedStatement<T>>,
     ) -> PortedStatement<T> {
         PortedStatement::Scope(self.map_scoped_statements(statements))
+    }
+
+    fn map_unscoped<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> PortedStatement<T> {
+        PortedStatement::Unscoped(self.map_unscoped_statements(statements))
     }
 
     fn map_if_statement<T: TypedExpression>(
@@ -18558,10 +18570,7 @@ impl Mapper for NoVariableShadowing {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -18692,10 +18701,7 @@ impl Mapper for NoVariableShadowingWithoutScopes {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -19035,10 +19041,7 @@ impl Mapper for ExplicitBorrowInReadWrite {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -19185,7 +19188,7 @@ impl Mapper for ExplicitBorrowInReadWrite {
         statements.push(assignment);
         statements.append(&mut suffix);
 
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -19213,7 +19216,7 @@ impl Mapper for ExplicitBorrowInReadWrite {
         statements.push(function_call);
         statements.append(&mut suffix);
 
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 }
 
@@ -19353,10 +19356,7 @@ impl Mapper for ExplicitSeparateElse {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -19392,11 +19392,9 @@ impl Mapper for ExplicitSeparateElse {
         };
         let r#else = self.map_scoped_statements(r#else);
 
-        self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("cond"));
-        self.frames.pop();
 
-        PortedStatement::Scope(vec![
+        PortedStatement::Unscoped(vec![
             PortedStatement::VariableDeclaration(VariableDeclaration {
                 name: name.clone(),
                 ty: Type::Bool,
@@ -19695,10 +19693,7 @@ impl Mapper for ExplicitControlFlowConditions {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -19726,15 +19721,11 @@ impl Mapper for ExplicitControlFlowConditions {
 
         let condition = self.map_expression_bool(condition);
 
-        self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("cond"));
 
         self.conditions.push(name.clone());
-
         let then = self.map_scoped_statements(then);
-
         self.conditions.pop();
-        self.frames.pop();
 
         let mut scope = vec![
             PortedStatement::VariableDeclaration(VariableDeclaration {
@@ -19774,14 +19765,13 @@ impl Mapper for ExplicitControlFlowConditions {
             }
         }
 
-        PortedStatement::Scope(scope)
+        PortedStatement::Unscoped(scope)
     }
 
     fn map_loop<T: TypedExpression>(
         &mut self,
         body: Vec<PortedStatement<T>>,
     ) -> PortedStatement<T> {
-        self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("break"));
 
         self.loop_breaks.push(name.clone());
@@ -19796,7 +19786,6 @@ impl Mapper for ExplicitControlFlowConditions {
 
         self.in_loop_conditions.pop();
         self.loop_breaks.pop();
-        self.frames.pop();
 
         let mut scope = vec![
             // TODO: this needs to be initialised to true
@@ -19840,7 +19829,7 @@ impl Mapper for ExplicitControlFlowConditions {
             ));
         }
 
-        PortedStatement::Scope(scope)
+        PortedStatement::Unscoped(scope)
     }
 
     fn map_break<T: TypedExpression>(&mut self) -> PortedStatement<T> {
@@ -19855,7 +19844,7 @@ impl Mapper for ExplicitControlFlowConditions {
         #[expect(clippy::unwrap_used)]
         let r#break = self.loop_breaks.last().unwrap();
 
-        PortedStatement::Scope(vec![
+        PortedStatement::Unscoped(vec![
             PortedStatement::VariableAssignment(VariableAssignment::Normal {
                 name: r#break.clone(),
                 expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(true))),
@@ -19906,7 +19895,7 @@ impl Mapper for ExplicitControlFlowConditions {
             ));
         }
 
-        PortedStatement::Scope(scope)
+        PortedStatement::Unscoped(scope)
     }
 }
 
@@ -20073,10 +20062,7 @@ impl Mapper for ExplicitReturnVariable {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -20100,7 +20086,7 @@ impl Mapper for ExplicitReturnVariable {
         if let Some(out) = &self.out {
             let out_identifier = expression.identifier_like(out.clone());
 
-            return PortedStatement::Scope(vec![
+            return PortedStatement::Unscoped(vec![
                 PortedStatement::VariableAssignment(VariableAssignment::Normal {
                     name: out.clone(),
                     expr: Box::new(expression.into()),
@@ -20387,10 +20373,7 @@ impl Mapper for LiftImpureExpressions {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -20435,7 +20418,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(assignment);
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 
     fn map_if_statement<T: TypedExpression>(
@@ -20460,7 +20443,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(r#if);
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 
     fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
@@ -20476,7 +20459,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(r#return);
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 
     fn map_match_i32<T: TypedExpression>(
@@ -20502,7 +20485,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(r#match);
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 
     fn map_function_call_statement<T: TypedExpression>(
@@ -20522,7 +20505,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(call);
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 
     fn map_print<T: TypedExpression>(
@@ -20545,7 +20528,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(print);
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -23979,10 +23962,7 @@ impl Mapper for MatchIntoIfs {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -24057,7 +24037,7 @@ impl Mapper for MatchIntoIfs {
             }
         }
 
-        PortedStatement::Scope(statements)
+        PortedStatement::Unscoped(statements)
     }
 }
 
@@ -24201,10 +24181,7 @@ impl Mapper for ConstantFolder {
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
         self.tainted.push(VecSet::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.tainted.pop();
         self.frames.pop();
         statements
@@ -24228,6 +24205,8 @@ impl Mapper for ConstantFolder {
         let expression = self.map_any_expression(expression).constant_fold();
 
         let value = match expression {
+            // explicitly don't constant fold out variables, which may be vectorised
+            _ if name == "out" => None,
             AnyExpression::F16(ExpressionF16::Constant(x)) => Some(ConstantExpression::F16(x)),
             AnyExpression::F32(ExpressionF32::Constant(x)) => Some(ConstantExpression::F32(x)),
             AnyExpression::F64(ExpressionF64::Constant(x)) => Some(ConstantExpression::F64(x)),
@@ -25140,9 +25119,7 @@ impl Mapper for ConstantFolder {
     }
 
     fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
-        // explicitly do not fold constants through variables here
-        //  so that vectorised out variables stay intact
-        PortedStatement::Return(Box::new(expression.constant_fold()))
+        PortedStatement::Return(Box::new(expression.map(self).constant_fold()))
     }
 
     fn map_print<T: TypedExpression>(
@@ -25325,10 +25302,7 @@ impl Mapper for LiftConstantTables {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -25599,13 +25573,7 @@ impl Mapper for DeadCodeElimination {
         let old_find = self.find;
         self.find = true;
 
-        let mut new_statements = statements
-            .iter()
-            .filter_map(|statement| match self.map_statement(statement.clone()) {
-                PortedStatement::Noop => None,
-                statement => Some(statement),
-            })
-            .collect();
+        let mut new_statements = self.map_unscoped_statements(statements.clone());
 
         self.find = false;
 
@@ -25622,18 +25590,27 @@ impl Mapper for DeadCodeElimination {
             self.frames.pop();
             self.frames.push(VecMap::new());
 
-            new_statements = statements
-                .into_iter()
-                .filter_map(|statement| match self.map_statement(statement) {
-                    PortedStatement::Noop => None,
-                    statement => Some(statement),
-                })
-                .collect();
+            new_statements = self.map_unscoped_statements(statements);
         }
 
         self.found.pop();
         self.frames.pop();
 
+        new_statements
+    }
+
+    fn map_unscoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        let mut new_statements = Vec::with_capacity(statements.len());
+        for statement in statements {
+            match self.map_statement(statement) {
+                PortedStatement::Noop => (),
+                PortedStatement::Unscoped(mut statements) => new_statements.append(&mut statements),
+                statement => new_statements.push(statement),
+            }
+        }
         new_statements
     }
 
@@ -25884,10 +25861,7 @@ impl Mapper for DebugTrace {
         &mut self,
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
-        let mut statements: Vec<PortedStatement<T>> = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let mut statements = self.map_unscoped_statements(statements);
 
         statements.insert(
             0,
@@ -25988,7 +25962,7 @@ impl FoldScopes {
 }
 
 impl Mapper for FoldScopes {
-    fn map_scoped_statements<T: TypedExpression>(
+    fn map_unscoped_statements<T: TypedExpression>(
         &mut self,
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
@@ -25997,7 +25971,9 @@ impl Mapper for FoldScopes {
         for statement in statements {
             let statement = self.map_statement(statement);
 
-            if let PortedStatement::Scope(mut scope) = statement {
+            if let PortedStatement::Scope(mut scope) | PortedStatement::Unscoped(mut scope) =
+                statement
+            {
                 new_statements.append(&mut scope);
             } else {
                 new_statements.push(statement);
@@ -26367,10 +26343,7 @@ impl Mapper for FlattenConstantArrayIndexing {
         statements: Vec<PortedStatement<T>>,
     ) -> Vec<PortedStatement<T>> {
         self.frames.push(VecMap::new());
-        let statements = statements
-            .into_iter()
-            .map(|statement| self.map_statement(statement))
-            .collect();
+        let statements = self.map_unscoped_statements(statements);
         self.frames.pop();
         statements
     }
@@ -27005,6 +26978,267 @@ impl Mapper for FlattenConstantArrayIndexing {
             AnyExpression::FloatingException(expression) => {
                 AnyExpression::FloatingException(self.map_expression_floating_exception(expression))
             }
+        }
+    }
+}
+
+// split a dynamic array that is constantly indexed into separate variables
+// expects the dynamic array to be in a top-level assignment
+pub struct SplitSimpleDynamicArray {
+    frames: Vec<VecMap<String, String>>,
+    dynamic: Vec<VecMap<String, ndarray::Array<String, IxDyn>>>,
+}
+
+impl SplitSimpleDynamicArray {
+    #[must_use]
+    pub fn apply(port: Port) -> Port {
+        Self {
+            frames: Vec::new(),
+            dynamic: Vec::new(),
+        }
+        .map_port(port)
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn define_variable(&mut self, name: String) -> String {
+        let mut new = name.clone();
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames.last_mut().unwrap().insert(name, new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unwrap_used)]
+    fn allocate_variable(&mut self, name: String) -> String {
+        let mut new = name;
+
+        let mut idx = 0_usize;
+
+        loop {
+            let mut clash = false;
+            for frame in self.frames.iter().rev() {
+                if frame.values().any(|v| v == &new) {
+                    clash = true;
+                    break;
+                }
+            }
+            if !clash {
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(new.clone(), new.clone());
+                return new;
+            }
+            new = format!("{new}_{idx}");
+            idx += 1;
+        }
+    }
+
+    #[expect(clippy::unreachable)]
+    fn resolve_variable(&self, name: &str) -> String {
+        for frame in self.frames.iter().rev() {
+            if let Some(new) = frame.get(name) {
+                return String::from(new);
+            }
+        }
+        unreachable!("unresolved variable")
+    }
+}
+
+impl Mapper for SplitSimpleDynamicArray {
+    fn map_constants(
+        &mut self,
+        constants: VecMap<String, ConstantExpression>,
+    ) -> VecMap<String, ConstantExpression> {
+        self.frames.push(
+            constants
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+        self.dynamic.push(VecMap::new());
+
+        constants
+            .into_iter()
+            .map(|(name, constant)| (name, self.map_constant_expression(constant)))
+            .collect()
+    }
+
+    fn map_functions(&mut self, functions: VecMap<String, Function>) -> VecMap<String, Function> {
+        self.frames.push(
+            functions
+                .keys()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        );
+        self.dynamic.push(VecMap::new());
+
+        functions
+            .into_iter()
+            .map(|(name, function)| {
+                let function = self.map_function(name.as_str(), function);
+                (name, function)
+            })
+            .collect()
+    }
+
+    fn map_typed_function<T: TypedExpression>(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<T>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<T>>) {
+        self.frames.push(VecMap::new());
+        self.dynamic.push(VecMap::new());
+        let parameters = self.map_parameters(name, parameters);
+        let statements = self.map_scoped_statements(statements);
+        self.dynamic.pop();
+        self.frames.pop();
+        (parameters, statements)
+    }
+
+    fn map_parameters(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+    ) -> VecMap<String, Type> {
+        let _ = name;
+        parameters
+            .into_iter()
+            .map(|(name, r#type)| (self.define_variable(name), self.map_type(r#type)))
+            .collect()
+    }
+
+    fn map_scoped_statements<T: TypedExpression>(
+        &mut self,
+        statements: Vec<PortedStatement<T>>,
+    ) -> Vec<PortedStatement<T>> {
+        self.frames.push(VecMap::new());
+        self.dynamic.push(VecMap::new());
+        let statements = self.map_unscoped_statements(statements);
+        self.dynamic.pop();
+        self.frames.pop();
+        statements
+    }
+
+    fn map_variable_declaration<T: TypedExpression>(
+        &mut self,
+        declaration: VariableDeclaration,
+    ) -> PortedStatement<T> {
+        let VariableDeclaration { name, ty } = declaration;
+        let name = self.define_variable(name);
+        PortedStatement::VariableDeclaration(VariableDeclaration { name, ty })
+    }
+
+    fn map_any_identifier(&mut self, name: String) -> String {
+        self.resolve_variable(&name)
+    }
+
+    fn map_variable_assignment<T: TypedExpression>(
+        &mut self,
+        assignment: VariableAssignment,
+    ) -> PortedStatement<T> {
+        let (name, expr, out) = match assignment {
+            VariableAssignment::Normal { name, expr } => (name, expr, false),
+            VariableAssignment::Out { name, expr } => (name, expr, true),
+        };
+
+        let (name, expr) = self.map_any_assignment(name, *expr);
+
+        if let AnyExpression::TableF64(ExpressionTableF64::Dynamic(array)) = expr {
+            assert!(!out);
+
+            let mut statements = Vec::with_capacity(array.len() * 2 + 1);
+
+            let names = array.mapv(|elem| {
+                let new = self.allocate_variable(name.clone());
+                statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
+                    name: new.clone(),
+                    ty: Type::F64,
+                }));
+                statements.push(PortedStatement::VariableAssignment(
+                    VariableAssignment::Normal {
+                        name: new.clone(),
+                        expr: Box::new(AnyExpression::F64(elem)),
+                    },
+                ));
+                new
+            });
+
+            #[expect(clippy::unwrap_used)]
+            self.dynamic
+                .last_mut()
+                .unwrap()
+                .insert(name.clone(), names.clone());
+
+            statements.push(PortedStatement::VariableAssignment(
+                VariableAssignment::Normal {
+                    name,
+                    expr: Box::new(AnyExpression::TableF64(ExpressionTableF64::Dynamic(
+                        names.mapv(ExpressionF64::Identifier),
+                    ))),
+                },
+            ));
+
+            return PortedStatement::Unscoped(statements);
+        }
+
+        if out {
+            PortedStatement::VariableAssignment(VariableAssignment::Out {
+                name,
+                expr: Box::new(expr),
+            })
+        } else {
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name,
+                expr: Box::new(expr),
+            })
+        }
+    }
+
+    fn map_expression_f64_index(
+        &mut self,
+        table: ExpressionTableF64,
+        index: ExpressionUsize,
+    ) -> ExpressionF64 {
+        let table = self.map_expression_table_f64(table);
+        let index = self.map_expression_usize(index);
+
+        if let ExpressionTableF64::Identifier { name, .. } = &table
+            && let ExpressionUsize::Constant(index) = &index
+        {
+            for (frame, dynamic) in self.frames.iter().rev().zip(self.dynamic.iter().rev()) {
+                if frame.values().any(|new| new == name) {
+                    if let Some(names) = dynamic.get(name) {
+                        if let Ok(name) =
+                            names.index_axis(Axis(0), *index).into_shape_with_order(())
+                        {
+                            return ExpressionF64::Identifier(name.into_scalar().clone());
+                        }
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        ExpressionF64::Index {
+            table: Box::new(table),
+            index: Box::new(index),
         }
     }
 }
