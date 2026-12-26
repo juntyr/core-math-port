@@ -288,8 +288,6 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
         (((xf).view(numpy.uint32)) & (numpy.uint32(2147483647))).view(numpy.float32)
     )
     e = numpy.array(((e) & (numpy.int32(255))) + (numpy.int32(2)))
-    T0: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-    T0 = lut_0_1_2_3
     k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
         (), dtype=numpy.uint32
     )
@@ -347,7 +345,7 @@ def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             (
                 (
                     ((sgn).astype(numpy.float64, casting="safe"))
-                    * ((T0)[(i).astype(numpy.uintp, casting="unsafe")])
+                    * ((lut_0_1_2_3)[(i).astype(numpy.uintp, casting="unsafe")])
                 )
                 * (
                     ((T1)[(j).astype(numpy.uintp, casting="unsafe")]).astype(

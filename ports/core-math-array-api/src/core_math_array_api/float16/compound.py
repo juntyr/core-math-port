@@ -508,7 +508,7 @@ def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
             )
             > (xp.full(shape, 32256, dtype=xp.int32, device=device)),
         ),
-        xp.uint32,
+        xp.int32,
     )
     return out
     return out
@@ -634,7 +634,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         == (xp.full(shape, 0, dtype=xp.uint32, device=device)),
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 out,
                 ...,
@@ -2148,7 +2148,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                                 ),
                             )
                         ),
-                        xp.uint32,
+                        xp.int32,
                     ),
                     out,
                     ...,
@@ -2577,7 +2577,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         ((e) * (y_int))
                         >= (xp.full(shape, -24, dtype=xp.int32, device=device)),
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 out,
                 ...,
@@ -3170,7 +3170,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                             < (xp.full(shape, 16, dtype=xp.int32, device=device)),
                         )
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 out,
                 ...,
@@ -3711,7 +3711,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                 utils._cast_bool(
                     xp, (my_0) >= (xp.full(shape, 2048, dtype=xp.uint32, device=device))
                 ),
-                xp.uint32,
+                xp.int32,
             ),
             midpoint[0],
             ...,
@@ -3736,7 +3736,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         <= (xp.full(shape, 16, dtype=xp.int32, device=device)),
                     )
                 ),
-                xp.uint32,
+                xp.int32,
             ),
             out,
             ...,

@@ -287,7 +287,24 @@ def _apply_where_else_fill_with_out[S: tuple[int, ...], D: Device, T: DType, **P
 
         if out is None:
             if isinstance(fill_, int | float | complex):
-                out = xp.asarray(fill_)
+                if len(all_out_dtypes) == 0:
+                    out = xp.asarray(fill_)
+                elif len(all_out_args) > 0:
+                    out = xp.broadcast_to(
+                        xp.asarray(
+                            fill_,
+                            dtype=args[all_out_args[0]][0].dtype,
+                        ),
+                        args[all_out_args[0]][0].shape,
+                    )
+                else:
+                    out = xp.broadcast_to(
+                        xp.asarray(
+                            fill_,
+                            dtype=kwargs[all_out_kwargs[0]][0].dtype,
+                        ),
+                        kwargs[all_out_kwargs[0]][0].shape,
+                    )
             else:
                 out = xp.zeros((), dtype=fill_.dtype, device=fill_.device)
 
@@ -344,7 +361,7 @@ def _assign_where[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, T],
     cond: ShapedArray[S, D, bool],
-    b: ShapedArray[tuple[int, ...], D, T],
+    b: ShapedArray[tuple[()], D, T],
 ) -> ShapedArray[S, D, T]:
     return at(a, cond).set(b, xp=xp)  # type: ignore
 
@@ -353,7 +370,7 @@ def _assign_multiply_where[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, T],
     cond: ShapedArray[S, D, bool],
-    b: ShapedArray[tuple[int, ...], D, T],
+    b: ShapedArray[tuple[()], D, T],
 ) -> ShapedArray[S, D, T]:
     return at(a, cond).multiply(b, xp=xp)  # type: ignore
 
@@ -419,7 +436,7 @@ def _frexp_exp_uint64[S: tuple[int, ...], D: Device](
 
     high_exp += 32
 
-    return _assign_where(xp, high_exp, _cast_bool(xp, high_exp <= 32), low_exp)
+    return xp.where(_cast_bool(xp, high_exp > 32), high_exp, low_exp)
 
 
 def _ldexp_float64[S: tuple[int, ...], D: Device](

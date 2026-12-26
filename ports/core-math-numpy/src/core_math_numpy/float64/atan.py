@@ -906,10 +906,6 @@ def as_atan_refine2(
         )
         > (numpy.uint64(103))
     ):
-        db: numpy.ndarray[
-            tuple[typing.Literal[12], typing.Literal[3]], numpy.dtype[numpy.float64]
-        ]
-        db = lut_0_1
         j: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
             (), dtype=numpy.uint32
         )
@@ -924,7 +920,7 @@ def as_atan_refine2(
                 return numpy.array(
                     (
                         numpy.copysign(
-                            ((db)[(j).astype(numpy.uintp, casting="safe")])[
+                            ((lut_0_1)[(j).astype(numpy.uintp, casting="safe")])[
                                 numpy.uintp(1)
                             ],
                             x,
@@ -933,7 +929,7 @@ def as_atan_refine2(
                     + (
                         (numpy.copysign(numpy.float64(1.0), x))
                         * (
-                            ((db)[(j).astype(numpy.uintp, casting="safe")])[
+                            ((lut_0_1)[(j).astype(numpy.uintp, casting="safe")])[
                                 numpy.uintp(2)
                             ]
                         )

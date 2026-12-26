@@ -130,10 +130,8 @@ def exp_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             if (ux) > (numpy.uint32(4278190080)):
                 return numpy.array((x) + (x))
 
-            ir: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-            ir = lut_0_1_2
             return numpy.array(
-                (ir)[
+                (lut_0_1_2)[
                     (((t).view(numpy.uint32)) >> (numpy.uint32(31))).astype(
                         numpy.uintp, casting="safe"
                     )
@@ -161,11 +159,7 @@ def exp_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         if ((((t).view(numpy.uint32)) >> (numpy.uint32(31))) == (numpy.uint32(0))) and (
             ((t).view(numpy.uint32)) > (numpy.uint32(1118925335))
         ):
-            r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-                (), dtype=numpy.float32
-            )
-            r_0 = numpy.array(numpy.float32(numpy.inf))
-            return numpy.array(r_0)
+            return numpy.array(numpy.float32(numpy.inf))
 
     ia: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64

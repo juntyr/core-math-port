@@ -101,10 +101,8 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         if (ux) > (numpy.uint32(4278190080)):
             return numpy.array((x) + (x))
 
-        ir: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-        ir = lut
         return numpy.array(
-            (ir)[
+            (lut)[
                 (((t).view(numpy.uint32)) >> (numpy.uint32(31))).astype(
                     numpy.uintp, casting="safe"
                 )
@@ -130,11 +128,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         r = numpy.array((y).astype(numpy.float32, casting="unsafe"))
         return numpy.array(r)
 
-    r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-        (), dtype=numpy.float32
-    )
-    r_0 = numpy.array(numpy.float32(numpy.inf))
-    return numpy.array(r_0)
+    return numpy.array(numpy.float32(numpy.inf))
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")

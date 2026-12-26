@@ -12,6 +12,9 @@ import numpy
 
 from .. import utils
 
+lut_0_1_2_3: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+] = numpy.array([numpy.float32(numpy.inf), numpy.float32(0.0)])
 lut_0_1_2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[10]], numpy.dtype[numpy.float32]]
 ] = numpy.array(
@@ -28,9 +31,6 @@ lut_0_1_2: typing.Final[
         numpy.float32(10000000000.0),
     ]
 )
-lut_0_1_2_3: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(numpy.inf), numpy.float32(0.0)])
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.uint64]]
 ] = numpy.array(
@@ -81,8 +81,6 @@ def exp10(
 
 def exp10_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    ex: numpy.ndarray[tuple[typing.Literal[10]], numpy.dtype[numpy.float32]]
-    ex = lut_0_1_2
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -120,10 +118,8 @@ def exp10_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             if (ux) > (numpy.uint32(4278190080)):
                 return numpy.array((x) + (x))
 
-            ir: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-            ir = lut_0_1_2_3
             return numpy.array(
-                (ir)[
+                (lut_0_1_2_3)[
                     (((t).view(numpy.uint32)) >> (numpy.uint32(31))).astype(
                         numpy.uintp, casting="safe"
                     )
@@ -149,11 +145,7 @@ def exp10_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             return numpy.array(r)
 
         if ((t).view(numpy.uint32)) < (numpy.uint32(2147483648)):
-            r_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-                (), dtype=numpy.float32
-            )
-            r_0 = numpy.array(numpy.float32(numpy.inf))
-            return numpy.array(r_0)
+            return numpy.array(numpy.float32(numpy.inf))
 
     if (((t).view(numpy.uint32)) << (numpy.uint32(12))) == (numpy.uint32(0)):
         k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
@@ -167,17 +159,14 @@ def exp10_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
                 (), dtype=numpy.uint32
             )
             bt = numpy.array((numpy.uint32(1)) << (k))
-            msk: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
-                (), dtype=numpy.uint32
-            )
-            msk = numpy.array(numpy.uint32(123015425))
             if ((bt) & (numpy.uint32(123015425))) != (numpy.uint32(0)):
                 return numpy.array(
-                    (ex)[
+                    (lut_0_1_2)[
                         (
                             (
                                 numpy.bitwise_count(
-                                    (msk) & ((bt) - (numpy.uint32(1)))
+                                    (numpy.uint32(123015425))
+                                    & ((bt) - (numpy.uint32(1)))
                                 ).astype(numpy.uint32, casting="safe")
                             ).view(numpy.int32)
                         ).astype(numpy.uintp, casting="unsafe")

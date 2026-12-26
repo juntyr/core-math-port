@@ -5174,7 +5174,7 @@ def exp2m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                             )
                         ),
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
             ),
             tmp,

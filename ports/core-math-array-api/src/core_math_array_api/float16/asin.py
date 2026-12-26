@@ -285,7 +285,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
                     (au)
                     >= (xp.full(shape, 1056964608, dtype=xp.uint32, device=device)),
                 ),
-                xp.uint32,
+                xp.int32,
             ),
             reduce,
             ...,

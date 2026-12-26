@@ -126,7 +126,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                             == (xp.full(shape, 0, dtype=xp.uint32, device=device)),
                         )
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 snan_x,
                 ...,
@@ -168,7 +168,7 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
                             == (xp.full(shape, 0, dtype=xp.uint32, device=device)),
                         )
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 snan_y,
                 ...,

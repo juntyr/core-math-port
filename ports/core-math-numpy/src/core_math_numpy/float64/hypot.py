@@ -344,11 +344,7 @@ def as_hypot_hard(
 
 
 def as_hypot_overflow() -> utils.Scalar[numpy.float64]:
-    f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    f = numpy.array(numpy.float64(numpy.inf))
-    return numpy.array(f)
+    return numpy.array(numpy.float64(numpy.inf))
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -396,10 +392,6 @@ def hypot_scalar(
             (), dtype=numpy.uint64
         )
         wy = numpy.array(((yi).view(numpy.uint64)) << (numpy.uint64(1)))
-        wm: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint64]] = numpy.zeros(
-            (), dtype=numpy.uint64
-        )
-        wm = numpy.array(numpy.uint64(18437736874454810624))
         ninf: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
         )
@@ -419,7 +411,11 @@ def hypot_scalar(
             )
         )
         if ((ninf) != (numpy.int32(0))) and ((nqnn) != (numpy.int32(0))):
-            return numpy.array(((x) * (x)) if ((wx) == (wm)) else ((y) * (y)))
+            return numpy.array(
+                ((x) * (x))
+                if ((wx) == (numpy.uint64(18437736874454810624)))
+                else ((y) * (y))
+            )
 
         return numpy.array((x) + (y))
 

@@ -3321,7 +3321,9 @@ impl NumPyPort {
             ExpressionU32::CountOnesU32(expr) => {
                 writer.write_str("numpy.bitwise_count(")?;
                 Self::write_expression_u32(expr, writer)?;
-                writer.write_str(").astype(numpy.uint32, casting='safe')")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::U32, writer)?;
+                writer.write_str(", casting='safe')")
             }
         }
     }
@@ -3962,27 +3964,37 @@ impl NumPyPort {
             ExpressionUsize::UsizeFromU16(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u16(expr, writer)?;
-                writer.write_str(").astype(numpy.uintp, casting='safe')")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::Usize, writer)?;
+                writer.write_str(", casting='safe')")
             }
             ExpressionUsize::U32AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u32(expr, writer)?;
-                writer.write_str(").astype(numpy.uintp, casting='safe')")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::Usize, writer)?;
+                writer.write_str(", casting='safe')")
             }
             ExpressionUsize::I32AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i32(expr, writer)?;
-                writer.write_str(").astype(numpy.uintp, casting='unsafe')")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::Usize, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionUsize::U64AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_u64(expr, writer)?;
-                writer.write_str(").astype(numpy.uintp, casting='unsafe')")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::Usize, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionUsize::I64AsUsize(expr) => {
                 writer.write_char('(')?;
                 Self::write_expression_i64(expr, writer)?;
-                writer.write_str(").astype(numpy.uintp, casting='unsafe')")
+                writer.write_str(").astype(")?;
+                Self::write_type(&Type::Usize, writer)?;
+                writer.write_str(", casting='unsafe')")
             }
             ExpressionUsize::Add { left, right } => {
                 writer.write_char('(')?;

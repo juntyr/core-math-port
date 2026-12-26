@@ -3557,7 +3557,7 @@ def exp2_impl[Shape: tuple[int, ...], Device: utils.Device](
                             (frac)
                             == (xp.full(shape, 0, dtype=xp.uint64, device=device)),
                         ),
-                        xp.uint32,
+                        xp.int32,
                     ),
                 ),
                 tmp_0_1_0,

@@ -119,13 +119,11 @@ def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float
         return numpy.array((t0).astype(numpy.float16, casting="unsafe"))
 
     if (x) < (numpy.float32(-16.0)):
-        sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-        sgn = lut
         return numpy.array(
             (
                 (numpy.float32(5.877472e-39))
                 * (
-                    (sgn)[
+                    (lut)[
                         ((k) & (numpy.int32(1))).astype(numpy.uintp, casting="unsafe")
                     ]
                 )

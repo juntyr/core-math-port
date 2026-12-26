@@ -3846,7 +3846,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_str("xp.astype(")?;
                 self.write_expression_bool(expr)?;
                 self.writer.write_str(", ")?;
-                self.write_dtype(&Type::U32)?;
+                self.write_dtype(&Type::I32)?;
                 self.writer.write_char(')')
             }
             ExpressionI32::I32FromU16(expr) => {

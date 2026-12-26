@@ -55,14 +55,6 @@ lut_0_1_2: typing.Final[
 
 def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    pih: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-        (), dtype=numpy.float32
-    )
-    pih = numpy.array(numpy.float32(3.1415927))
-    pil: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-        (), dtype=numpy.float32
-    )
-    pil = numpy.array(numpy.float32(-5.9604645e-8))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -71,7 +63,7 @@ def as_special(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         return numpy.array(numpy.float32(0.0))
 
     if ((t).view(numpy.uint32)) == (numpy.uint32(3212836864)):
-        return numpy.array((pih) + (pil))
+        return numpy.array(numpy.float32(3.1415927))
 
     ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
         (), dtype=numpy.uint32
@@ -157,15 +149,7 @@ def acos_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
 
     if (ax) < (numpy.uint32(2126684636)):
         if (ax) < (numpy.uint32(1073741824)):
-            pi2h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-                (), dtype=numpy.float32
-            )
-            pi2h = numpy.array(numpy.float32(1.5707964))
-            pi2l: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-                (), dtype=numpy.float32
-            )
-            pi2l = numpy.array(numpy.float32(-4.371139e-8))
-            return numpy.array((pi2h) + (pi2l))
+            return numpy.array(numpy.float32(1.5707964))
 
         z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64

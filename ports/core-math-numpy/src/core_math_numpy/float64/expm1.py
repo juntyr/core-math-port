@@ -1473,11 +1473,7 @@ def expm1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
                     return numpy.array(x)
 
             if (((ix).view(numpy.uint64)) >> (numpy.uint64(63))) == (numpy.uint64(0)):
-                z_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-                    (), dtype=numpy.float64
-                )
-                z_0 = numpy.array(numpy.float64(8.98846567431158e307))
-                return numpy.array((z_0) * (z_0))
+                return numpy.array(numpy.float64(numpy.inf))
 
         if ((ix).view(numpy.uint64)) >= (numpy.uint64(13853739099206662138)):
             if ((ix).view(numpy.uint64)) >= (numpy.uint64(13853836650999914722)):

@@ -5417,10 +5417,6 @@ def cr_erfc_fast(
 
 def erfc_asympt_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    exceptions: numpy.ndarray[
-        tuple[typing.Literal[22], typing.Literal[3]], numpy.dtype[numpy.float64]
-    ]
-    exceptions = lut_0_1_2
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
@@ -5434,12 +5430,12 @@ def erfc_asympt_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.f
         ):
             return numpy.array(
                 (
-                    ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
+                    ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[
                         numpy.uintp(1)
                     ]
                 )
                 + (
-                    ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
+                    ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[
                         numpy.uintp(2)
                     ]
                 )
@@ -5617,10 +5613,6 @@ def cr_erfc_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
         (), dtype=numpy.float64
     )
     if (x) < (numpy.float64(0.0)):
-        exceptions: numpy.ndarray[
-            tuple[typing.Literal[17], typing.Literal[3]], numpy.dtype[numpy.float64]
-        ]
-        exceptions = lut_0_1_2_3_4
         i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
         )
@@ -5636,12 +5628,12 @@ def cr_erfc_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
             ):
                 return numpy.array(
                     (
-                        ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
+                        ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="unsafe")])[
                             numpy.uintp(1)
                         ]
                     )
                     + (
-                        ((exceptions)[(i).astype(numpy.uintp, casting="unsafe")])[
+                        ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="unsafe")])[
                             numpy.uintp(2)
                         ]
                     )
@@ -5655,10 +5647,6 @@ def cr_erfc_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
         return numpy.array((h) + (l))
     else:
         if (x) <= (numpy.float64(1.7094723742995113)):
-            exceptions_0: numpy.ndarray[
-                tuple[typing.Literal[29], typing.Literal[3]], numpy.dtype[numpy.float64]
-            ]
-            exceptions_0 = lut_0_1_2_3_4_5
             i_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
                 (), dtype=numpy.int32
             )
@@ -5675,14 +5663,14 @@ def cr_erfc_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
                     return numpy.array(
                         (
                             (
-                                (exceptions_0)[
+                                (lut_0_1_2_3_4_5)[
                                     (i_0).astype(numpy.uintp, casting="unsafe")
                                 ]
                             )[numpy.uintp(1)]
                         )
                         + (
                             (
-                                (exceptions_0)[
+                                (lut_0_1_2_3_4_5)[
                                     (i_0).astype(numpy.uintp, casting="unsafe")
                                 ]
                             )[numpy.uintp(2)]

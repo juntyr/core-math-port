@@ -257,7 +257,7 @@ def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
             )
             > (xp.full(shape, 2143289344, dtype=xp.uint32, device=device)),
         ),
-        xp.uint32,
+        xp.int32,
     )
     return out
     return out
@@ -551,7 +551,7 @@ def as_powf_accurate2[Shape: tuple[int, ...], Device: utils.Device](
             (utils._view_float64_as_uint64(xp, t))
             > (xp.full(shape, 1865452045155277, dtype=xp.uint64, device=device)),
         ),
-        xp.uint32,
+        xp.int32,
     )
     e = (e) + (k)
     t = utils._view_uint64_as_float64(
@@ -989,7 +989,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
                         )
                         == (xp.full(shape, 0, dtype=xp.uint32, device=device)),
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 out,
                 ...,
@@ -1743,7 +1743,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                                 ),
                             )
                         ),
-                        xp.uint32,
+                        xp.int32,
                     ),
                     out,
                     ...,
@@ -2132,7 +2132,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         ((e) * (y_int))
                         >= (xp.full(shape, -149, dtype=xp.int32, device=device)),
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 out,
                 ...,
@@ -2734,7 +2734,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                             < (xp.full(shape, 128, dtype=xp.int32, device=device)),
                         )
                     ),
-                    xp.uint32,
+                    xp.int32,
                 ),
                 out,
                 ...,
@@ -3286,7 +3286,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         <= (xp.full(shape, 128, dtype=xp.int32, device=device)),
                     )
                 ),
-                xp.uint32,
+                xp.int32,
             ),
             out,
             ...,
@@ -5360,7 +5360,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                 utils._cast_bool(
                     xp, (j) > (xp.full(shape, 13, dtype=xp.int32, device=device))
                 ),
-                xp.uint32,
+                xp.int32,
             ),
             k,
             ...,

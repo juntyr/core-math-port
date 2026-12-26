@@ -2146,21 +2146,13 @@ def rsqrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             numpy.uint16, casting="unsafe"
         )
     )
-    nan: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
-        (), dtype=numpy.float16
-    )
-    nan = numpy.array(numpy.uint16(31745).view(numpy.float16))
-    minus_inf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float16]] = numpy.zeros(
-        (), dtype=numpy.float16
-    )
-    minus_inf = numpy.array(numpy.float16(-numpy.inf))
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(15))) != (
         numpy.int32(0)
     ):
         return numpy.array(
-            (minus_inf)
+            (numpy.float16(-numpy.inf))
             if (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(32768)))
-            else ((x) + (nan))
+            else ((x) + (numpy.uint16(31745).view(numpy.float16)))
         )
 
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))) == (

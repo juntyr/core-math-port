@@ -21,10 +21,6 @@ def atan(
 
 def atan_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    pi2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
-        (), dtype=numpy.float64
-    )
-    pi2 = numpy.array(numpy.float64(1.5707963267948966))
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -50,9 +46,12 @@ def atan_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             return numpy.array((x) + (x))
 
         return numpy.array(
-            (numpy.copysign(pi2, (x).astype(numpy.float64, casting="safe"))).astype(
-                numpy.float32, casting="unsafe"
-            )
+            (
+                numpy.copysign(
+                    numpy.float64(1.5707963267948966),
+                    (x).astype(numpy.float64, casting="safe"),
+                )
+            ).astype(numpy.float32, casting="unsafe")
         )
 
     if (e) < (numpy.int32(114)):

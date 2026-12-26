@@ -3146,7 +3146,7 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     utils._cast_bool(
                         xp, (i1) < (xp.full(shape, 32, dtype=xp.int32, device=device))
                     ),
-                    xp.uint32,
+                    xp.int32,
                 )
             )
             ^ (neg)

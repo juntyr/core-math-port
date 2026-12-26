@@ -158,8 +158,6 @@ def cospi(
 
 def cospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    S: numpy.ndarray[tuple[typing.Literal[128]], numpy.dtype[numpy.float64]]
-    S = lut_0_1
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -230,7 +228,7 @@ def cospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         )
         return numpy.array(
             (
-                (S)[
+                (lut_0_1)[
                     (((iq) + (numpy.int32(32))) & (numpy.int32(127))).astype(
                         numpy.uintp, casting="unsafe"
                     )
@@ -251,7 +249,7 @@ def cospi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         iq_0 = numpy.array((m) >> ((numpy.int32(32)) - (p)))
         return numpy.array(
             (
-                (S)[
+                (lut_0_1)[
                     (((iq_0) + (numpy.int32(32))) & (numpy.int32(127))).astype(
                         numpy.uintp, casting="unsafe"
                     )

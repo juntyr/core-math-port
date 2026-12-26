@@ -8499,7 +8499,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 == (xp.full(shape, 0, dtype=xp.int32, device=device)),
                             )
                         ),
-                        xp.uint32,
+                        xp.int32,
                     ),
                     b,
                     ...,
@@ -8514,7 +8514,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                     xp,
                     cond_0_1_2_3_4,
                     lambda shape, au, u: xp.astype(
-                        utils._cast_bool(xp, (au) == (u)), xp.uint32
+                        utils._cast_bool(xp, (au) == (u)), xp.int32
                     ),
                     c,
                     ...,
@@ -8672,7 +8672,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     ),
                                 )
                             ),
-                            xp.uint32,
+                            xp.int32,
                         ),
                         b_0,
                         ...,
@@ -8687,7 +8687,7 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
                         xp,
                         cond_0_1_2_3_4_5_6,
                         lambda shape, au, u: xp.astype(
-                            utils._cast_bool(xp, (au) == (u)), xp.uint32
+                            utils._cast_bool(xp, (au) == (u)), xp.int32
                         ),
                         c_0,
                         ...,

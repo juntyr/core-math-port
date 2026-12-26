@@ -330,7 +330,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
                         )
                     ),
                 ),
-                xp.uint32,
+                xp.int32,
             ),
             out,
             ...,
@@ -483,7 +483,7 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
                         )
                     ),
                 ),
-                xp.uint32,
+                xp.int32,
             ),
             out,
             ...,
@@ -3338,7 +3338,7 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
                                             )
                                         ),
                                     ),
-                                    xp.uint32,
+                                    xp.int32,
                                 )
                             )
                             ^ (

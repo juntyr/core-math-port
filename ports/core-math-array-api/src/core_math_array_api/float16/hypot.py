@@ -28,7 +28,7 @@ def is_qnan[Shape: tuple[int, ...], Device: utils.Device](
                 & (xp.full(shape, 32767, dtype=xp.int32, device=device))
             ),
         ),
-        xp.uint32,
+        xp.int32,
     )
     return out
     return out
@@ -59,7 +59,7 @@ def is_inf[Shape: tuple[int, ...], Device: utils.Device](
                 == (xp.full(shape, 64512, dtype=xp.int32, device=device)),
             )
         ),
-        xp.uint32,
+        xp.int32,
     )
     return out
     return out

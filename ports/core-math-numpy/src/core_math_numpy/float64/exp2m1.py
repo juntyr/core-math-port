@@ -2355,10 +2355,6 @@ def exp2m1_fast(
 
 def exp2m1_accurate_tiny(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    exceptions: numpy.ndarray[
-        tuple[typing.Literal[59], typing.Literal[3]], numpy.dtype[numpy.float64]
-    ]
-    exceptions = lut
     a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
@@ -2382,12 +2378,8 @@ def exp2m1_accurate_tiny(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.f
 
     if (x) == (((lut)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]):
         return numpy.array(
-            (((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-            + (
-                ((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[
-                    numpy.uintp(2)
-                ]
-            )
+            (((lut)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+            + (((lut)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
         )
 
     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -2488,10 +2480,6 @@ def exp2m1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
     if (ax) <= (numpy.uint64(4593671619917905920)):
         return numpy.array(exp2m1_accurate_tiny(x))
 
-    exceptions: numpy.ndarray[
-        tuple[typing.Literal[93], typing.Literal[3]], numpy.dtype[numpy.float64]
-    ]
-    exceptions = lut_0
     a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
@@ -2517,12 +2505,8 @@ def exp2m1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float6
 
     if (x) == (((lut_0)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]):
         return numpy.array(
-            (((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-            + (
-                ((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[
-                    numpy.uintp(2)
-                ]
-            )
+            (((lut_0)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+            + (((lut_0)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
         )
 
     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -2630,11 +2614,6 @@ def exp2m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                     )
                     return numpy.array(res)
                 else:
-                    exceptions: numpy.ndarray[
-                        tuple[typing.Literal[56], typing.Literal[3]],
-                        numpy.dtype[numpy.float64],
-                    ]
-                    exceptions = lut_0_1
                     a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
                         (), dtype=numpy.int32
                     )
@@ -2667,18 +2646,14 @@ def exp2m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]
                     ):
                         return numpy.array(
                             (
-                                (
-                                    (exceptions)[
-                                        (a).astype(numpy.uintp, casting="unsafe")
-                                    ]
-                                )[numpy.uintp(1)]
+                                ((lut_0_1)[(a).astype(numpy.uintp, casting="unsafe")])[
+                                    numpy.uintp(1)
+                                ]
                             )
                             + (
-                                (
-                                    (exceptions)[
-                                        (a).astype(numpy.uintp, casting="unsafe")
-                                    ]
-                                )[numpy.uintp(2)]
+                                ((lut_0_1)[(a).astype(numpy.uintp, casting="unsafe")])[
+                                    numpy.uintp(2)
+                                ]
                             )
                         )
 

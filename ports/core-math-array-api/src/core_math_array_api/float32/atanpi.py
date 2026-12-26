@@ -53,7 +53,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         utils._cast_bool(
             xp, (e) >= (xp.full(shape, 127, dtype=xp.int32, device=device))
         ),
-        xp.uint32,
+        xp.int32,
     )
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device

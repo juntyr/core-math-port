@@ -266,10 +266,9 @@ def erfc_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             if (at) == (numpy.uint32(0)):
                 return numpy.array(numpy.float32(1.0))
 
-            d: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-            d = lut
             return numpy.array(
-                (numpy.float32(1.0)) + ((d)[(sgn).astype(numpy.uintp, casting="safe")])
+                (numpy.float32(1.0))
+                + ((lut)[(sgn).astype(numpy.uintp, casting="safe")])
             )
 
         f0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(

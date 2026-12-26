@@ -12,6 +12,9 @@ import numpy
 
 from .. import utils
 
+lut_0_1_2_3_4: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
+] = numpy.array([numpy.float64(1.0), numpy.float64(-1.0)])
 lut_0_1_2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
 ] = numpy.array(
@@ -40,9 +43,6 @@ lut_0_1_2_3: typing.Final[
         numpy.float64(-6.123233995736766e-17),
     ]
 )
-lut_0_1_2_3_4: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-] = numpy.array([numpy.float64(1.0), numpy.float64(-1.0)])
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
 ] = numpy.array([numpy.float64(0.0), numpy.float64(1.0)])
@@ -333,12 +333,6 @@ def atan2_scalar(
         (), dtype=numpy.float32
     )
     x = numpy.array((xf16).astype(numpy.float32, casting="safe"))
-    off: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-    off = lut_0_1_2
-    offl: numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-    offl = lut_0_1_2_3
-    sgn: numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-    sgn = lut_0_1_2_3_4
     tx: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -384,7 +378,7 @@ def atan2_scalar(
                     (
                         (numpy.float64(2.356194490192345))
                         * (
-                            (sgn)[
+                            (lut_0_1_2_3_4)[
                                 ((uy) >> (numpy.uint32(31))).astype(
                                     numpy.uintp, casting="safe"
                                 )
@@ -397,7 +391,7 @@ def atan2_scalar(
                     (
                         (numpy.float64(0.7853981633974483))
                         * (
-                            (sgn)[
+                            (lut_0_1_2_3_4)[
                                 ((uy) >> (numpy.uint32(31))).astype(
                                     numpy.uintp, casting="safe"
                                 )
@@ -412,7 +406,7 @@ def atan2_scalar(
                     (
                         (numpy.float64(3.141592653589793))
                         * (
-                            (sgn)[
+                            (lut_0_1_2_3_4)[
                                 ((uy) >> (numpy.uint32(31))).astype(
                                     numpy.uintp, casting="safe"
                                 )
@@ -425,7 +419,7 @@ def atan2_scalar(
                     (
                         (numpy.float64(0.0))
                         * (
-                            (sgn)[
+                            (lut_0_1_2_3_4)[
                                 ((uy) >> (numpy.uint32(31))).astype(
                                     numpy.uintp, casting="safe"
                                 )
@@ -439,7 +433,7 @@ def atan2_scalar(
                 (
                     (numpy.float64(1.5707963267948966))
                     * (
-                        (sgn)[
+                        (lut_0_1_2_3_4)[
                             ((uy) >> (numpy.uint32(31))).astype(
                                 numpy.uintp, casting="safe"
                             )
@@ -460,13 +454,13 @@ def atan2_scalar(
             if ((ux) >> (numpy.uint32(31))) != (numpy.uint32(0)):
                 return numpy.array(
                     (
-                        ((off)[(i).astype(numpy.uintp, casting="safe")])
-                        + ((offl)[(i).astype(numpy.uintp, casting="safe")])
+                        ((lut_0_1_2)[(i).astype(numpy.uintp, casting="safe")])
+                        + ((lut_0_1_2_3)[(i).astype(numpy.uintp, casting="safe")])
                     ).astype(numpy.float16, casting="unsafe")
                 )
             else:
                 return numpy.array(
-                    ((off)[(i).astype(numpy.uintp, casting="safe")]).astype(
+                    ((lut_0_1_2)[(i).astype(numpy.uintp, casting="safe")]).astype(
                         numpy.float16, casting="unsafe"
                     )
                 )
@@ -476,7 +470,7 @@ def atan2_scalar(
                 (
                     (numpy.float64(0.0))
                     * (
-                        (sgn)[
+                        (lut_0_1_2_3_4)[
                             ((uy) >> (numpy.uint32(31))).astype(
                                 numpy.uintp, casting="safe"
                             )

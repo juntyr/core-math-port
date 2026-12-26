@@ -2979,10 +2979,6 @@ def exp10m1_accurate_tiny(
     x: utils.Scalar[numpy.float64],
 ) -> utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
-    exceptions: numpy.ndarray[
-        tuple[typing.Literal[145], typing.Literal[3]], numpy.dtype[numpy.float64]
-    ]
-    exceptions = lut
     a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
@@ -3006,12 +3002,8 @@ def exp10m1_accurate_tiny(
 
     if (x) == (((lut)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]):
         return numpy.array(
-            (((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-            + (
-                ((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[
-                    numpy.uintp(2)
-                ]
-            )
+            (((lut)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+            + (((lut)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
         )
 
     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -3118,10 +3110,6 @@ def exp10m1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
     if (ax) <= (numpy.uint64(4589168020290535424)):
         return numpy.array(exp10m1_accurate_tiny(x))
 
-    exceptions: numpy.ndarray[
-        tuple[typing.Literal[81], typing.Literal[3]], numpy.dtype[numpy.float64]
-    ]
-    exceptions = lut_0
     a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
@@ -3147,12 +3135,8 @@ def exp10m1_accurate(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float
 
     if (x) == (((lut_0)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]):
         return numpy.array(
-            (((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
-            + (
-                ((exceptions)[(a).astype(numpy.uintp, casting="unsafe")])[
-                    numpy.uintp(2)
-                ]
-            )
+            (((lut_0)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+            + (((lut_0)[(a).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
         )
 
     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -3292,11 +3276,6 @@ def exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
                         )
                     )
                 else:
-                    exceptions: numpy.ndarray[
-                        tuple[typing.Literal[74], typing.Literal[3]],
-                        numpy.dtype[numpy.float64],
-                    ]
-                    exceptions = lut_0_1
                     a: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
                         (), dtype=numpy.int32
                     )
@@ -3329,18 +3308,14 @@ def exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
                     ):
                         return numpy.array(
                             (
-                                (
-                                    (exceptions)[
-                                        (a).astype(numpy.uintp, casting="unsafe")
-                                    ]
-                                )[numpy.uintp(1)]
+                                ((lut_0_1)[(a).astype(numpy.uintp, casting="unsafe")])[
+                                    numpy.uintp(1)
+                                ]
                             )
                             + (
-                                (
-                                    (exceptions)[
-                                        (a).astype(numpy.uintp, casting="unsafe")
-                                    ]
-                                )[numpy.uintp(2)]
+                                ((lut_0_1)[(a).astype(numpy.uintp, casting="unsafe")])[
+                                    numpy.uintp(2)
+                                ]
                             )
                         )
 
@@ -3370,9 +3345,7 @@ def exp10m1_scalar(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64
             ((x) == ((i).astype(numpy.float64, casting="safe")))
             and ((numpy.int32(1)) <= (i))
         ) and ((i) <= (numpy.int32(15))):
-            T: numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
-            T = lut_0_1_2
-            return numpy.array((T)[(i).astype(numpy.uintp, casting="unsafe")])
+            return numpy.array((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])
 
     err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64

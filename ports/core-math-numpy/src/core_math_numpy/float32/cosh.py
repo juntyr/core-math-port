@@ -12,16 +12,6 @@ import numpy
 
 from .. import utils
 
-lut_0_1_2: typing.Final[
-    numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
-] = numpy.array(
-    [
-        numpy.float64(0.4999999999999984),
-        numpy.float64(0.04166666666748819),
-        numpy.float64(0.0013888887416776143),
-        numpy.float64(2.4812354013894482e-5),
-    ]
-)
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.uint64]]
 ] = numpy.array(
@@ -88,11 +78,7 @@ def cosh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
         if (ax) >= (numpy.uint32(4278190080)):
             return numpy.array((x) * (x))
 
-        r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
-            (), dtype=numpy.float32
-        )
-        r = numpy.array(numpy.float32(numpy.inf))
-        return numpy.array(r)
+        return numpy.array(numpy.float32(numpy.inf))
 
     if (ax) < (numpy.uint32(2080374784)):
         if (ax) < (numpy.uint32(1946157056)):
@@ -109,8 +95,6 @@ def cosh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
                 (((numpy.float32(0.5)) * (x)) * (x)) + (numpy.float32(1.0))
             )
 
-        cp: numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float64]]
-        cp = lut_0_1_2
         z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
         )
@@ -125,10 +109,16 @@ def cosh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
                 + (
                     (z2)
                     * (
-                        (((cp)[numpy.uintp(0)]) + ((z2) * ((cp)[numpy.uintp(1)])))
+                        (
+                            (numpy.float64(0.4999999999999984))
+                            + ((z2) * (numpy.float64(0.04166666666748819)))
+                        )
                         + (
                             (z4)
-                            * (((cp)[numpy.uintp(2)]) + ((z2) * ((cp)[numpy.uintp(3)])))
+                            * (
+                                (numpy.float64(0.0013888887416776143))
+                                + ((z2) * (numpy.float64(2.4812354013894482e-5)))
+                            )
                         )
                     )
                 )

@@ -158,8 +158,6 @@ def sinpi(
 
 def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     x = numpy.array(x, copy=True)
-    S: numpy.ndarray[tuple[typing.Literal[128]], numpy.dtype[numpy.float64]]
-    S = lut_0_1
     ix: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
         (), dtype=numpy.float32
     )
@@ -215,7 +213,7 @@ def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
             return numpy.array(numpy.copysign(numpy.float32(0.0), x))
 
         return numpy.array(
-            ((S)[(iq).astype(numpy.uintp, casting="unsafe")]).astype(
+            ((lut_0_1)[(iq).astype(numpy.uintp, casting="unsafe")]).astype(
                 numpy.float32, casting="unsafe"
             )
         )

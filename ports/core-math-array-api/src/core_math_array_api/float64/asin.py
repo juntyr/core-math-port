@@ -1050,7 +1050,7 @@ def as_asin_refine[Shape: tuple[int, ...], Device: utils.Device](
                 > (xp.full(shape, 47, dtype=xp.uint64, device=device)),
             )
         ),
-        xp.uint32,
+        xp.int32,
     )
     res: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
