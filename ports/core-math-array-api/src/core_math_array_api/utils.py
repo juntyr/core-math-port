@@ -111,103 +111,153 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    all_out_dtypes: list[DType] = []
+    kwargs.pop("shape")
+
+    nargs: int = len(args)
+    all_keys: list[str] = list(kwargs.keys())
+    all_args_unwrapped: list = []
+    all_uint128_args: list[int] = []
+    all_uint128_outs: list[int] = []
     all_out_args: list[int] = []
-    all_out_kwargs: list[str] = []
+    all_out_dtypes: list[DType] = []
 
-    args_ = []
-    for i, arg in enumerate(args):
+    all_else_unwrapped: list = []
+    if isinstance(else_, _marked_uint128):
+        all_else_unwrapped.append(_uint128_high(xp, else_._array))
+        all_else_unwrapped.append(_uint128_low(xp, else_._array))
+    else:
+        all_else_unwrapped.append(else_)
+
+    j = 0
+    for i, arg in enumerate([*args, *kwargs.values()]):
+        is_out = False
         if isinstance(arg, list):
             (arg,) = arg
-            all_out_dtypes.append(arg.dtype)
             all_out_args.append(i)
-        args_.append(arg)
+            is_out = True
+        if isinstance(arg, _marked_uint128):
+            high, low = _uint128_high(xp, arg._array), _uint128_low(xp, arg._array)
+            all_args_unwrapped.append(high)
+            all_args_unwrapped.append(low)
+            all_uint128_args.append(i)
+            if is_out:
+                all_out_dtypes.append(high.dtype)
+                all_out_dtypes.append(low.dtype)
+                all_else_unwrapped.append(high)
+                all_else_unwrapped.append(low)
+                all_uint128_outs.append(j)
+        else:
+            all_args_unwrapped.append(arg)
+            if is_out:
+                all_out_dtypes.append(arg.dtype)  # type: ignore
+                all_else_unwrapped.append(arg)
+        if is_out:
+            j += 1
 
-    kwargs_ = {}
-    for key, arg in kwargs.items():
-        if key == "shape":
-            continue
-        if isinstance(arg, list):
-            (arg,) = arg
-            all_out_dtypes.append(arg.dtype)
-            all_out_kwargs.append(key)
-        kwargs_[key] = arg
+    def then_wrapped(*args) -> ShapedArray[tuple[int, *S], D, T]:
+        if len(args) == 0:
+            some, subset, shape = None, slice(None), ()
+        else:
+            some = args[0]
+            subset = slice(0, some.size // (1 + len(all_out_dtypes)))
+            shape = some[subset].shape
 
-    def then_wrapped(*args, **kwargs) -> ShapedArray[tuple[int, *S], D, T]:
-        some = None
-        for arg in args:
-            some = arg
-        for arg in kwargs.values():
-            some = arg
-        subset = (
-            slice(None)
-            if some is None
-            else slice(0, some.size // (1 + len(all_out_dtypes)))
+        i = 0
+        all_args = []
+        while i < len(args):
+            if len(all_args) in all_uint128_args:
+                high, low = args[i][subset], args[i + 1][subset]
+                arg = uint128_from_high_low(xp, high, low)
+                i += 2
+            else:
+                arg = args[i][subset]
+                i += 1
+            if len(all_args) in all_out_args:
+                arg = [arg]
+            all_args.append(arg)
+
+        out = then_(
+            *args[:nargs],
+            **{key: arg for key, arg in zip(args[nargs:], all_keys)},
+            shape=shape,  # type: ignore
         )
 
-        args = tuple(
-            [arg[subset]] if i in all_out_args else arg[subset]
-            for i, arg in enumerate(args)
-        )
-        kwargs = {
-            key: ([arg[subset]] if key in all_out_kwargs else arg[subset])
-            for key, arg in kwargs.items()
-        }
-
-        out = then_(*args, **kwargs, shape=() if some is None else some[subset].shape)  # type: ignore
-
+        all_out_stack = []
         if out is None:
-            out = xp.zeros((), dtype=else_.dtype, device=else_.device)
+            if isinstance(else_, _marked_uint128):
+                out = uint128_zero(xp, shape, device=else_._array.device)
+                high, low = _uint128_high(xp, out), _uint128_low(xp, out)
+                all_out_stack.append(high)
+                all_out_stack.append(low)
+                out_dtype = high.dtype
+            else:
+                out = xp.zeros(shape, dtype=else_.dtype, device=else_.device)
+                all_out_stack.append(out)
+                out_dtype = out.dtype
+        else:
+            all_out_stack.append(out)
+            out_dtype = out.dtype
+        assert all(dtype == out_dtype for dtype in all_out_dtypes)
 
-        assert all(dtype == out.dtype for dtype in all_out_dtypes)
+        for i, arg in enumerate(all_args):
+            if i not in all_out_args:
+                continue
+            (arg,) = arg
+            if i in all_uint128_args:
+                high, low = _uint128_high(xp, arg), _uint128_low(xp, arg)
+                all_out_stack.append(high)
+                all_out_stack.append(low)
+            else:
+                all_out_stack.append(arg)
 
-        return xp.reshape(
-            xp.stack(
-                [
-                    out,
-                    *[arg[0] for i, arg in enumerate(args) if i in all_out_args],
-                    *[arg[0] for key, arg in kwargs.items() if key in all_out_kwargs],
-                ]
-            ),
-            (-1,),
-        )
+        return xp.reshape(xp.stack(all_out_stack), (-1,))
 
-    stacked_shape = xp.broadcast_shapes(
+    stacked_shape: tuple[int, ...] = xp.broadcast_shapes(  # type: ignore
         cond_.shape,
-        else_.shape,
-        *(arg.shape for arg in args_),
-        *(arg.shape for arg in kwargs_.values()),
+        *(arg.shape for arg in all_args_unwrapped),
+        *(out.shape for out in all_else_unwrapped),
     )
-    stacked_shape = (1 + len(all_out_dtypes), *stacked_shape)
+    stacked_shape = (len(all_else_unwrapped), *stacked_shape)
 
-    out, *outs = xp.unstack(
+    stacked_else = xp.stack(
+        [xp.broadcast_to(arg, stacked_shape[1:]) for arg in all_else_unwrapped]
+    )
+
+    outs = xp.unstack(
         _apply_where(
             xp,
             xp.broadcast_to(cond_, stacked_shape),
             then_wrapped,
-            xp.stack(
-                [
-                    xp.broadcast_to(else_, stacked_shape[1:]),
-                    *[arg for i, arg in enumerate(args_) if i in all_out_args],
-                    *[arg for key, arg in kwargs_.items() if key in all_out_kwargs],
-                ]
-            ),
+            stacked_else,
             ...,
-            *(xp.broadcast_to(arg, stacked_shape) for arg in args_),
-            **{
-                key: xp.broadcast_to(arg, stacked_shape) for key, arg in kwargs_.items()
-            },
+            *(xp.broadcast_to(arg, stacked_shape) for arg in all_args_unwrapped),
         )
-    )  # type: ignore
+    )
 
-    for i, arg in enumerate(args):
-        if i in all_out_args:
-            arg[0], *outs = outs  # type: ignore
-    for key, arg in kwargs.items():
-        if key in all_out_kwargs:
-            arg[0], *outs = outs  # type: ignore
+    i = 0
+    if isinstance(else_, _marked_uint128):
+        high, low = outs[i], outs[i + 1]
+        out = uint128_from_high_low(xp, high, low)
+        i += 2
+    else:
+        out = outs[i]
+        i += 1
 
-    assert len(outs) == 0
+    j = 0
+    while i < len(outs):
+        if j in all_uint128_outs:
+            high, low = outs[i], outs[i + 1]
+            oarg = uint128_from_high_low(xp, high, low)
+            i += 2
+        else:
+            oarg = outs[i]
+            i += 1
+        k = all_out_args[j]
+        if k < nargs:
+            args[k][0] = oarg  # type: ignore
+        else:
+            kwargs[all_keys[k - nargs]][0] = oarg  # type: ignore
+        j += 1
 
     return out  # type: ignore
 
@@ -1352,3 +1402,18 @@ def uint128_multiply[S: tuple[int, ...], D: Device](
     low_low = _uint128_low(xp, low_low_full)
 
     return uint128_from_high_low(xp, low_high, low_low)
+
+
+class _marked_uint128[S: tuple[int, ...], D: Device]:
+    __slots__: tuple[str, ...] = ("_array",)
+    _array: ShapedArray[S, D, uint128]
+
+    def __init__(self, a: ShapedArray[S, D, uint128]) -> None:
+        self._array = a
+
+
+def _mark_uint128[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    a: ShapedArray[S, D, uint128],
+) -> ShapedArray[S, D, uint128]:
+    return _marked_uint128(a)  # type: ignore
