@@ -1512,9 +1512,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1557,9 +1557,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1596,9 +1596,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1635,9 +1635,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1674,9 +1674,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1713,9 +1713,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1752,9 +1752,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1791,9 +1791,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1830,9 +1830,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1869,9 +1869,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -1905,9 +1905,9 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                             .writer
                             .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(" = xp.asarray(")?;
+                        porter.writer.write_str(" = utils._copy_array(xp, ")?;
                         porter.write_identifier(name)?;
-                        porter.writer.write_str(", copy=True)\n")?;
+                        porter.writer.write_str(")\n")?;
                     }
                     for statement in statements {
                         porter.write_statement(statement, 4)?;
@@ -2374,14 +2374,14 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             return self.write_u128(*scalar.into_scalar());
         }
 
-        self.writer.write_str("xp.stack([")?;
+        self.writer.write_str("utils.uint128_stack(xp, [")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 self.writer.write_str(", ")?;
             }
             self.write_array_u128(array)?;
         }
-        self.writer.write_str("], axis=0)")?;
+        self.writer.write_str("])")?;
         Ok(())
     }
 
@@ -2635,7 +2635,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 let cond = self.conditions.last().cloned();
                 if let Some(cond) = &cond {
                     self.writer
-                        .write_str("utils._apply_where_else_fill_with_out(xp, ")?;
+                        .write_str("utils._apply_where_unit_with_out(xp, ")?;
                     self.write_identifier(cond)?;
                     self.writer.write_str(", lambda shape")?;
                     for var in &variables {
@@ -2654,7 +2654,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')?;
 
                 if cond.is_some() {
-                    self.writer.write_str(", 0, ..., shape=shape")?;
+                    self.writer.write_str(", ..., shape=shape")?;
                     for var in variables {
                         self.writer.write_str(", ")?;
                         self.write_identifier(var)?;
@@ -4410,7 +4410,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(')')
             }
             ExpressionU128::Index { table, index } => {
-                self.writer.write_str("utils._index_array_u128(xp, ")?;
+                self.writer.write_str("utils._index_array_uint128(xp, ")?;
                 self.write_expression_table_u128(table)?;
                 self.writer.write_str(", ")?;
                 self.write_expression_usize(index)?;

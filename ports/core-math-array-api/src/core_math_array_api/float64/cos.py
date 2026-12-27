@@ -1087,7 +1087,8 @@ clut_0_1: typing.Final[
         utils.ShapedArray[tuple[typing.Literal[161]], utils.Device, utils.uint128]
     ]
 ] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
+    lambda xp, device, shape=(): utils.uint128_stack(
+        xp,
         [
             utils.uint128_from_high_low(
                 xp,
@@ -1895,7 +1896,6 @@ clut_0_1: typing.Final[
                 xp.full(shape, 0xC6718C1DFD2AA612, dtype=xp.uint64, device=device),
             ),
         ],
-        axis=0,
     )
 )
 
@@ -1908,8 +1908,8 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float64],
     e: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1934,8 +1934,8 @@ def mhUU[Shape: tuple[int, ...], Device: utils.Device](
     a: utils.ShapedArray[Shape, Device, utils.uint128],
     b: utils.ShapedArray[Shape, Device, utils.uint128],
 ) -> utils.ShapedArray[Shape, Device, utils.uint128]:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     out: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
         xp, shape, device
     )
@@ -2034,10 +2034,10 @@ def evalPS[Shape: tuple[int, ...], Device: utils.Device](
     u2h: utils.ShapedArray[Shape, Device, utils.uint128],
     u4: utils.ShapedArray[Shape, Device, utils.uint128],
 ) -> utils.ShapedArray[Shape, Device, utils.uint128]:
-    u = xp.asarray(u, copy=True)
-    u2 = xp.asarray(u2, copy=True)
-    u2h = xp.asarray(u2h, copy=True)
-    u4 = xp.asarray(u4, copy=True)
+    u = utils._copy_array(xp, u)
+    u2 = utils._copy_array(xp, u2)
+    u2h = utils._copy_array(xp, u2h)
+    u4 = utils._copy_array(xp, u4)
     out: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
         xp, shape, device
     )
@@ -2111,9 +2111,9 @@ def evalPC[Shape: tuple[int, ...], Device: utils.Device](
     u2h: utils.ShapedArray[Shape, Device, utils.uint128],
     u4: utils.ShapedArray[Shape, Device, utils.uint128],
 ) -> utils.ShapedArray[Shape, Device, utils.uint128]:
-    u2 = xp.asarray(u2, copy=True)
-    u2h = xp.asarray(u2h, copy=True)
-    u4 = xp.asarray(u4, copy=True)
+    u2 = utils._copy_array(xp, u2)
+    u2h = utils._copy_array(xp, u2h)
+    u4 = utils._copy_array(xp, u4)
     out: utils.ShapedArray[Shape, Device, utils.uint128] = utils.uint128_zero(
         xp, shape, device
     )
@@ -2200,10 +2200,10 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     yl: utils.ShapedArray[Shape, Device, utils.float64],
     e: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    yh = xp.asarray(yh, copy=True)
-    yl = xp.asarray(yl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    yh = utils._copy_array(xp, yh)
+    yl = utils._copy_array(xp, yl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -2237,10 +2237,10 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     cl: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
-    cl = xp.asarray(cl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
+    cl = utils._copy_array(xp, cl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -2264,7 +2264,7 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
     neg: list[utils.ShapedArray[Shape, Device, utils.int32]],
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.uint64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         shape, dtype=xp.uint64, device=device
     )
@@ -2532,8 +2532,8 @@ def u128_tod[Shape: tuple[int, ...], Device: utils.Device](
     r: utils.ShapedArray[Shape, Device, utils.uint128],
     s: utils.ShapedArray[Shape, Device, utils.int32],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    r = xp.asarray(r, copy=True)
-    s = xp.asarray(s, copy=True)
+    r = utils._copy_array(xp, r)
+    s = utils._copy_array(xp, s)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -2637,8 +2637,8 @@ def exceptions[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
     ret: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    ret = xp.asarray(ret, copy=True)
+    x = utils._copy_array(xp, x)
+    ret = utils._copy_array(xp, ret)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -2935,7 +2935,7 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -3033,10 +3033,10 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
         utils._cast_bool(
             xp, (i1) <= (xp.full(shape, 32, dtype=xp.int32, device=device))
         ),
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp, utils.Constant.eval(xp, device, clut_0_1), xp.astype(i1, xp.uint64)
         ),
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp,
             utils.Constant.eval(xp, device, clut_0_1),
             xp.astype(
@@ -3052,14 +3052,14 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
         utils._cast_bool(
             xp, (i1) <= (xp.full(shape, 32, dtype=xp.int32, device=device))
         ),
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp,
             utils.Constant.eval(xp, device, clut_0_1),
             xp.astype(
                 (xp.full(shape, 32, dtype=xp.int32, device=device)) - (i1), xp.uint64
             ),
         ),
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp,
             utils.Constant.eval(xp, device, clut_0_1),
             xp.astype(
@@ -3075,7 +3075,7 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
         shape,
         device,
         s1,
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp,
             utils.Constant.eval(xp, device, clut_0_1),
             (xp.full(shape, 33, dtype=xp.uint64, device=device))
@@ -3091,7 +3091,7 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
         shape,
         device,
         c1,
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp,
             utils.Constant.eval(xp, device, clut_0_1),
             (xp.full(shape, 97, dtype=xp.uint64, device=device))
@@ -3115,7 +3115,7 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
         shape,
         device,
         c1,
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp,
             utils.Constant.eval(xp, device, clut_0_1),
             (xp.full(shape, 33, dtype=xp.uint64, device=device))
@@ -3131,7 +3131,7 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
         shape,
         device,
         s1,
-        utils._index_array_u128(
+        utils._index_array_uint128(
             xp,
             utils.Constant.eval(xp, device, clut_0_1),
             (xp.full(shape, 97, dtype=xp.uint64, device=device))
@@ -3429,7 +3429,7 @@ def cr_cos_moderate[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -3852,7 +3852,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
     r: list[utils.ShapedArray[Shape, Device, utils.float64]],
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.uint64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
         shape, dtype=xp.uint64, device=device
     )
@@ -4102,7 +4102,7 @@ def cr_cos_large[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -4517,7 +4517,7 @@ def cos_impl[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )

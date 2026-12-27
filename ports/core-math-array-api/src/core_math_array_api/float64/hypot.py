@@ -42,8 +42,8 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float64],
     e: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -69,8 +69,8 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
     b: utils.ShapedArray[Shape, Device, utils.uint64],
     flag: utils.floating_exception,
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -189,11 +189,10 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
         xp, (D) == (xp.full(shape, 0, dtype=xp.int64, device=device))
     )
     if xp.any(cond_0_1):
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0_1,
             lambda shape, flag: set_flags(xp, shape, device, flag),
-            0,
             ...,
             shape=shape,
             flag=flag,
@@ -381,8 +380,8 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float64],
     flag: utils.floating_exception,
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -762,11 +761,10 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
     )
     cond_0_0_1 = cond_0_0_0
     if xp.any(cond_0_0_1):
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0_0_1,
             lambda shape, flag: set_flags(xp, shape, device, flag),
-            0,
             ...,
             shape=shape,
             flag=flag,
@@ -1088,8 +1086,8 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
     y: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )

@@ -130,10 +130,10 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     cl: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
-    cl = xp.asarray(cl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
+    cl = utils._copy_array(xp, cl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -171,9 +171,9 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
     c: utils.ShapedArray[Shape, Device, utils.usize],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    n = xp.asarray(n, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    n = utils._copy_array(xp, n)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -333,8 +333,8 @@ def atan2pi_impl[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float32],
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    y = xp.asarray(y, copy=True)
-    x = xp.asarray(x, copy=True)
+    y = utils._copy_array(xp, y)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )

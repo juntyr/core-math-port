@@ -627,8 +627,8 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float64],
     e: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -656,10 +656,10 @@ def adddd[Shape: tuple[int, ...], Device: utils.Device](
     cl: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
-    cl = xp.asarray(cl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
+    cl = utils._copy_array(xp, cl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -687,10 +687,10 @@ def muldd_acc[Shape: tuple[int, ...], Device: utils.Device](
     cl: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
-    cl = xp.asarray(cl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
+    cl = utils._copy_array(xp, cl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -730,9 +730,9 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
     c_0: utils.ShapedArray[Shape, Device, utils.usize],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    n = xp.asarray(n, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    n = utils._copy_array(xp, n)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -895,7 +895,7 @@ def atanpi_asympt[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1010,7 +1010,7 @@ def atanpi_tiny[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1178,8 +1178,8 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
     a: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    a = xp.asarray(a, copy=True)
+    x = utils._copy_array(xp, x)
+    a = utils._copy_array(xp, a)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -2607,7 +2607,7 @@ def atanpi_small[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -3036,7 +3036,7 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )

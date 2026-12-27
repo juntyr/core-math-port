@@ -93,7 +93,7 @@ def as_r7[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
     c: utils.ShapedArray[Shape, Device, utils.usize],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -178,7 +178,7 @@ def as_r8[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
     c: utils.ShapedArray[Shape, Device, utils.usize],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -274,7 +274,7 @@ def as_sinpi[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -384,7 +384,7 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -580,7 +580,7 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
     xf16: utils.ShapedArray[Shape, Device, utils.float16],
     signgam: list[utils.ShapedArray[Shape, Device, utils.int32]],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
-    xf16 = xp.asarray(xf16, copy=True)
+    xf16 = utils._copy_array(xp, xf16)
     out: utils.ShapedArray[Shape, Device, utils.float16] = xp.zeros(
         shape, dtype=utils._float16(xp), device=device
     )

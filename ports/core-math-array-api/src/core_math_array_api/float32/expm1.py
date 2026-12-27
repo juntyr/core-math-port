@@ -73,7 +73,7 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )

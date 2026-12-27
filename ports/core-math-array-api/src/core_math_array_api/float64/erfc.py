@@ -3420,8 +3420,8 @@ def fast_two_sum[Shape: tuple[int, ...], Device: utils.Device](
     a: utils.ShapedArray[Shape, Device, utils.float64],
     b: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     e: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -3439,8 +3439,8 @@ def two_sum[Shape: tuple[int, ...], Device: utils.Device](
     a: utils.ShapedArray[Shape, Device, utils.float64],
     b: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     hi[0] = (a) + (b)
     aa: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
@@ -3470,8 +3470,8 @@ def a_mul[Shape: tuple[int, ...], Device: utils.Device](
     a: utils.ShapedArray[Shape, Device, utils.float64],
     b: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     hi[0] = (a) * (b)
     lo[0] = utils.mul_add_float64(xp, a, b, -(hi[0]))
 
@@ -3484,7 +3484,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
     z: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    z = xp.asarray(z, copy=True)
+    z = utils._copy_array(xp, z)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -3531,13 +3531,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             hi_z2h = [z2h]
             lo_z2l: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_z2l = [z2l]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, hi_z2h, lo_z2l, z: a_mul(
                     xp, shape, device, hi_z2h, lo_z2l, z, z
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_z2h=hi_z2h,
@@ -3628,13 +3627,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             hi_th = [th]
             lo_tl: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_tl = [tl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, hi_th, lo_tl, z2h, c5: a_mul(
                     xp, shape, device, hi_th, lo_tl, z2h, c5
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_th=hi_th,
@@ -3660,7 +3658,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 lo_tl=lo_tl,
             )
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, h, l, th: fast_two_sum(
@@ -3674,7 +3672,6 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     th,
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -3714,13 +3711,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             hi_th_0 = [th]
             lo_tl_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_tl_0 = [tl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, hi_th_0, lo_tl_0, z2h, h: a_mul(
                     xp, shape, device, hi_th_0, lo_tl_0, z2h, h[0]
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_th_0=hi_th_0,
@@ -3772,7 +3768,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                 z2h=z2h,
                 l=l,
             )
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, h, l, th: fast_two_sum(
@@ -3784,7 +3780,6 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                     xp.full(shape, 1.1283791670955126, dtype=xp.float64, device=device),
                     th,
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -3807,13 +3802,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             )
             lo_tl_0_1: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_tl_0_1 = [tl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, h, lo_tl_0_1, z: a_mul(
                     xp, shape, device, h, lo_tl_0_1, h[0], z
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -4040,7 +4034,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_c3h = [c3h]
         lo_c3l: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_c3l = [c3l]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_c3h, lo_c3l, c, z: fast_two_sum(
@@ -4063,7 +4057,6 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                     )
                 ),
             ),
-            0,
             ...,
             shape=shape,
             hi_c3h=hi_c3h,
@@ -4104,13 +4097,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_c3h_0 = [c3h]
         lo_tl_0_1_2: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_tl_0_1_2 = [tl]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_c3h_0, lo_tl_0_1_2, c3h, c5_0, z2: fast_two_sum(
                 xp, shape, device, hi_c3h_0, lo_tl_0_1_2, c3h, (c5_0) * (z2)
             ),
-            0,
             ...,
             shape=shape,
             hi_c3h_0=hi_c3h_0,
@@ -4151,13 +4143,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_c3h_0_1 = [c3h]
         lo_tl_0_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_tl_0_0 = [tl]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_c3h_0_1, lo_tl_0_0, c3h, c7, z4_0: fast_two_sum(
                 xp, shape, device, hi_c3h_0_1, lo_tl_0_0, c3h, (c7) * (z4_0)
             ),
-            0,
             ...,
             shape=shape,
             hi_c3h_0_1=hi_c3h_0_1,
@@ -4204,13 +4195,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_th_0_1 = [th]
         lo_tl_0_1_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_tl_0_1_0 = [tl]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_th_0_1, lo_tl_0_1_0, z, c3h: a_mul(
                 xp, shape, device, hi_th_0_1, lo_tl_0_1_0, z, c3h
             ),
-            0,
             ...,
             shape=shape,
             hi_th_0_1=hi_th_0_1,
@@ -4240,7 +4230,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_c2h = [c2h]
         lo_c2l: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_c2l = [c2l]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_c2h, lo_c2l, c, th: fast_two_sum(
@@ -4256,7 +4246,6 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                 ),
                 th,
             ),
-            0,
             ...,
             shape=shape,
             hi_c2h=hi_c2h,
@@ -4300,13 +4289,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_th_0_0 = [th]
         lo_tl_0_1_2_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_tl_0_1_2_0 = [tl]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_th_0_0, lo_tl_0_1_2_0, z, c2h: a_mul(
                 xp, shape, device, hi_th_0_0, lo_tl_0_1_2_0, z, c2h
             ),
-            0,
             ...,
             shape=shape,
             hi_th_0_0=hi_th_0_0,
@@ -4332,7 +4320,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
             lo_tl_0_1_2_0=lo_tl_0_1_2_0,
         )
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, h, l, c, th: fast_two_sum(
@@ -4348,7 +4336,6 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                 ),
                 th,
             ),
-            0,
             ...,
             shape=shape,
             h=h,
@@ -4391,13 +4378,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_th_0_1_0 = [th]
         lo_tl_0_1_2_3: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_tl_0_1_2_3 = [tl]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_th_0_1_0, lo_tl_0_1_2_3, z, h: a_mul(
                 xp, shape, device, hi_th_0_1_0, lo_tl_0_1_2_3, z, h[0]
             ),
-            0,
             ...,
             shape=shape,
             hi_th_0_1_0=hi_th_0_1_0,
@@ -4434,7 +4420,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             l=l,
             tl=tl,
         )
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, h, l, c, th: fast_two_sum(
@@ -4446,7 +4432,6 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
                 utils._index_array(xp, utils.Constant.eval(xp, device, clut), c),
                 th,
             ),
-            0,
             ...,
             shape=shape,
             h=h,
@@ -4526,7 +4511,7 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
     z: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    z = xp.asarray(z, copy=True)
+    z = utils._copy_array(xp, z)
     z2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -4768,7 +4753,7 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
     z: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    z = xp.asarray(z, copy=True)
+    z = utils._copy_array(xp, z)
     th: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -4799,11 +4784,10 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
             z=z,
         )
         if xp.any(cond_0_1):
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, h, l, z: cr_erf_accurate_tiny(xp, shape, device, h, l, z),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -5113,13 +5097,12 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
             hi_th = [th]
             lo_tl: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_tl = [tl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0,
                 lambda shape, hi_th, lo_tl, h, z: a_mul(
                     xp, shape, device, hi_th, lo_tl, h[0], z
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_th=hi_th,
@@ -5156,7 +5139,7 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 z=z,
                 tl=tl,
             )
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0,
                 lambda shape, h, l, p, j_0, th: two_sum(
@@ -5179,7 +5162,6 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     th,
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -5292,13 +5274,12 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
             hi_th_0 = [th]
             lo_tl_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_tl_0 = [tl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0,
                 lambda shape, hi_th_0, lo_tl_0, h, z: a_mul(
                     xp, shape, device, hi_th_0, lo_tl_0, h[0], z
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_th_0=hi_th_0,
@@ -5335,7 +5316,7 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 z=z,
                 tl=tl,
             )
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0,
                 lambda shape, h, l, p, j_0_1, th: two_sum(
@@ -5358,7 +5339,6 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     th,
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -5447,9 +5427,9 @@ def s_mul[Shape: tuple[int, ...], Device: utils.Device](
     bh: utils.ShapedArray[Shape, Device, utils.float64],
     bl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    bh = xp.asarray(bh, copy=True)
-    bl = xp.asarray(bl, copy=True)
+    a = utils._copy_array(xp, a)
+    bh = utils._copy_array(xp, bh)
+    bl = utils._copy_array(xp, bl)
     a_mul(xp, shape, device, hi, lo, a, bh)
     lo[0] = utils.mul_add_float64(xp, a, bl, lo[0])
 
@@ -5465,10 +5445,10 @@ def d_mul[Shape: tuple[int, ...], Device: utils.Device](
     bh: utils.ShapedArray[Shape, Device, utils.float64],
     bl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    ah = xp.asarray(ah, copy=True)
-    al = xp.asarray(al, copy=True)
-    bh = xp.asarray(bh, copy=True)
-    bl = xp.asarray(bl, copy=True)
+    ah = utils._copy_array(xp, ah)
+    al = utils._copy_array(xp, al)
+    bh = utils._copy_array(xp, bh)
+    bl = utils._copy_array(xp, bl)
     a_mul(xp, shape, device, hi, lo, ah, bh)
     lo[0] = utils.mul_add_float64(xp, ah, bl, lo[0])
     lo[0] = utils.mul_add_float64(xp, al, bh, lo[0])
@@ -5484,9 +5464,9 @@ def fast_sum[Shape: tuple[int, ...], Device: utils.Device](
     bh: utils.ShapedArray[Shape, Device, utils.float64],
     bl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    bh = xp.asarray(bh, copy=True)
-    bl = xp.asarray(bl, copy=True)
+    a = utils._copy_array(xp, a)
+    bh = utils._copy_array(xp, bh)
+    bl = utils._copy_array(xp, bl)
     fast_two_sum(xp, shape, device, hi, lo, a, bh)
     lo[0] = (lo[0]) + (bl)
 
@@ -5500,8 +5480,8 @@ def q_1[Shape: tuple[int, ...], Device: utils.Device](
     zh: utils.ShapedArray[Shape, Device, utils.float64],
     zl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    zh = xp.asarray(zh, copy=True)
-    zl = xp.asarray(zl, copy=True)
+    zh = utils._copy_array(xp, zh)
+    zl = utils._copy_array(xp, zl)
     z: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -5549,8 +5529,8 @@ def exp_1[Shape: tuple[int, ...], Device: utils.Device](
     xh: utils.ShapedArray[Shape, Device, utils.float64],
     xl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
     k: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -5705,8 +5685,8 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
     xh: utils.ShapedArray[Shape, Device, utils.float64],
     xl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
     th: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -6006,7 +5986,7 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -6105,11 +6085,10 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_uh = [uh]
         lo_ul: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ul = [ul]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_uh, lo_ul, x: a_mul(xp, shape, device, hi_uh, lo_ul, x, x),
-            0,
             ...,
             shape=shape,
             hi_uh=hi_uh,
@@ -6126,13 +6105,12 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_eh = [eh]
         lo_el: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_el = [el]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_eh, lo_el, uh, ul: exp_1(
                 xp, shape, device, hi_eh, lo_el, -(uh), -(ul)
             ),
-            0,
             ...,
             shape=shape,
             hi_eh=hi_eh,
@@ -6305,13 +6283,12 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_uh_0 = [uh]
         lo_ul_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ul_0 = [ul]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_uh_0, lo_ul_0, yh: a_mul(
                 xp, shape, device, hi_uh_0, lo_ul_0, yh, yh
             ),
-            0,
             ...,
             shape=shape,
             hi_uh_0=hi_uh_0,
@@ -6411,11 +6388,10 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
             uh=uh,
             p=p,
         )
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, h, l, zh, uh, ul: s_mul(xp, shape, device, h, l, zh, uh, ul),
-            0,
             ...,
             shape=shape,
             h=h,
@@ -6428,7 +6404,7 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_zh = [zh]
         lo_zl: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_zl = [zl]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_zh, lo_zl, p, h: fast_two_sum(
@@ -6444,7 +6420,6 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                 ),
                 h[0],
             ),
-            0,
             ...,
             shape=shape,
             hi_zh=hi_zh,
@@ -6535,13 +6510,12 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 break_0=break_0,
             )
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0,
                 lambda shape, h, l, zh, zl, uh, ul: d_mul(
                     xp, shape, device, h, l, zh, zl, uh, ul
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -6555,7 +6529,7 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
             hi_zh_0 = [zh]
             lo_zl_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_zl_0 = [zl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0,
                 lambda shape, hi_zh_0, lo_zl_0, p, j, h: fast_two_sum(
@@ -6581,7 +6555,6 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     h[0],
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_zh_0=hi_zh_0,
@@ -6641,13 +6614,12 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
             r_return=r_return,
         )
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, h, l, zh, zl, uh, ul: d_mul(
                 xp, shape, device, h, l, zh, zl, uh, ul
             ),
-            0,
             ...,
             shape=shape,
             h=h,
@@ -6661,7 +6633,7 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_zh_0_0 = [zh]
         lo_zl_0_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_zl_0_0 = [zl]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_zh_0_0, lo_zl_0_0, p, h: fast_two_sum(
@@ -6673,7 +6645,6 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                 utils._index_array(xp, utils.Constant.eval(xp, device, clut), p),
                 h[0],
             ),
-            0,
             ...,
             shape=shape,
             hi_zh_0_0=hi_zh_0_0,
@@ -6726,13 +6697,12 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
         hi_uh_0_1 = [uh]
         lo_ul_0_1: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ul_0_1 = [ul]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_uh_0_1, lo_ul_0_1, zh, zl, yh, yl: d_mul(
                 xp, shape, device, hi_uh_0_1, lo_ul_0_1, zh, zl, yh, yl
             ),
-            0,
             ...,
             shape=shape,
             hi_uh_0_1=hi_uh_0_1,
@@ -6760,13 +6730,12 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
             lo_ul_0_1=lo_ul_0_1,
         )
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, h, l, uh, ul, eh, el: d_mul(
                 xp, shape, device, h, l, uh, ul, eh, el
             ),
-            0,
             ...,
             shape=shape,
             h=h,
@@ -6929,7 +6898,7 @@ def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -7004,7 +6973,7 @@ def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
             )
             lo_t: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_t = [t]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond,
                 lambda shape, h, lo_t: fast_two_sum(
@@ -7016,7 +6985,6 @@ def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
                     xp.full(shape, 1.0, dtype=xp.float64, device=device),
                     h[0],
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -7158,7 +7126,7 @@ def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 lo_t_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
                 lo_t_0 = [t_0]
-                utils._apply_where_else_fill_with_out(
+                utils._apply_where_unit_with_out(
                     xp,
                     cond_0_1_2_3_4,
                     lambda shape, h, lo_t_0: fast_two_sum(
@@ -7170,7 +7138,6 @@ def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
                         xp.full(shape, 1.0, dtype=xp.float64, device=device),
                         -(h[0]),
                     ),
-                    0,
                     ...,
                     shape=shape,
                     h=h,
@@ -7379,7 +7346,7 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -7681,11 +7648,10 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
         hi_uh = [uh]
         lo_ul: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ul = [ul]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond,
             lambda shape, hi_uh, lo_ul, x: a_mul(xp, shape, device, hi_uh, lo_ul, x, x),
-            0,
             ...,
             shape=shape,
             hi_uh=hi_uh,
@@ -7707,13 +7673,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
         l_el = [el]
         e_e: list[utils.ShapedArray[Shape, Device, utils.int32]]
         e_e = [e]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond,
             lambda shape, h_eh, l_el, e_e, uh, ul: exp_accurate(
                 xp, shape, device, h_eh, l_el, e_e, -(uh), -(ul)
             ),
-            0,
             ...,
             shape=shape,
             h_eh=h_eh,
@@ -7890,13 +7855,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
         hi_uh_0 = [uh]
         lo_ul_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ul_0 = [ul]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond,
             lambda shape, hi_uh_0, lo_ul_0, yh: a_mul(
                 xp, shape, device, hi_uh_0, lo_ul_0, yh, yh
             ),
-            0,
             ...,
             shape=shape,
             hi_uh_0=hi_uh_0,
@@ -8046,13 +8010,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
             hi_h = [h]
             lo_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_l = [l]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond,
                 lambda shape, hi_h, lo_l, zh, uh: a_mul(
                     xp, shape, device, hi_h, lo_l, zh, uh
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_h=hi_h,
@@ -8092,7 +8055,7 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
             hi_zh = [zh]
             lo_zl: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_zl = [zl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond,
                 lambda shape, hi_zh, lo_zl, p, j, h: two_sum(
@@ -8127,7 +8090,6 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     h,
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_zh=hi_zh,
@@ -8258,13 +8220,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
             hi_h_0 = [h]
             lo_l_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_l_0 = [l]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond,
                 lambda shape, hi_h_0, lo_l_0, zh, uh: a_mul(
                     xp, shape, device, hi_h_0, lo_l_0, zh, uh
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_h_0=hi_h_0,
@@ -8316,7 +8277,7 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
             hi_zh_0 = [zh]
             lo_zl_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_zl_0 = [zl]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond,
                 lambda shape, hi_zh_0, lo_zl_0, p, j_0, h: two_sum(
@@ -8339,7 +8300,6 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     ),
                     h,
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_zh_0=hi_zh_0,
@@ -8417,13 +8377,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
         hi_uh_0_1 = [uh]
         lo_ul_0_1: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ul_0_1 = [ul]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond,
             lambda shape, hi_uh_0_1, lo_ul_0_1, zh, yh: a_mul(
                 xp, shape, device, hi_uh_0_1, lo_ul_0_1, zh, yh
             ),
-            0,
             ...,
             shape=shape,
             hi_uh_0_1=hi_uh_0_1,
@@ -8475,13 +8434,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
         hi_uh_0_1_2 = [uh]
         lo_ul_0_1_2: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ul_0_1_2 = [ul]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond,
             lambda shape, hi_uh_0_1_2, lo_ul_0_1_2, uh, ul: fast_two_sum(
                 xp, shape, device, hi_uh_0_1_2, lo_ul_0_1_2, uh, ul
             ),
-            0,
             ...,
             shape=shape,
             hi_uh_0_1_2=hi_uh_0_1_2,
@@ -8511,13 +8469,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
         hi_h_0_1 = [h]
         lo_l_0_1: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_l_0_1 = [l]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond,
             lambda shape, hi_h_0_1, lo_l_0_1, uh, eh: a_mul(
                 xp, shape, device, hi_h_0_1, lo_l_0_1, uh, eh
             ),
-            0,
             ...,
             shape=shape,
             hi_h_0_1=hi_h_0_1,
@@ -8685,7 +8642,7 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -8981,13 +8938,12 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
             h_h = [h]
             l_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
             l_l = [l]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond,
                 lambda shape, h_h, l_l, x: cr_erf_accurate(
                     xp, shape, device, h_h, l_l, -(x)
                 ),
-                0,
                 ...,
                 shape=shape,
                 h_h=h_h,
@@ -9004,7 +8960,7 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
             hi_h = [h]
             lo_t: list[utils.ShapedArray[Shape, Device, utils.float64]]
             lo_t = [t]
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond,
                 lambda shape, hi_h, lo_t, h: fast_two_sum(
@@ -9016,7 +8972,6 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     xp.full(shape, 1.0, dtype=xp.float64, device=device),
                     h,
                 ),
-                0,
                 ...,
                 shape=shape,
                 hi_h=hi_h,
@@ -9351,13 +9306,12 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 h_h_0 = [h]
                 l_l_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
                 l_l_0 = [l]
-                utils._apply_where_else_fill_with_out(
+                utils._apply_where_unit_with_out(
                     xp,
                     cond_0_1_2_3_4_0,
                     lambda shape, h_h_0, l_l_0, x: cr_erf_accurate(
                         xp, shape, device, h_h_0, l_l_0, x
                     ),
-                    0,
                     ...,
                     shape=shape,
                     h_h_0=h_h_0,
@@ -9386,7 +9340,7 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 hi_h_0 = [h]
                 lo_t_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
                 lo_t_0 = [t]
-                utils._apply_where_else_fill_with_out(
+                utils._apply_where_unit_with_out(
                     xp,
                     cond_0_1_2_3_4_0,
                     lambda shape, hi_h_0, lo_t_0, h: fast_two_sum(
@@ -9398,7 +9352,6 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                         xp.full(shape, 1.0, dtype=xp.float64, device=device),
                         -(h),
                     ),
-                    0,
                     ...,
                     shape=shape,
                     hi_h_0=hi_h_0,
@@ -9546,7 +9499,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )

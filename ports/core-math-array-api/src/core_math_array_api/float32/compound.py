@@ -496,7 +496,7 @@ def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -530,7 +530,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     y: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    y = xp.asarray(y, copy=True)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -786,8 +786,8 @@ def fast_two_sum[Shape: tuple[int, ...], Device: utils.Device](
     a: utils.ShapedArray[Shape, Device, utils.float64],
     b: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     s[0] = (a) + (b)
     e: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
@@ -805,8 +805,8 @@ def a_mul[Shape: tuple[int, ...], Device: utils.Device](
     a: utils.ShapedArray[Shape, Device, utils.float64],
     b: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     hi[0] = (a) * (b)
     lo[0] = utils.mul_add_float64(xp, a, b, -(hi[0]))
 
@@ -821,9 +821,9 @@ def s_mul[Shape: tuple[int, ...], Device: utils.Device](
     bh: utils.ShapedArray[Shape, Device, utils.float64],
     bl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    a = xp.asarray(a, copy=True)
-    bh = xp.asarray(bh, copy=True)
-    bl = xp.asarray(bl, copy=True)
+    a = utils._copy_array(xp, a)
+    bh = utils._copy_array(xp, bh)
+    bl = utils._copy_array(xp, bl)
     a_mul(xp, shape, device, hi, lo, a, bh)
     lo[0] = utils.mul_add_float64(xp, a, bl, lo[0])
 
@@ -839,10 +839,10 @@ def d_mul[Shape: tuple[int, ...], Device: utils.Device](
     bh: utils.ShapedArray[Shape, Device, utils.float64],
     bl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    ah = xp.asarray(ah, copy=True)
-    al = xp.asarray(al, copy=True)
-    bh = xp.asarray(bh, copy=True)
-    bl = xp.asarray(bl, copy=True)
+    ah = utils._copy_array(xp, ah)
+    al = utils._copy_array(xp, al)
+    bh = utils._copy_array(xp, bh)
+    bl = utils._copy_array(xp, bl)
     s: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -863,7 +863,7 @@ def p1[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     z: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    z = xp.asarray(z, copy=True)
+    z = utils._copy_array(xp, z)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -921,8 +921,8 @@ def p2[Shape: tuple[int, ...], Device: utils.Device](
     zh: utils.ShapedArray[Shape, Device, utils.float64],
     zl: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    zh = xp.asarray(zh, copy=True)
-    zl = xp.asarray(zl, copy=True)
+    zh = utils._copy_array(xp, zh)
+    zl = utils._copy_array(xp, zl)
     t: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1082,7 +1082,7 @@ def q1[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     z: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    z = xp.asarray(z, copy=True)
+    z = utils._copy_array(xp, z)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1128,8 +1128,8 @@ def q2[Shape: tuple[int, ...], Device: utils.Device](
     h: utils.ShapedArray[Shape, Device, utils.float64],
     l: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    h = xp.asarray(h, copy=True)
-    l = xp.asarray(l, copy=True)
+    h = utils._copy_array(xp, h)
+    l = utils._copy_array(xp, l)
     h2: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1236,7 +1236,7 @@ def _log2p1[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1352,7 +1352,7 @@ def exp2_1[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     t: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    t = xp.asarray(t, copy=True)
+    t = utils._copy_array(xp, t)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )
@@ -1628,8 +1628,8 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float32],
     midpoint: list[utils.ShapedArray[Shape, Device, utils.int32]],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -3814,11 +3814,11 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
     exact: utils.ShapedArray[Shape, Device, utils.int32],
     flag: utils.floating_exception,
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    h = xp.asarray(h, copy=True)
-    l = xp.asarray(l, copy=True)
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
-    exact = xp.asarray(exact, copy=True)
+    h = utils._copy_array(xp, h)
+    l = utils._copy_array(xp, l)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
+    exact = utils._copy_array(xp, exact)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )
@@ -3846,11 +3846,10 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
             y=y,
         )
         if xp.any(cond_0_1):
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, flag: set_flag(xp, shape, device, flag),
-                0,
                 ...,
                 shape=shape,
                 flag=flag,
@@ -3994,13 +3993,12 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
         s_h = [h]
         t_l: list[utils.ShapedArray[Shape, Device, utils.float64]]
         t_l = [l]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, s_h, t_l, r, l: fast_two_sum(
                 xp, shape, device, s_h, t_l, r, l
             ),
-            0,
             ...,
             shape=shape,
             s_h=s_h,
@@ -4071,13 +4069,12 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
         s_h_0 = [h]
         t_l_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
         t_l_0 = [l]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, s_h_0, t_l_0, h, l: fast_two_sum(
                 xp, shape, device, s_h_0, t_l_0, h, l
             ),
-            0,
             ...,
             shape=shape,
             s_h_0=s_h_0,
@@ -4101,11 +4098,10 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
         qh_qh = [qh]
         ql_ql: list[utils.ShapedArray[Shape, Device, utils.float64]]
         ql_ql = [ql]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, qh_qh, ql_ql, h, l: q2(xp, shape, device, qh_qh, ql_ql, h, l),
-            0,
             ...,
             shape=shape,
             qh_qh=qh_qh,
@@ -4123,7 +4119,7 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
         hi_qh = [qh]
         lo_ql: list[utils.ShapedArray[Shape, Device, utils.float64]]
         lo_ql = [ql]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, hi_qh, lo_ql, i, qh, ql: d_mul(
@@ -4156,7 +4152,6 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
                 qh,
                 ql,
             ),
-            0,
             ...,
             shape=shape,
             hi_qh=hi_qh,
@@ -4175,13 +4170,12 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
         s_qh = [qh]
         t_ql: list[utils.ShapedArray[Shape, Device, utils.float64]]
         t_ql = [ql]
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, s_qh, t_ql, qh, ql: fast_two_sum(
                 xp, shape, device, s_qh, t_ql, qh, ql
             ),
-            0,
             ...,
             shape=shape,
             s_qh=s_qh,
@@ -4420,11 +4414,10 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     w=w,
                 )
-                utils._apply_where_else_fill_with_out(
+                utils._apply_where_unit_with_out(
                     xp,
                     cond_0_1_2_3_4,
                     lambda shape, flag: set_flag(xp, shape, device, flag),
-                    0,
                     ...,
                     shape=shape,
                     flag=flag,
@@ -4696,7 +4689,7 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> None:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
     )
@@ -4741,7 +4734,7 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
             cond_0_0=cond_0_0,
         )
         if xp.any(cond_0_1):
-            utils._apply_where_else_fill_with_out(
+            utils._apply_where_unit_with_out(
                 xp,
                 cond_0_1,
                 lambda shape, h, l, x: fast_two_sum(
@@ -4753,7 +4746,6 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     xp.full(shape, 1.0, dtype=xp.float64, device=device),
                     x,
                 ),
-                0,
                 ...,
                 shape=shape,
                 h=h,
@@ -4791,7 +4783,7 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
     )
     cond_0_1_0 = ~(cond)
     if xp.any(cond_0_1_0):
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0_1_0,
             lambda shape, h, l, x: fast_two_sum(
@@ -4803,7 +4795,6 @@ def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 x,
                 xp.full(shape, 1.0, dtype=xp.float64, device=device),
             ),
-            0,
             ...,
             shape=shape,
             h=h,
@@ -4971,9 +4962,9 @@ def accurate_path[Shape: tuple[int, ...], Device: utils.Device](
     exact: utils.ShapedArray[Shape, Device, utils.int32],
     flag: utils.floating_exception,
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
-    exact = xp.asarray(exact, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
+    exact = utils._copy_array(xp, exact)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -5013,8 +5004,8 @@ def as_compoundf_special[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
     y: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )
@@ -6607,8 +6598,8 @@ def compound_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
     y: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )
@@ -7380,11 +7371,10 @@ def compound_impl[Shape: tuple[int, ...], Device: utils.Device](
                 midpoint=midpoint,
             )
             if xp.any(cond_0_1_2_3_4_5_6_7_0):
-                utils._apply_where_else_fill_with_out(
+                utils._apply_where_unit_with_out(
                     xp,
                     cond_0_1_2_3_4_5_6_7_0,
                     lambda shape, flag: set_flag(xp, shape, device, flag),
-                    0,
                     ...,
                     shape=shape,
                     flag=flag,
@@ -7437,11 +7427,10 @@ def compound_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
             r_return=r_return,
         )
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0,
             lambda shape, flag: set_flag(xp, shape, device, flag),
-            0,
             ...,
             shape=shape,
             flag=flag,

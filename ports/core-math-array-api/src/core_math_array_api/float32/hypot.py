@@ -32,8 +32,8 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
     y: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )

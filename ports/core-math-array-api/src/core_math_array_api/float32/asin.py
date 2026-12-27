@@ -53,7 +53,7 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )
@@ -169,7 +169,7 @@ def poly12[Shape: tuple[int, ...], Device: utils.Device](
     z: utils.ShapedArray[Shape, Device, utils.float64],
     c: utils.ShapedArray[Shape, Device, utils.usize],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    z = xp.asarray(z, copy=True)
+    z = utils._copy_array(xp, z)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -316,7 +316,7 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )

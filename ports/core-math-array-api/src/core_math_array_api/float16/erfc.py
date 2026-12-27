@@ -216,7 +216,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     xf16: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
-    xf16 = xp.asarray(xf16, copy=True)
+    xf16 = utils._copy_array(xp, xf16)
     out: utils.ShapedArray[Shape, Device, utils.float16] = xp.zeros(
         shape, dtype=utils._float16(xp), device=device
     )

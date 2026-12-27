@@ -15,7 +15,7 @@ def is_qnan[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     u: utils.ShapedArray[Shape, Device, utils.uint16],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    u = xp.asarray(u, copy=True)
+    u = utils._copy_array(xp, u)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -40,7 +40,7 @@ def is_inf[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     u: utils.ShapedArray[Shape, Device, utils.uint16],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    u = xp.asarray(u, copy=True)
+    u = utils._copy_array(xp, u)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -88,8 +88,8 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float16],
     y: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float16] = xp.zeros(
         shape, dtype=utils._float16(xp), device=device
     )

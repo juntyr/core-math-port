@@ -375,8 +375,8 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float64],
     e: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -402,8 +402,8 @@ def twosum[Shape: tuple[int, ...], Device: utils.Device](
     b: utils.ShapedArray[Shape, Device, utils.float64],
     t: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    a = xp.asarray(a, copy=True)
-    b = xp.asarray(b, copy=True)
+    a = utils._copy_array(xp, a)
+    b = utils._copy_array(xp, b)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -443,10 +443,10 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     yl: utils.ShapedArray[Shape, Device, utils.float64],
     e: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    yh = xp.asarray(yh, copy=True)
-    yl = xp.asarray(yl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    yh = utils._copy_array(xp, yh)
+    yl = utils._copy_array(xp, yl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -480,10 +480,10 @@ def sum[Shape: tuple[int, ...], Device: utils.Device](
     cl: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
-    cl = xp.asarray(cl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
+    cl = utils._copy_array(xp, cl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -517,10 +517,10 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     cl: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
-    cl = xp.asarray(cl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
+    cl = utils._copy_array(xp, cl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -546,9 +546,9 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
     c: utils.ShapedArray[Shape, Device, utils.usize],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    n = xp.asarray(n, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    n = utils._copy_array(xp, n)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -692,8 +692,8 @@ def as_acos_refine[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
     phi: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
-    phi = xp.asarray(phi, copy=True)
+    x = utils._copy_array(xp, x)
+    phi = utils._copy_array(xp, phi)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1568,7 +1568,7 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )

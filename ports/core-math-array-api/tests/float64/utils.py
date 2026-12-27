@@ -55,6 +55,11 @@ def _setup_array_api_strict():
 
     xp_.frexp = frexp
 
+    def ldexp(x1, x2):
+        return x1.__class__._new(numpy.ldexp(x1._array, x2._array), device=x1.device)
+
+    xp_.ldexp = ldexp
+
     xp_.patched = True
 
     return xp_

@@ -8240,7 +8240,7 @@ def sincos_impl[Shape: tuple[int, ...], Device: utils.Device](
     s: list[utils.ShapedArray[Shape, Device, utils.float16]],
     c: list[utils.ShapedArray[Shape, Device, utils.float16]],
 ) -> None:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     v: utils.ShapedArray[Shape, Device, utils.float16] = xp.zeros(
         shape, dtype=utils._float16(xp), device=device
     )

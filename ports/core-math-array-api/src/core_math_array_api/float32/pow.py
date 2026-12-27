@@ -235,7 +235,7 @@ def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    x = xp.asarray(x, copy=True)
+    x = utils._copy_array(xp, x)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -273,10 +273,10 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     cl: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
-    cl = xp.asarray(cl, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
+    cl = utils._copy_array(xp, cl)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -313,9 +313,9 @@ def mulddd[Shape: tuple[int, ...], Device: utils.Device](
     ch: utils.ShapedArray[Shape, Device, utils.float64],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    ch = xp.asarray(ch, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    ch = utils._copy_array(xp, ch)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -349,9 +349,9 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
     c: utils.ShapedArray[Shape, Device, utils.usize],
     l: list[utils.ShapedArray[Shape, Device, utils.float64]],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
-    xh = xp.asarray(xh, copy=True)
-    xl = xp.asarray(xl, copy=True)
-    n = xp.asarray(n, copy=True)
+    xh = utils._copy_array(xp, xh)
+    xl = utils._copy_array(xp, xl)
+    n = utils._copy_array(xp, n)
     out: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -497,9 +497,9 @@ def as_powf_accurate2[Shape: tuple[int, ...], Device: utils.Device](
     is_exact_0: utils.ShapedArray[Shape, Device, utils.int32],
     flag: utils.floating_exception,
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x0 = xp.asarray(x0, copy=True)
-    y0 = xp.asarray(y0, copy=True)
-    is_exact_0 = xp.asarray(is_exact_0, copy=True)
+    x0 = utils._copy_array(xp, x0)
+    y0 = utils._copy_array(xp, y0)
+    is_exact_0 = utils._copy_array(xp, is_exact_0)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )
@@ -854,11 +854,10 @@ def as_powf_accurate2[Shape: tuple[int, ...], Device: utils.Device](
         xp, (is_exact_0) != (xp.full(shape, 0, dtype=xp.int32, device=device))
     )
     if xp.any(cond_0_1_0):
-        utils._apply_where_else_fill_with_out(
+        utils._apply_where_unit_with_out(
             xp,
             cond_0_1_0,
             lambda shape, flag: set_flag(xp, shape, device, flag),
-            0,
             ...,
             shape=shape,
             flag=flag,
@@ -875,7 +874,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     y0: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    y0 = xp.asarray(y0, copy=True)
+    y0 = utils._copy_array(xp, y0)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -1128,7 +1127,7 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     y0: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    y0 = xp.asarray(y0, copy=True)
+    y0 = utils._copy_array(xp, y0)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -1285,8 +1284,8 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
     y: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.int32]:
-    x = xp.asarray(x, copy=True)
-    y = xp.asarray(y, copy=True)
+    x = utils._copy_array(xp, x)
+    y = utils._copy_array(xp, y)
     out: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
@@ -3349,8 +3348,8 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
     x0: utils.ShapedArray[Shape, Device, utils.float32],
     y0: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
-    x0 = xp.asarray(x0, copy=True)
-    y0 = xp.asarray(y0, copy=True)
+    x0 = utils._copy_array(xp, x0)
+    y0 = utils._copy_array(xp, y0)
     out: utils.ShapedArray[Shape, Device, utils.float32] = xp.zeros(
         shape, dtype=xp.float32, device=device
     )
