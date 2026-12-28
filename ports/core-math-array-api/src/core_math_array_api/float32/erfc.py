@@ -261,65 +261,65 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         shape, dtype=xp.bool, device=device
     )
     r_return = xp.full(shape, False, dtype=xp.bool, device=device)
-    cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
     )
-    cond_0 = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.any(cond_0):
-        cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.any(cond):
+        cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             shape, dtype=xp.bool, device=device
         )
-        cond_0_1 = utils._apply_where_with_out(
+        cond_0 = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, t: utils._cast_bool(
                 xp,
                 (utils._view_float32_as_uint32(xp, t))
                 > (xp.full(shape, 3228911562, dtype=xp.uint32, device=device)),
             ),
-            cond_0_1,
+            cond_0,
             ...,
             shape=shape,
             t=t,
         )
-        if xp.any(cond_0_1):
-            cond_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        if xp.any(cond_0):
+            cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 shape, dtype=xp.bool, device=device
             )
-            cond_0_1_2 = utils._apply_where_with_out(
+            cond_0_0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1,
+                cond_0,
                 lambda shape, t: utils._cast_bool(
                     xp,
                     (utils._view_float32_as_uint32(xp, t))
                     >= (xp.full(shape, 4286578688, dtype=xp.uint32, device=device)),
                 ),
-                cond_0_1_2,
+                cond_0_0,
                 ...,
                 shape=shape,
                 t=t,
             )
-            if xp.any(cond_0_1_2):
-                cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            if xp.any(cond_0_0):
+                cond_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                     shape, dtype=xp.bool, device=device
                 )
-                cond_0_1_2_3 = utils._apply_where_with_out(
+                cond_0_0_1 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_0,
                     lambda shape, t: utils._cast_bool(
                         xp,
                         (utils._view_float32_as_uint32(xp, t))
                         == (xp.full(shape, 4286578688, dtype=xp.uint32, device=device)),
                     ),
-                    cond_0_1_2_3,
+                    cond_0_0_1,
                     ...,
                     shape=shape,
                     t=t,
                 )
-                if xp.any(cond_0_1_2_3):
+                if xp.any(cond_0_0_1):
                     out = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_0_1,
                         lambda shape: xp.full(
                             shape, 2.0, dtype=xp.float32, device=device
                         ),
@@ -329,7 +329,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     r_return = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_0_1,
                         lambda shape: xp.full(
                             shape, True, dtype=xp.bool, device=device
                         ),
@@ -340,38 +340,32 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     if xp.all(r_return):
                         return out
 
-                    cond_0_1_2_3 = utils._apply_where_with_out(
+                    cond_0_0_1 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3,
+                        cond_0_0_1,
                         lambda shape: xp.full(
                             shape, False, dtype=xp.bool, device=device
                         ),
-                        cond_0_1_2_3,
+                        cond_0_0_1,
                         ...,
                         shape=shape,
                     )
 
-                cond_0_1_2 = utils._apply_where_with_out(
+                cond_0_0 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_0,
                     lambda shape, r_return: ~(r_return),
-                    cond_0_1_2,
+                    cond_0_0,
                     ...,
                     shape=shape,
                     r_return=r_return,
                 )
                 out = utils._apply_where_with_out(
-                    xp,
-                    cond_0_1_2,
-                    lambda shape, x: (x) + (x),
-                    out,
-                    ...,
-                    shape=shape,
-                    x=x,
+                    xp, cond_0_0, lambda shape, x: (x) + (x), out, ..., shape=shape, x=x
                 )
                 r_return = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_0,
                     lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
                     r_return,
                     ...,
@@ -380,27 +374,27 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 if xp.all(r_return):
                     return out
 
-                cond_0_1_2 = utils._apply_where_with_out(
+                cond_0_0 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2,
+                    cond_0_0,
                     lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                    cond_0_1_2,
+                    cond_0_0,
                     ...,
                     shape=shape,
                 )
 
-            cond_0_1 = utils._apply_where_with_out(
+            cond_0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1,
+                cond_0,
                 lambda shape, r_return: ~(r_return),
-                cond_0_1,
+                cond_0,
                 ...,
                 shape=shape,
                 r_return=r_return,
             )
             out = utils._apply_where_with_out(
                 xp,
-                cond_0_1,
+                cond_0,
                 lambda shape: xp.full(shape, 2.0, dtype=xp.float32, device=device),
                 out,
                 ...,
@@ -408,7 +402,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0_1,
+                cond_0,
                 lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -417,76 +411,76 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0_1 = utils._apply_where_with_out(
+            cond_0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1,
+                cond_0,
                 lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                cond_0_1,
+                cond_0,
                 ...,
                 shape=shape,
             )
 
-        cond_0 = utils._apply_where_with_out(
+        cond = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, r_return: ~(r_return),
-            cond_0,
+            cond,
             ...,
             shape=shape,
             r_return=r_return,
         )
-        cond_0_1_2_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             shape, dtype=xp.bool, device=device
         )
-        cond_0_1_2_0 = utils._apply_where_with_out(
+        cond_0_0_1_2 = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, at: utils._cast_bool(
                 xp, (at) >= (xp.full(shape, 1092673020, dtype=xp.uint32, device=device))
             ),
-            cond_0_1_2_0,
+            cond_0_0_1_2,
             ...,
             shape=shape,
             at=at,
         )
-        if xp.any(cond_0_1_2_0):
-            cond_0_1_2_3_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        if xp.any(cond_0_0_1_2):
+            cond_0_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 shape, dtype=xp.bool, device=device
             )
-            cond_0_1_2_3_0 = utils._apply_where_with_out(
+            cond_0_0_0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_0,
+                cond_0_0_1_2,
                 lambda shape, at: utils._cast_bool(
                     xp,
                     (at)
                     >= (xp.full(shape, 2139095040, dtype=xp.uint32, device=device)),
                 ),
-                cond_0_1_2_3_0,
+                cond_0_0_0,
                 ...,
                 shape=shape,
                 at=at,
             )
-            if xp.any(cond_0_1_2_3_0):
-                cond_0_1_2_3_4: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            if xp.any(cond_0_0_0):
+                cond_0_0_1_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                     shape, dtype=xp.bool, device=device
                 )
-                cond_0_1_2_3_4 = utils._apply_where_with_out(
+                cond_0_0_1_0 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_0,
+                    cond_0_0_0,
                     lambda shape, at: utils._cast_bool(
                         xp,
                         (at)
                         == (xp.full(shape, 2139095040, dtype=xp.uint32, device=device)),
                     ),
-                    cond_0_1_2_3_4,
+                    cond_0_0_1_0,
                     ...,
                     shape=shape,
                     at=at,
                 )
-                if xp.any(cond_0_1_2_3_4):
+                if xp.any(cond_0_0_1_0):
                     out = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4,
+                        cond_0_0_1_0,
                         lambda shape: xp.full(
                             shape, 0.0, dtype=xp.float32, device=device
                         ),
@@ -496,7 +490,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     r_return = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4,
+                        cond_0_0_1_0,
                         lambda shape: xp.full(
                             shape, True, dtype=xp.bool, device=device
                         ),
@@ -507,29 +501,29 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     if xp.all(r_return):
                         return out
 
-                    cond_0_1_2_3_4 = utils._apply_where_with_out(
+                    cond_0_0_1_0 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4,
+                        cond_0_0_1_0,
                         lambda shape: xp.full(
                             shape, False, dtype=xp.bool, device=device
                         ),
-                        cond_0_1_2_3_4,
+                        cond_0_0_1_0,
                         ...,
                         shape=shape,
                     )
 
-                cond_0_1_2_3_0 = utils._apply_where_with_out(
+                cond_0_0_0 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_0,
+                    cond_0_0_0,
                     lambda shape, r_return: ~(r_return),
-                    cond_0_1_2_3_0,
+                    cond_0_0_0,
                     ...,
                     shape=shape,
                     r_return=r_return,
                 )
                 out = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_0,
+                    cond_0_0_0,
                     lambda shape, x: (x) + (x),
                     out,
                     ...,
@@ -538,7 +532,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 r_return = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_0,
+                    cond_0_0_0,
                     lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
                     r_return,
                     ...,
@@ -547,27 +541,27 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 if xp.all(r_return):
                     return out
 
-                cond_0_1_2_3_0 = utils._apply_where_with_out(
+                cond_0_0_0 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_0,
+                    cond_0_0_0,
                     lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                    cond_0_1_2_3_0,
+                    cond_0_0_0,
                     ...,
                     shape=shape,
                 )
 
-            cond_0_1_2_0 = utils._apply_where_with_out(
+            cond_0_0_1_2 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_0,
+                cond_0_0_1_2,
                 lambda shape, r_return: ~(r_return),
-                cond_0_1_2_0,
+                cond_0_0_1_2,
                 ...,
                 shape=shape,
                 r_return=r_return,
             )
             out = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_0,
+                cond_0_0_1_2,
                 lambda shape: xp.full(shape, 0.0, dtype=xp.float32, device=device),
                 out,
                 ...,
@@ -575,7 +569,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_0,
+                cond_0_0_1_2,
                 lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -584,59 +578,59 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0_1_2_0 = utils._apply_where_with_out(
+            cond_0_0_1_2 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_0,
+                cond_0_0_1_2,
                 lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                cond_0_1_2_0,
+                cond_0_0_1_2,
                 ...,
                 shape=shape,
             )
 
-        cond_0 = utils._apply_where_with_out(
+        cond = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, r_return: ~(r_return),
-            cond_0,
+            cond,
             ...,
             shape=shape,
             r_return=r_return,
         )
-        cond_0_1_2_3_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        cond_0_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             shape, dtype=xp.bool, device=device
         )
-        cond_0_1_2_3_0_1 = utils._apply_where_with_out(
+        cond_0_0_1_2_3 = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, at: utils._cast_bool(
                 xp, (at) <= (xp.full(shape, 1035468800, dtype=xp.uint32, device=device))
             ),
-            cond_0_1_2_3_0_1,
+            cond_0_0_1_2_3,
             ...,
             shape=shape,
             at=at,
         )
-        if xp.any(cond_0_1_2_3_0_1):
-            cond_0_1_2_3_4_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+        if xp.any(cond_0_0_1_2_3):
+            cond_0_0_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 shape, dtype=xp.bool, device=device
             )
-            cond_0_1_2_3_4_0 = utils._apply_where_with_out(
+            cond_0_0_0_1 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape, t: utils._cast_bool(
                     xp,
                     (utils._view_float32_as_uint32(xp, t))
                     == (xp.full(shape, 3077349218, dtype=xp.uint32, device=device)),
                 ),
-                cond_0_1_2_3_4_0,
+                cond_0_0_0_1,
                 ...,
                 shape=shape,
                 t=t,
             )
-            if xp.any(cond_0_1_2_3_4_0):
+            if xp.any(cond_0_0_0_1):
                 out = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_0,
+                    cond_0_0_0_1,
                     lambda shape: xp.full(
                         shape, 1.0000159, dtype=xp.float32, device=device
                     ),
@@ -646,7 +640,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 r_return = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_0,
+                    cond_0_0_0_1,
                     lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
                     r_return,
                     ...,
@@ -655,58 +649,58 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 if xp.all(r_return):
                     return out
 
-                cond_0_1_2_3_4_0 = utils._apply_where_with_out(
+                cond_0_0_0_1 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_0,
+                    cond_0_0_0_1,
                     lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                    cond_0_1_2_3_4_0,
+                    cond_0_0_0_1,
                     ...,
                     shape=shape,
                 )
 
-            cond_0_1_2_3_0_1 = utils._apply_where_with_out(
+            cond_0_0_1_2_3 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape, r_return: ~(r_return),
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 ...,
                 shape=shape,
                 r_return=r_return,
             )
-            cond_0_1_2_3_4_5: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            cond_0_0_0_1_2: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
                 shape, dtype=xp.bool, device=device
             )
-            cond_0_1_2_3_4_5 = utils._apply_where_with_out(
+            cond_0_0_0_1_2 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape, at: utils._cast_bool(
                     xp,
                     (at) <= (xp.full(shape, 853729220, dtype=xp.uint32, device=device)),
                 ),
-                cond_0_1_2_3_4_5,
+                cond_0_0_0_1_2,
                 ...,
                 shape=shape,
                 at=at,
             )
-            if xp.any(cond_0_1_2_3_4_5):
-                cond_0_1_2_3_4_5_6: utils.ShapedArray[Shape, Device, utils.bool] = (
-                    xp.zeros(shape, dtype=xp.bool, device=device)
+            if xp.any(cond_0_0_0_1_2):
+                cond_0_0_1_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+                    shape, dtype=xp.bool, device=device
                 )
-                cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
+                cond_0_0_1_0_1 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_5,
+                    cond_0_0_0_1_2,
                     lambda shape, at: utils._cast_bool(
                         xp, (at) == (xp.full(shape, 0, dtype=xp.uint32, device=device))
                     ),
-                    cond_0_1_2_3_4_5_6,
+                    cond_0_0_1_0_1,
                     ...,
                     shape=shape,
                     at=at,
                 )
-                if xp.any(cond_0_1_2_3_4_5_6):
+                if xp.any(cond_0_0_1_0_1):
                     out = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4_5_6,
+                        cond_0_0_1_0_1,
                         lambda shape: xp.full(
                             shape, 1.0, dtype=xp.float32, device=device
                         ),
@@ -716,7 +710,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     )
                     r_return = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4_5_6,
+                        cond_0_0_1_0_1,
                         lambda shape: xp.full(
                             shape, True, dtype=xp.bool, device=device
                         ),
@@ -727,29 +721,29 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                     if xp.all(r_return):
                         return out
 
-                    cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
+                    cond_0_0_1_0_1 = utils._apply_where_with_out(
                         xp,
-                        cond_0_1_2_3_4_5_6,
+                        cond_0_0_1_0_1,
                         lambda shape: xp.full(
                             shape, False, dtype=xp.bool, device=device
                         ),
-                        cond_0_1_2_3_4_5_6,
+                        cond_0_0_1_0_1,
                         ...,
                         shape=shape,
                     )
 
-                cond_0_1_2_3_4_5 = utils._apply_where_with_out(
+                cond_0_0_0_1_2 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_5,
+                    cond_0_0_0_1_2,
                     lambda shape, r_return: ~(r_return),
-                    cond_0_1_2_3_4_5,
+                    cond_0_0_0_1_2,
                     ...,
                     shape=shape,
                     r_return=r_return,
                 )
                 out = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_5,
+                    cond_0_0_0_1_2,
                     lambda shape, sgn: (
                         (xp.full(shape, 1.0, dtype=xp.float32, device=device))
                         + (
@@ -767,7 +761,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 )
                 r_return = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_5,
+                    cond_0_0_0_1_2,
                     lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
                     r_return,
                     ...,
@@ -776,20 +770,20 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
                 if xp.all(r_return):
                     return out
 
-                cond_0_1_2_3_4_5 = utils._apply_where_with_out(
+                cond_0_0_0_1_2 = utils._apply_where_with_out(
                     xp,
-                    cond_0_1_2_3_4_5,
+                    cond_0_0_0_1_2,
                     lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                    cond_0_1_2_3_4_5,
+                    cond_0_0_0_1_2,
                     ...,
                     shape=shape,
                 )
 
-            cond_0_1_2_3_0_1 = utils._apply_where_with_out(
+            cond_0_0_1_2_3 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape, r_return: ~(r_return),
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 ...,
                 shape=shape,
                 r_return=r_return,
@@ -799,7 +793,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
             f0 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape, x, x2: (
                     (xp.astype(x, xp.float64))
                     * (
@@ -871,7 +865,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
             out = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape, f0: xp.astype(
                     (xp.full(shape, 1.0, dtype=xp.float64, device=device)) - (f0),
                     xp.float32,
@@ -883,7 +877,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             )
             r_return = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
                 r_return,
                 ...,
@@ -892,20 +886,20 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             if xp.all(r_return):
                 return out
 
-            cond_0_1_2_3_0_1 = utils._apply_where_with_out(
+            cond_0_0_1_2_3 = utils._apply_where_with_out(
                 xp,
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                cond_0_1_2_3_0_1,
+                cond_0_0_1_2_3,
                 ...,
                 shape=shape,
             )
 
-        cond_0 = utils._apply_where_with_out(
+        cond = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, r_return: ~(r_return),
-            cond_0,
+            cond,
             ...,
             shape=shape,
             r_return=r_return,
@@ -915,7 +909,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         jt = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, x2: (
                 (
                     (x2)
@@ -937,7 +931,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         j = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, jt: (
                 (
                     xp.astype(
@@ -958,7 +952,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         S = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, j, sgn: utils._view_uint64_as_float64(
                 xp,
                 (
@@ -994,7 +988,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         d_0 = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, x2, j: (
                 (
                     (x2)
@@ -1032,14 +1026,14 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape, dtype=xp.float64, device=device
         )
         d2 = utils._apply_where_with_out(
-            xp, cond_0, lambda shape, d_0: (d_0) * (d_0), d2, ..., shape=shape, d_0=d_0
+            xp, cond, lambda shape, d_0: (d_0) * (d_0), d2, ..., shape=shape, d_0=d_0
         )
         e0: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             shape, dtype=xp.float64, device=device
         )
         e0 = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, j: utils._index_array(
                 xp,
                 utils.Constant.eval(xp, device, clut_0),
@@ -1058,7 +1052,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         f = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, d_0, d2: (
                 (d_0)
                 + (
@@ -1123,7 +1117,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         z = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, axd, i: (
                 (
                     (axd)
@@ -1171,26 +1165,26 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape, dtype=xp.float64, device=device
         )
         z2 = utils._apply_where_with_out(
-            xp, cond_0, lambda shape, z: (z) * (z), z2, ..., shape=shape, z=z
+            xp, cond, lambda shape, z: (z) * (z), z2, ..., shape=shape, z=z
         )
         z4: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             shape, dtype=xp.float64, device=device
         )
         z4 = utils._apply_where_with_out(
-            xp, cond_0, lambda shape, z2: (z2) * (z2), z4, ..., shape=shape, z2=z2
+            xp, cond, lambda shape, z2: (z2) * (z2), z4, ..., shape=shape, z2=z2
         )
         z8: utils.ShapedArray[Shape, Device, utils.float64] = xp.zeros(
             shape, dtype=xp.float64, device=device
         )
         z8 = utils._apply_where_with_out(
-            xp, cond_0, lambda shape, z4: (z4) * (z4), z8, ..., shape=shape, z4=z4
+            xp, cond, lambda shape, z4: (z4) * (z4), z8, ..., shape=shape, z4=z4
         )
         c_0: utils.ShapedArray[Shape, Device, utils.usize] = xp.zeros(
             shape, dtype=xp.uint64, device=device
         )
         c_0 = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, i: (
                 (
                     (xp.full(shape, 128, dtype=xp.uint64, device=device))
@@ -1211,7 +1205,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         s = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, c_0, z, z2, z4, z8: (
                 (
                     (
@@ -1453,7 +1447,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         s = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, i, z, s: (
                 (
                     utils._index_array(
@@ -1483,7 +1477,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         r = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, S, e0, f, s: ((S) * ((e0) - ((f) * (e0)))) * (s),
             r,
             ...,
@@ -1498,7 +1492,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         y = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, sgn, r: (
                 (
                     utils._index_array(
@@ -1518,7 +1512,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         out = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape, y: xp.astype(y, xp.float32),
             out,
             ...,
@@ -1527,7 +1521,7 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         r_return = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
             r_return,
             ...,
@@ -1536,11 +1530,11 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
         if xp.all(r_return):
             return out
 
-        cond_0 = utils._apply_where_with_out(
+        cond = utils._apply_where_with_out(
             xp,
-            cond_0,
+            cond,
             lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-            cond_0,
+            cond,
             ...,
             shape=shape,
         )

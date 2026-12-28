@@ -593,15 +593,14 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             "log",     // see rust port
             "log10",   // see rust port
             "log10p1", // see rust port
-            // "log1p",   // dynamic n-d array
-            "log2",   // see rust port
-            "log2p1", // see rust port
-            "pow",    // see rust port
-            "rsqrt",  // see rust port
-            "sincos", // see rust port
-            "sinpi",  // see rust port
-            "tan",    // see rust port
-            "tgamma", // see rust port
+            "log2",    // see rust port
+            "log2p1",  // see rust port
+            "pow",     // see rust port
+            "rsqrt",   // see rust port
+            "sincos",  // see rust port
+            "sinpi",   // see rust port
+            "tan",     // see rust port
+            "tgamma",  // see rust port
         ]
         .contains(&name.as_str())
         {

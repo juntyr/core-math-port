@@ -18460,6 +18460,20 @@ impl Mapper for ReorderFunctionsBorrows {
     }
 }
 
+trait UnwrapNone {
+    fn unwrap_none(self);
+}
+
+impl<T> UnwrapNone for Option<T> {
+    #[expect(clippy::panic)]
+    fn unwrap_none(self) {
+        match self {
+            None => (),
+            Some(_) => panic!("called `Option::unwrap_none()` on a `Some(_)` value"),
+        }
+    }
+}
+
 // rename variables to avoid variable shadowing
 pub struct NoVariableShadowing {
     frames: Vec<VecMap<String, String>>,
@@ -18486,7 +18500,11 @@ impl NoVariableShadowing {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -18617,7 +18635,11 @@ impl NoVariableShadowingWithoutScopes {
         loop {
             if !self.all_identifiers.contains(&new) {
                 self.all_identifiers.insert(new.clone());
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -18754,7 +18776,11 @@ impl ExplicitBorrowInReadWrite {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -18780,7 +18806,8 @@ impl ExplicitBorrowInReadWrite {
                 self.frames
                     .last_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -18813,6 +18840,8 @@ impl ExplicitBorrowInReadWrite {
 
         let mut prefix = Vec::new();
         let mut suffix = Vec::new();
+
+        self.frames.push(VecMap::new());
 
         let arguments = arguments
             .into_iter()
@@ -18953,6 +18982,8 @@ impl ExplicitBorrowInReadWrite {
                 }
             })
             .collect();
+
+        self.frames.pop();
 
         (prefix, arguments, suffix)
     }
@@ -19188,7 +19219,7 @@ impl Mapper for ExplicitBorrowInReadWrite {
         statements.push(assignment);
         statements.append(&mut suffix);
 
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -19216,7 +19247,7 @@ impl Mapper for ExplicitBorrowInReadWrite {
         statements.push(function_call);
         statements.append(&mut suffix);
 
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 }
 
@@ -19246,7 +19277,11 @@ impl ExplicitSeparateElse {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -19272,7 +19307,8 @@ impl ExplicitSeparateElse {
                 self.frames
                     .last_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -19392,9 +19428,11 @@ impl Mapper for ExplicitSeparateElse {
         };
         let r#else = self.map_scoped_statements(r#else);
 
+        self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("cond"));
+        self.frames.pop();
 
-        PortedStatement::Unscoped(vec![
+        PortedStatement::Scope(vec![
             PortedStatement::VariableDeclaration(VariableDeclaration {
                 name: name.clone(),
                 ty: Type::Bool,
@@ -19477,7 +19515,11 @@ impl ExplicitControlFlowConditions {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -19503,7 +19545,8 @@ impl ExplicitControlFlowConditions {
                 self.frames
                     .last_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -19721,7 +19764,9 @@ impl Mapper for ExplicitControlFlowConditions {
 
         let condition = self.map_expression_bool(condition);
 
+        self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("cond"));
+        self.frames.pop();
 
         self.conditions.push(name.clone());
         let then = self.map_scoped_statements(then);
@@ -19737,7 +19782,7 @@ impl Mapper for ExplicitControlFlowConditions {
                 expr: Box::new(AnyExpression::Bool(condition)),
             }),
             PortedStatement::If {
-                condition: Box::new(ExpressionBool::Identifier(name)),
+                condition: Box::new(ExpressionBool::Identifier(name.clone())),
                 then,
                 r#else: None,
             },
@@ -19745,6 +19790,9 @@ impl Mapper for ExplicitControlFlowConditions {
 
         if let Some(cond) = self.conditions.last() {
             if let Some(r#break) = self.loop_breaks.last() {
+                if cond == &name {
+                    scope = vec![PortedStatement::Scope(scope)];
+                }
                 scope.push(PortedStatement::VariableAssignment(
                     VariableAssignment::Normal {
                         name: cond.clone(),
@@ -19754,6 +19802,9 @@ impl Mapper for ExplicitControlFlowConditions {
                     },
                 ));
             } else if let ReturnState::Some(r#return) = &self.r#return {
+                if cond == &name {
+                    scope = vec![PortedStatement::Scope(scope)];
+                }
                 scope.push(PortedStatement::VariableAssignment(
                     VariableAssignment::Normal {
                         name: cond.clone(),
@@ -19765,14 +19816,16 @@ impl Mapper for ExplicitControlFlowConditions {
             }
         }
 
-        PortedStatement::Unscoped(scope)
+        PortedStatement::Scope(scope)
     }
 
     fn map_loop<T: TypedExpression>(
         &mut self,
         body: Vec<PortedStatement<T>>,
     ) -> PortedStatement<T> {
+        self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("break"));
+        self.frames.pop();
 
         self.loop_breaks.push(name.clone());
         self.in_loop_conditions.push(self.conditions.len());
@@ -19829,7 +19882,7 @@ impl Mapper for ExplicitControlFlowConditions {
             ));
         }
 
-        PortedStatement::Unscoped(scope)
+        PortedStatement::Scope(scope)
     }
 
     fn map_break<T: TypedExpression>(&mut self) -> PortedStatement<T> {
@@ -19931,7 +19984,11 @@ impl ExplicitReturnVariable {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -19957,7 +20014,8 @@ impl ExplicitReturnVariable {
                 self.frames
                     .last_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -20170,7 +20228,11 @@ impl LiftImpureExpressions {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -20196,7 +20258,8 @@ impl LiftImpureExpressions {
                 self.frames
                     .last_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -20397,7 +20460,9 @@ impl Mapper for LiftImpureExpressions {
         };
 
         self.prefix.clear();
+        self.frames.push(VecMap::new());
         let (name, expr) = self.map_any_assignment(name, *expr);
+        self.frames.pop();
         let prefix = std::mem::take(&mut self.prefix);
 
         let assignment = if out {
@@ -20418,7 +20483,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(assignment);
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 
     fn map_if_statement<T: TypedExpression>(
@@ -20428,7 +20493,9 @@ impl Mapper for LiftImpureExpressions {
         r#else: Option<Vec<PortedStatement<T>>>,
     ) -> PortedStatement<T> {
         self.prefix.clear();
+        self.frames.push(VecMap::new());
         let condition = self.map_expression_bool(condition);
+        self.frames.pop();
         let prefix = std::mem::take(&mut self.prefix);
 
         let r#if = PortedStatement::If {
@@ -20443,12 +20510,14 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(r#if);
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 
     fn map_return<T: TypedExpression>(&mut self, expression: T) -> PortedStatement<T> {
         self.prefix.clear();
+        self.frames.push(VecMap::new());
         let expression = expression.map(self);
+        self.frames.pop();
         let prefix = std::mem::take(&mut self.prefix);
 
         let r#return = PortedStatement::Return(Box::new(expression));
@@ -20459,7 +20528,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(r#return);
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 
     fn map_match_i32<T: TypedExpression>(
@@ -20468,7 +20537,9 @@ impl Mapper for LiftImpureExpressions {
         cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
     ) -> PortedStatement<T> {
         self.prefix.clear();
+        self.frames.push(VecMap::new());
         let expression = self.map_expression_i32(expression);
+        self.frames.pop();
         let prefix = std::mem::take(&mut self.prefix);
 
         let r#match = PortedStatement::MatchI32 {
@@ -20485,7 +20556,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(r#match);
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 
     fn map_function_call_statement<T: TypedExpression>(
@@ -20494,7 +20565,9 @@ impl Mapper for LiftImpureExpressions {
         arguments: Vec<AnyExpression>,
     ) -> PortedStatement<T> {
         self.prefix.clear();
+        self.frames.push(VecMap::new());
         let (name, arguments) = self.map_any_function_call(name, arguments);
+        self.frames.pop();
         let prefix = std::mem::take(&mut self.prefix);
 
         let call = PortedStatement::FunctionCall { name, arguments };
@@ -20505,7 +20578,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(call);
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 
     fn map_print<T: TypedExpression>(
@@ -20514,10 +20587,12 @@ impl Mapper for LiftImpureExpressions {
         arguments: Vec<AnyExpression>,
     ) -> PortedStatement<T> {
         self.prefix.clear();
+        self.frames.push(VecMap::new());
         let arguments = arguments
             .into_iter()
             .map(|argument| self.map_any_expression(argument))
             .collect();
+        self.frames.pop();
         let prefix = std::mem::take(&mut self.prefix);
 
         let print = PortedStatement::Print { format, arguments };
@@ -20528,7 +20603,7 @@ impl Mapper for LiftImpureExpressions {
 
         let mut statements: Vec<_> = prefix.into_iter().map(From::from).collect();
         statements.push(print);
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 
     fn map_any_identifier(&mut self, name: String) -> String {
@@ -23852,7 +23927,11 @@ impl MatchIntoIfs {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -23878,7 +23957,8 @@ impl MatchIntoIfs {
                 self.frames
                     .last_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -23985,7 +24065,9 @@ impl Mapper for MatchIntoIfs {
         expression: ExpressionI32,
         cases: VecMap<Option<i32>, Vec<PortedStatement<T>>>,
     ) -> PortedStatement<T> {
+        self.frames.push(VecMap::new());
         let expr = self.allocate_variable(String::from("expr"));
+        self.frames.pop();
 
         let mut statements = Vec::with_capacity(2 + cases.len());
         statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
@@ -24037,7 +24119,7 @@ impl Mapper for MatchIntoIfs {
             }
         }
 
-        PortedStatement::Unscoped(statements)
+        PortedStatement::Scope(statements)
     }
 }
 
@@ -24064,7 +24146,8 @@ impl ConstantFolder {
         self.frames
             .last_mut()
             .unwrap()
-            .insert(name, (matches!(ty, Type::Out(_)), None));
+            .insert(name, (matches!(ty, Type::Out(_)), None))
+            .unwrap_none();
     }
 
     fn assign_variable(&mut self, name: String, value: Option<ConstantExpression>) {
@@ -25168,7 +25251,11 @@ impl LiftConstantTables {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -25200,8 +25287,9 @@ impl LiftConstantTables {
                 self.frames
                     .first_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
-                self.new_constants.insert(new.clone(), value);
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
+                self.new_constants.insert(new.clone(), value).unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -25426,7 +25514,11 @@ impl DeadCodeElimination {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -26026,7 +26118,11 @@ impl FlattenConstantArrayIndexing {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -26052,7 +26148,8 @@ impl FlattenConstantArrayIndexing {
                 self.frames
                     .first_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -27014,7 +27111,11 @@ impl SplitSimpleDynamicArray {
                 }
             }
             if !clash {
-                self.frames.last_mut().unwrap().insert(name, new.clone());
+                self.frames
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -27040,7 +27141,8 @@ impl SplitSimpleDynamicArray {
                 self.frames
                     .last_mut()
                     .unwrap()
-                    .insert(new.clone(), new.clone());
+                    .insert(new.clone(), new.clone())
+                    .unwrap_none();
                 return new;
             }
             new = format!("{new}_{idx}");
@@ -27165,7 +27267,7 @@ impl Mapper for SplitSimpleDynamicArray {
             let mut statements = Vec::with_capacity(array.len() * 2 + 1);
 
             let names = array.mapv(|elem| {
-                let new = self.allocate_variable(name.clone());
+                let new = self.allocate_variable(format!("{name}_part"));
                 statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
                     name: new.clone(),
                     ty: Type::F64,
@@ -27194,6 +27296,11 @@ impl Mapper for SplitSimpleDynamicArray {
                 },
             ));
 
+            // we unfortunately cannot use `Scope` here since the newly declared
+            //  variables have to leak into the outer scope
+            // so we have to hope that there won't be any conflicts
+            // conflicts would be caught by the `insert(...).unwrap_none()`
+            //  in `define_variable` and `allocate_variable`
             return PortedStatement::Unscoped(statements);
         }
 
