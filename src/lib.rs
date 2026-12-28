@@ -19429,7 +19429,11 @@ impl Mapper for ExplicitSeparateElse {
         let r#else = self.map_scoped_statements(r#else);
 
         self.frames.push(VecMap::new());
-        let name = self.allocate_variable(String::from("cond"));
+        // FIXME: the name should just be `cond` but that breaks
+        //  array-api/float64/acos at fn-as_acos_refine,if-0,else-5
+        //  since it somehow aliases this variable with the explicit control
+        //  flow condition
+        let name = self.allocate_variable(String::from("cond_ifelse"));
         self.frames.pop();
 
         PortedStatement::Scope(vec![
@@ -19646,7 +19650,7 @@ impl Mapper for ExplicitControlFlowConditions {
                     },
                 ));
 
-                let cond = self.allocate_variable(String::from("cond"));
+                let cond = self.allocate_variable(String::from("cond_noreturn"));
 
                 new_statements_pre_return.push(PortedStatement::VariableDeclaration(
                     VariableDeclaration {
