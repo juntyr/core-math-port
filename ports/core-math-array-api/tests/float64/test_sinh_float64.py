@@ -25,6 +25,7 @@ from .utils import (
 def test_sinh_sample(backend: Backend):
     xp = get_xp(backend)
     xs = samples_float64(xp)
+
     check_unary_float64(xp, xs, sinh, pyo3.float64.sinh, "sinh")
 
 
@@ -38,4 +39,5 @@ def test_sinh_worst_cases(backend: Backend):
         .read_text()
         .splitlines(),
     )
+
     check_unary_float64(xp, xs, sinh, pyo3.float64.sinh, "sinh")

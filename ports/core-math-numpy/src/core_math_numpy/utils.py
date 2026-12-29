@@ -58,7 +58,7 @@ def count_trailing_zeros_uint32(
 def count_trailing_zeros_uint64(
     x: Scalar[numpy.uint64],
 ) -> Scalar[numpy.uint32]:
-    x_lowest_bit: Scalar[numpy.uint32] = x & -x
+    x_lowest_bit: Scalar[numpy.uint64] = x & -x
 
     # safe cast from integer type to a larger integer type,
     _, high_exp = numpy.frexp(

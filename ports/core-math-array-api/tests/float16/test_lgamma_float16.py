@@ -17,4 +17,5 @@ from .utils import BACKENDS, Backend, check_unary_binary_float16_int32, get_xp
 def test_lgamma_exhaustive(backend: Backend):
     xp = get_xp(backend)
     xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
+
     check_unary_binary_float16_int32(xp, xs, lgamma, pyo3.float16.lgamma, "lgamma")

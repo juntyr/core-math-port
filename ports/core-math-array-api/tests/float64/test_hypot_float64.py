@@ -26,6 +26,7 @@ from .utils import (
 def test_hypot_sample(backend: Backend):
     xp = get_xp(backend)
     xs = samples_float64(xp)
+
     for x in tqdm(xs, total=xs.size, desc="hypot"):
         xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
         check_binary_float64(xp, xs1, xs2, hypot, pyo3.float64.hypot, "hypot")
@@ -41,4 +42,5 @@ def test_hypot_worst_cases(backend: Backend):
         .read_text()
         .splitlines(),
     )
+
     check_binary_float64(xp, xs1, xs2, hypot, pyo3.float64.hypot, "hypot")

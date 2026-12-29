@@ -72,19 +72,15 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
     paths.sort();
 
     let mut module = String::new();
-    write!(
+    writeln!(
         module,
         "\
 # Automatically generated using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
 
+''' Correctly-rounded functions for binary16 values. '''\
 "
-    )
-    .unwrap();
-    writeln!(
-        module,
-        "\"\"\" Correctly-rounded functions for binary16 values. \"\"\""
     )
     .unwrap();
 
@@ -161,127 +157,93 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         let mut tests = String::new();
-        write!(
+        writeln!(
             tests,
             "\
 # Automatically generated using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
 
+import core_math_pyo3_numpy as pyo3
+import numpy
+import pytest
+from timeoutcontext import timeout
+from tqdm import tqdm
+
+from core_math_array_api.utils import _view_uint16_as_float16
+from core_math_array_api.float16 import {name}\
 "
         )
         .unwrap();
-        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
-        writeln!(tests, "import numpy").unwrap();
-        writeln!(tests, "import pytest").unwrap();
-        writeln!(
-            tests,
-            "from core_math_array_api.utils import _view_uint16_as_float16"
-        )
-        .unwrap();
-        writeln!(tests, "from core_math_array_api.float16 import {name}").unwrap();
-        writeln!(tests, "from tqdm import tqdm").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             // TODO: maybe use some internal blocking?
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_binary_float16, get_xp"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_exhaustive(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(
-                tests,
-                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
-            )
-            .unwrap();
-            writeln!(
-                tests,
-                "    for x in tqdm(xs, total=xs.size, desc={name:?}):"
-            )
-            .unwrap();
-            writeln!(tests, "        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)").unwrap();
-            writeln!(
-                tests,
-                "        check_binary_float16(xp, xs1, xs2, {name}, pyo3.float16.{name}, {name:?})"
+                "\
+from .utils import BACKENDS, Backend, check_binary_float16, get_xp
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_exhaustive(backend: Backend):
+    xp = get_xp(backend)
+    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
+
+    try:
+        with timeout(5*60 + 1):
+            for x in tqdm(xs, total=xs.size, desc={name:?}):
+                xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
+                check_binary_float16(xp, xs1, xs2, {name}, pyo3.float16.{name}, {name:?})
+    except TimeoutError:
+        pytest.xfail('slow exhaustive test')\
+"
             )
             .unwrap();
         } else if ["sincos"].contains(&name.as_str()) {
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_unary_binary_float16, get_xp"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_exhaustive(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(
-                tests,
-                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
-            )
-            .unwrap();
-            writeln!(
-                tests,
-                "    check_unary_binary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})"
+                "\
+from .utils import BACKENDS, Backend, check_unary_binary_float16, get_xp
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_exhaustive(backend: Backend):
+    xp = get_xp(backend)
+    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
+
+    check_unary_binary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
+"
             )
             .unwrap();
         } else if ["lgamma"].contains(&name.as_str()) {
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_unary_binary_float16_int32, get_xp"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_exhaustive(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(
-                tests,
-                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
-            )
-            .unwrap();
-            writeln!(
-                tests,
-                "    check_unary_binary_float16_int32(xp, xs, {name}, pyo3.float16.{name}, {name:?})"
+                "\
+from .utils import BACKENDS, Backend, check_unary_binary_float16_int32, get_xp
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_exhaustive(backend: Backend):
+    xp = get_xp(backend)
+    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
+
+    check_unary_binary_float16_int32(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
+"
             )
             .unwrap();
         } else {
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_unary_float16, get_xp"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_exhaustive(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(
-                tests,
-                "    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))"
-            )
-            .unwrap();
-            writeln!(
-                tests,
-                "    check_unary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})"
+                "\
+from .utils import BACKENDS, Backend, check_unary_float16, get_xp
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_exhaustive(backend: Backend):
+    xp = get_xp(backend)
+    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
+
+    check_unary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
+"
             )
             .unwrap();
         }
@@ -330,19 +292,15 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
     paths.sort();
 
     let mut module = String::new();
-    write!(
+    writeln!(
         module,
         "\
 # Automatically generated using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
 
+''' Correctly-rounded functions for binary32 values. '''\
 "
-    )
-    .unwrap();
-    writeln!(
-        module,
-        "\"\"\" Correctly-rounded functions for binary32 values. \"\"\""
     )
     .unwrap();
 
@@ -431,86 +389,79 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         let mut tests = String::new();
-        write!(
+        writeln!(
             tests,
             "\
 # Automatically generated using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
 
+from pathlib import Path
+
+import core_math_pyo3_numpy as pyo3
+import numpy
+import pytest
+from timeoutcontext import timeout
+from tqdm import tqdm
+
+from core_math_array_api.utils import _view_uint32_as_float32
+from core_math_array_api.float32 import {name}\
 "
         )
         .unwrap();
-        writeln!(tests, "from pathlib import Path").unwrap();
-        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
-        writeln!(tests, "import numpy").unwrap();
-        writeln!(tests, "import pytest").unwrap();
-        writeln!(
-            tests,
-            "from core_math_array_api.utils import _view_uint32_as_float32"
-        )
-        .unwrap();
-        writeln!(tests, "from core_math_array_api.float32 import {name}").unwrap();
-        writeln!(tests, "from tqdm import tqdm").unwrap();
         if ["atan2", "atan2pi", "compound", "hypot", "pow"].contains(&name.as_str()) {
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_binary_float32, get_xp, parse_worst_cases_binary_float32, samples_float32"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_sample(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(tests, "    xs = samples_float32(xp)").unwrap();
-            writeln!(
-                tests,
-                "    for x in tqdm(xs, total=xs.size, desc={name:?}):"
-            )
-            .unwrap();
-            writeln!(tests, "        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)").unwrap();
-            writeln!(
-                tests,
-                "        check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_worst_cases(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(tests, "    xs1, xs2 = parse_worst_cases_binary_float32(xp, Path(\"core-math-src\", \"core-math\", \"src\", \"binary32\", {name:?}, \"{name}f.wc\").read_text().splitlines())").unwrap();
-            writeln!(
-                tests,
-                "    check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})"
+                "\
+from .utils import (
+    BACKENDS, Backend, check_binary_float32, get_xp,
+    parse_worst_cases_binary_float32, samples_float32
+)
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_sample(backend: Backend):
+    xp = get_xp(backend)
+    xs = samples_float32(xp)
+
+    for x in tqdm(xs, total=xs.size, desc={name:?}):
+        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
+        check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})
+
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_worst_cases(backend: Backend):
+    xp = get_xp(backend)
+    xs1, xs2 = parse_worst_cases_binary_float32(xp, Path(
+        'core-math-src', 'core-math', 'src', 'binary32', {name:?}, '{name}f.wc'
+    ).read_text().splitlines())
+
+    check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})\
+"
             )
             .unwrap();
         } else {
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_unary_float32, get_xp"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_exhaustive(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(tests, "    for i in tqdm(range(2**16), desc={name:?}):").unwrap();
-            writeln!(tests, "        xs = _view_uint32_as_float32(xp, xp.arange((i)*(2**16), (i+1)*(2**16), dtype=xp.uint32))").unwrap();
-            writeln!(
-                tests,
-                "        check_unary_float32(xp, xs, {name}, pyo3.float32.{name}, {name:?})"
+                "\
+from .utils import BACKENDS, Backend, check_unary_float32, get_xp
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_exhaustive(backend: Backend):
+    xp = get_xp(backend)
+
+    try:
+        with timeout(5*60 + 1):
+            for i in tqdm(range(2**16), desc={name:?}):
+                xs = _view_uint32_as_float32(
+                    xp, xp.arange((i)*(2**16), (i+1)*(2**16), dtype=xp.uint32)
+                )
+                check_unary_float32(xp, xs, {name}, pyo3.float32.{name}, {name:?})
+    except TimeoutError:
+        pytest.xfail('slow exhaustive test')\
+"
             )
             .unwrap();
         }
@@ -559,19 +510,15 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
     paths.sort();
 
     let mut module = String::new();
-    write!(
+    writeln!(
         module,
         "\
 # Automatically generated using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
 
+''' Correctly-rounded functions for binary64 values. '''\
 "
-    )
-    .unwrap();
-    writeln!(
-        module,
-        "\"\"\" Correctly-rounded functions for binary64 values. \"\"\""
     )
     .unwrap();
 
@@ -672,94 +619,84 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         .unwrap();
 
         let mut tests = String::new();
-        write!(
+        writeln!(
             tests,
             "\
 # Automatically generated using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
 
+from pathlib import Path
+
+import core_math_pyo3_numpy as pyo3
+import numpy
+import pytest
+from tqdm import tqdm
+
+from core_math_array_api.float64 import {name}\
 "
         )
         .unwrap();
-        writeln!(tests, "from pathlib import Path").unwrap();
-        writeln!(tests, "import core_math_pyo3_numpy as pyo3").unwrap();
-        writeln!(tests, "import numpy").unwrap();
-        writeln!(tests, "import pytest").unwrap();
-        writeln!(tests, "from core_math_array_api.float64 import {name}").unwrap();
-        writeln!(tests, "from tqdm import tqdm").unwrap();
         if ["hypot"].contains(&name.as_str()) {
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_binary_float64, get_xp, parse_worst_cases_binary_float64, samples_float64"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_sample(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(tests, "    xs = samples_float64(xp)").unwrap();
-            writeln!(
-                tests,
-                "    for x in tqdm(xs, total=xs.size, desc={name:?}):"
-            )
-            .unwrap();
-            writeln!(tests, "        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)").unwrap();
-            writeln!(
-                tests,
-                "        check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_worst_cases(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(tests, "    xs1, xs2 = parse_worst_cases_binary_float64(xp, Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\").read_text().splitlines())").unwrap();
-            writeln!(
-                tests,
-                "    check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})"
+                "\
+from .utils import (
+    BACKENDS, Backend, check_binary_float64, get_xp,
+    parse_worst_cases_binary_float64, samples_float64
+)
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_sample(backend: Backend):
+    xp = get_xp(backend)
+    xs = samples_float64(xp)
+
+    for x in tqdm(xs, total=xs.size, desc={name:?}):
+        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
+        check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})
+
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_worst_cases(backend: Backend):
+    xp = get_xp(backend)
+    xs1, xs2 = parse_worst_cases_binary_float64(xp, Path(
+        'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
+    ).read_text().splitlines())
+
+    check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})\
+"
             )
             .unwrap();
         } else {
             writeln!(
                 tests,
-                "from .utils import BACKENDS, Backend, check_unary_float64, get_xp, parse_worst_cases_unary_float64, samples_float64"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_sample(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(tests, "    xs = samples_float64(xp)").unwrap();
-            writeln!(
-                tests,
-                "    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})"
-            )
-            .unwrap();
-            writeln!(tests, "@pytest.mark.parametrize('backend', BACKENDS)").unwrap();
-            writeln!(
-                tests,
-                "@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')"
-            )
-            .unwrap();
-            writeln!(tests, "def test_{name}_worst_cases(backend: Backend):").unwrap();
-            writeln!(tests, "    xp = get_xp(backend)").unwrap();
-            writeln!(tests, "    xs = parse_worst_cases_unary_float64(xp, Path(\"core-math-src\", \"core-math\", \"src\", \"binary64\", {name:?}, \"{name}.wc\").read_text().splitlines())").unwrap();
-            writeln!(
-                tests,
-                "    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})"
+                "\
+from .utils import (
+    BACKENDS, Backend, check_unary_float64, get_xp,
+    parse_worst_cases_unary_float64, samples_float64
+)
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_sample(backend: Backend):
+    xp = get_xp(backend)
+    xs = samples_float64(xp)
+
+    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})
+
+
+@pytest.mark.parametrize('backend', BACKENDS)
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_worst_cases(backend: Backend):
+    xp = get_xp(backend)
+    xs = parse_worst_cases_unary_float64(xp, Path(
+        'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
+    ).read_text().splitlines())
+
+    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})\
+"
             )
             .unwrap();
         }

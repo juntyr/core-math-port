@@ -25,6 +25,7 @@ from .utils import (
 def test_atanpi_sample(backend: Backend):
     xp = get_xp(backend)
     xs = samples_float64(xp)
+
     check_unary_float64(xp, xs, atanpi, pyo3.float64.atanpi, "atanpi")
 
 
@@ -38,4 +39,5 @@ def test_atanpi_worst_cases(backend: Backend):
         .read_text()
         .splitlines(),
     )
+
     check_unary_float64(xp, xs, atanpi, pyo3.float64.atanpi, "atanpi")

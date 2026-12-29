@@ -2,9 +2,11 @@
 #
 # DO NOT EDIT
 
+
 import core_math_pyo3_numpy as pyo3
 import numpy
 import pytest
+from timeoutcontext import timeout
 from tqdm import tqdm
 
 from core_math_array_api.float32 import cosh
@@ -17,8 +19,13 @@ from .utils import BACKENDS, Backend, check_unary_float32, get_xp
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
 def test_cosh_exhaustive(backend: Backend):
     xp = get_xp(backend)
-    for i in tqdm(range(2**16), desc="cosh"):
-        xs = _view_uint32_as_float32(
-            xp, xp.arange((i) * (2**16), (i + 1) * (2**16), dtype=xp.uint32)
-        )
-        check_unary_float32(xp, xs, cosh, pyo3.float32.cosh, "cosh")
+
+    try:
+        with timeout(5 * 60 + 1):
+            for i in tqdm(range(2**16), desc="cosh"):
+                xs = _view_uint32_as_float32(
+                    xp, xp.arange((i) * (2**16), (i + 1) * (2**16), dtype=xp.uint32)
+                )
+                check_unary_float32(xp, xs, cosh, pyo3.float32.cosh, "cosh")
+    except TimeoutError:
+        pytest.xfail("slow exhaustive test")

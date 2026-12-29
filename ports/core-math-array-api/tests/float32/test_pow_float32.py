@@ -26,6 +26,7 @@ from .utils import (
 def test_pow_sample(backend: Backend):
     xp = get_xp(backend)
     xs = samples_float32(xp)
+
     for x in tqdm(xs, total=xs.size, desc="pow"):
         xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
         check_binary_float32(xp, xs1, xs2, pow, pyo3.float32.pow, "pow")
@@ -41,4 +42,5 @@ def test_pow_worst_cases(backend: Backend):
         .read_text()
         .splitlines(),
     )
+
     check_binary_float32(xp, xs1, xs2, pow, pyo3.float32.pow, "pow")

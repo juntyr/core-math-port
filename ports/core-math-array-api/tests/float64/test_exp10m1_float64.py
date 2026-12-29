@@ -25,6 +25,7 @@ from .utils import (
 def test_exp10m1_sample(backend: Backend):
     xp = get_xp(backend)
     xs = samples_float64(xp)
+
     check_unary_float64(xp, xs, exp10m1, pyo3.float64.exp10m1, "exp10m1")
 
 
@@ -38,4 +39,5 @@ def test_exp10m1_worst_cases(backend: Backend):
         .read_text()
         .splitlines(),
     )
+
     check_unary_float64(xp, xs, exp10m1, pyo3.float64.exp10m1, "exp10m1")

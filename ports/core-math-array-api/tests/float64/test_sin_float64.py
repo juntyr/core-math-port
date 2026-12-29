@@ -25,6 +25,7 @@ from .utils import (
 def test_sin_sample(backend: Backend):
     xp = get_xp(backend)
     xs = samples_float64(xp)
+
     check_unary_float64(xp, xs, sin, pyo3.float64.sin, "sin")
 
 
@@ -38,4 +39,5 @@ def test_sin_worst_cases(backend: Backend):
         .read_text()
         .splitlines(),
     )
+
     check_unary_float64(xp, xs, sin, pyo3.float64.sin, "sin")

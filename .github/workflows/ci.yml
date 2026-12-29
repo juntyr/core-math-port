@@ -405,6 +405,9 @@ jobs:
             -k ${{ matrix.backend }} \
             --capture no \
             ports/core-math-array-api
+        env:
+          TQDM_MININTERVAL: 60
+          TQDM_MAXINTERVAL: 60
 
   typecheck-numpy:
     name: Typecheck NumPy Port

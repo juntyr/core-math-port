@@ -17,4 +17,5 @@ from .utils import BACKENDS, Backend, check_unary_float16, get_xp
 def test_asinh_exhaustive(backend: Backend):
     xp = get_xp(backend)
     xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
+
     check_unary_float16(xp, xs, asinh, pyo3.float16.asinh, "asinh")

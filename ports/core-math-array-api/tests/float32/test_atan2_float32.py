@@ -26,6 +26,7 @@ from .utils import (
 def test_atan2_sample(backend: Backend):
     xp = get_xp(backend)
     xs = samples_float32(xp)
+
     for x in tqdm(xs, total=xs.size, desc="atan2"):
         xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
         check_binary_float32(xp, xs1, xs2, atan2, pyo3.float32.atan2, "atan2")
@@ -41,4 +42,5 @@ def test_atan2_worst_cases(backend: Backend):
         .read_text()
         .splitlines(),
     )
+
     check_binary_float32(xp, xs1, xs2, atan2, pyo3.float32.atan2, "atan2")

@@ -1,7 +1,7 @@
 import functools
 from collections.abc import Callable
 from types import EllipsisType
-from typing import Protocol, TypeGuard, runtime_checkable
+from typing import Protocol, TypeGuard, Unpack, runtime_checkable
 
 from array_api.latest import Array, ArrayNamespace
 from array_api_compat import array_namespace as _array_namespace
@@ -155,7 +155,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
     for dtype in all_out_dtypes[1:]:
         all_out_dtype = _promote_aggressive(xp, all_out_dtype, dtype)
 
-    def then_wrapped(*args) -> ShapedArray[tuple[int, *S], D, T]:
+    def then_wrapped(*args) -> ShapedArray[tuple[int, Unpack[S]], D, T]:  # noqa: UP044
         if len(args) == 0:
             some, subset, shape = None, slice(None), ()
         else:
@@ -188,10 +188,8 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             high, low = _uint128_high(xp, out), _uint128_low(xp, out)
             all_out_stack.append(high)
             all_out_stack.append(low)
-            out_dtype = high.dtype
         else:
             all_out_stack.append(out)
-            out_dtype = out.dtype
 
         for i, arg in enumerate(all_args):
             if i not in all_out_args:
@@ -278,7 +276,7 @@ def _agressive_promoters[D: Device](
 
     try:
         float16 = _float16(xp)
-    except Exception:
+    except Exception:  # noqa: BLE001
         float16 = None
 
     boolean = (xp.bool,)
@@ -326,7 +324,7 @@ def _agressive_promoters[D: Device](
             if (a_bool and b_bool) or (a_int and b_int) or (a_float and b_float):
                 try:
                     lut[(a, b)] = xp.result_type(a, b)
-                except Exception:
+                except Exception:  # noqa: BLE001, S110
                     pass
             elif a_bool and (b_int or b_float):
                 lut[(a, b)] = b
@@ -338,8 +336,6 @@ def _agressive_promoters[D: Device](
                 elif (c := int_to_float.get(a)) is not None:
                     lut[(a, b)] = c
             elif b_int and a_float:
-                a_bits = xp.finfo(a).bits
-                b_bits = xp.iinfo(b).bits
                 if b in float_from_ints[a]:
                     lut[(a, b)] = a
                 elif (c := int_to_float.get(b)) is not None:
@@ -1447,7 +1443,7 @@ def uint128_multiply[S: tuple[int, ...], D: Device](
 def uint128_stack[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     arrays: list[ShapedArray[S, D, uint128]] | tuple[ShapedArray[S, D, uint128], ...],
-) -> ShapedArray[tuple[int, *S], D, uint128]:
+) -> ShapedArray[tuple[int, Unpack[S]], D, uint128]:  # noqa: UP044
     return _ShapedArrayUint128.mark(
         xp.stack([_ShapedArrayUint128.unmark(a) for a in arrays], axis=1)
     )
