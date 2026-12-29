@@ -119,7 +119,6 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
     all_uint128_args: list[int] = []
     all_uint128_outs: list[int] = []
     all_out_args: list[int] = []
-    all_out_dtypes: list[DType] = []
 
     all_else_unwrapped: list = []
     if _ShapedArrayUint128.isinstance(else_):
@@ -141,18 +140,20 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             all_args_unwrapped.append(low)
             all_uint128_args.append(i)
             if is_out:
-                all_out_dtypes.append(high.dtype)
-                all_out_dtypes.append(low.dtype)
                 all_else_unwrapped.append(high)
                 all_else_unwrapped.append(low)
                 all_uint128_outs.append(j)
         else:
             all_args_unwrapped.append(arg)
             if is_out:
-                all_out_dtypes.append(arg.dtype)  # type: ignore
                 all_else_unwrapped.append(arg)
         if is_out:
             j += 1
+
+    all_out_dtypes: list[DType] = [arg.dtype for arg in all_else_unwrapped]
+    all_out_dtype = all_out_dtypes[0]
+    for dtype in all_out_dtypes[1:]:
+        all_out_dtype = _promote_aggressive(xp, all_out_dtype, dtype)
 
     def then_wrapped(*args) -> ShapedArray[tuple[int, *S], D, T]:
         if len(args) == 0:
@@ -191,7 +192,6 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
         else:
             all_out_stack.append(out)
             out_dtype = out.dtype
-        assert all(dtype == out_dtype for dtype in all_out_dtypes)
 
         for i, arg in enumerate(all_args):
             if i not in all_out_args:
@@ -204,6 +204,8 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             else:
                 all_out_stack.append(arg)
 
+        all_out_stack = [xp.astype(arg, all_out_dtype) for arg in all_out_stack]
+
         return xp.reshape(xp.stack(all_out_stack), (-1,))
 
     stacked_shape: tuple[int, ...] = xp.broadcast_shapes(  # type: ignore
@@ -212,6 +214,8 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
         *(out.shape for out in all_else_unwrapped),
     )
     stacked_shape = (len(all_else_unwrapped), *stacked_shape)
+
+    all_else_unwrapped = [xp.astype(arg, all_out_dtype) for arg in all_else_unwrapped]
 
     stacked_else = xp.stack(
         [xp.broadcast_to(arg, stacked_shape[1:]) for arg in all_else_unwrapped]
@@ -231,20 +235,24 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
     i = 0
     if _ShapedArrayUint128.isinstance(else_):
         high, low = outs[i], outs[i + 1]
+        high = xp.astype(high, all_out_dtypes[i])
+        low = xp.astype(low, all_out_dtypes[i + 1])
         out = uint128_from_high_low(xp, high, low)
         i += 2
     else:
-        out = outs[i]
+        out = xp.astype(outs[i], all_out_dtypes[i])
         i += 1
 
     j = 0
     while i < len(outs):
         if j in all_uint128_outs:
             high, low = outs[i], outs[i + 1]
+            high = xp.astype(high, all_out_dtypes[i])
+            low = xp.astype(low, all_out_dtypes[i + 1])
             oarg = uint128_from_high_low(xp, high, low)
             i += 2
         else:
-            oarg = outs[i]
+            oarg = xp.astype(outs[i], all_out_dtypes[i])
             i += 1
         k = all_out_args[j]
         if k < nargs:
@@ -254,6 +262,97 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
         j += 1
 
     return out  # type: ignore
+
+
+def _promote_aggressive[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], a: DType, b: DType
+) -> DType:
+    return _agressive_promoters(xp)[(a, b)]
+
+
+@functools.cache
+def _agressive_promoters[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+) -> dict[tuple[DType, DType], DType]:
+    lut = {}
+
+    try:
+        float16 = _float16(xp)
+    except Exception:
+        float16 = None
+
+    boolean = (xp.bool,)
+    integer = (
+        xp.uint8,
+        xp.int8,
+        xp.uint16,
+        xp.int16,
+        xp.uint32,
+        xp.int32,
+        xp.uint64,
+        xp.int64,
+    )
+    floating = (
+        *([] if float16 is None else [float16]),
+        xp.float32,
+        xp.float64,
+    )
+
+    dtypes = (*boolean, *integer, *floating)
+
+    float_from_ints = {
+        **({} if float16 is None else {float16: (xp.uint8, xp.int8)}),
+        xp.float32: (xp.uint8, xp.int8, xp.uint16, xp.int16),
+        xp.float64: (xp.uint8, xp.int8, xp.uint16, xp.int16, xp.uint32, xp.int32),
+    }
+
+    int_to_float = {
+        xp.uint16: xp.float32,
+        xp.int16: xp.float32,
+        xp.uint32: xp.float64,
+        xp.int32: xp.float64,
+    }
+
+    for a in dtypes:
+        a_bool = a in boolean
+        a_int = a in integer
+        a_float = a in floating
+
+        for b in dtypes:
+            b_bool = b in boolean
+            b_int = b in integer
+            b_float = b in floating
+
+            if (a_bool and b_bool) or (a_int and b_int) or (a_float and b_float):
+                try:
+                    lut[(a, b)] = xp.result_type(a, b)
+                except Exception:
+                    pass
+            elif a_bool and (b_int or b_float):
+                lut[(a, b)] = b
+            elif b_bool and (a_int or a_float):
+                lut[(a, b)] = a
+            elif a_int and b_float:
+                if a in float_from_ints[b]:
+                    lut[(a, b)] = b
+                elif (c := int_to_float.get(a)) is not None:
+                    lut[(a, b)] = c
+            elif b_int and a_float:
+                a_bits = xp.finfo(a).bits
+                b_bits = xp.iinfo(b).bits
+                if b in float_from_ints[a]:
+                    lut[(a, b)] = a
+                elif (c := int_to_float.get(b)) is not None:
+                    lut[(a, b)] = c
+            else:
+                raise RuntimeError(f"unsupported promotion derivation {a} {b}")
+
+    return {
+        (xp.zeros((), dtype=a).dtype, xp.zeros((), dtype=b).dtype): xp.zeros(
+            (), dtype=c
+        ).dtype
+        for (a, b), c in lut.items()
+    }
 
 
 # FIXME: bound param spec
