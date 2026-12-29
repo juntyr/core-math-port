@@ -357,6 +357,12 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def isodd[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -499,6 +505,12 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def is_exact[Shape: tuple[int, ...], Device: utils.Device](
@@ -1888,6 +1900,12 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def get_flag[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -1901,6 +1919,7 @@ def get_flag[Shape: tuple[int, ...], Device: utils.Device](
         shape, dtype=xp.uint8, device=device
     )
     out = flag
+    return out
     return out
 
 
@@ -1994,6 +2013,7 @@ def fast_pow[Shape: tuple[int, ...], Device: utils.Device](
 
     out = ret
     return out
+    return out
 
 
 def log_in_pow[Shape: tuple[int, ...], Device: utils.Device](
@@ -2080,6 +2100,7 @@ def log_in_pow[Shape: tuple[int, ...], Device: utils.Device](
         )
         + (xd),
     )
+    return out
     return out
 
 
@@ -2609,6 +2630,12 @@ def exp_in_pow[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def pow[Shape: tuple[int, ...], Device: utils.Device](
@@ -5712,3 +5739,9 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

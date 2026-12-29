@@ -380,6 +380,7 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
+    return out
 
 
 def fastsum[Shape: tuple[int, ...], Device: utils.Device](
@@ -416,6 +417,7 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = ((xl) + (yl)) + (sl)
     out = sh
     return out
+    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -443,6 +445,7 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
         utils.mul_add_float64(xp, ch, xh, -(ahhh))
     )
     out = ahhh
+    return out
     return out
 
 
@@ -489,6 +492,7 @@ def FastFMA_DW[Shape: tuple[int, ...], Device: utils.Device](
     g = ((ah) * (bl)) + (f)
     l[0] = ((al) * (bh)) + (g)
     out = dh
+    return out
     return out
 
 
@@ -666,8 +670,12 @@ def opolydd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0=impure_0,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -697,6 +705,7 @@ def as_ldexp[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = ix
     return out
+    return out
 
 
 def as_todenormal[Shape: tuple[int, ...], Device: utils.Device](
@@ -719,6 +728,7 @@ def as_todenormal[Shape: tuple[int, ...], Device: utils.Device](
         & (xp.full(shape, 4503599627370495, dtype=xp.uint64, device=device)),
     )
     out = ix
+    return out
     return out
 
 
@@ -890,6 +900,9 @@ def as_exp_database[Shape: tuple[int, ...], Device: utils.Device](
                 r_break=r_break,
             )
 
+        if xp.all(r_break):
+            break
+
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
     )
@@ -1007,6 +1020,12 @@ def as_exp_database[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def as_exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -1414,6 +1433,7 @@ def as_exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
         )
 
     out = fh
+    return out
     return out
 
 
@@ -2621,3 +2641,9 @@ def exp_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

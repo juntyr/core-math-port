@@ -643,6 +643,7 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
+    return out
 
 
 def adddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -672,6 +673,7 @@ def adddd[Shape: tuple[int, ...], Device: utils.Device](
     d = (s) - (xh)
     l[0] = (((ch) - (d)) + ((xh) + ((d) - (s)))) + ((xl) + (cl))
     out = s
+    return out
     return out
 
 
@@ -714,6 +716,7 @@ def muldd_acc[Shape: tuple[int, ...], Device: utils.Device](
     )
     impure = fasttwosum(xp, shape, device, ahhh, ahhl, l)
     out = impure
+    return out
     return out
 
 
@@ -981,8 +984,12 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -1097,6 +1104,7 @@ def atanpi_asympt[Shape: tuple[int, ...], Device: utils.Device](
         )
 
     out = (h) + (m)
+    return out
     return out
 
 
@@ -1318,7 +1326,11 @@ def atanpi_tiny[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
+        if xp.all(r_break):
+            break
+
     out = (h) + (l)
+    return out
     return out
 
 
@@ -1770,6 +1782,9 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     i=i,
                 )
+
+            if xp.all(r_break):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -2831,6 +2846,12 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def atanpi_small[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -3237,6 +3258,12 @@ def atanpi_small[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def atanpi[Shape: tuple[int, ...], Device: utils.Device](
@@ -4684,3 +4711,9 @@ def atanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

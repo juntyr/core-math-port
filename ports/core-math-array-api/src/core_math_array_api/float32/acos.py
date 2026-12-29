@@ -272,6 +272,12 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def poly12[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -405,6 +411,7 @@ def poly12[Shape: tuple[int, ...], Device: utils.Device](
     c8 = (c8) + ((z2) * (c10))
     c0 = (c0) + ((z4) * ((c4) + ((z4) * (c8))))
     out = c0
+    return out
     return out
 
 
@@ -1315,3 +1322,9 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

@@ -2002,6 +2002,7 @@ def u128_tod[Shape: tuple[int, ...], Device: utils.Device](
     ) * (v)
     out = (a) + (b)
     return out
+    return out
 
 
 def mhUU[Shape: tuple[int, ...], Device: utils.Device](
@@ -2099,6 +2100,7 @@ def mhUU[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = ahbh
     return out
+    return out
 
 
 def evalPS[Shape: tuple[int, ...], Device: utils.Device](
@@ -2175,6 +2177,7 @@ def evalPS[Shape: tuple[int, ...], Device: utils.Device](
     )
     impure_0_1 = mhUU(xp, shape, device, s, u)
     out = impure_0_1
+    return out
     return out
 
 
@@ -2261,6 +2264,7 @@ def evalPC[Shape: tuple[int, ...], Device: utils.Device](
     )
     impure_0_0 = mhUU(xp, shape, device, sh, u4)
     out = utils.uint128_add(xp, impure_0_1_2, impure_0_0)
+    return out
     return out
 
 
@@ -2512,6 +2516,7 @@ def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
         ),
     )
     return out
+    return out
 
 
 def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
@@ -2537,6 +2542,7 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     z = (s) - (x)
     e[0] = (y) - (z)
     out = s
+    return out
     return out
 
 
@@ -2574,6 +2580,7 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = ((xl) + (yl)) + (sl)
     out = sh
     return out
+    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -2601,6 +2608,7 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
         utils.mul_add_float64(xp, xh, ch, -(ahhh))
     )
     out = ahhh
+    return out
     return out
 
 
@@ -2872,6 +2880,7 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: utils.Device](
 
     r[0] = u
     out = k
+    return out
     return out
 
 
@@ -3243,6 +3252,7 @@ def sin_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
     impure_0_1_2_3_4_5_6_7_8_9_10 = u128_tod(xp, shape, device, s1u, sbit)
     out = impure_0_1_2_3_4_5_6_7_8_9_10
     return out
+    return out
 
 
 def sin_small_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -3324,6 +3334,7 @@ def sin_small_accurate[Shape: tuple[int, ...], Device: utils.Device](
     h = impure_0_1_2
     l = (l) + (t)
     out = (h) + (l)
+    return out
     return out
 
 
@@ -3810,6 +3821,12 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -4216,6 +4233,12 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def sin[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
@@ -4580,3 +4603,9 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

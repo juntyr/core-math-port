@@ -520,6 +520,7 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
+    return out
 
 
 def fastsum[Shape: tuple[int, ...], Device: utils.Device](
@@ -556,6 +557,7 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = ((xl) + (yl)) + (sl)
     out = sh
     return out
+    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -584,6 +586,7 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = ahhh
     return out
+    return out
 
 
 def mulddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -607,6 +610,7 @@ def mulddd[Shape: tuple[int, ...], Device: utils.Device](
     h = (c) * (xh)
     l[0] = ((c) * (xl)) + (utils.mul_add_float64(xp, c, xh, -(h)))
     out = h
+    return out
     return out
 
 
@@ -818,8 +822,12 @@ def opolydd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0_1=impure_0_1,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -1041,8 +1049,12 @@ def opolyddd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0_1_2=impure_0_1_2,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -1071,6 +1083,7 @@ def as_ldexp[Shape: tuple[int, ...], Device: utils.Device](
         ),
     )
     out = ix
+    return out
     return out
 
 
@@ -1641,6 +1654,9 @@ def as_expm1_database[Shape: tuple[int, ...], Device: utils.Device](
                                     k=k,
                                 )
 
+                            if xp.all(break_0):
+                                break
+
                         r_break = utils._apply_where_with_out(
                             xp,
                             cond_0_1,
@@ -1751,6 +1767,9 @@ def as_expm1_database[Shape: tuple[int, ...], Device: utils.Device](
                     b=b,
                 )
 
+            if xp.all(r_break):
+                break
+
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -1782,6 +1801,12 @@ def as_expm1_database[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def as_expm1_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -3423,6 +3448,12 @@ def as_expm1_accurate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
             r_return=r_return,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def expm1[Shape: tuple[int, ...], Device: utils.Device](
@@ -5321,3 +5352,9 @@ def expm1_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
             r_return=r_return,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

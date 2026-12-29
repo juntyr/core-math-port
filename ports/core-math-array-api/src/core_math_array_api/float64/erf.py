@@ -4144,6 +4144,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -4312,6 +4318,9 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 r_break=r_break,
             )
+
+        if xp.all(r_break):
+            break
 
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
@@ -4563,6 +4572,9 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                     a=a,
                 )
 
+            if xp.all(break_0):
+                break
+
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -4801,6 +4813,9 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     a_0=a_0,
                 )
+
+            if xp.all(break_0_1):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -5044,6 +5059,9 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                     a_0_1=a_0_1,
                 )
 
+            if xp.all(break_0_1_2):
+                break
+
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -5087,25 +5105,12 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
             z=z,
             tl=tl,
         )
-        r_return = utils._apply_where_with_out(
-            xp,
-            cond_noreturn,
-            lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
-            r_return,
-            ...,
-            shape=shape,
-        )
-        if xp.all(r_return):
-            return
 
-        cond_noreturn = utils._apply_where_with_out(
-            xp,
-            cond_noreturn,
-            lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-            cond_noreturn,
-            ...,
-            shape=shape,
-        )
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -5345,6 +5350,9 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     i=i,
                 )
+
+            if xp.all(r_break):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -5615,6 +5623,9 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     j=j,
                 )
 
+            if xp.all(break_0):
+                break
+
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -5813,6 +5824,9 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     j_0=j_0,
                 )
+
+            if xp.all(break_0_1):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -6042,6 +6056,9 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     j_0_1=j_0_1,
                 )
+
+            if xp.all(break_0_1_2):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -6776,3 +6793,9 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

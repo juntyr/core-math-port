@@ -518,6 +518,7 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
+    return out
 
 
 def twosum[Shape: tuple[int, ...], Device: utils.Device](
@@ -543,6 +544,7 @@ def twosum[Shape: tuple[int, ...], Device: utils.Device](
     d = (s) - (xh)
     l[0] = ((ch) - (d)) + ((xh) + ((d) - (s)))
     out = s
+    return out
     return out
 
 
@@ -580,6 +582,7 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = ((xl) + (yl)) + (sl)
     out = sh
     return out
+    return out
 
 
 def sum[Shape: tuple[int, ...], Device: utils.Device](
@@ -616,6 +619,7 @@ def sum[Shape: tuple[int, ...], Device: utils.Device](
     l[0] = ((xl) + (cl)) + (sl)
     out = sh
     return out
+    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -644,6 +648,7 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = ahhh
     return out
+    return out
 
 
 def mulddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -667,6 +672,7 @@ def mulddd[Shape: tuple[int, ...], Device: utils.Device](
     ahhh = (ch) * (x)
     l[0] = ((cl) * (x)) + (utils.mul_add_float64(xp, ch, x, -(ahhh)))
     out = ahhh
+    return out
     return out
 
 
@@ -891,8 +897,12 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0_1_2=impure_0_1_2,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -1114,8 +1124,12 @@ def polyddd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0_1_2=impure_0_1_2,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -3252,6 +3266,12 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def log1p[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float64],
@@ -5223,3 +5243,9 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

@@ -147,6 +147,7 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
+    return out
 
 
 def fastsum[Shape: tuple[int, ...], Device: utils.Device](
@@ -183,6 +184,7 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = ((xl) + (yl)) + (sl)
     out = sh
     return out
+    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -210,6 +212,7 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
         utils.mul_add_float64(xp, ch, xh, -(ahhh))
     )
     out = ahhh
+    return out
     return out
 
 
@@ -421,8 +424,12 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0_1=impure_0_1,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -555,6 +562,7 @@ def cr_atan2f_tiny[Shape: tuple[int, ...], Device: utils.Device](
     )
     res = xp.astype(t, xp.float32)
     out = res
+    return out
     return out
 
 
@@ -2878,3 +2886,9 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

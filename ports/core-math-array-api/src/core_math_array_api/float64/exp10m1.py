@@ -1978,6 +1978,7 @@ def exp10m1_fast_tiny[Shape: tuple[int, ...], Device: utils.Device](
         h[0]
     )
     return out
+    return out
 
 
 def exp10m1_fast[Shape: tuple[int, ...], Device: utils.Device](
@@ -2265,6 +2266,12 @@ def exp10m1_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def exp10m1_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -2434,6 +2441,9 @@ def exp10m1_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 r_break=r_break,
             )
+
+        if xp.all(r_break):
+            break
 
     r_return: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
@@ -3817,6 +3827,12 @@ def exp10m1_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def exp10m1_accurate[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -4114,6 +4130,9 @@ def exp10m1_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     r_break=r_break,
                 )
+
+            if xp.all(r_break):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -4447,6 +4466,12 @@ def exp10m1_accurate[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def exp10m1[Shape: tuple[int, ...], Device: utils.Device](
@@ -5566,6 +5591,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
                                     r_break=r_break,
                                 )
 
+                            if xp.all(r_break):
+                                break
+
                         cond_0_1_2_3_0 = utils._apply_where_with_out(
                             xp,
                             cond_0_1_2_3_0,
@@ -6189,3 +6217,9 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

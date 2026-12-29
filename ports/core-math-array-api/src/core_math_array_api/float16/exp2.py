@@ -4190,3 +4190,4 @@ def exp2_impl[Shape: tuple[int, ...], Device: utils.Device](
         utils._float16(xp),
     )
     return out
+    return out

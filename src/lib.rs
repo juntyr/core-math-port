@@ -19625,7 +19625,18 @@ impl Mapper for ExplicitControlFlowConditions {
         let mut cond_post_return = None;
         let mut new_statements_post_return = Vec::new();
 
-        for statement in statements {
+        let mut statements = statements.into_iter().peekable();
+
+        let mut final_return = None;
+
+        while let Some(statement) = statements.next() {
+            if statements.peek().is_none()
+                && let PortedStatement::Return(expr) = statement
+            {
+                final_return = Some(expr);
+                break;
+            }
+
             let no_return = matches!(self.r#return, ReturnState::None(_));
             let new_statement = self.map_statement(statement.clone());
             if no_return && let ReturnState::Some(r#return) = &self.r#return {
@@ -19672,6 +19683,9 @@ impl Mapper for ExplicitControlFlowConditions {
                 then: new_statements_post_return,
                 r#else: None,
             });
+        }
+        if let Some(expr) = final_return {
+            new_statements_pre_return.push(self.map_statement(PortedStatement::Return(expr)));
         }
         let statements = new_statements_pre_return;
 
@@ -19796,11 +19810,18 @@ impl Mapper for ExplicitControlFlowConditions {
         let loop_cond = self.allocate_variable(String::from("cond_nobreak"));
         self.conditions.push(loop_cond.clone());
 
-        let body = vec![PortedStatement::If {
-            condition: Box::new(ExpressionBool::Identifier(loop_cond.clone())),
-            then: self.map_scoped_statements(body),
-            r#else: None,
-        }];
+        let body = vec![
+            PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(loop_cond.clone())),
+                then: self.map_scoped_statements(body),
+                r#else: None,
+            },
+            PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(name.clone())),
+                then: vec![PortedStatement::Break],
+                r#else: None,
+            },
+        ];
 
         self.conditions.pop();
         self.frames.pop();
@@ -20074,6 +20095,11 @@ impl Mapper for ExplicitReturnVariable {
 
         if let Some(declaration) = declaration {
             statements.insert(0, PortedStatement::VariableDeclaration(declaration));
+        }
+
+        if let Some(out) = self.out.take() {
+            let out_identifier = T::identifier(out);
+            statements.push(PortedStatement::Return(Box::new(out_identifier)));
         }
 
         self.frames.pop();

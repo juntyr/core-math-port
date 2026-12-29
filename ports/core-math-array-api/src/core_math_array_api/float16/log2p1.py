@@ -502,6 +502,7 @@ def log2p1_small[Shape: tuple[int, ...], Device: utils.Device](
     res = utils.mul_add_float32(xp, x, (x) * (c2), x)
     out = (res) * (xp.full(shape, 1.442695, dtype=xp.float32, device=device))
     return out
+    return out
 
 
 def log2p1[Shape: tuple[int, ...], Device: utils.Device](
@@ -1495,3 +1496,9 @@ def log2p1_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

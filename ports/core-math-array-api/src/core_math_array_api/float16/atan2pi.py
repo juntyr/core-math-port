@@ -158,6 +158,7 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     l[0] = ((ahhh) - (ch)) + (ahhl)
     out = ch
     return out
+    return out
 
 
 def polydd[Shape: tuple[int, ...], Device: utils.Device](
@@ -404,8 +405,12 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -2677,3 +2682,9 @@ def atan2pi_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

@@ -683,7 +683,11 @@ def as_cosh_database[Shape: tuple[int, ...], Device: utils.Device](
                 b=b,
             )
 
+        if xp.all(r_break):
+            break
+
     out = f
+    return out
     return out
 
 
@@ -711,6 +715,7 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
+    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -736,6 +741,7 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     h = (ch) * (xh)
     l[0] = ((utils.mul_add_float64(xp, ch, xh, -(h))) + ((xh) * (cl))) + ((ch) * (xl))
     out = h
+    return out
     return out
 
 
@@ -987,8 +993,12 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 e=e,
             )
 
+        if xp.all(r_break):
+            break
+
     l[0] = cl
     out = ch
+    return out
     return out
 
 
@@ -1124,6 +1134,7 @@ def as_exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
     vl = (((uh) - (vh)) + (fl)) + (ul)
     l[0] = vl
     out = vh
+    return out
     return out
 
 
@@ -1450,6 +1461,12 @@ def as_cosh_zero[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def cosh[Shape: tuple[int, ...], Device: utils.Device](
@@ -4028,3 +4045,9 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

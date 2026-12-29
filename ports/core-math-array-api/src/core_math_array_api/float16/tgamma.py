@@ -702,6 +702,9 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         x0=x0,
                     )
 
+                if xp.all(r_break):
+                    break
+
             cond_0_1_2_3_4 = utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3_4,
@@ -1295,6 +1298,9 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         j=j,
                     )
 
+                if xp.all(break_0):
+                    break
+
             cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3_4_5_6,
@@ -1394,3 +1400,9 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

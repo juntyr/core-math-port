@@ -4498,6 +4498,12 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -4620,6 +4626,9 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 j=j,
             )
+
+        if xp.all(r_break):
+            break
 
     l[0] = xp.full(shape, 0.0, dtype=xp.float64, device=device)
     j_0: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
@@ -4814,6 +4823,9 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 j_0=j_0,
             )
+
+        if xp.all(break_0):
+            break
 
     j_0_1: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
@@ -5016,6 +5028,9 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 j_0_1=j_0_1,
             )
+
+        if xp.all(break_0_1):
+            break
 
     lo_tl_0_1_2_3: list[utils.ShapedArray[Shape, Device, utils.float64]]
     lo_tl_0_1_2_3 = [tl]
@@ -5302,6 +5317,9 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     j=j,
                 )
 
+            if xp.all(r_break):
+                break
+
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -5500,6 +5518,9 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     j_0=j_0,
                 )
+
+            if xp.all(break_0):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -5729,6 +5750,9 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     j_0_1=j_0_1,
                 )
+
+            if xp.all(break_0_1):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -6165,6 +6189,9 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
+        if xp.all(r_break):
+            break
+
     hi_th_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
     hi_th_0 = [th]
     lo_tl_0: list[utils.ShapedArray[Shape, Device, utils.float64]]
@@ -6349,6 +6376,9 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 i_0=i_0,
             )
+
+        if xp.all(break_0):
+            break
 
     i_0_1: utils.ShapedArray[Shape, Device, utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
@@ -6550,6 +6580,9 @@ def exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 i_0_1=i_0_1,
             )
+
+        if xp.all(break_0_1):
+            break
 
     e[0] = k
 
@@ -6865,6 +6898,9 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     i=i,
                 )
+
+            if xp.all(r_break):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -7251,6 +7287,9 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
                     j=j,
                 )
 
+            if xp.all(break_0):
+                break
+
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -7524,6 +7563,12 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
             r_return=r_return,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
@@ -7971,6 +8016,12 @@ def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+
 
 def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -8236,6 +8287,9 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     i=i,
                 )
+
+            if xp.all(r_break):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -8539,6 +8593,9 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     i_0=i_0,
                 )
+
+            if xp.all(break_0):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -8889,6 +8946,9 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     j=j,
                 )
 
+            if xp.all(break_0_1):
+                break
+
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -9128,6 +9188,9 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     j_0=j_0,
                 )
+
+            if xp.all(break_0_1_2):
+                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -9389,6 +9452,12 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -9696,6 +9765,9 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                         shape=shape,
                         i=i,
                     )
+
+                if xp.all(r_break):
+                    break
 
             cond_0 = utils._apply_where_with_out(
                 xp,
@@ -10097,6 +10169,9 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
                             i_0=i_0,
                         )
 
+                    if xp.all(break_0):
+                        break
+
                 cond_0_1_0_1 = utils._apply_where_with_out(
                     xp,
                     cond_0_1_0_1,
@@ -10279,6 +10354,12 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
 
 
 def erfc[Shape: tuple[int, ...], Device: utils.Device](
@@ -11071,3 +11152,9 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
+
+    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.all(r_return):
+        return out
+
+    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)

@@ -33,3 +33,4 @@ def sqrt_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = xp.astype(xp.sqrt(xp.astype(x, xp.float32)), utils._float16(xp))
     return out
+    return out
