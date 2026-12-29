@@ -478,7 +478,6 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
-    return out
 
 
 def fastsum[Shape: tuple[int, ...], Device: utils.Device](
@@ -515,7 +514,6 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = ((xl) + (yl)) + (sl)
     out = sh
     return out
-    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -543,7 +541,6 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
         utils.mul_add_float64(xp, ch, xh, -(ahhh))
     )
     out = ahhh
-    return out
     return out
 
 
@@ -768,12 +765,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0_1_2=impure_0_1_2,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -1169,7 +1162,6 @@ def as_asin_refine[Shape: tuple[int, ...], Device: utils.Device](
 
     out = res
     return out
-    return out
 
 
 def as_asin_database[Shape: tuple[int, ...], Device: utils.Device](
@@ -1347,9 +1339,6 @@ def as_asin_database[Shape: tuple[int, ...], Device: utils.Device](
                 r_break=r_break,
             )
 
-        if xp.all(r_break):
-            break
-
     out = xp.where(
         utils._cast_bool(
             xp,
@@ -1431,7 +1420,6 @@ def as_asin_database[Shape: tuple[int, ...], Device: utils.Device](
         ),
         f,
     )
-    return out
     return out
 
 
@@ -2420,13 +2408,3 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

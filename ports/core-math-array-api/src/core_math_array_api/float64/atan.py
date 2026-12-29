@@ -451,7 +451,6 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
-    return out
 
 
 def adddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -481,7 +480,6 @@ def adddd[Shape: tuple[int, ...], Device: utils.Device](
     d = (s) - (xh)
     l[0] = (((ch) - (d)) + ((xh) + ((d) - (s)))) + ((xl) + (cl))
     out = s
-    return out
     return out
 
 
@@ -524,7 +522,6 @@ def muldd_acc[Shape: tuple[int, ...], Device: utils.Device](
     )
     impure = fasttwosum(xp, shape, device, ahhh, ahhl, l)
     out = impure
-    return out
     return out
 
 
@@ -792,12 +789,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -1742,6 +1735,16 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
                             j=j,
                             x=x,
                         )
+                        r_break = utils._apply_where_with_out(
+                            xp,
+                            cond_0_0_1_2_3_4,
+                            lambda shape: xp.full(
+                                shape, True, dtype=xp.bool, device=device
+                            ),
+                            r_break,
+                            ...,
+                            shape=shape,
+                        )
                         r_return = utils._apply_where_with_out(
                             xp,
                             cond_0_0_1_2_3_4,
@@ -1765,16 +1768,8 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
                             ...,
                             shape=shape,
                         )
-                        r_break = utils._apply_where_with_out(
-                            xp,
-                            cond_0_0_1_2_3_4,
-                            lambda shape: xp.full(
-                                shape, True, dtype=xp.bool, device=device
-                            ),
-                            r_break,
-                            ...,
-                            shape=shape,
-                        )
+                        if xp.all(r_break):
+                            break
 
                     cond_nobreak = utils._apply_where_with_out(
                         xp,
@@ -1796,9 +1791,6 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
                         shape=shape,
                         j=j,
                     )
-
-                if xp.all(r_break):
-                    break
 
             cond_0_1_2 = utils._apply_where_with_out(
                 xp,
@@ -1998,16 +1990,6 @@ def as_atan_refine2[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
 
 
 def atan[Shape: tuple[int, ...], Device: utils.Device](
@@ -3176,13 +3158,3 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

@@ -276,7 +276,6 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
-    return out
 
 
 def fasttwosub[Shape: tuple[int, ...], Device: utils.Device](
@@ -302,7 +301,6 @@ def fasttwosub[Shape: tuple[int, ...], Device: utils.Device](
     z = (x) - (s)
     e[0] = (z) - (y)
     out = s
-    return out
     return out
 
 
@@ -346,7 +344,6 @@ def muldd_acc[Shape: tuple[int, ...], Device: utils.Device](
     impure = fasttwosum(xp, shape, device, ahhh, ahhl, l)
     out = impure
     return out
-    return out
 
 
 def mulddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -381,7 +378,6 @@ def mulddd[Shape: tuple[int, ...], Device: utils.Device](
     l[0] = ((ahhh) - (ch)) + (ahhl)
     out = ch
     return out
-    return out
 
 
 def fastsumddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -415,7 +411,6 @@ def fastsumddd[Shape: tuple[int, ...], Device: utils.Device](
     th = impure
     l[0] = (xl) + (tl)
     out = th
-    return out
     return out
 
 
@@ -683,12 +678,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -1182,11 +1173,7 @@ def as_tanpi_database[Shape: tuple[int, ...], Device: utils.Device](
                 b=b,
             )
 
-        if xp.all(r_break):
-            break
-
     out = f
-    return out
     return out
 
 
@@ -1236,7 +1223,6 @@ def divdd[Shape: tuple[int, ...], Device: utils.Device](
         * (imh)
     )
     out = th
-    return out
     return out
 
 
@@ -5696,13 +5682,3 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

@@ -22,7 +22,6 @@ def get_flags[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = flag
     return out
-    return out
 
 
 def set_flags[Shape: tuple[int, ...], Device: utils.Device](
@@ -57,7 +56,6 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     z = (s) - (x)
     e[0] = (y) - (z)
     out = s
-    return out
     return out
 
 
@@ -186,9 +184,6 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
                 tm=tm,
             )
 
-        if xp.all(r_break):
-            break
-
     break_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.ones(
         shape, dtype=xp.bool, device=device
     )
@@ -270,9 +265,6 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 tm=tm,
             )
-
-        if xp.all(break_0):
-            break
 
     cond_0_1: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
@@ -460,7 +452,6 @@ def as_hypot_denorm[Shape: tuple[int, ...], Device: utils.Device](
     )
     xi = utils._view_uint64_as_float64(xp, rm)
     out = xi
-    return out
     return out
 
 
@@ -702,9 +693,6 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 i=i,
             )
-
-        if xp.all(r_break):
-            break
 
     bm = (bm) << (xp.full(shape, 2, dtype=xp.uint64, device=device))
     m2: utils.ShapedArray[Shape, Device, utils.uint64] = xp.zeros(
@@ -976,9 +964,6 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 break_0=break_0,
             )
-
-        if xp.all(break_0):
-            break
 
     cond_0_1_2_3: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
@@ -1277,7 +1262,6 @@ def as_hypot_hard[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = xi
     return out
-    return out
 
 
 def as_hypot_overflow[Shape: tuple[int, ...], Device: utils.Device](
@@ -1289,7 +1273,6 @@ def as_hypot_overflow[Shape: tuple[int, ...], Device: utils.Device](
         shape, dtype=xp.float64, device=device
     )
     out = xp.full(shape, float("inf"), dtype=xp.float64, device=device)
-    return out
     return out
 
 
@@ -2545,13 +2528,3 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

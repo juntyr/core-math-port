@@ -145,7 +145,6 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     l[0] = ((ahhh) - (ch)) + (ahhl)
     out = ch
     return out
-    return out
 
 
 def polydd[Shape: tuple[int, ...], Device: utils.Device](
@@ -392,12 +391,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -530,7 +525,6 @@ def cr_atan2f_tiny[Shape: tuple[int, ...], Device: utils.Device](
     )
     res = xp.astype(t, utils._float16(xp))
     out = res
-    return out
     return out
 
 
@@ -2909,13 +2903,3 @@ def atan2_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

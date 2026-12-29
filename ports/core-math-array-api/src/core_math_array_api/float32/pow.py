@@ -260,7 +260,6 @@ def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
         xp.int32,
     )
     return out
-    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -301,7 +300,6 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     l[0] = ((ahhh) - (ch)) + (ahhl)
     out = ch
     return out
-    return out
 
 
 def mulddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -335,7 +333,6 @@ def mulddd[Shape: tuple[int, ...], Device: utils.Device](
     ch = (ahhh) + (ahhl)
     l[0] = ((ahhh) - (ch)) + (ahhl)
     out = ch
-    return out
     return out
 
 
@@ -583,12 +580,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 i=i,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -969,7 +962,6 @@ def as_powf_accurate2[Shape: tuple[int, ...], Device: utils.Device](
 
     out = res
     return out
-    return out
 
 
 def isint[Shape: tuple[int, ...], Device: utils.Device](
@@ -1214,16 +1206,6 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
-
 
 def isodd[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -1353,7 +1335,6 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
 
     out = odd
     return out
-    return out
 
 
 def get_flag[Shape: tuple[int, ...], Device: utils.Device](
@@ -1368,7 +1349,6 @@ def get_flag[Shape: tuple[int, ...], Device: utils.Device](
         shape, dtype=xp.uint8, device=device
     )
     out = flag
-    return out
     return out
 
 
@@ -2137,9 +2117,6 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         shape=shape,
                         i=i,
                     )
-
-                if xp.all(r_break):
-                    break
 
             cond_0_1 = utils._apply_where_with_out(
                 xp,
@@ -3001,6 +2978,16 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
+                    break_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_4_5_6,
+                        lambda shape: xp.full(
+                            shape, True, dtype=xp.bool, device=device
+                        ),
+                        break_0,
+                        ...,
+                        shape=shape,
+                    )
                     r_return = utils._apply_where_with_out(
                         xp,
                         cond_0_1_2_3_4_5_6,
@@ -3024,16 +3011,8 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
-                    break_0 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_2_3_4_5_6,
-                        lambda shape: xp.full(
-                            shape, True, dtype=xp.bool, device=device
-                        ),
-                        break_0,
-                        ...,
-                        shape=shape,
-                    )
+                    if xp.all(break_0):
+                        break
 
                 cond_nobreak_0 = utils._apply_where_with_out(
                     xp,
@@ -3103,6 +3082,16 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
+                    break_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_4_5_6_7,
+                        lambda shape: xp.full(
+                            shape, True, dtype=xp.bool, device=device
+                        ),
+                        break_0,
+                        ...,
+                        shape=shape,
+                    )
                     r_return = utils._apply_where_with_out(
                         xp,
                         cond_0_1_2_3_4_5_6_7,
@@ -3126,16 +3115,8 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
-                    break_0 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_2_3_4_5_6_7,
-                        lambda shape: xp.full(
-                            shape, True, dtype=xp.bool, device=device
-                        ),
-                        break_0,
-                        ...,
-                        shape=shape,
-                    )
+                    if xp.all(break_0):
+                        break
 
                 cond_nobreak_0 = utils._apply_where_with_out(
                     xp,
@@ -3155,9 +3136,6 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     s=s,
                 )
-
-            if xp.all(break_0):
-                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -3414,9 +3392,6 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
                     m_0=m_0,
                 )
 
-            if xp.all(break_0_1):
-                break
-
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -3484,16 +3459,6 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
 
 
 def pow[Shape: tuple[int, ...], Device: utils.Device](
@@ -6698,13 +6663,3 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

@@ -472,7 +472,6 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
-    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -499,7 +498,6 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
     l[0] = ((utils.mul_add_float64(xp, xh, ch, -(h))) + ((xh) * (cl))) + ((xl) * (ch))
     out = h
     return out
-    return out
 
 
 def mulddd[Shape: tuple[int, ...], Device: utils.Device](
@@ -523,7 +521,6 @@ def mulddd[Shape: tuple[int, ...], Device: utils.Device](
     h = (xh) * (ch)
     l[0] = (utils.mul_add_float64(xp, xh, ch, -(h))) + ((xl) * (ch))
     out = h
-    return out
     return out
 
 
@@ -775,12 +772,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 e=e,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -916,7 +909,6 @@ def as_exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
     vl = (((uh) - (vh)) + (fl)) + (ul)
     l[0] = vl
     out = vh
-    return out
     return out
 
 
@@ -1120,7 +1112,6 @@ def as_sinh_zero[Shape: tuple[int, ...], Device: utils.Device](
         )
 
     out = (y0) + (y1)
-    return out
     return out
 
 
@@ -1508,11 +1499,7 @@ def as_sinh_database[Shape: tuple[int, ...], Device: utils.Device](
                 b=b,
             )
 
-        if xp.all(r_break):
-            break
-
     out = f
-    return out
     return out
 
 
@@ -4233,13 +4220,3 @@ def sinh_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

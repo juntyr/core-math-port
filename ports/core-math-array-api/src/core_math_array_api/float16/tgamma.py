@@ -702,9 +702,6 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         x0=x0,
                     )
 
-                if xp.all(r_break):
-                    break
-
             cond_0_1_2_3_4 = utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3_4,
@@ -1298,9 +1295,6 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
                         j=j,
                     )
 
-                if xp.all(break_0):
-                    break
-
             cond_0_1_2_3_4_5_6 = utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3_4_5_6,
@@ -1400,13 +1394,3 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

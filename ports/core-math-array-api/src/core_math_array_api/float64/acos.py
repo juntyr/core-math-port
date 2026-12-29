@@ -391,7 +391,6 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
-    return out
 
 
 def twosum[Shape: tuple[int, ...], Device: utils.Device](
@@ -430,7 +429,6 @@ def twosum[Shape: tuple[int, ...], Device: utils.Device](
     t[0] = (delta_a) + (delta_b)
     out = s
     return out
-    return out
 
 
 def fastsum[Shape: tuple[int, ...], Device: utils.Device](
@@ -466,7 +464,6 @@ def fastsum[Shape: tuple[int, ...], Device: utils.Device](
     sh = impure
     e[0] = ((xl) + (yl)) + (sl)
     out = sh
-    return out
     return out
 
 
@@ -504,7 +501,6 @@ def sum[Shape: tuple[int, ...], Device: utils.Device](
     l[0] = ((xl) + (cl)) + (sl)
     out = sh
     return out
-    return out
 
 
 def muldd[Shape: tuple[int, ...], Device: utils.Device](
@@ -532,7 +528,6 @@ def muldd[Shape: tuple[int, ...], Device: utils.Device](
         utils.mul_add_float64(xp, xh, ch, -(ahhh))
     )
     out = ahhh
-    return out
     return out
 
 
@@ -757,12 +752,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 impure_0_1_2=impure_0_1_2,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -1619,16 +1610,6 @@ def as_acos_refine[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
 
 
 def acos[Shape: tuple[int, ...], Device: utils.Device](
@@ -2854,13 +2835,3 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

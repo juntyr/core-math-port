@@ -151,16 +151,6 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
-
 
 def poly12[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -294,7 +284,6 @@ def poly12[Shape: tuple[int, ...], Device: utils.Device](
     c8 = (c8) + ((z2) * (c10))
     c0 = (c0) + ((z4) * ((c4) + ((z4) * (c8))))
     out = c0
-    return out
     return out
 
 
@@ -1214,13 +1203,3 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

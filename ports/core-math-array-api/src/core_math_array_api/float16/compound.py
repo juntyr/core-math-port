@@ -468,7 +468,6 @@ def get_flag[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = flag
     return out
-    return out
 
 
 def set_flag[Shape: tuple[int, ...], Device: utils.Device](
@@ -510,7 +509,6 @@ def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
         ),
         xp.int32,
     )
-    return out
     return out
 
 
@@ -756,16 +754,6 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
-
 
 def fast_two_sum[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -899,7 +887,6 @@ def p1[Shape: tuple[int, ...], Device: utils.Device](
     c1 = utils.mul_add_float64(xp, c5, z4, c1)
     out = (z) * (c1)
     return out
-    return out
 
 
 def p2[Shape: tuple[int, ...], Device: utils.Device](
@@ -1009,9 +996,6 @@ def p2[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
                 i=i,
             )
-
-        if xp.all(r_break):
-            break
 
     s_mul(xp, shape, device, h, l, h[0], zh, zl)
     t_t: list[utils.ShapedArray[Shape, Device, utils.float64]]
@@ -1149,7 +1133,6 @@ def q1[Shape: tuple[int, ...], Device: utils.Device](
         xp, c3, z, xp.full(shape, 0.24022650695393627, dtype=xp.float64, device=device)
     )
     out = utils.mul_add_float64(xp, c2, z2, c0)
-    return out
     return out
 
 
@@ -1376,7 +1359,6 @@ def _log2p1[Shape: tuple[int, ...], Device: utils.Device](
         )
         + (p)
     )
-    return out
     return out
 
 
@@ -1790,16 +1772,6 @@ def exp2_1[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
 
 
 def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
@@ -2490,9 +2462,6 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         shape=shape,
                         i=i,
                     )
-
-                if xp.all(r_break):
-                    break
 
             cond_0_1 = utils._apply_where_with_out(
                 xp,
@@ -3385,6 +3354,16 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
+                    break_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_4_5_6,
+                        lambda shape: xp.full(
+                            shape, True, dtype=xp.bool, device=device
+                        ),
+                        break_0,
+                        ...,
+                        shape=shape,
+                    )
                     r_return = utils._apply_where_with_out(
                         xp,
                         cond_0_1_2_3_4_5_6,
@@ -3408,16 +3387,8 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
-                    break_0 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_2_3_4_5_6,
-                        lambda shape: xp.full(
-                            shape, True, dtype=xp.bool, device=device
-                        ),
-                        break_0,
-                        ...,
-                        shape=shape,
-                    )
+                    if xp.all(break_0):
+                        break
 
                 cond_nobreak_0 = utils._apply_where_with_out(
                     xp,
@@ -3487,6 +3458,16 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
+                    break_0 = utils._apply_where_with_out(
+                        xp,
+                        cond_0_1_2_3_4_5_6_7,
+                        lambda shape: xp.full(
+                            shape, True, dtype=xp.bool, device=device
+                        ),
+                        break_0,
+                        ...,
+                        shape=shape,
+                    )
                     r_return = utils._apply_where_with_out(
                         xp,
                         cond_0_1_2_3_4_5_6_7,
@@ -3510,16 +3491,8 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                         ...,
                         shape=shape,
                     )
-                    break_0 = utils._apply_where_with_out(
-                        xp,
-                        cond_0_1_2_3_4_5_6_7,
-                        lambda shape: xp.full(
-                            shape, True, dtype=xp.bool, device=device
-                        ),
-                        break_0,
-                        ...,
-                        shape=shape,
-                    )
+                    if xp.all(break_0):
+                        break
 
                 cond_nobreak_0 = utils._apply_where_with_out(
                     xp,
@@ -3539,9 +3512,6 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                     shape=shape,
                     s=s,
                 )
-
-            if xp.all(break_0):
-                break
 
         cond_noreturn = utils._apply_where_with_out(
             xp,
@@ -3802,9 +3772,6 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
                     m_0=m_0,
                 )
 
-            if xp.all(break_0_1):
-                break
-
         cond_noreturn = utils._apply_where_with_out(
             xp,
             cond_noreturn,
@@ -3886,16 +3853,6 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
 
 
 def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
@@ -4794,16 +4751,6 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
-
 
 def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
@@ -5117,7 +5064,6 @@ def accurate_path[Shape: tuple[int, ...], Device: utils.Device](
     )
     impure = exp2_2(xp, shape, device, h, l, x, y, exact, flag)
     out = xp.astype(impure, xp.float64)
-    return out
     return out
 
 
@@ -6731,16 +6677,6 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
-
 
 def compound[Shape: tuple[int, ...], Device: utils.Device](
     xf16: utils.ShapedArray[Shape, Device, utils.float16],
@@ -7666,13 +7602,3 @@ def compound_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

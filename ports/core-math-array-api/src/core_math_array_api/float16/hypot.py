@@ -31,7 +31,6 @@ def is_qnan[Shape: tuple[int, ...], Device: utils.Device](
         xp.int32,
     )
     return out
-    return out
 
 
 def is_inf[Shape: tuple[int, ...], Device: utils.Device](
@@ -61,7 +60,6 @@ def is_inf[Shape: tuple[int, ...], Device: utils.Device](
         ),
         xp.int32,
     )
-    return out
     return out
 
 
@@ -339,13 +337,3 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

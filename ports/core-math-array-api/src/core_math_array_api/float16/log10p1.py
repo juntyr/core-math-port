@@ -502,7 +502,6 @@ def log10p1_small[Shape: tuple[int, ...], Device: utils.Device](
     res = utils.mul_add_float32(xp, x, (x) * (c2), x)
     out = (res) * (xp.full(shape, 0.4342945, dtype=xp.float32, device=device))
     return out
-    return out
 
 
 def log10p1[Shape: tuple[int, ...], Device: utils.Device](
@@ -1299,13 +1298,3 @@ def log10p1_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

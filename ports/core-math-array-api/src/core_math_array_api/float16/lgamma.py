@@ -168,7 +168,6 @@ def as_r7[Shape: tuple[int, ...], Device: utils.Device](
         )
     )
     return out
-    return out
 
 
 def as_r8[Shape: tuple[int, ...], Device: utils.Device](
@@ -264,7 +263,6 @@ def as_r8[Shape: tuple[int, ...], Device: utils.Device](
             )
         )
     )
-    return out
     return out
 
 
@@ -374,7 +372,6 @@ def as_sinpi[Shape: tuple[int, ...], Device: utils.Device](
             )
         )
     )
-    return out
     return out
 
 
@@ -553,7 +550,6 @@ def as_ln[Shape: tuple[int, ...], Device: utils.Device](
             )
         )
     )
-    return out
     return out
 
 
@@ -3016,13 +3012,3 @@ def lgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

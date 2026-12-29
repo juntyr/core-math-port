@@ -19620,24 +19620,12 @@ impl Mapper for ExplicitControlFlowConditions {
 
         self.r#return = ReturnState::None(self.allocate_variable(String::from("return")));
         let cond = self.allocate_variable(String::from("cond_noreturn"));
-        let sanity = self.allocate_variable(String::from("sanity"));
 
         let mut new_statements_pre_return = Vec::new();
         let mut cond_post_return = None;
         let mut new_statements_post_return = Vec::new();
 
-        let mut statements = statements.into_iter().peekable();
-
-        let mut final_return = None;
-
-        while let Some(statement) = statements.next() {
-            if statements.peek().is_none()
-                && let PortedStatement::Return(expr) = statement
-            {
-                final_return = Some(expr);
-                break;
-            }
-
+        for statement in statements {
             let no_return = matches!(self.r#return, ReturnState::None(_));
             let new_statement = self.map_statement(statement.clone());
             if no_return && let ReturnState::Some(r#return) = &self.r#return {
@@ -19684,37 +19672,6 @@ impl Mapper for ExplicitControlFlowConditions {
                 then: new_statements_post_return,
                 r#else: None,
             });
-        }
-        if let Some(expr) = final_return {
-            if let ReturnState::Some(r#return) = &self.r#return {
-                let r#return = r#return.clone();
-                new_statements_pre_return.push(PortedStatement::VariableDeclaration(
-                    VariableDeclaration {
-                        name: sanity.clone(),
-                        ty: Type::Bool,
-                    },
-                ));
-                new_statements_pre_return.push(PortedStatement::VariableAssignment(
-                    VariableAssignment::Normal {
-                        name: sanity.clone(),
-                        expr: Box::new(AnyExpression::Bool(ExpressionBool::Not(Box::new(
-                            ExpressionBool::Identifier(r#return),
-                        )))),
-                    },
-                ));
-                new_statements_pre_return.push(PortedStatement::If {
-                    condition: Box::new(ExpressionBool::Identifier(sanity)),
-                    then: vec![
-                        PortedStatement::Print {
-                            format: vec![String::from("not all paths returned")],
-                            arguments: vec![],
-                        },
-                        PortedStatement::Panic,
-                    ],
-                    r#else: None,
-                });
-            }
-            new_statements_pre_return.push(PortedStatement::Return(expr));
         }
         let statements = new_statements_pre_return;
 
@@ -19839,25 +19796,16 @@ impl Mapper for ExplicitControlFlowConditions {
         let loop_cond = self.allocate_variable(String::from("cond_nobreak"));
         self.conditions.push(loop_cond.clone());
 
-        let mut body = self.map_scoped_statements(body);
+        let body = vec![PortedStatement::If {
+            condition: Box::new(ExpressionBool::Identifier(loop_cond.clone())),
+            then: self.map_scoped_statements(body),
+            r#else: None,
+        }];
 
         self.conditions.pop();
         self.frames.pop();
 
         self.frames.pop();
-
-        body = vec![
-            PortedStatement::If {
-                condition: Box::new(ExpressionBool::Identifier(loop_cond.clone())),
-                then: body,
-                r#else: None,
-            },
-            PortedStatement::If {
-                condition: Box::new(ExpressionBool::Identifier(name.clone())),
-                then: vec![PortedStatement::Break],
-                r#else: None,
-            },
-        ];
 
         self.in_loop_conditions.pop();
         self.loop_breaks.pop();
@@ -19889,11 +19837,9 @@ impl Mapper for ExplicitControlFlowConditions {
             scope.push(PortedStatement::VariableAssignment(
                 VariableAssignment::Normal {
                     name: r#break.clone(),
-                    expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalAnd {
+                    expr: Box::new(AnyExpression::Bool(ExpressionBool::LogicalOr {
                         lhs: Box::new(ExpressionBool::Identifier(r#break.clone())),
-                        rhs: Box::new(ExpressionBool::Not(Box::new(ExpressionBool::Identifier(
-                            r#return.clone(),
-                        )))),
+                        rhs: Box::new(ExpressionBool::Identifier(r#return.clone())),
                     })),
                 },
             ));
@@ -19970,12 +19916,18 @@ impl Mapper for ExplicitControlFlowConditions {
         ];
 
         if let Some(r#break) = self.loop_breaks.last() {
-            scope.push(PortedStatement::VariableAssignment(
-                VariableAssignment::Normal {
+            scope.insert(
+                0,
+                PortedStatement::VariableAssignment(VariableAssignment::Normal {
                     name: r#break.clone(),
                     expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(true))),
-                },
-            ));
+                }),
+            );
+            scope.push(PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(r#break.clone())),
+                then: vec![PortedStatement::Break],
+                r#else: None,
+            });
         }
 
         PortedStatement::Unscoped(scope)
@@ -20122,11 +20074,6 @@ impl Mapper for ExplicitReturnVariable {
 
         if let Some(declaration) = declaration {
             statements.insert(0, PortedStatement::VariableDeclaration(declaration));
-        }
-
-        if let Some(out) = self.out.take() {
-            let out_identifier = T::identifier(out);
-            statements.push(PortedStatement::Return(Box::new(out_identifier)));
         }
 
         self.frames.pop();

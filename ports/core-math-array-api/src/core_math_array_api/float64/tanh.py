@@ -693,11 +693,7 @@ def as_tanh_database[Shape: tuple[int, ...], Device: utils.Device](
                 b=b,
             )
 
-        if xp.all(r_break):
-            break
-
     out = f
-    return out
     return out
 
 
@@ -725,7 +721,6 @@ def fasttwosum[Shape: tuple[int, ...], Device: utils.Device](
     e[0] = (y) - (z)
     out = s
     return out
-    return out
 
 
 def fasttwosub[Shape: tuple[int, ...], Device: utils.Device](
@@ -751,7 +746,6 @@ def fasttwosub[Shape: tuple[int, ...], Device: utils.Device](
     z = (x) - (s)
     e[0] = (z) - (y)
     out = s
-    return out
     return out
 
 
@@ -795,7 +789,6 @@ def muldd_acc[Shape: tuple[int, ...], Device: utils.Device](
     impure = fasttwosum(xp, shape, device, phh, phh_rest, l)
     out = impure
     return out
-    return out
 
 
 def mulddd_acc[Shape: tuple[int, ...], Device: utils.Device](
@@ -831,7 +824,6 @@ def mulddd_acc[Shape: tuple[int, ...], Device: utils.Device](
     )
     impure = fasttwosum(xp, shape, device, ph, ph_rest, l)
     out = impure
-    return out
     return out
 
 
@@ -1092,12 +1084,8 @@ def polydd[Shape: tuple[int, ...], Device: utils.Device](
                 tl=tl,
             )
 
-        if xp.all(r_break):
-            break
-
     l[0] = cl
     out = ch
-    return out
     return out
 
 
@@ -1233,7 +1221,6 @@ def as_exp_accurate[Shape: tuple[int, ...], Device: utils.Device](
     vl = (((uh) - (vh)) + (fl)) + (ul)
     l[0] = vl
     out = vh
-    return out
     return out
 
 
@@ -1610,16 +1597,6 @@ def as_tanh_zero[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out
 
 
 def tanh[Shape: tuple[int, ...], Device: utils.Device](
@@ -4079,13 +4056,3 @@ def tanh_impl[Shape: tuple[int, ...], Device: utils.Device](
             ...,
             shape=shape,
         )
-
-    sanity: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-        shape, dtype=xp.bool, device=device
-    )
-    sanity = ~(r_return)
-    if xp.any(sanity):
-        print("not all paths returned", end="")
-        raise RuntimeError()
-
-    return out

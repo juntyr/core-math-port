@@ -8302,4 +8302,3 @@ def sinh_impl[Shape: tuple[int, ...], Device: utils.Device](
     )
     out = xp.astype(res, utils._float16(xp))
     return out
-    return out
