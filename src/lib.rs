@@ -19417,9 +19417,15 @@ impl Mapper for ExplicitSeparateElse {
         r#else: Option<Vec<PortedStatement<T>>>,
     ) -> PortedStatement<T> {
         let condition = self.map_expression_bool(condition);
+
+        self.frames.push(VecMap::new());
+        let name = self.allocate_variable(String::from("cond"));
+
         let then = self.map_scoped_statements(then);
 
         let Some(r#else) = r#else else {
+            self.frames.pop();
+
             return PortedStatement::If {
                 condition: Box::new(condition),
                 then,
@@ -19428,12 +19434,6 @@ impl Mapper for ExplicitSeparateElse {
         };
         let r#else = self.map_scoped_statements(r#else);
 
-        self.frames.push(VecMap::new());
-        // FIXME: the name should just be `cond` but that breaks
-        //  array-api/float64/acos at fn-as_acos_refine,if-0,else-5
-        //  since it somehow aliases this variable with the explicit control
-        //  flow condition
-        let name = self.allocate_variable(String::from("cond_ifelse"));
         self.frames.pop();
 
         PortedStatement::Scope(vec![
@@ -19617,7 +19617,11 @@ impl Mapper for ExplicitControlFlowConditions {
         let parameters = self.map_parameters(name, parameters);
 
         self.frames.push(VecMap::new());
+
         self.r#return = ReturnState::None(self.allocate_variable(String::from("return")));
+        let cond = self.allocate_variable(String::from("cond_noreturn"));
+        let sanity = self.allocate_variable(String::from("sanity"));
+
         let mut new_statements_pre_return = Vec::new();
         let mut cond_post_return = None;
         let mut new_statements_post_return = Vec::new();
@@ -19650,8 +19654,6 @@ impl Mapper for ExplicitControlFlowConditions {
                     },
                 ));
 
-                let cond = self.allocate_variable(String::from("cond_noreturn"));
-
                 new_statements_pre_return.push(PortedStatement::VariableDeclaration(
                     VariableDeclaration {
                         name: cond.clone(),
@@ -19666,7 +19668,7 @@ impl Mapper for ExplicitControlFlowConditions {
                 ));
 
                 self.conditions.push(cond.clone());
-                cond_post_return = Some(cond);
+                cond_post_return = Some(cond.clone());
 
                 new_statements_post_return.push(self.map_statement(statement));
             } else if no_return {
@@ -19686,7 +19688,6 @@ impl Mapper for ExplicitControlFlowConditions {
         if let Some(expr) = final_return {
             if let ReturnState::Some(r#return) = &self.r#return {
                 let r#return = r#return.clone();
-                let sanity = self.allocate_variable(String::from("sanity"));
                 new_statements_pre_return.push(PortedStatement::VariableDeclaration(
                     VariableDeclaration {
                         name: sanity.clone(),
@@ -19770,11 +19771,12 @@ impl Mapper for ExplicitControlFlowConditions {
 
         self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("cond"));
-        self.frames.pop();
 
         self.conditions.push(name.clone());
         let then = self.map_scoped_statements(then);
         self.conditions.pop();
+
+        self.frames.pop();
 
         let mut scope = vec![
             PortedStatement::VariableDeclaration(VariableDeclaration {
@@ -19829,17 +19831,33 @@ impl Mapper for ExplicitControlFlowConditions {
     ) -> PortedStatement<T> {
         self.frames.push(VecMap::new());
         let name = self.allocate_variable(String::from("break"));
-        self.frames.pop();
 
         self.loop_breaks.push(name.clone());
         self.in_loop_conditions.push(self.conditions.len());
 
+        self.frames.push(VecMap::new());
+        let loop_cond = self.allocate_variable(String::from("cond_nobreak"));
+        self.conditions.push(loop_cond.clone());
+
         let mut body = self.map_scoped_statements(body);
-        body.push(PortedStatement::If {
-            condition: Box::new(ExpressionBool::Identifier(name.clone())),
-            then: vec![PortedStatement::Break],
-            r#else: None,
-        });
+
+        self.conditions.pop();
+        self.frames.pop();
+
+        self.frames.pop();
+
+        body = vec![
+            PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(loop_cond.clone())),
+                then: body,
+                r#else: None,
+            },
+            PortedStatement::If {
+                condition: Box::new(ExpressionBool::Identifier(name.clone())),
+                then: vec![PortedStatement::Break],
+                r#else: None,
+            },
+        ];
 
         self.in_loop_conditions.pop();
         self.loop_breaks.pop();
@@ -19853,6 +19871,14 @@ impl Mapper for ExplicitControlFlowConditions {
             PortedStatement::VariableAssignment(VariableAssignment::Normal {
                 name,
                 expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(false))),
+            }),
+            PortedStatement::VariableDeclaration(VariableDeclaration {
+                name: loop_cond.clone(),
+                ty: Type::Bool,
+            }),
+            PortedStatement::VariableAssignment(VariableAssignment::Normal {
+                name: loop_cond,
+                expr: Box::new(AnyExpression::Bool(ExpressionBool::Constant(true))),
             }),
             PortedStatement::Loop(body),
         ];
@@ -20282,7 +20308,7 @@ impl LiftImpureExpressions {
     }
 
     fn add_to_prefix<T: TypedExpression>(&mut self, expr: T) -> T {
-        let tmp = self.allocate_variable(String::from("tmp"));
+        let tmp = self.allocate_variable(String::from("impure"));
         #[expect(clippy::expect_used)]
         self.prefix.push(MiniPortedStatement::VariableDeclaration(
             expr.declare_variable_like(tmp.clone())
@@ -20323,7 +20349,7 @@ impl LiftImpureExpressions {
         if matches!(purity, Purity::Impure) {
             let pre_prefix = std::mem::take(&mut self.prefix);
 
-            let tmp = self.allocate_variable(String::from("tmp"));
+            let tmp = self.allocate_variable(String::from("impure"));
 
             let condition = self.map_expression_bool(condition);
             let mut condition_prefix = std::mem::take(&mut self.prefix);
@@ -24071,7 +24097,6 @@ impl Mapper for MatchIntoIfs {
     ) -> PortedStatement<T> {
         self.frames.push(VecMap::new());
         let expr = self.allocate_variable(String::from("expr"));
-        self.frames.pop();
 
         let mut statements = Vec::with_capacity(2 + cases.len());
         statements.push(PortedStatement::VariableDeclaration(VariableDeclaration {
@@ -24081,7 +24106,7 @@ impl Mapper for MatchIntoIfs {
         statements.push(PortedStatement::VariableAssignment(
             VariableAssignment::Normal {
                 name: expr.clone(),
-                expr: Box::new(AnyExpression::I32(expression)),
+                expr: Box::new(AnyExpression::I32(self.map_expression_i32(expression))),
             },
         ));
 
@@ -24122,6 +24147,8 @@ impl Mapper for MatchIntoIfs {
                 });
             }
         }
+
+        self.frames.pop();
 
         PortedStatement::Scope(statements)
     }

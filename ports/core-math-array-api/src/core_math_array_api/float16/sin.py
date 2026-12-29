@@ -8257,21 +8257,91 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         shape, dtype=xp.bool, device=device
     )
     r_return = xp.full(shape, False, dtype=xp.bool, device=device)
-    cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+    cond_noreturn: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
         shape, dtype=xp.bool, device=device
     )
-    cond = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.any(cond):
+    cond_noreturn = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.any(cond_noreturn):
+        cond: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
+            shape, dtype=xp.bool, device=device
+        )
+        cond = utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, m: utils._cast_bool(
+                xp,
+                (xp.astype(m, xp.int32))
+                == (xp.full(shape, 25996, dtype=xp.int32, device=device)),
+            ),
+            cond,
+            ...,
+            shape=shape,
+            m=m,
+        )
+        if xp.any(cond):
+            out = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda shape, x: xp.astype(
+                    xp.where(
+                        utils._cast_bool(
+                            xp,
+                            (x)
+                            > (
+                                xp.full(
+                                    shape, 0.0, dtype=utils._float16(xp), device=device
+                                )
+                            ),
+                        ),
+                        xp.full(shape, 0.00012057741, dtype=xp.float32, device=device),
+                        xp.full(shape, -0.00012057741, dtype=xp.float32, device=device),
+                    ),
+                    utils._float16(xp),
+                ),
+                out,
+                ...,
+                shape=shape,
+                x=x,
+            )
+            r_return = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+                shape=shape,
+            )
+            if xp.all(r_return):
+                return out
+
+            cond = utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+                shape=shape,
+            )
+
+        cond_noreturn = utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, r_return: ~(r_return),
+            cond_noreturn,
+            ...,
+            shape=shape,
+            r_return=r_return,
+        )
         cond_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
             shape, dtype=xp.bool, device=device
         )
         cond_0 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape, m: utils._cast_bool(
                 xp,
                 (xp.astype(m, xp.int32))
-                == (xp.full(shape, 25996, dtype=xp.int32, device=device)),
+                == (xp.full(shape, 25641, dtype=xp.int32, device=device)),
             ),
             cond_0,
             ...,
@@ -8293,8 +8363,8 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
                                 )
                             ),
                         ),
-                        xp.full(shape, 0.00012057741, dtype=xp.float32, device=device),
-                        xp.full(shape, -0.00012057741, dtype=xp.float32, device=device),
+                        xp.full(shape, -9.043306e-5, dtype=xp.float32, device=device),
+                        xp.full(shape, 9.043306e-5, dtype=xp.float32, device=device),
                     ),
                     utils._float16(xp),
                 ),
@@ -8323,81 +8393,11 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
                 shape=shape,
             )
 
-        cond = utils._apply_where_with_out(
+        cond_noreturn = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape, r_return: ~(r_return),
-            cond,
-            ...,
-            shape=shape,
-            r_return=r_return,
-        )
-        cond_0_0: utils.ShapedArray[Shape, Device, utils.bool] = xp.zeros(
-            shape, dtype=xp.bool, device=device
-        )
-        cond_0_0 = utils._apply_where_with_out(
-            xp,
-            cond,
-            lambda shape, m: utils._cast_bool(
-                xp,
-                (xp.astype(m, xp.int32))
-                == (xp.full(shape, 25641, dtype=xp.int32, device=device)),
-            ),
-            cond_0_0,
-            ...,
-            shape=shape,
-            m=m,
-        )
-        if xp.any(cond_0_0):
-            out = utils._apply_where_with_out(
-                xp,
-                cond_0_0,
-                lambda shape, x: xp.astype(
-                    xp.where(
-                        utils._cast_bool(
-                            xp,
-                            (x)
-                            > (
-                                xp.full(
-                                    shape, 0.0, dtype=utils._float16(xp), device=device
-                                )
-                            ),
-                        ),
-                        xp.full(shape, -9.043306e-5, dtype=xp.float32, device=device),
-                        xp.full(shape, 9.043306e-5, dtype=xp.float32, device=device),
-                    ),
-                    utils._float16(xp),
-                ),
-                out,
-                ...,
-                shape=shape,
-                x=x,
-            )
-            r_return = utils._apply_where_with_out(
-                xp,
-                cond_0_0,
-                lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
-                r_return,
-                ...,
-                shape=shape,
-            )
-            if xp.all(r_return):
-                return out
-
-            cond_0_0 = utils._apply_where_with_out(
-                xp,
-                cond_0_0,
-                lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-                cond_0_0,
-                ...,
-                shape=shape,
-            )
-
-        cond = utils._apply_where_with_out(
-            xp,
-            cond,
-            lambda shape, r_return: ~(r_return),
-            cond,
+            cond_noreturn,
             ...,
             shape=shape,
             r_return=r_return,
@@ -8407,7 +8407,7 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         i1 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape, u: xp.astype(
                 (xp.astype(u, xp.int32))
                 >> (xp.full(shape, 5, dtype=xp.int32, device=device)),
@@ -8423,7 +8423,7 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         i2 = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape, u: xp.astype(
                 (
                     (
@@ -8448,7 +8448,7 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         res = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape, i1, i2: utils.mul_add_float32(
                 xp,
                 utils._index_array(
@@ -8485,7 +8485,7 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         out = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape, res: xp.astype(res, utils._float16(xp)),
             out,
             ...,
@@ -8494,7 +8494,7 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         )
         r_return = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
             r_return,
             ...,
@@ -8503,11 +8503,11 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
         if xp.all(r_return):
             return out
 
-        cond = utils._apply_where_with_out(
+        cond_noreturn = utils._apply_where_with_out(
             xp,
-            cond,
+            cond_noreturn,
             lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
-            cond,
+            cond_noreturn,
             ...,
             shape=shape,
         )
