@@ -1,18 +1,22 @@
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from typing import Final, Literal, assert_never
 
 import numpy
 from array_api.latest import ArrayNamespace
 from array_api_compat import array_namespace
+from tqdm import tqdm
 
 from core_math_array_api.utils import (
     Device,
     DType,
     ShapedArray,
     _view_float32_as_uint32,
+    _view_uint32_as_float32,
     float32,
     float64,
     mul_add_float32,
+    uint32,
+    uint64,
 )
 
 type Backend = Literal["strict", "numpy"]
@@ -239,3 +243,105 @@ def parse_worst_cases_binary_float32[S: tuple[int, ...], D: Device](
     assert xs2.ndim == 1
     assert xs1.size == xs2.size
     return xs1, xs2
+
+
+def random_seed() -> int:
+    return int(numpy.random.randint(2**32, dtype=numpy.uint32))
+
+
+def permuted_exhaustive_unary_float32[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    name: str,
+    *,
+    seed: int,
+) -> Generator[ShapedArray[tuple[int, ...], D, float32], None, None]:
+    for i in tqdm(range(2**16), desc=name, unit_scale=2**16):
+        xs = _view_uint32_as_float32(
+            xp,
+            permute_uint32(
+                xp,
+                xp.arange((i) * (2**16), (i + 1) * (2**16), dtype=xp.uint32),
+                seed=seed,
+            ),
+        )
+        yield xs
+
+
+def permuted_samples_binary_float32[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    name: str,
+    *,
+    seed: int,
+) -> Generator[
+    tuple[
+        ShapedArray[tuple[int, ...], D, float32],
+        ShapedArray[tuple[int, ...], D, float32],
+    ],
+    None,
+    None,
+]:
+    xs = samples_float32(xp)
+
+    n = xs.size
+    assert isinstance(n, int)
+
+    xs1, xs2 = xp.repeat(xs, n), xp.tile(xs, (n,))
+
+    idx = permute_arange(xp, n * n, seed=seed)
+    xs1, xs2 = xs1[idx], xs2[idx]
+
+    for i in tqdm(range(n), desc=name, unit_scale=n):
+        yield xs1[(i) * n : (i + 1) * n], xs2[(i) * n : (i + 1) * n]
+
+
+def permuted_inputs_binary_float32[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    xs1: ShapedArray[tuple[N], D, float32],
+    xs2: ShapedArray[tuple[N], D, float32],
+    name: str,
+    *,
+    seed: int,
+) -> Generator[
+    tuple[
+        ShapedArray[tuple[int, ...], D, float32],
+        ShapedArray[tuple[int, ...], D, float32],
+    ],
+    None,
+    None,
+]:
+    n = xs1.size
+    assert isinstance(n, int)
+
+    idx = permute_arange(xp, n, seed=seed)
+    xs1, xs2 = xs1[idx], xs2[idx]  # type: ignore
+
+    yield xs1, xs2
+
+
+def permute_arange[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], n: N, *, seed: int
+) -> ShapedArray[tuple[N], D, uint64]:
+    rng = numpy.random.Generator(numpy.random.PCG64(seed=seed))
+    i = numpy.arange(n, dtype=numpy.uint64)
+    rng.shuffle(i)
+    return xp.asarray(i)
+
+
+def permute_uint32[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    x: ShapedArray[tuple[N], D, uint32],
+    *,
+    seed: int,
+) -> ShapedArray[tuple[N], D, uint32]:
+    x = x ^ xp.asarray(seed, dtype=xp.uint32)
+
+    # triple32 from https://github.com/skeeto/hash-prospector/blob/ddb158c3ca12e00baf0fb25b719bf29f236a3c1d/README.md
+    x = x ^ (x >> 17)
+    x = x * 0xED5AD4BB
+    x = x ^ (x >> 11)
+    x = x * 0xAC4C1B51
+    x = x ^ (x >> 15)
+    x = x * 0x31848BAB
+    x = x ^ (x >> 14)
+
+    return x

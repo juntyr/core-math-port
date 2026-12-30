@@ -1,9 +1,10 @@
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from typing import Final, Literal, assert_never
 
 import numpy
 from array_api.latest import ArrayNamespace
 from array_api_compat import array_namespace
+from tqdm import tqdm
 
 from core_math_array_api.utils import (
     Device,
@@ -12,6 +13,7 @@ from core_math_array_api.utils import (
     _view_float64_as_uint64,
     float64,
     mul_add_float64,
+    uint64,
 )
 
 type Backend = Literal["strict", "numpy"]
@@ -239,3 +241,99 @@ def parse_worst_cases_binary_float64[S: tuple[int, ...], D: Device](
     assert xs2.ndim == 1
     assert xs1.size == xs2.size
     return xs1, xs2
+
+
+def random_seed() -> int:
+    return int(numpy.random.randint(2**32, dtype=numpy.uint32))
+
+
+def permuted_samples_unary_float64[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    name: str,
+    *,
+    seed: int,
+) -> Generator[
+    ShapedArray[tuple[int, ...], D, float64],
+    None,
+    None,
+]:
+    yield from permuted_inputs_unary_float64(xp, samples_float64(xp), name, seed=seed)
+
+
+def permuted_samples_binary_float64[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    name: str,
+    *,
+    seed: int,
+) -> Generator[
+    tuple[
+        ShapedArray[tuple[int, ...], D, float64],
+        ShapedArray[tuple[int, ...], D, float64],
+    ],
+    None,
+    None,
+]:
+    xs = samples_float64(xp)
+
+    n = xs.size
+    assert isinstance(n, int)
+
+    xs1, xs2 = xp.repeat(xs, n), xp.tile(xs, (n,))
+
+    idx = permute_arange(xp, n * n, seed=seed)
+    xs1, xs2 = xs1[idx], xs2[idx]
+
+    for i in tqdm(range(n), desc=name, unit_scale=n):
+        yield xs1[(i) * n : (i + 1) * n], xs2[(i) * n : (i + 1) * n]
+
+
+def permuted_inputs_unary_float64[D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    xs: ShapedArray[tuple[int], D, float64],
+    name: str,
+    *,
+    seed: int,
+) -> Generator[
+    ShapedArray[tuple[int, ...], D, float64],
+    None,
+    None,
+]:
+    n = xs.size
+    assert isinstance(n, int)
+
+    idx = permute_arange(xp, n, seed=seed)
+
+    yield xs[idx]  # type: ignore
+
+
+def permuted_inputs_binary_float64[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    xs1: ShapedArray[tuple[N], D, float64],
+    xs2: ShapedArray[tuple[N], D, float64],
+    name: str,
+    *,
+    seed: int,
+) -> Generator[
+    tuple[
+        ShapedArray[tuple[int, ...], D, float64],
+        ShapedArray[tuple[int, ...], D, float64],
+    ],
+    None,
+    None,
+]:
+    n = xs1.size
+    assert isinstance(n, int)
+
+    idx = permute_arange(xp, n, seed=seed)
+    xs1, xs2 = xs1[idx], xs2[idx]  # type: ignore
+
+    yield xs1, xs2
+
+
+def permute_arange[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], n: N, *, seed: int
+) -> ShapedArray[tuple[N], D, uint64]:
+    rng = numpy.random.Generator(numpy.random.PCG64(seed=seed))
+    i = numpy.arange(n, dtype=numpy.uint64)
+    rng.shuffle(i)
+    return xp.asarray(i)

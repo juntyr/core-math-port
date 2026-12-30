@@ -16,28 +16,35 @@ from .utils import (
     check_unary_float64,
     get_xp,
     parse_worst_cases_unary_float64,
-    samples_float64,
+    permuted_inputs_unary_float64,
+    permuted_samples_unary_float64,
+    random_seed,
 )
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_atan_sample(backend: Backend):
+def test_atan_sample(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = samples_float64(xp)
 
-    check_unary_float64(xp, xs, atan, pyo3.float64.atan, "atan")
+    for xs in permuted_samples_unary_float64(xp, "atan", seed=seed):
+        check_unary_float64(xp, xs, atan, pyo3.float64.atan, "atan")
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_atan_worst_cases(backend: Backend):
+def test_atan_worst_cases(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = parse_worst_cases_unary_float64(
+
+    for xs in permuted_inputs_unary_float64(
         xp,
-        Path("core-math-src", "core-math", "src", "binary64", "atan", "atan.wc")
-        .read_text()
-        .splitlines(),
-    )
-
-    check_unary_float64(xp, xs, atan, pyo3.float64.atan, "atan")
+        parse_worst_cases_unary_float64(
+            xp,
+            Path("core-math-src", "core-math", "src", "binary64", "atan", "atan.wc")
+            .read_text()
+            .splitlines(),
+        ),
+        "atan",
+        seed=seed,
+    ):
+        check_unary_float64(xp, xs, atan, pyo3.float64.atan, "atan")

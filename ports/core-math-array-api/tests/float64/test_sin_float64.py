@@ -16,28 +16,35 @@ from .utils import (
     check_unary_float64,
     get_xp,
     parse_worst_cases_unary_float64,
-    samples_float64,
+    permuted_inputs_unary_float64,
+    permuted_samples_unary_float64,
+    random_seed,
 )
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_sin_sample(backend: Backend):
+def test_sin_sample(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = samples_float64(xp)
 
-    check_unary_float64(xp, xs, sin, pyo3.float64.sin, "sin")
+    for xs in permuted_samples_unary_float64(xp, "sin", seed=seed):
+        check_unary_float64(xp, xs, sin, pyo3.float64.sin, "sin")
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_sin_worst_cases(backend: Backend):
+def test_sin_worst_cases(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = parse_worst_cases_unary_float64(
+
+    for xs in permuted_inputs_unary_float64(
         xp,
-        Path("core-math-src", "core-math", "src", "binary64", "sin", "sin.wc")
-        .read_text()
-        .splitlines(),
-    )
-
-    check_unary_float64(xp, xs, sin, pyo3.float64.sin, "sin")
+        parse_worst_cases_unary_float64(
+            xp,
+            Path("core-math-src", "core-math", "src", "binary64", "sin", "sin.wc")
+            .read_text()
+            .splitlines(),
+        ),
+        "sin",
+        seed=seed,
+    ):
+        check_unary_float64(xp, xs, sin, pyo3.float64.sin, "sin")

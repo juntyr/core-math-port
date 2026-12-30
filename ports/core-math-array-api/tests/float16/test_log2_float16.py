@@ -7,15 +7,21 @@ import numpy
 import pytest
 
 from core_math_array_api.float16 import log2
-from core_math_array_api.utils import _view_uint16_as_float16
 
-from .utils import BACKENDS, Backend, check_unary_float16, get_xp
+from .utils import (
+    BACKENDS,
+    Backend,
+    check_unary_float16,
+    get_xp,
+    permuted_exhaustive_unary_float16,
+    random_seed,
+)
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_log2_exhaustive(backend: Backend):
+def test_log2_exhaustive(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
 
-    check_unary_float16(xp, xs, log2, pyo3.float16.log2, "log2")
+    for xs in permuted_exhaustive_unary_float16(xp, "log2", seed=seed):
+        check_unary_float16(xp, xs, log2, pyo3.float16.log2, "log2")

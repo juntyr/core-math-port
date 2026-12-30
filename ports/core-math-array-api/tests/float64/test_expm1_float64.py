@@ -16,28 +16,35 @@ from .utils import (
     check_unary_float64,
     get_xp,
     parse_worst_cases_unary_float64,
-    samples_float64,
+    permuted_inputs_unary_float64,
+    permuted_samples_unary_float64,
+    random_seed,
 )
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_expm1_sample(backend: Backend):
+def test_expm1_sample(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = samples_float64(xp)
 
-    check_unary_float64(xp, xs, expm1, pyo3.float64.expm1, "expm1")
+    for xs in permuted_samples_unary_float64(xp, "expm1", seed=seed):
+        check_unary_float64(xp, xs, expm1, pyo3.float64.expm1, "expm1")
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_expm1_worst_cases(backend: Backend):
+def test_expm1_worst_cases(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = parse_worst_cases_unary_float64(
+
+    for xs in permuted_inputs_unary_float64(
         xp,
-        Path("core-math-src", "core-math", "src", "binary64", "expm1", "expm1.wc")
-        .read_text()
-        .splitlines(),
-    )
-
-    check_unary_float64(xp, xs, expm1, pyo3.float64.expm1, "expm1")
+        parse_worst_cases_unary_float64(
+            xp,
+            Path("core-math-src", "core-math", "src", "binary64", "expm1", "expm1.wc")
+            .read_text()
+            .splitlines(),
+        ),
+        "expm1",
+        seed=seed,
+    ):
+        check_unary_float64(xp, xs, expm1, pyo3.float64.expm1, "expm1")

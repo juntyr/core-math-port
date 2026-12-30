@@ -7,15 +7,21 @@ import numpy
 import pytest
 
 from core_math_array_api.float16 import tanpi
-from core_math_array_api.utils import _view_uint16_as_float16
 
-from .utils import BACKENDS, Backend, check_unary_float16, get_xp
+from .utils import (
+    BACKENDS,
+    Backend,
+    check_unary_float16,
+    get_xp,
+    permuted_exhaustive_unary_float16,
+    random_seed,
+)
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("backend,seed", [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
-def test_tanpi_exhaustive(backend: Backend):
+def test_tanpi_exhaustive(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
 
-    check_unary_float16(xp, xs, tanpi, pyo3.float16.tanpi, "tanpi")
+    for xs in permuted_exhaustive_unary_float16(xp, "tanpi", seed=seed):
+        check_unary_float16(xp, xs, tanpi, pyo3.float16.tanpi, "tanpi")

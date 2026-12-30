@@ -168,9 +168,7 @@ import core_math_pyo3_numpy as pyo3
 import numpy
 import pytest
 from timeoutcontext import timeout
-from tqdm import tqdm
 
-from core_math_array_api.utils import _view_uint16_as_float16
 from core_math_array_api.float16 import {name}\
 "
         )
@@ -180,18 +178,19 @@ from core_math_array_api.float16 import {name}\
             writeln!(
                 tests,
                 "\
-from .utils import BACKENDS, Backend, check_binary_float16, get_xp
+from .utils import (
+    BACKENDS, Backend, check_binary_float16, get_xp,
+    permuted_exhaustive_binary_float16, random_seed
+)
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_exhaustive(backend: Backend):
+def test_{name}_exhaustive(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
 
     try:
         with timeout(5*60 + 1):
-            for x in tqdm(xs, total=xs.size, desc={name:?}):
-                xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
+            for xs1, xs2 in permuted_exhaustive_binary_float16(xp, {name:?}, seed=seed):
                 check_binary_float16(xp, xs1, xs2, {name}, pyo3.float16.{name}, {name:?})
     except TimeoutError:
         pytest.xfail('slow exhaustive test')\
@@ -202,15 +201,18 @@ def test_{name}_exhaustive(backend: Backend):
             writeln!(
                 tests,
                 "\
-from .utils import BACKENDS, Backend, check_unary_binary_float16, get_xp
+from .utils import (
+    BACKENDS, Backend, check_unary_binary_float16, get_xp,
+    permuted_exhaustive_unary_float16, random_seed
+)
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_exhaustive(backend: Backend):
+def test_{name}_exhaustive(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
 
-    check_unary_binary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
+    for xs in permuted_exhaustive_unary_float16(xp, {name:?}, seed=seed):
+        check_unary_binary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
 "
             )
             .unwrap();
@@ -218,15 +220,18 @@ def test_{name}_exhaustive(backend: Backend):
             writeln!(
                 tests,
                 "\
-from .utils import BACKENDS, Backend, check_unary_binary_float16_int32, get_xp
+from .utils import (
+    BACKENDS, Backend, check_unary_binary_float16_int32, get_xp,
+    permuted_exhaustive_unary_float16, random_seed
+)
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_exhaustive(backend: Backend):
+def test_{name}_exhaustive(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
 
-    check_unary_binary_float16_int32(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
+    for xs in permuted_exhaustive_unary_float16(xp, {name:?}, seed=seed):
+        check_unary_binary_float16_int32(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
 "
             )
             .unwrap();
@@ -234,15 +239,18 @@ def test_{name}_exhaustive(backend: Backend):
             writeln!(
                 tests,
                 "\
-from .utils import BACKENDS, Backend, check_unary_float16, get_xp
+from .utils import (
+    BACKENDS, Backend, check_unary_float16, get_xp,
+    permuted_exhaustive_unary_float16, random_seed
+)
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_exhaustive(backend: Backend):
+def test_{name}_exhaustive(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = _view_uint16_as_float16(xp, xp.arange(2**16, dtype=xp.uint16))
 
-    check_unary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
+    for xs in permuted_exhaustive_unary_float16(xp, {name:?}, seed=seed):
+        check_unary_float16(xp, xs, {name}, pyo3.float16.{name}, {name:?})\
 "
             )
             .unwrap();
@@ -402,9 +410,7 @@ import core_math_pyo3_numpy as pyo3
 import numpy
 import pytest
 from timeoutcontext import timeout
-from tqdm import tqdm
 
-from core_math_array_api.utils import _view_uint32_as_float32
 from core_math_array_api.float32 import {name}\
 "
         )
@@ -415,29 +421,30 @@ from core_math_array_api.float32 import {name}\
                 "\
 from .utils import (
     BACKENDS, Backend, check_binary_float32, get_xp,
-    parse_worst_cases_binary_float32, samples_float32
+    parse_worst_cases_binary_float32, permuted_inputs_binary_float32,
+    permuted_samples_binary_float32, random_seed
 )
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_sample(backend: Backend):
+def test_{name}_sample(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = samples_float32(xp)
 
-    for x in tqdm(xs, total=xs.size, desc={name:?}):
-        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
+    for xs1, xs2 in permuted_samples_binary_float32(xp, {name:?}, seed=seed):
         check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})
 
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_worst_cases(backend: Backend):
+def test_{name}_worst_cases(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs1, xs2 = parse_worst_cases_binary_float32(xp, Path(
-        'core-math-src', 'core-math', 'src', 'binary32', {name:?}, '{name}f.wc'
-    ).read_text().splitlines())
 
-    check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})\
+    for xs1, xs2 in permuted_inputs_binary_float32(
+        xp, *parse_worst_cases_binary_float32(xp, Path(
+            'core-math-src', 'core-math', 'src', 'binary32', {name:?}, '{name}f.wc'
+        ).read_text().splitlines()), {name:?}, seed=seed
+    ):
+        check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})\
 "
             )
             .unwrap();
@@ -445,19 +452,19 @@ def test_{name}_worst_cases(backend: Backend):
             writeln!(
                 tests,
                 "\
-from .utils import BACKENDS, Backend, check_unary_float32, get_xp
+from .utils import (
+    BACKENDS, Backend, check_unary_float32, get_xp,
+    permuted_exhaustive_unary_float32, random_seed
+)
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_exhaustive(backend: Backend):
+def test_{name}_exhaustive(backend: Backend, seed: int):
     xp = get_xp(backend)
 
     try:
         with timeout(5*60 + 1):
-            for i in tqdm(range(2**16), desc={name:?}):
-                xs = _view_uint32_as_float32(
-                    xp, xp.arange((i)*(2**16), (i+1)*(2**16), dtype=xp.uint32)
-                )
+            for xs in permuted_exhaustive_unary_float32(xp, {name:?}, seed=seed):
                 check_unary_float32(xp, xs, {name}, pyo3.float32.{name}, {name:?})
     except TimeoutError:
         pytest.xfail('slow exhaustive test')\
@@ -631,7 +638,6 @@ from pathlib import Path
 import core_math_pyo3_numpy as pyo3
 import numpy
 import pytest
-from tqdm import tqdm
 
 from core_math_array_api.float64 import {name}\
 "
@@ -643,29 +649,30 @@ from core_math_array_api.float64 import {name}\
                 "\
 from .utils import (
     BACKENDS, Backend, check_binary_float64, get_xp,
-    parse_worst_cases_binary_float64, samples_float64
+    parse_worst_cases_binary_float64, permuted_inputs_binary_float64,
+    permuted_samples_binary_float64, random_seed
 )
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_sample(backend: Backend):
+def test_{name}_sample(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = samples_float64(xp)
 
-    for x in tqdm(xs, total=xs.size, desc={name:?}):
-        xs1, xs2 = xs, xp.broadcast_to(x, xs.shape)
+    for xs1, xs2 in permuted_samples_binary_float64(xp, {name:?}, seed=seed):
         check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})
 
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_worst_cases(backend: Backend):
+def test_{name}_worst_cases(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs1, xs2 = parse_worst_cases_binary_float64(xp, Path(
-        'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
-    ).read_text().splitlines())
 
-    check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})\
+    for xs1, xs2 in permuted_inputs_binary_float64(
+        xp, *parse_worst_cases_binary_float64(xp, Path(
+            'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
+        ).read_text().splitlines()), {name:?}, seed=seed
+    ):
+        check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})\
 "
             )
             .unwrap();
@@ -675,27 +682,30 @@ def test_{name}_worst_cases(backend: Backend):
                 "\
 from .utils import (
     BACKENDS, Backend, check_unary_float64, get_xp,
-    parse_worst_cases_unary_float64, samples_float64
+    parse_worst_cases_unary_float64, permuted_inputs_unary_float64,
+    permuted_samples_unary_float64, random_seed
 )
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_sample(backend: Backend):
+def test_{name}_sample(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = samples_float64(xp)
 
-    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})
+    for xs in permuted_samples_unary_float64(xp, {name:?}, seed=seed):
+        check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})
 
 
-@pytest.mark.parametrize('backend', BACKENDS)
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
 @numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
-def test_{name}_worst_cases(backend: Backend):
+def test_{name}_worst_cases(backend: Backend, seed: int):
     xp = get_xp(backend)
-    xs = parse_worst_cases_unary_float64(xp, Path(
-        'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
-    ).read_text().splitlines())
 
-    check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})\
+    for xs in permuted_inputs_unary_float64(
+        xp, parse_worst_cases_unary_float64(xp, Path(
+            'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
+        ).read_text().splitlines()), {name:?}, seed=seed
+    ):
+        check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})\
 "
             )
             .unwrap();
