@@ -1,4 +1,5 @@
 from collections.abc import Callable, Generator
+from itertools import cycle
 from typing import Final, Literal, assert_never
 
 import numpy
@@ -11,6 +12,7 @@ from core_math_array_api.utils import (
     DType,
     ShapedArray,
     _view_float64_as_uint64,
+    _view_uint64_as_float64,
     float64,
     mul_add_float64,
     uint64,
@@ -337,3 +339,39 @@ def permute_arange[N: int, D: Device](
     i = numpy.arange(n, dtype=numpy.uint64)
     rng.shuffle(i)
     return xp.asarray(i)
+
+
+def random_unary_float64[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], name: str, *, seed: int
+) -> Generator[ShapedArray[tuple[int, ...], D, float64], None, None]:
+    rng = numpy.random.Generator(numpy.random.PCG64(seed=seed))
+
+    for _ in tqdm(cycle([0]), desc=name, unit_scale=2**16):
+        xs = _view_uint64_as_float64(
+            xp, xp.asarray(rng.integers(2**64, dtype=numpy.uint64, size=2**16))
+        )
+
+        yield xs
+
+
+def random_binary_float64[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], name: str, *, seed: int
+) -> Generator[
+    tuple[
+        ShapedArray[tuple[int, ...], D, float64],
+        ShapedArray[tuple[int, ...], D, float64],
+    ],
+    None,
+    None,
+]:
+    rng = numpy.random.Generator(numpy.random.PCG64(seed=seed))
+
+    for _ in tqdm(cycle([0]), desc=name, unit_scale=2**16):
+        xs1 = _view_uint64_as_float64(
+            xp, xp.asarray(rng.integers(2**64, dtype=numpy.uint64, size=2**16))
+        )
+        xs2 = _view_uint64_as_float64(
+            xp, xp.asarray(rng.integers(2**64, dtype=numpy.uint64, size=2**16))
+        )
+
+        yield xs1, xs2

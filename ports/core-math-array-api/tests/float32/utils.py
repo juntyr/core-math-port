@@ -1,4 +1,5 @@
 from collections.abc import Callable, Generator
+from itertools import cycle
 from typing import Final, Literal, assert_never
 
 import numpy
@@ -345,3 +346,26 @@ def permute_uint32[N: int, D: Device](
     x = x ^ (x >> 14)
 
     return x
+
+
+def random_binary_float32[N: int, D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D], name: str, *, seed: int
+) -> Generator[
+    tuple[
+        ShapedArray[tuple[int, ...], D, float32],
+        ShapedArray[tuple[int, ...], D, float32],
+    ],
+    None,
+    None,
+]:
+    rng = numpy.random.Generator(numpy.random.PCG64(seed=seed))
+
+    for _ in tqdm(cycle([0]), desc=name, unit_scale=2**16):
+        xs1 = _view_uint32_as_float32(
+            xp, xp.asarray(rng.integers(2**32, dtype=numpy.uint32, size=2**16))
+        )
+        xs2 = _view_uint32_as_float32(
+            xp, xp.asarray(rng.integers(2**32, dtype=numpy.uint32, size=2**16))
+        )
+
+        yield xs1, xs2

@@ -422,7 +422,7 @@ from core_math_array_api.float32 import {name}\
 from .utils import (
     BACKENDS, Backend, check_binary_float32, get_xp,
     parse_worst_cases_binary_float32, permuted_inputs_binary_float32,
-    permuted_samples_binary_float32, random_seed
+    permuted_samples_binary_float32, random_binary_float32, random_seed
 )
 
 @pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
@@ -444,7 +444,20 @@ def test_{name}_worst_cases(backend: Backend, seed: int):
             'core-math-src', 'core-math', 'src', 'binary32', {name:?}, '{name}f.wc'
         ).read_text().splitlines()), {name:?}, seed=seed
     ):
-        check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})\
+        check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})
+
+
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_random(backend: Backend, seed: int):
+    xp = get_xp(backend)
+
+    try:
+        with timeout(1*60 + 1):
+            for xs1, xs2 in random_binary_float32(xp, {name:?}, seed=seed):
+                check_binary_float32(xp, xs1, xs2, {name}, pyo3.float32.{name}, {name:?})
+    except TimeoutError:
+        pass\
 "
             )
             .unwrap();
@@ -638,6 +651,7 @@ from pathlib import Path
 import core_math_pyo3_numpy as pyo3
 import numpy
 import pytest
+from timeoutcontext import timeout
 
 from core_math_array_api.float64 import {name}\
 "
@@ -650,7 +664,7 @@ from core_math_array_api.float64 import {name}\
 from .utils import (
     BACKENDS, Backend, check_binary_float64, get_xp,
     parse_worst_cases_binary_float64, permuted_inputs_binary_float64,
-    permuted_samples_binary_float64, random_seed
+    permuted_samples_binary_float64, random_binary_float64, random_seed
 )
 
 @pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
@@ -672,7 +686,20 @@ def test_{name}_worst_cases(backend: Backend, seed: int):
             'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
         ).read_text().splitlines()), {name:?}, seed=seed
     ):
-        check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})\
+        check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})
+
+
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_random(backend: Backend, seed: int):
+    xp = get_xp(backend)
+
+    try:
+        with timeout(1*60 + 1):
+            for xs1, xs2 in random_binary_float64(xp, {name:?}, seed=seed):
+                check_binary_float64(xp, xs1, xs2, {name}, pyo3.float64.{name}, {name:?})
+    except TimeoutError:
+        pass\
 "
             )
             .unwrap();
@@ -683,7 +710,7 @@ def test_{name}_worst_cases(backend: Backend, seed: int):
 from .utils import (
     BACKENDS, Backend, check_unary_float64, get_xp,
     parse_worst_cases_unary_float64, permuted_inputs_unary_float64,
-    permuted_samples_unary_float64, random_seed
+    permuted_samples_unary_float64, random_seed, random_unary_float64
 )
 
 @pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
@@ -705,7 +732,20 @@ def test_{name}_worst_cases(backend: Backend, seed: int):
             'core-math-src', 'core-math', 'src', 'binary64', {name:?}, '{name}.wc'
         ).read_text().splitlines()), {name:?}, seed=seed
     ):
-        check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})\
+        check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})
+
+
+@pytest.mark.parametrize('backend,seed', [(b, random_seed()) for b in BACKENDS])
+@numpy.errstate(divide='ignore', over='ignore', under='ignore', invalid='ignore')
+def test_{name}_random(backend: Backend, seed: int):
+    xp = get_xp(backend)
+
+    try:
+        with timeout(1*60 + 1):
+            for xs in random_unary_float64(xp, {name:?}, seed=seed):
+                check_unary_float64(xp, xs, {name}, pyo3.float64.{name}, {name:?})
+    except TimeoutError:
+        pass\
 "
             )
             .unwrap();
