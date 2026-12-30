@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["exp2"]
+
 import typing
 
 import numpy

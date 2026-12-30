@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["tan"]
+
 import typing
 
 import numpy

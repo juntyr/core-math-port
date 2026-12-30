@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["hypot"]
+
 import numpy
 
 from .. import utils

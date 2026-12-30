@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["tanpi"]
+
 import typing
 
 import numpy

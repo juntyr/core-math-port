@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["hypot"]
+
 from .. import utils
 
 
@@ -14,7 +16,7 @@ def hypot[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded Euclidean distance function (hypot) for binary32 values."""
-    xp = utils.array_namespace(x, y)  # type: ignore
+    xp = utils.array_namespace(x, y)
     (
         x,
         y,
@@ -968,3 +970,5 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_hypotf\n", end="")
+    raise RuntimeError()

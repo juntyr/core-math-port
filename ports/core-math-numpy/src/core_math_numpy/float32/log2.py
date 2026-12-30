@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["log2"]
+
 import typing
 
 import numpy

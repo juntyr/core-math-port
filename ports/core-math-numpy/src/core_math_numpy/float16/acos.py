@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["acos"]
+
 import numpy
 
 from .. import utils

@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["sinpi"]
+
 import typing
 
 import numpy

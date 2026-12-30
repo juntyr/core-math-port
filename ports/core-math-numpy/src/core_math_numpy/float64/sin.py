@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["sin"]
+
 import typing
 
 import numpy

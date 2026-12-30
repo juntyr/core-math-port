@@ -6,21 +6,21 @@
 #
 # DO NOT EDIT
 
+__all__ = ["tgamma"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 5.877472e-39, dtype=xp.float32, device=device),
-            xp.full(shape, -5.877472e-39, dtype=xp.float32, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[2]], utils.float32]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 5.877472e-39, dtype=xp.float32, device=device),
+                xp.full(shape, -5.877472e-39, dtype=xp.float32, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -29,7 +29,7 @@ def tgamma[Shape: tuple[int, ...], Device: utils.Device](
     xf16: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded true gamma function for binary16 value."""
-    xp = utils.array_namespace(xf16)  # type: ignore
+    xp = utils.array_namespace(xf16)
     (xf16,) = xp.broadcast_arrays(xf16)
     shape = xf16.shape
     device = xf16.device
@@ -1406,3 +1406,5 @@ def tgamma_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_tgammaf16\n", end="")
+    raise RuntimeError()

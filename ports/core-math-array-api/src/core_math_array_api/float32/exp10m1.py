@@ -6,35 +6,35 @@
 #
 # DO NOT EDIT
 
+__all__ = ["exp10m1"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 1.0, dtype=xp.float64, device=device),
-            xp.full(shape, 1.0442737824274138, dtype=xp.float64, device=device),
-            xp.full(shape, 1.0905077326652577, dtype=xp.float64, device=device),
-            xp.full(shape, 1.1387886347566916, dtype=xp.float64, device=device),
-            xp.full(shape, 1.189207115002721, dtype=xp.float64, device=device),
-            xp.full(shape, 1.241857812073484, dtype=xp.float64, device=device),
-            xp.full(shape, 1.2968395546510096, dtype=xp.float64, device=device),
-            xp.full(shape, 1.3542555469368927, dtype=xp.float64, device=device),
-            xp.full(shape, 1.4142135623730951, dtype=xp.float64, device=device),
-            xp.full(shape, 1.4768261459394993, dtype=xp.float64, device=device),
-            xp.full(shape, 1.5422108254079405, dtype=xp.float64, device=device),
-            xp.full(shape, 1.6104903319492543, dtype=xp.float64, device=device),
-            xp.full(shape, 1.681792830507429, dtype=xp.float64, device=device),
-            xp.full(shape, 1.7562521603732995, dtype=xp.float64, device=device),
-            xp.full(shape, 1.8340080864093424, dtype=xp.float64, device=device),
-            xp.full(shape, 1.9152065613971474, dtype=xp.float64, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[16]], utils.float64]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 1.0, dtype=xp.float64, device=device),
+                xp.full(shape, 1.0442737824274138, dtype=xp.float64, device=device),
+                xp.full(shape, 1.0905077326652577, dtype=xp.float64, device=device),
+                xp.full(shape, 1.1387886347566916, dtype=xp.float64, device=device),
+                xp.full(shape, 1.189207115002721, dtype=xp.float64, device=device),
+                xp.full(shape, 1.241857812073484, dtype=xp.float64, device=device),
+                xp.full(shape, 1.2968395546510096, dtype=xp.float64, device=device),
+                xp.full(shape, 1.3542555469368927, dtype=xp.float64, device=device),
+                xp.full(shape, 1.4142135623730951, dtype=xp.float64, device=device),
+                xp.full(shape, 1.4768261459394993, dtype=xp.float64, device=device),
+                xp.full(shape, 1.5422108254079405, dtype=xp.float64, device=device),
+                xp.full(shape, 1.6104903319492543, dtype=xp.float64, device=device),
+                xp.full(shape, 1.681792830507429, dtype=xp.float64, device=device),
+                xp.full(shape, 1.7562521603732995, dtype=xp.float64, device=device),
+                xp.full(shape, 1.8340080864093424, dtype=xp.float64, device=device),
+                xp.full(shape, 1.9152065613971474, dtype=xp.float64, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -43,7 +43,7 @@ def exp10m1[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded base-10 exponent function biased by 1 for binary32 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -2790,3 +2790,5 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_exp10m1f\n", end="")
+    raise RuntimeError()

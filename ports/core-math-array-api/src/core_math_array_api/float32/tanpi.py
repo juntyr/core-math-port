@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["tanpi"]
+
 from .. import utils
 
 
@@ -13,7 +15,7 @@ def tanpi[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded tangent of binary32 value for angles in half-revolutions"""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -908,3 +910,5 @@ def tanpi_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_tanpif\n", end="")
+    raise RuntimeError()

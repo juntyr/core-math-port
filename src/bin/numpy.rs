@@ -128,6 +128,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 #
 # DO NOT EDIT
 
+__all__ = [{name:?}]
+
 "
         )
         .unwrap();
@@ -338,6 +340,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 #
 # DO NOT EDIT
 
+__all__ = [{name:?}]
+
 "
         )
         .unwrap();
@@ -541,6 +545,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
+
+__all__ = [{name:?}]
 
 "
         )

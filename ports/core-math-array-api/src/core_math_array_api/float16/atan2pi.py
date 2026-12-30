@@ -6,116 +6,126 @@
 #
 # DO NOT EDIT
 
+__all__ = ["atan2pi"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[80]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 0.0, dtype=xp.float64, device=device),
-            xp.full(shape, 0.5, dtype=xp.float64, device=device),
-            xp.full(shape, 1.0, dtype=xp.float64, device=device),
-            xp.full(shape, 0.5, dtype=xp.float64, device=device),
-            xp.full(shape, -0.0, dtype=xp.float64, device=device),
-            xp.full(shape, -0.5, dtype=xp.float64, device=device),
-            xp.full(shape, -1.0, dtype=xp.float64, device=device),
-            xp.full(shape, -0.5, dtype=xp.float64, device=device),
-            xp.full(shape, 0.0, dtype=xp.float64, device=device),
-            xp.full(shape, 1.0, dtype=xp.float64, device=device),
-            xp.full(shape, 1.0, dtype=xp.float64, device=device),
-            xp.full(shape, -1.0, dtype=xp.float64, device=device),
-            xp.full(shape, 0.25, dtype=xp.float64, device=device),
-            xp.full(shape, 0.75, dtype=xp.float64, device=device),
-            xp.full(shape, -0.25, dtype=xp.float64, device=device),
-            xp.full(shape, -0.75, dtype=xp.float64, device=device),
-            xp.full(shape, 0.3183098861837907, dtype=xp.float64, device=device),
-            xp.full(shape, -1.9678676678365386e-17, dtype=xp.float64, device=device),
-            xp.full(shape, -0.1061032953945969, dtype=xp.float64, device=device),
-            xp.full(shape, 6.559565574705387e-18, dtype=xp.float64, device=device),
-            xp.full(shape, 0.06366197723675814, dtype=xp.float64, device=device),
-            xp.full(shape, -1.1625142324443452e-18, dtype=xp.float64, device=device),
-            xp.full(shape, -0.04547284088339867, dtype=xp.float64, device=device),
-            xp.full(shape, 1.6330933027767818e-19, dtype=xp.float64, device=device),
-            xp.full(shape, 0.035367765131532274, dtype=xp.float64, device=device),
-            xp.full(shape, -9.869723873189076e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.02893726238034349, dtype=xp.float64, device=device),
-            xp.full(shape, -9.662744851500827e-20, dtype=xp.float64, device=device),
-            xp.full(shape, 0.024485375860256887, dtype=xp.float64, device=device),
-            xp.full(shape, -1.149537084009613e-18, dtype=xp.float64, device=device),
-            xp.full(shape, -0.02122065907814378, dtype=xp.float64, device=device),
-            xp.full(shape, 1.7059737274086658e-18, dtype=xp.float64, device=device),
-            xp.full(shape, 0.018724110938995286, dtype=xp.float64, device=device),
-            xp.full(shape, 8.81510938898954e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.016753151736008654, dtype=xp.float64, device=device),
-            xp.full(shape, -1.3202448604516062e-18, dtype=xp.float64, device=device),
-            xp.full(shape, 0.015157611897126696, dtype=xp.float64, device=device),
-            xp.full(shape, 6.75954372683546e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.01383954589266639, dtype=xp.float64, device=device),
-            xp.full(shape, 8.078526646412535e-19, dtype=xp.float64, device=device),
-            xp.full(shape, 0.012732297425997631, dtype=xp.float64, device=device),
-            xp.full(shape, 1.7919213416430043e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.011788699545460008, dtype=xp.float64, device=device),
-            xp.full(shape, 6.66037210651152e-19, dtype=xp.float64, device=device),
-            xp.full(shape, 0.010973559311688615, dtype=xp.float64, device=device),
-            xp.full(shape, 4.52760332181136e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.01025740427988246, dtype=xp.float64, device=device),
-            xp.full(shape, 5.715852605373118e-19, dtype=xp.float64, device=device),
-            xp.full(shape, 0.00960910459824051, dtype=xp.float64, device=device),
-            xp.full(shape, -3.6666946471079842e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.008986355259023526, dtype=xp.float64, device=device),
-            xp.full(shape, -3.20433976550847e-19, dtype=xp.float64, device=device),
-            xp.full(shape, 0.008327115997597955, dtype=xp.float64, device=device),
-            xp.full(shape, 8.618694896373386e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.007551468176501432, dtype=xp.float64, device=device),
-            xp.full(shape, -8.492307901900414e-20, dtype=xp.float64, device=device),
-            xp.full(shape, 0.006585343763712261, dtype=xp.float64, device=device),
-            xp.full(shape, 2.224514552737167e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.005405453291432151, dtype=xp.float64, device=device),
-            xp.full(shape, -3.141319316546961e-19, dtype=xp.float64, device=device),
-            xp.full(shape, 0.00407993240560434, dtype=xp.float64, device=device),
-            xp.full(shape, 1.6362318030205914e-19, dtype=xp.float64, device=device),
-            xp.full(shape, -0.0027652579189205322, dtype=xp.float64, device=device),
-            xp.full(shape, 1.658177124739989e-19, dtype=xp.float64, device=device),
-            xp.full(shape, 0.0016436307978093597, dtype=xp.float64, device=device),
-            xp.full(shape, -5.343077563297589e-21, dtype=xp.float64, device=device),
-            xp.full(shape, -0.0008361742639658701, dtype=xp.float64, device=device),
-            xp.full(shape, -1.949710672957039e-20, dtype=xp.float64, device=device),
-            xp.full(shape, 0.00035446593346812673, dtype=xp.float64, device=device),
-            xp.full(shape, -5.638324403413975e-21, dtype=xp.float64, device=device),
-            xp.full(shape, -0.00012121521420485887, dtype=xp.float64, device=device),
-            xp.full(shape, 5.168177557928168e-21, dtype=xp.float64, device=device),
-            xp.full(shape, 3.201152607657205e-5, dtype=xp.float64, device=device),
-            xp.full(shape, -1.1919997370531597e-21, dtype=xp.float64, device=device),
-            xp.full(shape, -6.110125403746142e-6, dtype=xp.float64, device=device),
-            xp.full(shape, 1.333824885359168e-22, dtype=xp.float64, device=device),
-            xp.full(shape, 7.485604805690301e-7, dtype=xp.float64, device=device),
-            xp.full(shape, -9.591512195984102e-24, dtype=xp.float64, device=device),
-            xp.full(shape, -4.4129183432426896e-8, dtype=xp.float64, device=device),
-            xp.full(shape, 1.786021469414917e-24, dtype=xp.float64, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[80]], utils.float64]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 0.0, dtype=xp.float64, device=device),
+                xp.full(shape, 0.5, dtype=xp.float64, device=device),
+                xp.full(shape, 1.0, dtype=xp.float64, device=device),
+                xp.full(shape, 0.5, dtype=xp.float64, device=device),
+                xp.full(shape, -0.0, dtype=xp.float64, device=device),
+                xp.full(shape, -0.5, dtype=xp.float64, device=device),
+                xp.full(shape, -1.0, dtype=xp.float64, device=device),
+                xp.full(shape, -0.5, dtype=xp.float64, device=device),
+                xp.full(shape, 0.0, dtype=xp.float64, device=device),
+                xp.full(shape, 1.0, dtype=xp.float64, device=device),
+                xp.full(shape, 1.0, dtype=xp.float64, device=device),
+                xp.full(shape, -1.0, dtype=xp.float64, device=device),
+                xp.full(shape, 0.25, dtype=xp.float64, device=device),
+                xp.full(shape, 0.75, dtype=xp.float64, device=device),
+                xp.full(shape, -0.25, dtype=xp.float64, device=device),
+                xp.full(shape, -0.75, dtype=xp.float64, device=device),
+                xp.full(shape, 0.3183098861837907, dtype=xp.float64, device=device),
+                xp.full(
+                    shape, -1.9678676678365386e-17, dtype=xp.float64, device=device
+                ),
+                xp.full(shape, -0.1061032953945969, dtype=xp.float64, device=device),
+                xp.full(shape, 6.559565574705387e-18, dtype=xp.float64, device=device),
+                xp.full(shape, 0.06366197723675814, dtype=xp.float64, device=device),
+                xp.full(
+                    shape, -1.1625142324443452e-18, dtype=xp.float64, device=device
+                ),
+                xp.full(shape, -0.04547284088339867, dtype=xp.float64, device=device),
+                xp.full(shape, 1.6330933027767818e-19, dtype=xp.float64, device=device),
+                xp.full(shape, 0.035367765131532274, dtype=xp.float64, device=device),
+                xp.full(shape, -9.869723873189076e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.02893726238034349, dtype=xp.float64, device=device),
+                xp.full(shape, -9.662744851500827e-20, dtype=xp.float64, device=device),
+                xp.full(shape, 0.024485375860256887, dtype=xp.float64, device=device),
+                xp.full(shape, -1.149537084009613e-18, dtype=xp.float64, device=device),
+                xp.full(shape, -0.02122065907814378, dtype=xp.float64, device=device),
+                xp.full(shape, 1.7059737274086658e-18, dtype=xp.float64, device=device),
+                xp.full(shape, 0.018724110938995286, dtype=xp.float64, device=device),
+                xp.full(shape, 8.81510938898954e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.016753151736008654, dtype=xp.float64, device=device),
+                xp.full(
+                    shape, -1.3202448604516062e-18, dtype=xp.float64, device=device
+                ),
+                xp.full(shape, 0.015157611897126696, dtype=xp.float64, device=device),
+                xp.full(shape, 6.75954372683546e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.01383954589266639, dtype=xp.float64, device=device),
+                xp.full(shape, 8.078526646412535e-19, dtype=xp.float64, device=device),
+                xp.full(shape, 0.012732297425997631, dtype=xp.float64, device=device),
+                xp.full(shape, 1.7919213416430043e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.011788699545460008, dtype=xp.float64, device=device),
+                xp.full(shape, 6.66037210651152e-19, dtype=xp.float64, device=device),
+                xp.full(shape, 0.010973559311688615, dtype=xp.float64, device=device),
+                xp.full(shape, 4.52760332181136e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.01025740427988246, dtype=xp.float64, device=device),
+                xp.full(shape, 5.715852605373118e-19, dtype=xp.float64, device=device),
+                xp.full(shape, 0.00960910459824051, dtype=xp.float64, device=device),
+                xp.full(
+                    shape, -3.6666946471079842e-19, dtype=xp.float64, device=device
+                ),
+                xp.full(shape, -0.008986355259023526, dtype=xp.float64, device=device),
+                xp.full(shape, -3.20433976550847e-19, dtype=xp.float64, device=device),
+                xp.full(shape, 0.008327115997597955, dtype=xp.float64, device=device),
+                xp.full(shape, 8.618694896373386e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.007551468176501432, dtype=xp.float64, device=device),
+                xp.full(shape, -8.492307901900414e-20, dtype=xp.float64, device=device),
+                xp.full(shape, 0.006585343763712261, dtype=xp.float64, device=device),
+                xp.full(shape, 2.224514552737167e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.005405453291432151, dtype=xp.float64, device=device),
+                xp.full(shape, -3.141319316546961e-19, dtype=xp.float64, device=device),
+                xp.full(shape, 0.00407993240560434, dtype=xp.float64, device=device),
+                xp.full(shape, 1.6362318030205914e-19, dtype=xp.float64, device=device),
+                xp.full(shape, -0.0027652579189205322, dtype=xp.float64, device=device),
+                xp.full(shape, 1.658177124739989e-19, dtype=xp.float64, device=device),
+                xp.full(shape, 0.0016436307978093597, dtype=xp.float64, device=device),
+                xp.full(shape, -5.343077563297589e-21, dtype=xp.float64, device=device),
+                xp.full(shape, -0.0008361742639658701, dtype=xp.float64, device=device),
+                xp.full(shape, -1.949710672957039e-20, dtype=xp.float64, device=device),
+                xp.full(shape, 0.00035446593346812673, dtype=xp.float64, device=device),
+                xp.full(shape, -5.638324403413975e-21, dtype=xp.float64, device=device),
+                xp.full(
+                    shape, -0.00012121521420485887, dtype=xp.float64, device=device
+                ),
+                xp.full(shape, 5.168177557928168e-21, dtype=xp.float64, device=device),
+                xp.full(shape, 3.201152607657205e-5, dtype=xp.float64, device=device),
+                xp.full(
+                    shape, -1.1919997370531597e-21, dtype=xp.float64, device=device
+                ),
+                xp.full(shape, -6.110125403746142e-6, dtype=xp.float64, device=device),
+                xp.full(shape, 1.333824885359168e-22, dtype=xp.float64, device=device),
+                xp.full(shape, 7.485604805690301e-7, dtype=xp.float64, device=device),
+                xp.full(shape, -9.591512195984102e-24, dtype=xp.float64, device=device),
+                xp.full(shape, -4.4129183432426896e-8, dtype=xp.float64, device=device),
+                xp.full(shape, 1.786021469414917e-24, dtype=xp.float64, device=device),
+            ],
+            axis=0,
+        )
     )
 )
-clut_0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[6]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 1.0, dtype=xp.float32, device=device),
-            xp.full(shape, -1.0, dtype=xp.float32, device=device),
-            xp.full(shape, 0.25, dtype=xp.float32, device=device),
-            xp.full(shape, 0.75, dtype=xp.float32, device=device),
-            xp.full(shape, -0.25, dtype=xp.float32, device=device),
-            xp.full(shape, -0.75, dtype=xp.float32, device=device),
-        ],
-        axis=0,
+clut_0: typing.Final[utils.Constant[tuple[typing.Literal[6]], utils.float32]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 1.0, dtype=xp.float32, device=device),
+                xp.full(shape, -1.0, dtype=xp.float32, device=device),
+                xp.full(shape, 0.25, dtype=xp.float32, device=device),
+                xp.full(shape, 0.75, dtype=xp.float32, device=device),
+                xp.full(shape, -0.25, dtype=xp.float32, device=device),
+                xp.full(shape, -0.75, dtype=xp.float32, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -419,7 +429,7 @@ def atan2pi[Shape: tuple[int, ...], Device: utils.Device](
     xf16: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded half revolution arctangent function of two binary16 values."""
-    xp = utils.array_namespace(yf16, xf16)  # type: ignore
+    xp = utils.array_namespace(yf16, xf16)
     (
         yf16,
         xf16,
@@ -2688,3 +2698,5 @@ def atan2pi_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_atan2pif16\n", end="")
+    raise RuntimeError()

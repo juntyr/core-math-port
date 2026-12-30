@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["tgamma"]
+
 import typing
 
 import numpy

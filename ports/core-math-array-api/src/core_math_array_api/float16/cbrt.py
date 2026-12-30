@@ -6,169 +6,163 @@
 #
 # DO NOT EDIT
 
+__all__ = ["cbrt"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.uint16]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 51, dtype=xp.uint16, device=device),
-            xp.full(shape, 28, dtype=xp.uint16, device=device),
-            xp.full(shape, 50, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 255, dtype=xp.uint16, device=device),
-            xp.full(shape, 16, dtype=xp.uint16, device=device),
-            xp.full(shape, 15360, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 15744, dtype=xp.uint16, device=device),
-            xp.full(shape, 16128, dtype=xp.uint16, device=device),
-            xp.full(shape, 15488, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 15872, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 0, dtype=xp.uint16, device=device),
-            xp.full(shape, 15616, dtype=xp.uint16, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[32]], utils.uint16]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 51, dtype=xp.uint16, device=device),
+                xp.full(shape, 28, dtype=xp.uint16, device=device),
+                xp.full(shape, 50, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 255, dtype=xp.uint16, device=device),
+                xp.full(shape, 16, dtype=xp.uint16, device=device),
+                xp.full(shape, 15360, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 15744, dtype=xp.uint16, device=device),
+                xp.full(shape, 16128, dtype=xp.uint16, device=device),
+                xp.full(shape, 15488, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 15872, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 0, dtype=xp.uint16, device=device),
+                xp.full(shape, 15616, dtype=xp.uint16, device=device),
+            ],
+            axis=0,
+        )
     )
 )
-clut_0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[16]], utils.Device, utils.int32]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 1, dtype=xp.int32, device=device),
-            xp.full(shape, 2, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 1, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-            xp.full(shape, 0, dtype=xp.int32, device=device),
-        ],
-        axis=0,
+clut_0: typing.Final[utils.Constant[tuple[typing.Literal[16]], utils.int32]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 1, dtype=xp.int32, device=device),
+                xp.full(shape, 2, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 1, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+                xp.full(shape, 0, dtype=xp.int32, device=device),
+            ],
+            axis=0,
+        )
     )
 )
-clut_0_1: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[66]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 1.0, dtype=xp.float32, device=device),
-            xp.full(shape, -1.0, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0051814, dtype=xp.float32, device=device),
-            xp.full(shape, 1.01031, dtype=xp.float32, device=device),
-            xp.full(shape, 1.015387, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0204138, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0253915, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0303214, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0352044, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0400419, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0448349, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0495842, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0542909, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0589559, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0635803, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0681647, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0727102, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0772173, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0816872, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0861204, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0905176, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0948797, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0992074, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1035012, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1077619, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1119901, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1161863, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1203512, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1244854, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1285894, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1326637, dtype=xp.float32, device=device),
-            xp.full(shape, 1.136709, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1407256, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1447142, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1486752, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1526091, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1565162, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1603972, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1642524, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1680822, dtype=xp.float32, device=device),
-            xp.full(shape, 1.171887, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1756673, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1794235, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1831559, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1868649, dtype=xp.float32, device=device),
-            xp.full(shape, 1.1905508, dtype=xp.float32, device=device),
-            xp.full(shape, 1.194214, dtype=xp.float32, device=device),
-            xp.full(shape, 1.197855, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2014738, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2050711, dtype=xp.float32, device=device),
-            xp.full(shape, 1.208647, dtype=xp.float32, device=device),
-            xp.full(shape, 1.212202, dtype=xp.float32, device=device),
-            xp.full(shape, 1.215736, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2192497, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2227433, dtype=xp.float32, device=device),
-            xp.full(shape, 1.226217, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2296712, dtype=xp.float32, device=device),
-            xp.full(shape, 1.233106, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2365218, dtype=xp.float32, device=device),
-            xp.full(shape, 1.239919, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2432975, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2466577, dtype=xp.float32, device=device),
-            xp.full(shape, 1.25, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2533245, dtype=xp.float32, device=device),
-            xp.full(shape, 1.2566314, dtype=xp.float32, device=device),
-        ],
-        axis=0,
+clut_0_1: typing.Final[utils.Constant[tuple[typing.Literal[66]], utils.float32]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 1.0, dtype=xp.float32, device=device),
+                xp.full(shape, -1.0, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0051814, dtype=xp.float32, device=device),
+                xp.full(shape, 1.01031, dtype=xp.float32, device=device),
+                xp.full(shape, 1.015387, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0204138, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0253915, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0303214, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0352044, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0400419, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0448349, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0495842, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0542909, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0589559, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0635803, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0681647, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0727102, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0772173, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0816872, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0861204, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0905176, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0948797, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0992074, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1035012, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1077619, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1119901, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1161863, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1203512, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1244854, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1285894, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1326637, dtype=xp.float32, device=device),
+                xp.full(shape, 1.136709, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1407256, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1447142, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1486752, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1526091, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1565162, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1603972, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1642524, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1680822, dtype=xp.float32, device=device),
+                xp.full(shape, 1.171887, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1756673, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1794235, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1831559, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1868649, dtype=xp.float32, device=device),
+                xp.full(shape, 1.1905508, dtype=xp.float32, device=device),
+                xp.full(shape, 1.194214, dtype=xp.float32, device=device),
+                xp.full(shape, 1.197855, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2014738, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2050711, dtype=xp.float32, device=device),
+                xp.full(shape, 1.208647, dtype=xp.float32, device=device),
+                xp.full(shape, 1.212202, dtype=xp.float32, device=device),
+                xp.full(shape, 1.215736, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2192497, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2227433, dtype=xp.float32, device=device),
+                xp.full(shape, 1.226217, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2296712, dtype=xp.float32, device=device),
+                xp.full(shape, 1.233106, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2365218, dtype=xp.float32, device=device),
+                xp.full(shape, 1.239919, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2432975, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2466577, dtype=xp.float32, device=device),
+                xp.full(shape, 1.25, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2533245, dtype=xp.float32, device=device),
+                xp.full(shape, 1.2566314, dtype=xp.float32, device=device),
+            ],
+            axis=0,
+        )
     )
 )
-clut_0_1_2: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[3]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 1.0, dtype=xp.float64, device=device),
-            xp.full(shape, 1.2599210739135742, dtype=xp.float64, device=device),
-            xp.full(shape, 1.5874011516571045, dtype=xp.float64, device=device),
-        ],
-        axis=0,
+clut_0_1_2: typing.Final[utils.Constant[tuple[typing.Literal[3]], utils.float64]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 1.0, dtype=xp.float64, device=device),
+                xp.full(shape, 1.2599210739135742, dtype=xp.float64, device=device),
+                xp.full(shape, 1.5874011516571045, dtype=xp.float64, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -177,7 +171,7 @@ def cbrt[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded cubic root of binary16 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -880,3 +874,5 @@ def cbrt_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_cbrtf16\n", end="")
+    raise RuntimeError()

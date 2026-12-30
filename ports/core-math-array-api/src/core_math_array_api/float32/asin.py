@@ -6,43 +6,43 @@
 #
 # DO NOT EDIT
 
+__all__ = ["asin"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[24]], utils.Device, utils.float64]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 0.1666666666666473, dtype=xp.float64, device=device),
-            xp.full(shape, 0.07500000000425495, dtype=xp.float64, device=device),
-            xp.full(shape, 0.044642856775806136, dtype=xp.float64, device=device),
-            xp.full(shape, 0.030381960865898193, dtype=xp.float64, device=device),
-            xp.full(shape, 0.022371723076598973, dtype=xp.float64, device=device),
-            xp.full(shape, 0.01736016508415668, dtype=xp.float64, device=device),
-            xp.full(shape, 0.01388117521087077, dtype=xp.float64, device=device),
-            xp.full(shape, 0.012193412697105537, dtype=xp.float64, device=device),
-            xp.full(shape, 0.0064317722535114155, dtype=xp.float64, device=device),
-            xp.full(shape, 0.019772599269663224, dtype=xp.float64, device=device),
-            xp.full(shape, -0.016582844751635805, dtype=xp.float64, device=device),
-            xp.full(shape, 0.03214361520381252, dtype=xp.float64, device=device),
-            xp.full(shape, 1.4142135623730947, dtype=xp.float64, device=device),
-            xp.full(shape, 0.11785113019794026, dtype=xp.float64, device=device),
-            xp.full(shape, 0.026516504277464867, dtype=xp.float64, device=device),
-            xp.full(shape, 0.007891817376506467, dtype=xp.float64, device=device),
-            xp.full(shape, 0.0026853981502991025, dtype=xp.float64, device=device),
-            xp.full(shape, 0.000988848836905083, dtype=xp.float64, device=device),
-            xp.full(shape, 0.00038253952347123667, dtype=xp.float64, device=device),
-            xp.full(shape, 0.00015842231966484147, dtype=xp.float64, device=device),
-            xp.full(shape, 5.141249514992934e-5, dtype=xp.float64, device=device),
-            xp.full(shape, 5.100236375743145e-5, dtype=xp.float64, device=device),
-            xp.full(shape, -1.66352623873716e-5, dtype=xp.float64, device=device),
-            xp.full(shape, 2.1931983490736225e-5, dtype=xp.float64, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[24]], utils.float64]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 0.1666666666666473, dtype=xp.float64, device=device),
+                xp.full(shape, 0.07500000000425495, dtype=xp.float64, device=device),
+                xp.full(shape, 0.044642856775806136, dtype=xp.float64, device=device),
+                xp.full(shape, 0.030381960865898193, dtype=xp.float64, device=device),
+                xp.full(shape, 0.022371723076598973, dtype=xp.float64, device=device),
+                xp.full(shape, 0.01736016508415668, dtype=xp.float64, device=device),
+                xp.full(shape, 0.01388117521087077, dtype=xp.float64, device=device),
+                xp.full(shape, 0.012193412697105537, dtype=xp.float64, device=device),
+                xp.full(shape, 0.0064317722535114155, dtype=xp.float64, device=device),
+                xp.full(shape, 0.019772599269663224, dtype=xp.float64, device=device),
+                xp.full(shape, -0.016582844751635805, dtype=xp.float64, device=device),
+                xp.full(shape, 0.03214361520381252, dtype=xp.float64, device=device),
+                xp.full(shape, 1.4142135623730947, dtype=xp.float64, device=device),
+                xp.full(shape, 0.11785113019794026, dtype=xp.float64, device=device),
+                xp.full(shape, 0.026516504277464867, dtype=xp.float64, device=device),
+                xp.full(shape, 0.007891817376506467, dtype=xp.float64, device=device),
+                xp.full(shape, 0.0026853981502991025, dtype=xp.float64, device=device),
+                xp.full(shape, 0.000988848836905083, dtype=xp.float64, device=device),
+                xp.full(shape, 0.00038253952347123667, dtype=xp.float64, device=device),
+                xp.full(shape, 0.00015842231966484147, dtype=xp.float64, device=device),
+                xp.full(shape, 5.141249514992934e-5, dtype=xp.float64, device=device),
+                xp.full(shape, 5.100236375743145e-5, dtype=xp.float64, device=device),
+                xp.full(shape, -1.66352623873716e-5, dtype=xp.float64, device=device),
+                xp.full(shape, 2.1931983490736225e-5, dtype=xp.float64, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -156,6 +156,8 @@ def as_special[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in as_special\n", end="")
+    raise RuntimeError()
 
 
 def poly12[Shape: tuple[int, ...], Device: utils.Device](
@@ -298,7 +300,7 @@ def asin[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded arc-sine function for binary32 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -1216,3 +1218,5 @@ def asin_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_asinf\n", end="")
+    raise RuntimeError()

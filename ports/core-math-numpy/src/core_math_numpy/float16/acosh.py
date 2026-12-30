@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["acosh"]
+
 import typing
 
 import numpy

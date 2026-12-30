@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["acospi"]
+
 import numpy
 
 from .. import utils

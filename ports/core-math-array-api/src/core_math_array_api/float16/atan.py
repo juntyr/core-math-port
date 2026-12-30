@@ -6,40 +6,40 @@
 #
 # DO NOT EDIT
 
+__all__ = ["atan"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[21]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 1.0, dtype=xp.float32, device=device),
-            xp.full(shape, -1.0, dtype=xp.float32, device=device),
-            xp.full(shape, 0.9999999, dtype=xp.float32, device=device),
-            xp.full(shape, -0.33332986, dtype=xp.float32, device=device),
-            xp.full(shape, 0.19961715, dtype=xp.float32, device=device),
-            xp.full(shape, -0.13109651, dtype=xp.float32, device=device),
-            xp.full(shape, 7.655292e-5, dtype=xp.float32, device=device),
-            xp.full(shape, 0.9981035, dtype=xp.float32, device=device),
-            xp.full(shape, 0.017510962, dtype=xp.float32, device=device),
-            xp.full(shape, -0.4130729, dtype=xp.float32, device=device),
-            xp.full(shape, 0.18841027, dtype=xp.float32, device=device),
-            xp.full(shape, -0.006188768, dtype=xp.float32, device=device),
-            xp.full(shape, 1.0456156, dtype=xp.float32, device=device),
-            xp.full(shape, -0.11873139, dtype=xp.float32, device=device),
-            xp.full(shape, -0.23781338, dtype=xp.float32, device=device),
-            xp.full(shape, 0.10300782, dtype=xp.float32, device=device),
-            xp.full(shape, -0.0307224, dtype=xp.float32, device=device),
-            xp.full(shape, 1.176713, dtype=xp.float32, device=device),
-            xp.full(shape, -0.38294777, dtype=xp.float32, device=device),
-            xp.full(shape, 0.00022199114, dtype=xp.float32, device=device),
-            xp.full(shape, 0.022133447, dtype=xp.float32, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[21]], utils.float32]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 1.0, dtype=xp.float32, device=device),
+                xp.full(shape, -1.0, dtype=xp.float32, device=device),
+                xp.full(shape, 0.9999999, dtype=xp.float32, device=device),
+                xp.full(shape, -0.33332986, dtype=xp.float32, device=device),
+                xp.full(shape, 0.19961715, dtype=xp.float32, device=device),
+                xp.full(shape, -0.13109651, dtype=xp.float32, device=device),
+                xp.full(shape, 7.655292e-5, dtype=xp.float32, device=device),
+                xp.full(shape, 0.9981035, dtype=xp.float32, device=device),
+                xp.full(shape, 0.017510962, dtype=xp.float32, device=device),
+                xp.full(shape, -0.4130729, dtype=xp.float32, device=device),
+                xp.full(shape, 0.18841027, dtype=xp.float32, device=device),
+                xp.full(shape, -0.006188768, dtype=xp.float32, device=device),
+                xp.full(shape, 1.0456156, dtype=xp.float32, device=device),
+                xp.full(shape, -0.11873139, dtype=xp.float32, device=device),
+                xp.full(shape, -0.23781338, dtype=xp.float32, device=device),
+                xp.full(shape, 0.10300782, dtype=xp.float32, device=device),
+                xp.full(shape, -0.0307224, dtype=xp.float32, device=device),
+                xp.full(shape, 1.176713, dtype=xp.float32, device=device),
+                xp.full(shape, -0.38294777, dtype=xp.float32, device=device),
+                xp.full(shape, 0.00022199114, dtype=xp.float32, device=device),
+                xp.full(shape, 0.022133447, dtype=xp.float32, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -48,7 +48,7 @@ def atan[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded arc-tangent for binary16 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -976,3 +976,5 @@ def atan_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_atanf16\n", end="")
+    raise RuntimeError()

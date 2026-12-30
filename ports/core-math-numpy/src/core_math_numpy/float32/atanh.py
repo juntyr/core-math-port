@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["atanh"]
+
 import typing
 
 import numpy

@@ -132,6 +132,8 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
 #
 # DO NOT EDIT
 
+__all__ = [{name:?}]
+
 "
         )
         .unwrap();
@@ -371,6 +373,8 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
+
+__all__ = [{name:?}]
 
 "
         )
@@ -613,6 +617,8 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
+
+__all__ = [{name:?}]
 
 "
         )
@@ -879,229 +885,205 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             match constant {
                 ConstantExpression::F16(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::F16)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_f16(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::F32(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::F32)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_f32(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::F64(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::F64)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_f64(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::U16(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::U16)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_u16(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::U32(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::U32)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_u32(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::I32(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::I32)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_i32(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::U64(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::U64)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_u64(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::I64(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::I64)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_i64(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::U128(x) => {
                     porter.write_identifier(name)?;
-                    porter.writer.write_str(
-                        ": typing.Final[utils.Constant[utils.ShapedArray[tuple[()], utils.Device, ",
-                    )?;
+                    porter
+                        .writer
+                        .write_str(": typing.Final[utils.Constant[tuple[()], ")?;
                     porter.write_type(&Type::U128)?;
                     porter
                         .writer
-                        .write_str("]]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_u128(*x)?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableU16(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayU16 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::U16)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_u16(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableU32(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayU32 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::U32)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_u32(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableI32(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayI32 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::I32)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_i32(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableU64(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayU64 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::U64)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_u64(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableU128(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayU128 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::U128)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_u128(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableF16(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayF16 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::F16)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_f16(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableF32(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayF32 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::F32)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_f32(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
                 ConstantExpression::TableF64(array) => {
                     porter.write_identifier(name)?;
                     porter.writer.write_str(": typing.Final[utils.Constant[")?;
-                    porter.write_type_for_device(
-                        &Type::ArrayF64 {
-                            shape: TableShapeVec::Array(Vec::from(array.shape())),
-                        },
-                        "utils.Device",
-                    )?;
+                    porter.write_shape(TableShapeRef::Array(array.shape()))?;
+                    porter.writer.write_str(", ")?;
+                    porter.write_type(&Type::F64)?;
                     porter
                         .writer
-                        .write_str("]] = utils.Constant(lambda xp, device, shape=(): ")?;
+                        .write_str("]] = utils.Constant(lambda xp, device, shape: ")?;
                     porter.write_array_f64(array.view())?;
                     porter.writer.write_str(")\n")?;
                 }
@@ -1278,7 +1260,7 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                         }
                     }
                 }
-                porter.writer.write_str(")  # type: ignore\n")?;
+                porter.writer.write_str(")\n")?;
                 porter
                     .writer
                     .write_fmt(format_args!("{:indent$}", "", indent = 4))?;
@@ -1870,8 +1852,11 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                     ..
                 } => {
                     porter.writer.write_str(") -> ")?;
+                    porter
+                        .writer
+                        .write_str("utils.ShapedArray[Shape, Device, ")?;
                     porter.write_type(&Type::FloatingException)?;
-                    porter.writer.write_str(":\n")?;
+                    porter.writer.write_str("]:\n")?;
                     for (name, ty) in parameters {
                         if !matches!(
                             ty,
@@ -2033,7 +2018,6 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         self.write_type_for_device(ty, "Device")
     }
 
-    #[expect(clippy::too_many_lines)] // FIXME
     fn write_type_for_device(&mut self, ty: &Type, device: &str) -> fmt::Result {
         match ty {
             Type::Bool => self.writer.write_str("utils.bool"),
@@ -2048,184 +2032,72 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
             Type::U128 => self.writer.write_str("utils.uint128"),
             Type::Usize => self.writer.write_str("utils.usize"),
             Type::ArrayU16 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::U16)?;
                 self.writer.write_char(']')
             }
             Type::ArrayU32 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::U32)?;
                 self.writer.write_char(']')
             }
             Type::ArrayI32 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::I32)?;
                 self.writer.write_char(']')
             }
             Type::ArrayU64 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::U64)?;
                 self.writer.write_char(']')
             }
             Type::ArrayU128 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::U128)?;
                 self.writer.write_char(']')
             }
             Type::ArrayF16 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::F16)?;
                 self.writer.write_char(']')
             }
             Type::ArrayF32 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::F32)?;
                 self.writer.write_char(']')
             }
             Type::ArrayF64 { shape } => {
-                self.writer.write_str("utils.ShapedArray[tuple[")?;
-                if let TableShapeVec::Slice(shape) = shape {
-                    self.writer.write_str("int")?;
-                    if !shape.is_empty() {
-                        self.writer.write_str(", ")?;
-                    }
-                }
-                {
-                    let (TableShapeVec::Array(shape) | TableShapeVec::Slice(shape)) = shape;
-                    for (i, s) in shape.iter().enumerate() {
-                        if i > 0 {
-                            self.writer.write_str(", ")?;
-                        }
-                        self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
-                    }
-                }
-                self.writer.write_str("], ")?;
+                self.writer.write_str("utils.ShapedArray[")?;
+                self.write_shape(shape.as_ref())?;
+                self.writer.write_str(", ")?;
                 self.writer.write_str(device)?;
                 self.writer.write_str(", ")?;
                 self.write_type(&Type::F64)?;
@@ -2238,6 +2110,24 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.writer.write_char(']')
             }
         }
+    }
+
+    fn write_shape(&mut self, shape: TableShapeRef) -> fmt::Result {
+        self.writer.write_str("tuple[")?;
+        if let TableShapeRef::Slice(shape) = shape {
+            self.writer.write_str("int")?;
+            if !shape.is_empty() {
+                self.writer.write_str(", ")?;
+            }
+        }
+        let (TableShapeRef::Array(shape) | TableShapeRef::Slice(shape)) = shape;
+        for (i, s) in shape.iter().enumerate() {
+            if i > 0 {
+                self.writer.write_str(", ")?;
+            }
+            self.writer.write_fmt(format_args!("typing.Literal[{s}]"))?;
+        }
+        self.writer.write_char(']')
     }
 
     fn write_dtype(&mut self, ty: &Type) -> fmt::Result {

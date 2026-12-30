@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["sqrt"]
+
 from .. import utils
 
 
@@ -13,7 +15,7 @@ def sqrt[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded square root function for binary16 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device

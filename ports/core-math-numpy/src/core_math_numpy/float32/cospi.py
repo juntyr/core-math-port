@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["cospi"]
+
 import typing
 
 import numpy

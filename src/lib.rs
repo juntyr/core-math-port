@@ -12473,7 +12473,7 @@ pub enum ExpressionTableF64 {
 }
 
 #[derive(Copy, Clone, PartialEq, Eq)]
-enum TableShapeRef<'a> {
+pub enum TableShapeRef<'a> {
     Array(&'a [usize]),
     Slice(&'a [usize]),
 }
@@ -12511,7 +12511,8 @@ pub enum TableShapeVec {
 }
 
 impl TableShapeVec {
-    const fn as_ref(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub const fn as_ref(&self) -> TableShapeRef<'_> {
         match self {
             Self::Array(shape) => TableShapeRef::Array(shape.as_slice()),
             Self::Slice(shape) => TableShapeRef::Slice(shape.as_slice()),
@@ -19677,22 +19678,29 @@ impl Mapper for ExplicitControlFlowConditions {
             }
         }
 
+        let mut new_statements = new_statements_pre_return;
         if let Some(cond) = cond_post_return {
-            new_statements_pre_return.push(PortedStatement::If {
+            new_statements.push(PortedStatement::If {
                 condition: Box::new(ExpressionBool::Identifier(cond)),
                 then: new_statements_post_return,
                 r#else: None,
             });
         }
         if let Some(expr) = final_return {
-            new_statements_pre_return.push(self.map_statement(PortedStatement::Return(expr)));
+            new_statements.push(self.map_statement(PortedStatement::Return(expr)));
         }
-        let statements = new_statements_pre_return;
+        if let ReturnState::Some(_) = self.r#return {
+            new_statements.push(PortedStatement::Print {
+                format: vec![format!("not all control flow returned in {name}\\n")],
+                arguments: vec![],
+            });
+            new_statements.push(PortedStatement::Panic);
+        }
 
         self.frames.pop();
 
         self.frames.pop();
-        (parameters, statements)
+        (parameters, new_statements)
     }
 
     fn map_parameters(

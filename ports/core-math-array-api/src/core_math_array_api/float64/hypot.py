@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["hypot"]
+
 from .. import utils
 
 
@@ -13,7 +15,7 @@ def get_flags[Shape: tuple[int, ...], Device: utils.Device](
     xp: utils.ArrayNamespace[utils.ShapedArray, utils.DType, Device],
     shape: Shape,
     device: Device,
-) -> utils.floating_exception:
+) -> utils.ShapedArray[Shape, Device, utils.floating_exception]:
     out: utils.ShapedArray[Shape, Device, utils.floating_exception] = xp.zeros(
         shape, dtype=xp.uint8, device=device
     )
@@ -1298,7 +1300,7 @@ def hypot[Shape: tuple[int, ...], Device: utils.Device](
     y: utils.ShapedArray[Shape, Device, utils.float64],
 ) -> utils.ShapedArray[Shape, Device, utils.float64]:
     """Correctly-rounded Euclidean distance function (hypot) for binary64 values."""
-    xp = utils.array_namespace(x, y)  # type: ignore
+    xp = utils.array_namespace(x, y)
     (
         x,
         y,
@@ -2551,3 +2553,5 @@ def hypot_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_hypot\n", end="")
+    raise RuntimeError()

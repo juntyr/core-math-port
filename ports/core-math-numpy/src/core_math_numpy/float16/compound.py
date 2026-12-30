@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["compound"]
+
 import typing
 
 import numpy

@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["pow"]
+
 import typing
 
 import numpy

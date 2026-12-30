@@ -1,7 +1,7 @@
 import functools
 from collections.abc import Callable
 from types import EllipsisType
-from typing import Protocol, TypeGuard, Unpack, runtime_checkable
+from typing import Protocol, TypeGuard, TypeVar, Unpack
 
 from array_api.latest import Array, ArrayNamespace
 from array_api_compat import array_namespace as _array_namespace
@@ -50,11 +50,16 @@ class float64(DType, Protocol): ...
 class floating_exception(DType, Protocol): ...
 
 
+S_co = TypeVar("S_co", bound=tuple[int, ...], covariant=True)
+D_co = TypeVar("D_co", bound=Device, covariant=True)
+T_co = TypeVar("T_co", bound=DType, covariant=True)
+
+
 # FIXME: https://github.com/34j/types-array-api/issues/504
-@runtime_checkable
-class ShapedArray[S: tuple[int, ...], D: Device, T: DType](Array[T, D], Protocol):
+# Type variables should be explicitly covariant
+class ShapedArray(Array[T_co, D_co], Protocol[S_co, D_co, T_co]):  # type: ignore[misc,type-var]
     @property
-    def shape(self) -> S: ...
+    def shape(self) -> S_co: ...
 
 
 def array_namespace[S: tuple[int, ...], D: Device](
@@ -63,29 +68,36 @@ def array_namespace[S: tuple[int, ...], D: Device](
     return _array_namespace(*xs)
 
 
-class Constant[T]:
+class Constant[S: tuple[int, ...], T: DType]:
     __slots__ = ("_make",)
-    _make: Callable[[ArrayNamespace[ShapedArray, DType, Device], Device], T]
+    _make: Callable[
+        [ArrayNamespace[ShapedArray, DType, Device], Device, tuple[()]],
+        ShapedArray[S, Device, T],
+    ]
 
     def __init__(
-        self, make: Callable[[ArrayNamespace[ShapedArray, DType, Device], Device], T]
+        self,
+        make: Callable[
+            [ArrayNamespace[ShapedArray, DType, Device], Device, tuple[()]],
+            ShapedArray[S, Device, T],
+        ],
     ) -> None:
         self._make = make
 
     @functools.cache  # noqa: B019
     def __call__[D: Device](
         self, xp: ArrayNamespace[ShapedArray, DType, D], device: D
-    ) -> T:
-        return self._make(xp, device)  # type: ignore
+    ) -> ShapedArray[S, D, T]:
+        return self._make(xp, device, ())  # type: ignore[arg-type,return-value]
 
     @staticmethod
     def eval[D: Device](
         xp: ArrayNamespace[ShapedArray, DType, D],
         device: D,
-        this: "Constant[T] | T",
-    ) -> T:
+        this: "Constant[S, T] | ShapedArray[S, D, T]",
+    ) -> ShapedArray[S, D, T]:
         if isinstance(this, Constant):
-            return this(xp, device)
+            return this(xp, device)  # type: ignore[arg-type]
         return this
 
 
@@ -99,7 +111,7 @@ def _apply_where[S: tuple[int, ...], D: Device, T: DType, **P](
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond_, args, then_, fill_value=else_, kwargs=kwargs, xp=xp)  # type: ignore
+    return apply_where(cond_, args, then_, fill_value=else_, kwargs=kwargs, xp=xp)  # type: ignore[call-overload]
 
 
 def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
@@ -135,7 +147,8 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             all_out_args.append(i)
             is_out = True
         if _ShapedArrayUint128.isinstance(arg):
-            high, low = _uint128_high(xp, arg), _uint128_low(xp, arg)
+            high: ShapedArray[tuple[int, ...], D, uint128] = _uint128_high(xp, arg)
+            low: ShapedArray[tuple[int, ...], D, uint128] = _uint128_low(xp, arg)
             all_args_unwrapped.append(high)
             all_args_unwrapped.append(low)
             all_uint128_args.append(i)
@@ -155,7 +168,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
     for dtype in all_out_dtypes[1:]:
         all_out_dtype = _promote_aggressive(xp, all_out_dtype, dtype)
 
-    def then_wrapped(*args) -> ShapedArray[tuple[int, Unpack[S]], D, T]:  # noqa: UP044
+    def then_wrapped(*args) -> ShapedArray[tuple[int, Unpack[S]], D, T]:  # type: ignore[valid-type] # noqa: UP044
         if len(args) == 0:
             some, subset, shape = None, slice(None), ()
         else:
@@ -164,7 +177,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             shape = some[subset].shape
 
         i = 0
-        all_args = []
+        all_args: list = []
         while i < len(args):
             if len(all_args) in all_uint128_args:
                 high, low = args[i][subset], args[i + 1][subset]
@@ -174,13 +187,13 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
                 arg = args[i][subset]
                 i += 1
             if len(all_args) in all_out_args:
-                arg = [arg]
+                arg = [arg]  # type: ignore[assignment]
             all_args.append(arg)
 
         out = then_(
             *args[:nargs],
             **{key: arg for key, arg in zip(all_keys, all_args[nargs:])},
-            shape=shape,  # type: ignore
+            shape=shape,  # type: ignore[arg-type]
         )
 
         all_out_stack = []
@@ -206,7 +219,7 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
 
         return xp.reshape(xp.stack(all_out_stack), (-1,))
 
-    stacked_shape: tuple[int, ...] = xp.broadcast_shapes(  # type: ignore
+    stacked_shape: tuple[int, ...] = xp.broadcast_shapes(  # type: ignore[assignment]
         cond_.shape,
         *(arg.shape for arg in all_args_unwrapped),
         *(out.shape for out in all_else_unwrapped),
@@ -254,18 +267,18 @@ def _apply_where_with_out[S: tuple[int, ...], D: Device, T: DType, **P](
             i += 1
         k = all_out_args[j]
         if k < nargs:
-            args[k][0] = oarg  # type: ignore
+            args[k][0] = oarg  # type: ignore[index]
         else:
-            kwargs[all_keys[k - nargs]][0] = oarg  # type: ignore
+            kwargs[all_keys[k - nargs]][0] = oarg  # type: ignore[index]
         j += 1
 
-    return out  # type: ignore
+    return out  # type: ignore[return-value]
 
 
 def _promote_aggressive[D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], a: DType, b: DType
 ) -> DType:
-    return _agressive_promoters(xp)[(a, b)]
+    return _agressive_promoters(xp)[(a, b)]  # type: ignore[arg-type]
 
 
 @functools.cache
@@ -361,7 +374,7 @@ def _apply_where_else[S: tuple[int, ...], D: Device, T: DType, **P](
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond_, args, then_, else_, kwargs=kwargs, xp=xp)  # type: ignore
+    return apply_where(cond_, args, then_, else_, kwargs=kwargs, xp=xp)  # type: ignore[call-overload]
 
 
 def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
@@ -373,7 +386,7 @@ def _apply_where_else_fill[S: tuple[int, ...], D: Device, T: DType, **P](
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> ShapedArray[S, D, T]:
-    return apply_where(cond, args, then, fill_value=fill, kwargs=kwargs, xp=xp)  # type: ignore
+    return apply_where(cond, args, then, fill_value=fill, kwargs=kwargs, xp=xp)  # type: ignore[call-overload]
 
 
 def _apply_where_unit_with_out[S: tuple[int, ...], D: Device, **P](
@@ -389,7 +402,7 @@ def _apply_where_unit_with_out[S: tuple[int, ...], D: Device, **P](
     for arg in [*args, *[arg for key, arg in kwargs.items() if key != "shape"]]:
         if not isinstance(arg, list):
             if fill_device is None:
-                fill_device = arg.device  # type: ignore
+                fill_device = arg.device  # type: ignore[attr-defined]
             continue
         (arg,) = arg
         if _ShapedArrayUint128.isinstance(arg):
@@ -403,7 +416,7 @@ def _apply_where_unit_with_out[S: tuple[int, ...], D: Device, **P](
     )
 
     def wrapped_then(*args: P.args, **kwargs: P.kwargs):
-        shape: tuple[int, ...] = kwargs["shape"]  # type: ignore
+        shape: tuple[int, ...] = kwargs["shape"]  # type: ignore[assignment]
 
         then_(*args, **kwargs)
 
@@ -424,7 +437,7 @@ def _assign_where[S: tuple[int, ...], D: Device, T: DType](
     cond: ShapedArray[S, D, bool],
     b: ShapedArray[tuple[()], D, T],
 ) -> ShapedArray[S, D, T]:
-    return at(a, cond).set(b, xp=xp)  # type: ignore
+    return at(a, cond).set(b, xp=xp)  # type: ignore[arg-type,return-value]
 
 
 def _assign_multiply_where[S: tuple[int, ...], D: Device, T: DType](
@@ -433,7 +446,7 @@ def _assign_multiply_where[S: tuple[int, ...], D: Device, T: DType](
     cond: ShapedArray[S, D, bool],
     b: ShapedArray[tuple[()], D, T],
 ) -> ShapedArray[S, D, T]:
-    return at(a, cond).multiply(b, xp=xp)  # type: ignore
+    return at(a, cond).multiply(b, xp=xp)  # type: ignore[arg-type,return-value]
 
 
 def _assign_pre_decrement[S: tuple[int, ...], D: Device, T: DType](
@@ -441,7 +454,7 @@ def _assign_pre_decrement[S: tuple[int, ...], D: Device, T: DType](
     a: ShapedArray[S, D, T],
     cond: ShapedArray[S, D, bool],
 ) -> ShapedArray[S, D, T]:
-    return at(a, cond).subtract(1, xp=xp)  # type: ignore
+    return at(a, cond).subtract(1, xp=xp)  # type: ignore[arg-type,return-value]
 
 
 def _assign_pre_increment[S: tuple[int, ...], D: Device, T: DType](
@@ -449,27 +462,27 @@ def _assign_pre_increment[S: tuple[int, ...], D: Device, T: DType](
     a: ShapedArray[S, D, T],
     cond: ShapedArray[S, D, bool],
 ) -> ShapedArray[S, D, T]:
-    return at(a, cond).add(1, xp=xp)  # type: ignore
+    return at(a, cond).add(1, xp=xp)  # type: ignore[arg-type,return-value]
 
 
 def _cast_bool[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, T]
 ) -> ShapedArray[S, D, bool]:
     assert xp.isdtype(x.dtype, xp.bool)
-    return x  # type: ignore
+    return x
 
 
-def _index_array[S: tuple[int, ...], D: Device, T: DType](
+def _index_array[N: int, S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    x: ShapedArray[tuple[int], D, T],
+    x: ShapedArray[tuple[N], D, T],
     index: ShapedArray[S, D, usize],
 ) -> ShapedArray[S, D, T]:
-    return x[index]  # type: ignore
+    return x[index]  # type: ignore[index,return-value]
 
 
-def _index_array_uint128[S: tuple[int, ...], D: Device](
+def _index_array_uint128[N: int, S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
-    x: ShapedArray[tuple[int], D, uint128],
+    x: ShapedArray[tuple[N], D, uint128],
     index: ShapedArray[S, D, usize],
 ) -> ShapedArray[S, D, uint128]:
     x = _ShapedArrayUint128.unmark(x)
@@ -478,9 +491,9 @@ def _index_array_uint128[S: tuple[int, ...], D: Device](
     if (type(x).__module__ == "array_api_strict") or (
         type(x).__module__.startswith("array_api_strict.")
     ):
-        indexed = type(x)._new(x._array[:, index._array], device=x.device)  # type: ignore
+        indexed = type(x)._new(x._array[:, index._array], device=x.device)  # type: ignore[attr-defined]
     else:
-        indexed = x[:, index]  # type: ignore
+        indexed = x[:, index]  # type: ignore[index]
 
     return _ShapedArrayUint128.mark(indexed)
 
@@ -489,7 +502,7 @@ def _frexp_exp_uint32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[S, D, uint32],
 ) -> ShapedArray[S, D, uint32]:
-    frexp = xp.frexp  # type: ignore
+    frexp = xp.frexp  # type: ignore[attr-defined]
 
     # safe cast from integer type to a larger integer type,
     _, exp = frexp(xp.astype(x, xp.float64))
@@ -515,7 +528,7 @@ def _ldexp_float64[S: tuple[int, ...], D: Device](
     x: ShapedArray[S, D, float64],
     exp: ShapedArray[S, D, int32],
 ) -> ShapedArray[S, D, float64]:
-    ldexp = xp.ldexp  # type: ignore
+    ldexp = xp.ldexp  # type: ignore[attr-defined]
     return ldexp(x, exp)
 
 
@@ -565,53 +578,53 @@ def _bitwise_count[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     x: ShapedArray[S, D, DType],
 ) -> ShapedArray[S, D, uint32]:
-    bitwise_count = xp.bitwise_count  # type: ignore
+    bitwise_count = xp.bitwise_count  # type: ignore[attr-defined]
     return xp.astype(bitwise_count(x), xp.uint32)
 
 
 def _float16(xp: ArrayNamespace) -> float16:
-    return xp.float16  # type: ignore
+    return xp.float16  # type: ignore[attr-defined]
 
 
 def _view_uint16_as_float16[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, uint16]
 ) -> ShapedArray[S, D, float16]:
-    view = x.view  # type: ignore
+    view = x.view  # type: ignore[attr-defined]
     return view(_float16(xp))
 
 
 def _view_float16_as_uint16[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float16]
 ) -> ShapedArray[S, D, uint16]:
-    view = x.view  # type: ignore
+    view = x.view  # type: ignore[attr-defined]
     return view(xp.uint16)
 
 
 def _view_float32_as_uint32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float32]
 ) -> ShapedArray[S, D, uint32]:
-    view = x.view  # type: ignore
+    view = x.view  # type: ignore[attr-defined]
     return view(xp.uint32)
 
 
 def _view_uint32_as_float32[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, uint32]
 ) -> ShapedArray[S, D, float32]:
-    view = x.view  # type: ignore
+    view = x.view  # type: ignore[attr-defined]
     return view(xp.float32)
 
 
 def _view_float64_as_uint64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float64]
 ) -> ShapedArray[S, D, uint64]:
-    view = x.view  # type: ignore
+    view = x.view  # type: ignore[attr-defined]
     return view(xp.uint64)
 
 
 def _view_uint64_as_float64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, uint64]
 ) -> ShapedArray[S, D, float64]:
-    view = x.view  # type: ignore
+    view = x.view  # type: ignore[attr-defined]
     return view(xp.float64)
 
 
@@ -620,7 +633,7 @@ def _fmin[S: tuple[int, ...], D: Device, T: DType](
     a: ShapedArray[S, D, T],
     b: ShapedArray[S, D, T],
 ) -> ShapedArray[S, D, T]:
-    fmin = xp.fmin  # type: ignore
+    fmin = xp.fmin  # type: ignore[attr-defined]
     return fmin(a, b)
 
 
@@ -629,7 +642,7 @@ def _fmax[S: tuple[int, ...], D: Device, T: DType](
     a: ShapedArray[S, D, T],
     b: ShapedArray[S, D, T],
 ) -> ShapedArray[S, D, T]:
-    fmax = xp.fmax  # type: ignore
+    fmax = xp.fmax  # type: ignore[attr-defined]
     return fmax(a, b)
 
 
@@ -677,17 +690,25 @@ def mul_add_float32[S: tuple[int, ...], D: Device](
 def _exp2_float64[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D], x: ShapedArray[S, D, float64]
 ) -> ShapedArray[S, D, float64]:
-    exp2 = xp.exp2  # type: ignore
+    exp2 = xp.exp2  # type: ignore[attr-defined]
     return exp2(x)
 
 
 @functools.cache
-def _exp2_const_float64[S: tuple[int, ...], D: Device](
+def _exp2_const_float64_impl[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     device: D,
     e: int,
 ) -> ShapedArray[tuple[()], D, float64]:
     return _exp2_float64(xp, xp.asarray(e, dtype=xp.float64, device=device))
+
+
+def _exp2_const_float64[S: tuple[int, ...], D: Device](
+    xp: ArrayNamespace[ShapedArray, DType, D],
+    device: D,
+    e: int,
+) -> ShapedArray[tuple[()], D, float64]:
+    return _exp2_const_float64_impl(xp, device, e)  # type: ignore[arg-type]
 
 
 # https://drilian.com/posts/2025.01.02-emulating-the-fmadd-instruction-part-2-64-bit-floats/
@@ -1033,7 +1054,7 @@ class _ShapedArrayUint128[S: tuple[int, ...], D: Device]:
 
     @staticmethod
     def mark(a: ShapedArray[S, D, uint128]) -> ShapedArray[S, D, uint128]:
-        return _ShapedArrayUint128(a)  # type: ignore
+        return _ShapedArrayUint128(a)  # type: ignore[return-value]
 
     @staticmethod
     def unmark(a: ShapedArray[S, D, uint128]) -> ShapedArray[S, D, uint128]:
@@ -1051,7 +1072,7 @@ def _copy_array[S: tuple[int, ...], D: Device, T: DType](
     xp: ArrayNamespace[ShapedArray, DType, D], a: ShapedArray[S, D, T]
 ) -> ShapedArray[S, D, T]:
     if _ShapedArrayUint128.isinstance(a):
-        return _ShapedArrayUint128.mark(  # type: ignore
+        return _ShapedArrayUint128.mark(  # type: ignore[return-value]
             xp.asarray(_ShapedArrayUint128.unmark(a), copy=True)
         )
     return xp.asarray(a, copy=True)
@@ -1069,14 +1090,14 @@ def _uint128_low[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, uint64]:
-    return _ShapedArrayUint128.unmark(a)[1, ...]  # type: ignore
+    return _ShapedArrayUint128.unmark(a)[1, ...]
 
 
 def _uint128_high[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     a: ShapedArray[S, D, uint128],
 ) -> ShapedArray[S, D, uint64]:
-    return _ShapedArrayUint128.unmark(a)[0, ...]  # type: ignore
+    return _ShapedArrayUint128.unmark(a)[0, ...]
 
 
 def uint128_as_int32[S: tuple[int, ...], D: Device](
@@ -1443,7 +1464,7 @@ def uint128_multiply[S: tuple[int, ...], D: Device](
 def uint128_stack[S: tuple[int, ...], D: Device](
     xp: ArrayNamespace[ShapedArray, DType, D],
     arrays: list[ShapedArray[S, D, uint128]] | tuple[ShapedArray[S, D, uint128], ...],
-) -> ShapedArray[tuple[int, Unpack[S]], D, uint128]:  # noqa: UP044
+) -> ShapedArray[tuple[int, Unpack[S]], D, uint128]:  # type: ignore[valid-type] # noqa: UP044
     return _ShapedArrayUint128.mark(
         xp.stack([_ShapedArrayUint128.unmark(a) for a in arrays], axis=1)
     )

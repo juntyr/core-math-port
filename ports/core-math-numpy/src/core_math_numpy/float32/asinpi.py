@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["asinpi"]
+
 import typing
 
 import numpy

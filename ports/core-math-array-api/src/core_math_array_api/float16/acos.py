@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["acos"]
+
 from .. import utils
 
 
@@ -13,7 +15,7 @@ def acos[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float16],
 ) -> utils.ShapedArray[Shape, Device, utils.float16]:
     """Correctly-rounded arc-cosine for binary16 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -879,3 +881,5 @@ def acos_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_acosf16\n", end="")
+    raise RuntimeError()

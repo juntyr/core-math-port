@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["sincos"]
+
 import typing
 
 import numpy

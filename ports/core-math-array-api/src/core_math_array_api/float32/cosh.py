@@ -6,51 +6,51 @@
 #
 # DO NOT EDIT
 
+__all__ = ["cosh"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[32]], utils.Device, utils.uint64]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 4602678819172646912, dtype=xp.uint64, device=device),
-            xp.full(shape, 4602777435163166068, dtype=xp.uint64, device=device),
-            xp.full(shape, 4602878210562689295, dtype=xp.uint64, device=device),
-            xp.full(shape, 4602981192656116561, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603086429763752315, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603193971263977898, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603303867616420408, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603416170385628897, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603530932265269013, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603648207102847435, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603768049924977698, dtype=xp.uint64, device=device),
-            xp.full(shape, 4603890516963199277, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604015665680362023, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604143554797588354, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604274244321825833, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604407795574003077, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604544271217802189, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604683735289061236, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604826253225820551, dtype=xp.uint64, device=device),
-            xp.full(shape, 4604971891899026963, dtype=xp.uint64, device=device),
-            xp.full(shape, 4605120719643910363, dtype=xp.uint64, device=device),
-            xp.full(shape, 4605272806292047333, dtype=xp.uint64, device=device),
-            xp.full(shape, 4605428223204126864, dtype=xp.uint64, device=device),
-            xp.full(shape, 4605587043303433565, dtype=xp.uint64, device=device),
-            xp.full(shape, 4605749341110064045, dtype=xp.uint64, device=device),
-            xp.full(shape, 4605915192775892551, dtype=xp.uint64, device=device),
-            xp.full(shape, 4606084676120302236, dtype=xp.uint64, device=device),
-            xp.full(shape, 4606257870666698857, dtype=xp.uint64, device=device),
-            xp.full(shape, 4606434857679824007, dtype=xp.uint64, device=device),
-            xp.full(shape, 4606615720203885407, dtype=xp.uint64, device=device),
-            xp.full(shape, 4606800543101522138, dtype=xp.uint64, device=device),
-            xp.full(shape, 4606989413093623104, dtype=xp.uint64, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[32]], utils.uint64]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 4602678819172646912, dtype=xp.uint64, device=device),
+                xp.full(shape, 4602777435163166068, dtype=xp.uint64, device=device),
+                xp.full(shape, 4602878210562689295, dtype=xp.uint64, device=device),
+                xp.full(shape, 4602981192656116561, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603086429763752315, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603193971263977898, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603303867616420408, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603416170385628897, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603530932265269013, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603648207102847435, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603768049924977698, dtype=xp.uint64, device=device),
+                xp.full(shape, 4603890516963199277, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604015665680362023, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604143554797588354, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604274244321825833, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604407795574003077, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604544271217802189, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604683735289061236, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604826253225820551, dtype=xp.uint64, device=device),
+                xp.full(shape, 4604971891899026963, dtype=xp.uint64, device=device),
+                xp.full(shape, 4605120719643910363, dtype=xp.uint64, device=device),
+                xp.full(shape, 4605272806292047333, dtype=xp.uint64, device=device),
+                xp.full(shape, 4605428223204126864, dtype=xp.uint64, device=device),
+                xp.full(shape, 4605587043303433565, dtype=xp.uint64, device=device),
+                xp.full(shape, 4605749341110064045, dtype=xp.uint64, device=device),
+                xp.full(shape, 4605915192775892551, dtype=xp.uint64, device=device),
+                xp.full(shape, 4606084676120302236, dtype=xp.uint64, device=device),
+                xp.full(shape, 4606257870666698857, dtype=xp.uint64, device=device),
+                xp.full(shape, 4606434857679824007, dtype=xp.uint64, device=device),
+                xp.full(shape, 4606615720203885407, dtype=xp.uint64, device=device),
+                xp.full(shape, 4606800543101522138, dtype=xp.uint64, device=device),
+                xp.full(shape, 4606989413093623104, dtype=xp.uint64, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -59,7 +59,7 @@ def cosh[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded hyperbolic cosine function for binary32 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -915,3 +915,5 @@ def cosh_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_coshf\n", end="")
+    raise RuntimeError()

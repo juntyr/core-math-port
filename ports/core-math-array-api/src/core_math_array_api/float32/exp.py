@@ -6,96 +6,94 @@
 #
 # DO NOT EDIT
 
+__all__ = ["exp"]
+
 import typing
 
 from .. import utils
 
-clut: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[2]], utils.Device, utils.float32]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, float("inf"), dtype=xp.float32, device=device),
-            xp.full(shape, 0.0, dtype=xp.float32, device=device),
-        ],
-        axis=0,
+clut: typing.Final[utils.Constant[tuple[typing.Literal[2]], utils.float32]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, float("inf"), dtype=xp.float32, device=device),
+                xp.full(shape, 0.0, dtype=xp.float32, device=device),
+            ],
+            axis=0,
+        )
     )
 )
-clut_0: typing.Final[
-    utils.Constant[
-        utils.ShapedArray[tuple[typing.Literal[64]], utils.Device, utils.uint64]
-    ]
-] = utils.Constant(
-    lambda xp, device, shape=(): xp.stack(
-        [
-            xp.full(shape, 4607182418800017408, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607231459784622177, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607281034790536564, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607331149632871368, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607381810190059791, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607433022404546978, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607484792283487057, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607537125899447776, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607590029391122811, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607643508964051829, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607697570891348394, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607752221514435798, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607807467243790904, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607863314559696093, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607919770012999393, dtype=xp.uint64, device=device),
-            xp.full(shape, 4607976840225882891, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608034531892639509, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608092851780458239, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608151806730217931, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608211403657289719, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608271649552348194, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608332551482191402, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608394116590569773, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608456352099024080, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608519265307732519, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608582863596367015, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608647154424958850, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608712145334773722, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608777843949196329, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608844257974624584, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608911395201373573, dtype=xp.uint64, device=device),
-            xp.full(shape, 4608979263504589349, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609047870845172685, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609117225270712879, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609187334916431732, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609258208006137801, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609329852853191047, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609402277861477986, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609475491526397459, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609549502435857133, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609624319271280859, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609699950808626998, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609776405919417829, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609853693571780176, dtype=xp.uint64, device=device),
-            xp.full(shape, 4609931822831497360, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610010802863072613, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610090642930804061, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610171352399871423, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610252940737434541, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610335417513743867, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610418792403263047, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610503075185803730, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610588275747672732, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610674404082831691, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610761470294069353, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610849484594186620, dtype=xp.uint64, device=device),
-            xp.full(shape, 4610938457307194503, dtype=xp.uint64, device=device),
-            xp.full(shape, 4611028398869525125, dtype=xp.uint64, device=device),
-            xp.full(shape, 4611119319831255903, dtype=xp.uint64, device=device),
-            xp.full(shape, 4611211230857347062, dtype=xp.uint64, device=device),
-            xp.full(shape, 4611304142728892634, dtype=xp.uint64, device=device),
-            xp.full(shape, 4611398066344385063, dtype=xp.uint64, device=device),
-            xp.full(shape, 4611493012720993600, dtype=xp.uint64, device=device),
-            xp.full(shape, 4611588992995856600, dtype=xp.uint64, device=device),
-        ],
-        axis=0,
+clut_0: typing.Final[utils.Constant[tuple[typing.Literal[64]], utils.uint64]] = (
+    utils.Constant(
+        lambda xp, device, shape: xp.stack(
+            [
+                xp.full(shape, 4607182418800017408, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607231459784622177, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607281034790536564, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607331149632871368, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607381810190059791, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607433022404546978, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607484792283487057, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607537125899447776, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607590029391122811, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607643508964051829, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607697570891348394, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607752221514435798, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607807467243790904, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607863314559696093, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607919770012999393, dtype=xp.uint64, device=device),
+                xp.full(shape, 4607976840225882891, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608034531892639509, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608092851780458239, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608151806730217931, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608211403657289719, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608271649552348194, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608332551482191402, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608394116590569773, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608456352099024080, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608519265307732519, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608582863596367015, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608647154424958850, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608712145334773722, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608777843949196329, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608844257974624584, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608911395201373573, dtype=xp.uint64, device=device),
+                xp.full(shape, 4608979263504589349, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609047870845172685, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609117225270712879, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609187334916431732, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609258208006137801, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609329852853191047, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609402277861477986, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609475491526397459, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609549502435857133, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609624319271280859, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609699950808626998, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609776405919417829, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609853693571780176, dtype=xp.uint64, device=device),
+                xp.full(shape, 4609931822831497360, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610010802863072613, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610090642930804061, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610171352399871423, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610252940737434541, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610335417513743867, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610418792403263047, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610503075185803730, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610588275747672732, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610674404082831691, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610761470294069353, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610849484594186620, dtype=xp.uint64, device=device),
+                xp.full(shape, 4610938457307194503, dtype=xp.uint64, device=device),
+                xp.full(shape, 4611028398869525125, dtype=xp.uint64, device=device),
+                xp.full(shape, 4611119319831255903, dtype=xp.uint64, device=device),
+                xp.full(shape, 4611211230857347062, dtype=xp.uint64, device=device),
+                xp.full(shape, 4611304142728892634, dtype=xp.uint64, device=device),
+                xp.full(shape, 4611398066344385063, dtype=xp.uint64, device=device),
+                xp.full(shape, 4611493012720993600, dtype=xp.uint64, device=device),
+                xp.full(shape, 4611588992995856600, dtype=xp.uint64, device=device),
+            ],
+            axis=0,
+        )
     )
 )
 
@@ -104,7 +102,7 @@ def exp[Shape: tuple[int, ...], Device: utils.Device](
     x: utils.ShapedArray[Shape, Device, utils.float32],
 ) -> utils.ShapedArray[Shape, Device, utils.float32]:
     """Correctly-rounded natural exponential function for binary32 value."""
-    xp = utils.array_namespace(x)  # type: ignore
+    xp = utils.array_namespace(x)
     (x,) = xp.broadcast_arrays(x)
     shape = x.shape
     device = x.device
@@ -938,3 +936,5 @@ def exp_impl[Shape: tuple[int, ...], Device: utils.Device](
         return out
 
     cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
+    print("not all control flow returned in cr_expf\n", end="")
+    raise RuntimeError()

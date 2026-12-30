@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["lgamma"]
+
 import typing
 
 import numpy

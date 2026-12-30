@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["cos"]
+
 import typing
 
 import numpy

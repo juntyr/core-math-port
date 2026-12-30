@@ -6,6 +6,8 @@
 #
 # DO NOT EDIT
 
+__all__ = ["asin"]
+
 import numpy
 
 from .. import utils
