@@ -1240,88 +1240,92 @@ def as_log1p_refine(
         je = numpy.array(
             ((i) >> (numpy.int64(16))).astype(numpy.int32, casting="unsafe")
         )
-        L: numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-        L = numpy.array(
-            [
+        L_part: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
+        )
+        L_part = numpy.array(
+            (
                 (
-                    (
-                        ((lut_0_1_2_3)[(j1).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(0)
-                        ]
-                    )
-                    + (
-                        ((lut_0_1_2_3_4)[(j2).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(0)
-                        ]
-                    )
+                    ((lut_0_1_2_3)[(j1).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(0)
+                    ]
                 )
                 + (
-                    (
-                        ((lut_0_1_2_3_4_5)[(j3).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(0)
-                        ]
-                    )
-                    + (
-                        (
-                            (lut_0_1_2_3_4_5_6)[
-                                (j4).astype(numpy.uintp, casting="unsafe")
-                            ]
-                        )[numpy.uintp(0)]
-                    )
-                ),
+                    ((lut_0_1_2_3_4)[(j2).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(0)
+                    ]
+                )
+            )
+            + (
                 (
-                    (
-                        ((lut_0_1_2_3)[(j1).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(1)
-                        ]
-                    )
-                    + (
-                        ((lut_0_1_2_3_4)[(j2).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(1)
-                        ]
-                    )
+                    ((lut_0_1_2_3_4_5)[(j3).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(0)
+                    ]
                 )
                 + (
-                    (
-                        ((lut_0_1_2_3_4_5)[(j3).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(1)
-                        ]
-                    )
-                    + (
-                        (
-                            (lut_0_1_2_3_4_5_6)[
-                                (j4).astype(numpy.uintp, casting="unsafe")
-                            ]
-                        )[numpy.uintp(1)]
-                    )
-                ),
+                    ((lut_0_1_2_3_4_5_6)[(j4).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(0)
+                    ]
+                )
+            )
+        )
+        L_part_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
+        )
+        L_part_0 = numpy.array(
+            (
                 (
-                    (
-                        ((lut_0_1_2_3)[(j1).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(2)
-                        ]
-                    )
-                    + (
-                        ((lut_0_1_2_3_4)[(j2).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(2)
-                        ]
-                    )
+                    ((lut_0_1_2_3)[(j1).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(1)
+                    ]
                 )
                 + (
-                    (
-                        ((lut_0_1_2_3_4_5)[(j3).astype(numpy.uintp, casting="unsafe")])[
-                            numpy.uintp(2)
-                        ]
-                    )
-                    + (
-                        (
-                            (lut_0_1_2_3_4_5_6)[
-                                (j4).astype(numpy.uintp, casting="unsafe")
-                            ]
-                        )[numpy.uintp(2)]
-                    )
-                ),
-            ]
+                    ((lut_0_1_2_3_4)[(j2).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(1)
+                    ]
+                )
+            )
+            + (
+                (
+                    ((lut_0_1_2_3_4_5)[(j3).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(1)
+                    ]
+                )
+                + (
+                    ((lut_0_1_2_3_4_5_6)[(j4).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(1)
+                    ]
+                )
+            )
+        )
+        L_part_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
+        )
+        L_part_0_1 = numpy.array(
+            (
+                (
+                    ((lut_0_1_2_3)[(j1).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(2)
+                    ]
+                )
+                + (
+                    ((lut_0_1_2_3_4)[(j2).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(2)
+                    ]
+                )
+            )
+            + (
+                (
+                    ((lut_0_1_2_3_4_5)[(j3).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(2)
+                    ]
+                )
+                + (
+                    ((lut_0_1_2_3_4_5_6)[(j4).astype(numpy.uintp, casting="unsafe")])[
+                        numpy.uintp(2)
+                    ]
+                )
+            )
         )
         t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
             (), dtype=numpy.float64
@@ -1465,20 +1469,12 @@ def as_log1p_refine(
                 (numpy.float64(1.1612227229362532e-26))
                 * ((je).astype(numpy.float64, casting="safe"))
             )
-            ln22 = numpy.array((ln22) + ((L)[numpy.uintp(2)]))
-            ln21 = numpy.array(
-                fastsum(
-                    ln21,
-                    ln20,
-                    numpy.array((L)[numpy.uintp(1)]),
-                    numpy.array((L)[numpy.uintp(0)]),
-                    ln20,
-                )
-            )
+            ln22 = numpy.array((ln22) + (L_part_0_1))
+            ln21 = numpy.array(fastsum(ln21, ln20, L_part_0, L_part, ln20))
         else:
-            ln22 = numpy.array((L)[numpy.uintp(2)])
-            ln21 = numpy.array((L)[numpy.uintp(1)])
-            ln20 = numpy.array((L)[numpy.uintp(0)])
+            ln22 = numpy.array(L_part_0_1)
+            ln21 = numpy.array(L_part_0)
+            ln20 = numpy.array(L_part)
 
         ln21 = numpy.array(sum(ln21, ln20, sh_0, sl_0, ln20))
 

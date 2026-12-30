@@ -107,6 +107,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let port = ConstantFolder::apply(port);
@@ -316,6 +317,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let port = ConstantFolder::apply(port);
@@ -519,6 +521,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
         let port = Port::parse(source.as_str(), |include| {
             std::fs::read_to_string(parent.join(include)).unwrap()
         });
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = NoVariableShadowingWithoutScopes::apply(port);
         let port = ConstantFolder::apply(port);

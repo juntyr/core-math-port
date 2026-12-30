@@ -681,24 +681,21 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
         j4 = ((i) & (15_i64)) as i32;
         let mut je: i32 = 0_i32;
         je = ((i) >> (16_i64)) as i32;
-        let my_rust_port_array_scratch;
-        let L: &[f64; 3] = {
-            my_rust_port_array_scratch = [
-                (((&(LUT_0_1_2_3)[(j1) as usize])[0_usize])
-                    + ((&(LUT_0_1_2_3_4)[(j2) as usize])[0_usize]))
-                    + (((&(LUT_0_1_2_3_4_5)[(j3) as usize])[0_usize])
-                        + ((&(LUT_0_1_2_3_4_5_6)[(j4) as usize])[0_usize])),
-                (((&(LUT_0_1_2_3)[(j1) as usize])[1_usize])
-                    + ((&(LUT_0_1_2_3_4)[(j2) as usize])[1_usize]))
-                    + (((&(LUT_0_1_2_3_4_5)[(j3) as usize])[1_usize])
-                        + ((&(LUT_0_1_2_3_4_5_6)[(j4) as usize])[1_usize])),
-                (((&(LUT_0_1_2_3)[(j1) as usize])[2_usize])
-                    + ((&(LUT_0_1_2_3_4)[(j2) as usize])[2_usize]))
-                    + (((&(LUT_0_1_2_3_4_5)[(j3) as usize])[2_usize])
-                        + ((&(LUT_0_1_2_3_4_5_6)[(j4) as usize])[2_usize])),
-            ];
-            &my_rust_port_array_scratch
-        };
+        let mut L_part: f64 = 0_f64;
+        L_part = (((&(LUT_0_1_2_3)[(j1) as usize])[0_usize])
+            + ((&(LUT_0_1_2_3_4)[(j2) as usize])[0_usize]))
+            + (((&(LUT_0_1_2_3_4_5)[(j3) as usize])[0_usize])
+                + ((&(LUT_0_1_2_3_4_5_6)[(j4) as usize])[0_usize]));
+        let mut L_part_0: f64 = 0_f64;
+        L_part_0 = (((&(LUT_0_1_2_3)[(j1) as usize])[1_usize])
+            + ((&(LUT_0_1_2_3_4)[(j2) as usize])[1_usize]))
+            + (((&(LUT_0_1_2_3_4_5)[(j3) as usize])[1_usize])
+                + ((&(LUT_0_1_2_3_4_5_6)[(j4) as usize])[1_usize]));
+        let mut L_part_0_1: f64 = 0_f64;
+        L_part_0_1 = (((&(LUT_0_1_2_3)[(j1) as usize])[2_usize])
+            + ((&(LUT_0_1_2_3_4)[(j2) as usize])[2_usize]))
+            + (((&(LUT_0_1_2_3_4_5)[(j3) as usize])[2_usize])
+                + ((&(LUT_0_1_2_3_4_5_6)[(j4) as usize])[2_usize]));
         let mut t: f64 = 0_f64;
         let mut dt: f64 = 0_f64;
         if ((u64::cast_signed(f64::to_bits(ix))) < (5084563979301289984_i64))
@@ -764,12 +761,12 @@ fn as_log1p_refine(x: f64, a: f64) -> f64 {
             ln22 = (0.6931471805601177_f64) * (f64::from(je));
             ln21 = (-1.7239444525615996e-13_f64) * (f64::from(je));
             ln20 = (1.1612227229362532e-26_f64) * (f64::from(je));
-            ln22 += (L)[2_usize];
-            ln21 = fastsum(ln21, ln20, (L)[1_usize], (L)[0_usize], &mut ln20);
+            ln22 += L_part_0_1;
+            ln21 = fastsum(ln21, ln20, L_part_0, L_part, &mut ln20);
         } else {
-            ln22 = (L)[2_usize];
-            ln21 = (L)[1_usize];
-            ln20 = (L)[0_usize];
+            ln22 = L_part_0_1;
+            ln21 = L_part_0;
+            ln20 = L_part;
         }
         ln21 = sum(ln21, ln20, sh, sl, &mut ln20);
     }

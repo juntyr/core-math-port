@@ -139,6 +139,7 @@ fn port_f16(core_math_path: &Path, port_path: &Path) {
             fs::read_to_string(parent.join(include)).unwrap()
         });
         let port = ReorderFunctionsBorrows::apply(port);
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = ConstantFolder::apply(port);
         let port = LiftConstantTables::apply(port);
@@ -367,6 +368,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             fs::read_to_string(parent.join(include)).unwrap()
         });
         let port = ReorderFunctionsBorrows::apply(port);
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = ConstantFolder::apply(port);
         let port = LiftConstantTables::apply(port);
@@ -575,6 +577,7 @@ fn port_f64(core_math_path: &Path, port_path: &Path) {
             fs::read_to_string(parent.join(include)).unwrap()
         });
         let port = ReorderFunctionsBorrows::apply(port);
+        let port = SplitSimpleDynamicArray::apply(port);
         let port = NoVariableShadowing::apply(port);
         let port = ConstantFolder::apply(port);
         let port = LiftConstantTables::apply(port);
@@ -1768,27 +1771,6 @@ impl RustPort {
         Ok(())
     }
 
-    fn write_dynamic_array_f64(
-        #[expect(clippy::needless_pass_by_value)] array: ArrayView<ExpressionF64, IxDyn>,
-        writer: &mut impl fmt::Write,
-    ) -> fmt::Result {
-        if array.shape().is_empty()
-            && let Ok(scalar) = array.clone().into_shape_with_order(())
-        {
-            return Self::write_expression_f64(scalar.into_scalar(), writer);
-        }
-
-        writer.write_char('[')?;
-        for (i, array) in array.axis_iter(Axis(0)).enumerate() {
-            if i > 0 {
-                writer.write_str(", ")?;
-            }
-            Self::write_dynamic_array_f64(array, writer)?;
-        }
-        writer.write_char(']')?;
-        Ok(())
-    }
-
     fn write_identifier(name: &str, writer: &mut impl fmt::Write) -> fmt::Result {
         if [
             // Rust strict keywords, see
@@ -2052,12 +2034,6 @@ impl RustPort {
         #[expect(clippy::branches_sharing_code)]
         match assignment {
             VariableAssignment::Normal { name, expr } => {
-                if matches!(
-                    &**expr,
-                    AnyExpression::TableF64(ExpressionTableF64::Dynamic(_))
-                ) {
-                    writer.write_str("let my_rust_port_array_scratch;\n")?; // FIXME
-                }
                 Self::write_identifier(name, writer)?;
                 writer.write_str(" = ")?;
                 Self::write_any_expression(expr, writer)?;
@@ -4053,11 +4029,8 @@ impl RustPort {
                 writer.write_char('&')?;
                 Self::write_array_f64(value.view(), writer)
             }
-            ExpressionTableF64::Dynamic(value) => {
-                writer.write_str("{ my_rust_port_array_scratch = ")?; // FIXME
-                Self::write_dynamic_array_f64(value.view(), writer)?;
-                writer.write_str("; &my_rust_port_array_scratch }")
-            }
+            #[expect(clippy::unimplemented)]
+            ExpressionTableF64::Dynamic(_) => unimplemented!("dynamic arrays are not supported"),
             ExpressionTableF64::Identifier { name, .. } => Self::write_identifier(name, writer),
             ExpressionTableF64::Index { table, index } => {
                 writer.write_str("&(")?;
