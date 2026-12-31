@@ -18,7 +18,7 @@ def asin(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded arc-sine for binary16 value."""
-    return asin_vectorised(x)
+    return asin_vectorised(x)  # type: ignore[return-value]
 
 
 def asin_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
@@ -71,7 +71,9 @@ def asin_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
     reduce: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    reduce = numpy.array(numpy.uint32((au) >= (numpy.uint32(1056964608))))
+    reduce = numpy.array(
+        ((au) >= (numpy.uint32(1056964608))).astype(numpy.int32, casting="safe")
+    )
     if (reduce) != (numpy.int32(0)):
         if ((u) >> (numpy.uint32(31))) != (numpy.uint32(0)):
             t = numpy.array(-(t))

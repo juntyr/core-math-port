@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint16(0),
         numpy.uint16(255),
@@ -38,7 +38,7 @@ lut: typing.Final[
 )
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.int32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.int32(0),
         numpy.int32(0),
@@ -60,7 +60,7 @@ lut_0: typing.Final[
 )
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint16(15360),
         numpy.uint16(0),
@@ -82,10 +82,10 @@ lut_0_1: typing.Final[
 )
 lut_0_1_2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
+] = numpy.concat([numpy.float32(1.0), numpy.float32(-1.0)])
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(1.2599210739135742),
@@ -94,7 +94,7 @@ lut_0_1_2_3: typing.Final[
 )
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0051814),
@@ -169,7 +169,7 @@ def cbrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded cubic root of binary16 value."""
-    return cbrt_vectorised(x)
+    return cbrt_vectorised(x)  # type: ignore[return-value]
 
 
 def cbrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint16(1023),
         numpy.uint16(511),
@@ -38,7 +38,7 @@ lut: typing.Final[
 )
 S1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(5.9921126e-6),
@@ -2092,7 +2092,7 @@ S1: typing.Final[
 )
 C2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -4146,7 +4146,7 @@ C2: typing.Final[
 )
 C1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -6200,7 +6200,7 @@ C1: typing.Final[
 )
 S2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(1.8725352e-7),
@@ -8259,7 +8259,7 @@ def sinpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution sine for binary16 value."""
-    return sinpi_vectorised(x)
+    return sinpi_vectorised(x)  # type: ignore[return-value]
 
 
 def sinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

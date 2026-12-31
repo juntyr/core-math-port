@@ -16,7 +16,7 @@ from .. import utils
 
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0000044),
@@ -2070,7 +2070,7 @@ T1: typing.Final[
 )
 T2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0000001),
@@ -4129,7 +4129,7 @@ def exp10m1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded base-10 exponential biased by 1 for binary16 value."""
-    return exp10m1_vectorised(x)
+    return exp10m1_vectorised(x)  # type: ignore[return-value]
 
 
 def exp10m1_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

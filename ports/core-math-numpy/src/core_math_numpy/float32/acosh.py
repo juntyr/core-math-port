@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[129]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(0.9922480620152783),
@@ -151,7 +151,7 @@ lut: typing.Final[
 )
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[129]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.0),
         numpy.float64(0.007782140442282323),
@@ -309,7 +309,7 @@ def acosh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded inverse hyperbolic cosine function for binary32 format."""
-    return acosh_vectorised(x)
+    return acosh_vectorised(x)  # type: ignore[return-value]
 
 
 def acosh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

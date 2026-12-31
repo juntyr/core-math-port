@@ -5122,13 +5122,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_erf_fast\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
@@ -6390,8 +6384,7 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
             r_return=r_return,
         )
 
-    print("not all control flow returned in cr_erf_accurate\n", end="")
-    raise RuntimeError()
+    return
 
 
 def s_mul[Shape: tuple[int, ...], Device: utils.Device](
@@ -8193,13 +8186,7 @@ def erfc_asympt_fast[Shape: tuple[int, ...], Device: utils.Device](
             r_return=r_return,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in erfc_asympt_fast\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
@@ -8647,13 +8634,7 @@ def cr_erfc_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_erfc_fast\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -10086,13 +10067,7 @@ def erfc_asympt_accurate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in erfc_asympt_accurate\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -10990,13 +10965,7 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_erfc_accurate\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def erfc[Shape: tuple[int, ...], Device: utils.Device](
@@ -11790,10 +11759,4 @@ def erfc_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_erfc\n", end="")
-    raise RuntimeError()
+    return out

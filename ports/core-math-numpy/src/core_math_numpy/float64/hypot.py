@@ -101,11 +101,11 @@ def as_hypot_denorm(
     rb2: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    rb2 = numpy.array(numpy.uint32((D) >= (tm)))
+    rb2 = numpy.array(((D) >= (tm)).astype(numpy.int32, casting="safe"))
     sb: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    sb = numpy.array(numpy.uint32((D) != (numpy.int64(0))))
+    sb = numpy.array(((D) != (numpy.int64(0))).astype(numpy.int32, casting="safe"))
     rm = numpy.array(((tm) >> (numpy.int64(1))).view(numpy.uint64))
     if (sb) != (numpy.int32(0)):
         rm = numpy.array((rm) + ((rb).astype(numpy.uint64, casting="unsafe")))
@@ -236,7 +236,7 @@ def as_hypot_hard(
         m2 = numpy.array(
             (m2)
             | (
-                numpy.uint64(
+                (
                     utils.uint128_not_equal(
                         numpy.array(
                             utils.uint128_shift_left(
@@ -255,7 +255,7 @@ def as_hypot_hard(
                             )
                         ),
                     )
-                )
+                ).astype(numpy.uint64, casting="safe")
             )
         )
 
@@ -272,7 +272,11 @@ def as_hypot_hard(
             + (
                 (
                     (numpy.int32(1))
-                    + (numpy.uint32((rm) >= (numpy.uint64(9007199254740992))))
+                    + (
+                        ((rm) >= (numpy.uint64(9007199254740992))).astype(
+                            numpy.int32, casting="safe"
+                        )
+                    )
                 ).astype(numpy.uint64, casting="unsafe")
             )
         )
@@ -299,7 +303,14 @@ def as_hypot_hard(
             - (
                 (
                     (numpy.int32(1))
-                    << ((k) - (numpy.uint32((rm) <= (numpy.uint64(9007199254740992)))))
+                    << (
+                        (k)
+                        - (
+                            ((rm) <= (numpy.uint64(9007199254740992))).astype(
+                                numpy.int32, casting="safe"
+                            )
+                        )
+                    )
                 ).astype(numpy.uint64, casting="unsafe")
             )
         )
@@ -317,8 +328,8 @@ def as_hypot_hard(
                             << (
                                 (numpy.int32(1))
                                 - (
-                                    numpy.uint32(
-                                        (rm) <= (numpy.uint64(9007199254740992))
+                                    ((rm) <= (numpy.uint64(9007199254740992))).astype(
+                                        numpy.int32, casting="safe"
                                     )
                                 )
                             )
@@ -355,7 +366,7 @@ def hypot(
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float64]]:
     """Correctly-rounded Euclidean distance function (hypot) for binary64 values."""
-    return hypot_vectorised(x, y)
+    return hypot_vectorised(x, y)  # type: ignore[return-value]
 
 
 def hypot_scalar(
@@ -398,19 +409,19 @@ def hypot_scalar(
             (), dtype=numpy.int32
         )
         ninf = numpy.array(
-            numpy.uint32(
+            (
                 ((wx) == (numpy.uint64(18437736874454810624)))
                 ^ ((wy) == (numpy.uint64(18437736874454810624)))
-            )
+            ).astype(numpy.int32, casting="safe")
         )
         nqnn: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
         )
         nqnn = numpy.array(
-            numpy.uint32(
+            (
                 (((wx) >> (numpy.uint64(52))) == (numpy.uint64(4095)))
                 ^ (((wy) >> (numpy.uint64(52))) == (numpy.uint64(4095)))
-            )
+            ).astype(numpy.int32, casting="safe")
         )
         if ((ninf) != (numpy.int32(0))) and ((nqnn) != (numpy.int32(0))):
             return numpy.array(

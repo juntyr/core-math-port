@@ -16,7 +16,7 @@ from .. import utils
 
 S1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(1.9073484e-6),
@@ -2070,7 +2070,7 @@ S1: typing.Final[
 )
 C2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -4124,7 +4124,7 @@ C2: typing.Final[
 )
 C1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.99999994),
         numpy.float32(0.99999994),
@@ -6178,7 +6178,7 @@ C1: typing.Final[
 )
 S2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(5.960464e-8),
@@ -8240,7 +8240,7 @@ def sincos(
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ]:
     """Correctly-rounded sincos of binary16 value."""
-    return sincos_vectorised(x)
+    return sincos_vectorised(x)  # type: ignore[return-value]
 
 
 def sincos_scalar(

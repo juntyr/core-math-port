@@ -16,10 +16,10 @@ from .. import utils
 
 lut_0_1_2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(numpy.inf), numpy.float32(0.0)])
+] = numpy.concat([numpy.float32(numpy.inf), numpy.float32(0.0)])
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.uint64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint64(4607182418800017408),
         numpy.uint64(4607231459784622177),
@@ -94,7 +94,7 @@ def exp(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded natural exponential function for binary32 value."""
-    return exp_vectorised(x)
+    return exp_vectorised(x)  # type: ignore[return-value]
 
 
 def exp_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

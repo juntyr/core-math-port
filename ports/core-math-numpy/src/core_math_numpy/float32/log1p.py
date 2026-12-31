@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.9846153259277344),
         numpy.float64(0.9552239179611206),
@@ -54,7 +54,7 @@ lut: typing.Final[
 )
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.015504246151250851),
         numpy.float64(0.04580949692638588),
@@ -119,7 +119,7 @@ def log1p(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded biased argument natural logarithm function for binary32 value."""
-    return log1p_vectorised(x)
+    return log1p_vectorised(x)  # type: ignore[return-value]
 
 
 def log1p_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

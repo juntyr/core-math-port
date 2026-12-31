@@ -357,13 +357,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in isint\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def isodd[Shape: tuple[int, ...], Device: utils.Device](
@@ -508,13 +502,7 @@ def isodd[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in isodd\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def is_exact[Shape: tuple[int, ...], Device: utils.Device](
@@ -1904,13 +1892,7 @@ def is_exact[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in is_exact\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def get_flag[Shape: tuple[int, ...], Device: utils.Device](
@@ -1935,7 +1917,7 @@ def set_flag[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     flag: utils.floating_exception,
 ) -> None:
-    pass
+    return None
 
 
 def fast_pow[Shape: tuple[int, ...], Device: utils.Device](
@@ -2637,13 +2619,7 @@ def exp_in_pow[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in exp_in_pow\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def pow[Shape: tuple[int, ...], Device: utils.Device](
@@ -5748,10 +5724,4 @@ def pow_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_powf16\n", end="")
-    raise RuntimeError()
+    return out

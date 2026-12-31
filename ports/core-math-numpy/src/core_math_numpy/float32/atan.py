@@ -18,7 +18,7 @@ def atan(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded arc-tangent of binary32 value."""
-    return atan_vectorised(x)
+    return atan_vectorised(x)  # type: ignore[return-value]
 
 
 def atan_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
@@ -38,7 +38,7 @@ def atan_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
     gt: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    gt = numpy.array(numpy.uint32((e) >= (numpy.int32(127))))
+    gt = numpy.array(((e) >= (numpy.int32(127))).astype(numpy.int32, casting="safe"))
     ta: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
         (), dtype=numpy.uint32
     )

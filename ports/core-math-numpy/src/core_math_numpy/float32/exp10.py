@@ -16,10 +16,10 @@ from .. import utils
 
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(numpy.inf), numpy.float32(0.0)])
+] = numpy.concat([numpy.float32(numpy.inf), numpy.float32(0.0)])
 lut_0_1_2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[10]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(10.0),
         numpy.float32(100.0),
@@ -35,7 +35,7 @@ lut_0_1_2: typing.Final[
 )
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.uint64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint64(4607182418800017408),
         numpy.uint64(4607281034790536564),
@@ -78,7 +78,7 @@ def exp10(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded 10^x function for binary32 value."""
-    return exp10_vectorised(x)
+    return exp10_vectorised(x)  # type: ignore[return-value]
 
 
 def exp10_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

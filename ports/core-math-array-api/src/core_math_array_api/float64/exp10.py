@@ -1469,13 +1469,7 @@ def as_exp10_database[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in as_exp10_database\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def as_exp10_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -3772,10 +3766,4 @@ def exp10_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_exp10\n", end="")
-    raise RuntimeError()
+    return out

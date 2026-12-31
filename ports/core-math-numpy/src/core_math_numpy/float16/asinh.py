@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[7]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0000001),
         numpy.float32(-0.16666572),
@@ -29,14 +29,14 @@ lut: typing.Final[
 )
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
+] = numpy.concat([numpy.float32(1.0), numpy.float32(-1.0)])
 P: typing.Final[
     numpy.ndarray[
         tuple[typing.Literal[19], typing.Literal[7]], numpy.dtype[numpy.float32]
     ]
-] = numpy.array(
+] = numpy.concat(
     [
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(1.0000001),
                 numpy.float32(-0.16666572),
@@ -47,7 +47,7 @@ P: typing.Final[
                 numpy.float32(0.0),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(1.0981862e-5),
                 numpy.float32(0.9997988),
@@ -58,7 +58,7 @@ P: typing.Final[
                 numpy.float32(-0.036179464),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(0.0011450264),
                 numpy.float32(0.9879565),
@@ -69,7 +69,7 @@ P: typing.Final[
                 numpy.float32(0.0055088997),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(-0.017034091),
                 numpy.float32(1.0762161),
@@ -80,7 +80,7 @@ P: typing.Final[
                 numpy.float32(0.0019296271),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(-0.07262002),
                 numpy.float32(1.2651182),
@@ -91,7 +91,7 @@ P: typing.Final[
                 numpy.float32(-5.914942e-5),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(0.17535912),
                 numpy.float32(0.9193336),
@@ -102,7 +102,7 @@ P: typing.Final[
                 numpy.float32(-3.1396107e-6),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(0.7177639),
                 numpy.float32(0.51170397),
@@ -113,7 +113,7 @@ P: typing.Final[
                 numpy.float32(-6.345104e-8),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(1.3704032),
                 numpy.float32(0.26292038),
@@ -124,7 +124,7 @@ P: typing.Final[
                 numpy.float32(-1.0525036e-9),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(2.0531888),
                 numpy.float32(0.13236953),
@@ -135,7 +135,7 @@ P: typing.Final[
                 numpy.float32(-1.6697376e-11),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(2.7439477),
                 numpy.float32(0.06628462),
@@ -146,7 +146,7 @@ P: typing.Final[
                 numpy.float32(-2.615418e-13),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(3.4365864),
                 numpy.float32(0.0331519),
@@ -157,7 +157,7 @@ P: typing.Final[
                 numpy.float32(-4.0871076e-15),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(4.129704),
                 numpy.float32(0.016575381),
@@ -168,7 +168,7 @@ P: typing.Final[
                 numpy.float32(-6.382203e-17),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(4.8232303),
                 numpy.float32(0.008284445),
@@ -179,7 +179,7 @@ P: typing.Final[
                 numpy.float32(-9.945841e-19),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(5.5163226),
                 numpy.float32(0.004142454),
@@ -190,7 +190,7 @@ P: typing.Final[
                 numpy.float32(-1.5547465e-20),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(6.209631),
                 numpy.float32(0.0020708793),
@@ -201,7 +201,7 @@ P: typing.Final[
                 numpy.float32(-2.426656e-22),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(6.902925),
                 numpy.float32(0.0010352896),
@@ -212,7 +212,7 @@ P: typing.Final[
                 numpy.float32(-3.7883637e-24),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(7.596106),
                 numpy.float32(0.0005176267),
@@ -223,7 +223,7 @@ P: typing.Final[
                 numpy.float32(-5.917938e-26),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(8.289345),
                 numpy.float32(0.00025879),
@@ -234,7 +234,7 @@ P: typing.Final[
                 numpy.float32(-9.242236e-28),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float32(8.982482),
                 numpy.float32(0.00012939623),
@@ -254,7 +254,7 @@ def asinh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic arc-sine for binary16 value."""
-    return asinh_vectorised(x)
+    return asinh_vectorised(x)  # type: ignore[return-value]
 
 
 def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
@@ -342,7 +342,7 @@ def asinh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
             (t)
             * ((lut_0)[((u) >> (numpy.uint32(31))).astype(numpy.uintp, casting="safe")])
         )
-        p = (P)[(i).astype(numpy.uintp, casting="unsafe")]
+        p = (P)[(i).astype(numpy.uintp, casting="unsafe"), :]
         c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
             (), dtype=numpy.float32
         )

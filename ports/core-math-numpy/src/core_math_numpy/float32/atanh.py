@@ -16,10 +16,10 @@ from .. import utils
 
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-] = numpy.array([numpy.float64(1.0), numpy.float64(-1.0)])
+] = numpy.concat([numpy.float64(1.0), numpy.float64(-1.0)])
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.9922480620443821),
         numpy.float64(0.9770992361009121),
@@ -89,7 +89,7 @@ lut: typing.Final[
 )
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.0038910702064755593),
         numpy.float64(0.011583529917253579),
@@ -159,7 +159,7 @@ lut_0: typing.Final[
 )
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[24]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.34657359016697264),
         numpy.float64(0.6931471804469453),
@@ -213,7 +213,7 @@ def atanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded inverse hyperbolic tangent function for binary32 value."""
-    return atanh_vectorised(x)
+    return atanh_vectorised(x)  # type: ignore[return-value]
 
 
 def atanh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

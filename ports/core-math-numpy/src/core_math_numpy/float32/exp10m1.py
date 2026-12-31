@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(1.0442737824274138),
@@ -43,7 +43,7 @@ def exp10m1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded base-10 exponent function biased by 1 for binary32 value."""
-    return exp10m1_vectorised(x)
+    return exp10m1_vectorised(x)  # type: ignore[return-value]
 
 
 def exp10m1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

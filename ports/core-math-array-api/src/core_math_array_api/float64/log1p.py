@@ -3366,13 +3366,7 @@ def as_log1p_refine[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in as_log1p_refine\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def log1p[Shape: tuple[int, ...], Device: utils.Device](
@@ -5346,10 +5340,4 @@ def log1p_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_log1p\n", end="")
-    raise RuntimeError()
+    return out

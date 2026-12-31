@@ -16,20 +16,20 @@ from .. import utils
 def is_qnan(u: utils.Scalar[numpy.uint16]) -> utils.Scalar[numpy.int32]:
     u = numpy.array(u, copy=True)
     return numpy.array(
-        numpy.uint32(
+        (
             (numpy.int32(32256))
             <= (((u).astype(numpy.int32, casting="safe")) & (numpy.int32(32767)))
-        )
+        ).astype(numpy.int32, casting="safe")
     )
 
 
 def is_inf(u: utils.Scalar[numpy.uint16]) -> utils.Scalar[numpy.int32]:
     u = numpy.array(u, copy=True)
     return numpy.array(
-        numpy.uint32(
+        (
             (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(31744)))
             or (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(64512)))
-        )
+        ).astype(numpy.int32, casting="safe")
     )
 
 
@@ -39,7 +39,7 @@ def hypot(
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded Euclidean distance function (hypot) for binary16 value."""
-    return hypot_vectorised(x, y)
+    return hypot_vectorised(x, y)  # type: ignore[return-value]
 
 
 def hypot_scalar(

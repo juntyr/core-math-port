@@ -16,7 +16,7 @@ from .. import utils
 
 C1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -2070,7 +2070,7 @@ C1: typing.Final[
 )
 C2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.99999994),
         numpy.float32(0.99999994),
@@ -4124,7 +4124,7 @@ C2: typing.Final[
 )
 S1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(1.9073486e-6),
@@ -6178,7 +6178,7 @@ S1: typing.Final[
 )
 S2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(-0.0),
         numpy.float32(-5.9604645e-8),
@@ -8237,7 +8237,7 @@ def cos(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded cosine for binary16 value."""
-    return cos_vectorised(x)
+    return cos_vectorised(x)  # type: ignore[return-value]
 
 
 def cos_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

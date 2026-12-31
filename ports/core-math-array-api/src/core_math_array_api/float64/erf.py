@@ -4654,13 +4654,7 @@ def cr_erf_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_erf_fast\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
@@ -5618,13 +5612,7 @@ def cr_erf_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
             tl=tl,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_erf_accurate_tiny\n", end="")
-    raise RuntimeError()
+    return
 
 
 def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -6584,8 +6572,7 @@ def cr_erf_accurate[Shape: tuple[int, ...], Device: utils.Device](
             r_return=r_return,
         )
 
-    print("not all control flow returned in cr_erf_accurate\n", end="")
-    raise RuntimeError()
+    return
 
 
 def erf[Shape: tuple[int, ...], Device: utils.Device](
@@ -7311,10 +7298,4 @@ def erf_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_erf\n", end="")
-    raise RuntimeError()
+    return out

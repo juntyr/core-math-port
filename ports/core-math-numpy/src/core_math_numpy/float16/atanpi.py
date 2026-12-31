@@ -16,10 +16,10 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
+] = numpy.concat([numpy.float32(1.0), numpy.float32(-1.0)])
 p0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[4]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.9999999),
         numpy.float32(-0.33332986),
@@ -29,7 +29,7 @@ p0: typing.Final[
 )
 p1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(7.655292e-5),
         numpy.float32(0.99810356),
@@ -40,7 +40,7 @@ p1: typing.Final[
 )
 p2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(-0.006188768),
         numpy.float32(1.0456154),
@@ -51,7 +51,7 @@ p2: typing.Final[
 )
 p3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[5]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(-0.030722415),
         numpy.float32(1.1767137),
@@ -67,7 +67,7 @@ def atanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution arc-tangent for binary16 value."""
-    return atanpi_vectorised(x)
+    return atanpi_vectorised(x)  # type: ignore[return-value]
 
 
 def atanpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
@@ -112,7 +112,9 @@ def atanpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
     reduce: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    reduce = numpy.array(numpy.uint32((au) > (numpy.uint32(1065353216))))
+    reduce = numpy.array(
+        ((au) > (numpy.uint32(1065353216))).astype(numpy.int32, casting="safe")
+    )
     if (reduce) != (numpy.int32(0)):
         if (au) == (numpy.uint32(1070743552)):
             return numpy.array(

@@ -16,10 +16,10 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
+] = numpy.concat([numpy.float32(1.0), numpy.float32(-1.0)])
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.54930615),
         numpy.float32(0.5499574),
@@ -1054,7 +1054,7 @@ def atanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded hyperbolic arc-tangent for binary16 value."""
-    return atanh_vectorised(x)
+    return atanh_vectorised(x)  # type: ignore[return-value]
 
 
 def atanh_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

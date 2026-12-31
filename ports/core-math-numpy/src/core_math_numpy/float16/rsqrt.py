@@ -16,7 +16,7 @@ from .. import utils
 
 T3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(numpy.inf),
         numpy.float32(4096.0),
@@ -1046,7 +1046,7 @@ T3: typing.Final[
 )
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(128.0),
@@ -1084,7 +1084,7 @@ T1: typing.Final[
 )
 T2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(0.9995121),
@@ -2119,7 +2119,7 @@ def rsqrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded reciprocal square root function for binary16 value."""
-    return rsqrt_vectorised(x)
+    return rsqrt_vectorised(x)  # type: ignore[return-value]
 
 
 def rsqrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

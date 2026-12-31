@@ -3152,13 +3152,7 @@ def exceptions[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in exceptions\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -3644,13 +3638,7 @@ def cos_large_accurate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cos_large_accurate\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cr_cos_moderate[Shape: tuple[int, ...], Device: utils.Device](
@@ -4064,13 +4052,7 @@ def cr_cos_moderate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_cos_moderate\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def reduce_large[Shape: tuple[int, ...], Device: utils.Device](
@@ -4716,13 +4698,7 @@ def cr_cos_large[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_cos_large\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cos[Shape: tuple[int, ...], Device: utils.Device](
@@ -5007,10 +4983,4 @@ def cos_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_cos\n", end="")
-    raise RuntimeError()
+    return out

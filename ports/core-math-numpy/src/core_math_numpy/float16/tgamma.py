@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(5.877472e-39), numpy.float32(-5.877472e-39)])
+] = numpy.concat([numpy.float32(5.877472e-39), numpy.float32(-5.877472e-39)])
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -24,7 +24,7 @@ def tgamma(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded true gamma function for binary16 value."""
-    return tgamma_vectorised(xf16)
+    return tgamma_vectorised(xf16)  # type: ignore[return-value]
 
 
 def tgamma_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

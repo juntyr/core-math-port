@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0_1_2_3_4_5_6_7: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(1.0442737824274138),
@@ -43,7 +43,7 @@ def exp2m1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded base-2 exponent function biased by 1 for binary32 value."""
-    return exp2m1_vectorised(x)
+    return exp2m1_vectorised(x)  # type: ignore[return-value]
 
 
 def exp2m1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

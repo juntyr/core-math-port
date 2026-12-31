@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.1666666666666473),
         numpy.float64(0.07500000000425495),
@@ -34,7 +34,7 @@ lut_0: typing.Final[
 )
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[12]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.4142135623730947),
         numpy.float64(0.11785113019794026),
@@ -117,7 +117,7 @@ def asin(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded arc-sine function for binary32 value."""
-    return asin_vectorised(x)
+    return asin_vectorised(x)  # type: ignore[return-value]
 
 
 def asin_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

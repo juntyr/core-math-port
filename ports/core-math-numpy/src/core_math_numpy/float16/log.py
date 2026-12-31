@@ -16,7 +16,7 @@ from .. import utils
 
 T3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(-numpy.inf),
         numpy.float32(-16.635532),
@@ -1046,7 +1046,7 @@ T3: typing.Final[
 )
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(-9.704061),
@@ -1084,7 +1084,7 @@ T1: typing.Final[
 )
 T2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(0.00097608595),
@@ -2119,7 +2119,7 @@ def log(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded logarithm function for binary16 value."""
-    return log_vectorised(x)
+    return log_vectorised(x)  # type: ignore[return-value]
 
 
 def log_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

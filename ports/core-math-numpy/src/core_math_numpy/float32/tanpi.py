@@ -18,7 +18,7 @@ def tanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded tangent of binary32 value for angles in half-revolutions"""
-    return tanpi_vectorised(x)
+    return tanpi_vectorised(x)  # type: ignore[return-value]
 
 
 def tanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

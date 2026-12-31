@@ -18,7 +18,7 @@ def rsqrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded reciprocal square root of binary32 value."""
-    return rsqrt_vectorised(x)
+    return rsqrt_vectorised(x)  # type: ignore[return-value]
 
 
 def rsqrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

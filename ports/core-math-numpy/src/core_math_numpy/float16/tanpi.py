@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[17]], numpy.dtype[numpy.uint16]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint16(4095),
         numpy.uint16(1023),
@@ -39,7 +39,7 @@ lut: typing.Final[
 )
 S1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(5.9921126e-6),
@@ -2093,7 +2093,7 @@ S1: typing.Final[
 )
 C2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -4147,7 +4147,7 @@ C2: typing.Final[
 )
 C1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -6201,7 +6201,7 @@ C1: typing.Final[
 )
 S2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(1.8725352e-7),
@@ -8260,7 +8260,7 @@ def tanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution tangent for binary16 value."""
-    return tanpi_vectorised(x)
+    return tanpi_vectorised(x)  # type: ignore[return-value]
 
 
 def tanpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
@@ -8318,7 +8318,7 @@ def tanpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                 (), dtype=numpy.int32
             )
             b = numpy.array(
-                numpy.uint32(
+                (
                     ((e) >= (numpy.int32(26)))
                     or (
                         (
@@ -8327,12 +8327,12 @@ def tanpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                         )
                         == (numpy.int32(0))
                     )
-                )
+                ).astype(numpy.int32, casting="safe")
             )
             c: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
                 (), dtype=numpy.int32
             )
-            c = numpy.array(numpy.uint32((au) == (u)))
+            c = numpy.array(((au) == (u)).astype(numpy.int32, casting="safe"))
             return numpy.array(
                 (
                     (numpy.float32(0.0)) if ((b) == (c)) else (numpy.float32(-0.0))
@@ -8355,7 +8355,7 @@ def tanpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                     (), dtype=numpy.int32
                 )
                 b_0 = numpy.array(
-                    numpy.uint32(
+                    (
                         ((e) == (numpy.int32(14)))
                         or (
                             (
@@ -8364,12 +8364,12 @@ def tanpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
                             )
                             == (numpy.int32(0))
                         )
-                    )
+                    ).astype(numpy.int32, casting="safe")
                 )
                 c_0: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
                     (), dtype=numpy.int32
                 )
-                c_0 = numpy.array(numpy.uint32((au) == (u)))
+                c_0 = numpy.array(((au) == (u)).astype(numpy.int32, casting="safe"))
                 return numpy.array(
                     (
                         (numpy.float32(numpy.inf))

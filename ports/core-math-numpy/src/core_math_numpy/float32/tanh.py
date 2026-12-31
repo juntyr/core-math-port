@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(1.0), numpy.float32(-1.0)])
+] = numpy.concat([numpy.float32(1.0), numpy.float32(-1.0)])
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -24,7 +24,7 @@ def tanh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded hyperbolic tangent function for binary32 value."""
-    return tanh_vectorised(x)
+    return tanh_vectorised(x)  # type: ignore[return-value]
 
 
 def tanh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

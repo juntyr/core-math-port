@@ -18,7 +18,7 @@ def atanpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded half-revolution arc-tangent of binary32 value."""
-    return atanpi_vectorised(x)
+    return atanpi_vectorised(x)  # type: ignore[return-value]
 
 
 def atanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:
@@ -38,7 +38,7 @@ def atanpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]
     gt: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    gt = numpy.array(numpy.uint32((e) >= (numpy.int32(127))))
+    gt = numpy.array(((e) >= (numpy.int32(127))).astype(numpy.int32, casting="safe"))
     if (e) > (numpy.int32(151)):
         f: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
             (), dtype=numpy.float32

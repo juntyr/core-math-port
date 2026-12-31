@@ -16,7 +16,7 @@ from .. import utils
 
 C1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -2070,7 +2070,7 @@ C1: typing.Final[
 )
 C2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -4124,7 +4124,7 @@ C2: typing.Final[
 )
 S1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(0.0),
         numpy.float32(5.9921126e-6),
@@ -6178,7 +6178,7 @@ S1: typing.Final[
 )
 S2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float32(-0.0),
         numpy.float32(-1.8725352e-7),
@@ -8237,7 +8237,7 @@ def cospi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution cosine for binary16 value."""
-    return cospi_vectorised(x)
+    return cospi_vectorised(x)  # type: ignore[return-value]
 
 
 def cospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

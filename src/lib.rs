@@ -12266,7 +12266,8 @@ pub enum ExpressionTableU16 {
 
 impl ExpressionTableU16 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
@@ -12293,7 +12294,8 @@ pub enum ExpressionTableU32 {
 
 impl ExpressionTableU32 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
@@ -12320,7 +12322,8 @@ pub enum ExpressionTableI32 {
 
 impl ExpressionTableI32 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
@@ -12348,7 +12351,8 @@ pub enum ExpressionTableU64 {
 
 impl ExpressionTableU64 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
@@ -12376,7 +12380,8 @@ pub enum ExpressionTableU128 {
 
 impl ExpressionTableU128 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
@@ -12408,7 +12413,8 @@ pub enum ExpressionTableF16 {
 
 impl ExpressionTableF16 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
@@ -12441,7 +12447,8 @@ pub enum ExpressionTableF32 {
 
 impl ExpressionTableF32 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Identifier { shape, .. } => shape.as_ref(),
@@ -12486,7 +12493,8 @@ impl TableShapeRef<'_> {
         }
     }
 
-    const fn ndim(self) -> usize {
+    #[must_use]
+    pub const fn ndim(self) -> usize {
         match self {
             Self::Array(shape) => shape.len(),
             Self::Slice(shape) => shape.len() + 1,
@@ -12522,7 +12530,8 @@ impl TableShapeVec {
 
 impl ExpressionTableF64 {
     #[expect(clippy::indexing_slicing)] // FIXME
-    fn shape(&self) -> TableShapeRef<'_> {
+    #[must_use]
+    pub fn shape(&self) -> TableShapeRef<'_> {
         match self {
             Self::Constant(array) => TableShapeRef::Array(array.shape()),
             Self::Dynamic(array) => TableShapeRef::Array(array.shape()),
@@ -19685,11 +19694,14 @@ impl Mapper for ExplicitControlFlowConditions {
                 then: new_statements_post_return,
                 r#else: None,
             });
+            self.conditions.pop();
         }
         if let Some(expr) = final_return {
             new_statements.push(self.map_statement(PortedStatement::Return(expr)));
         }
-        if let ReturnState::Some(_) = self.r#return {
+        if let ReturnState::Some(_) = self.r#return
+            && !matches!(new_statements.last(), Some(PortedStatement::Return(_)))
+        {
             new_statements.push(PortedStatement::Print {
                 format: vec![format!("not all control flow returned in {name}\\n")],
                 arguments: vec![],
@@ -20080,6 +20092,19 @@ impl Mapper for ExplicitReturnVariable {
             .collect()
     }
 
+    fn map_unit_function(
+        &mut self,
+        name: &str,
+        parameters: VecMap<String, Type>,
+        statements: Vec<PortedStatement<ExpressionUnit>>,
+    ) -> (VecMap<String, Type>, Vec<PortedStatement<ExpressionUnit>>) {
+        let (parameters, mut statements) = self.map_typed_function(name, parameters, statements);
+        if !matches!(statements.last(), Some(PortedStatement::Return(_))) {
+            statements.push(PortedStatement::Return(Box::new(ExpressionUnit::Unit)));
+        }
+        (parameters, statements)
+    }
+
     fn map_typed_function<T: TypedExpression>(
         &mut self,
         name: &str,
@@ -20105,7 +20130,9 @@ impl Mapper for ExplicitReturnVariable {
             statements.insert(0, PortedStatement::VariableDeclaration(declaration));
         }
 
-        if let Some(out) = self.out.take() {
+        if let Some(out) = self.out.take()
+            && !matches!(statements.last(), Some(PortedStatement::Return(_)))
+        {
             let out_identifier = T::identifier(out);
             statements.push(PortedStatement::Return(Box::new(out_identifier)));
         }

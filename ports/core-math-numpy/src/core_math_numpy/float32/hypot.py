@@ -19,7 +19,7 @@ def hypot(
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded Euclidean distance function (hypot) for binary32 values."""
-    return hypot_vectorised(x, y)
+    return hypot_vectorised(x, y)  # type: ignore[return-value]
 
 
 def hypot_scalar(
@@ -50,7 +50,7 @@ def hypot_scalar(
             (), dtype=numpy.int32
         )
         snan_x = numpy.array(
-            numpy.uint32(
+            (
                 (((tx).view(numpy.uint32)) > (numpy.uint32(2139095040)))
                 and (
                     (
@@ -59,13 +59,13 @@ def hypot_scalar(
                     )
                     == (numpy.uint32(0))
                 )
-            )
+            ).astype(numpy.int32, casting="safe")
         )
         snan_y: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
             (), dtype=numpy.int32
         )
         snan_y = numpy.array(
-            numpy.uint32(
+            (
                 (((ty).view(numpy.uint32)) > (numpy.uint32(2139095040)))
                 and (
                     (
@@ -74,7 +74,7 @@ def hypot_scalar(
                     )
                     == (numpy.uint32(0))
                 )
-            )
+            ).astype(numpy.int32, casting="safe")
         )
         if ((snan_x) != (numpy.int32(0))) or ((snan_y) != (numpy.int32(0))):
             return numpy.array((x) + (y))

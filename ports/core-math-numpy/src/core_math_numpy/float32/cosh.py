@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.uint64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint64(4602678819172646912),
         numpy.uint64(4602777435163166068),
@@ -59,7 +59,7 @@ def cosh(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded hyperbolic cosine function for binary32 value."""
-    return cosh_vectorised(x)
+    return cosh_vectorised(x)  # type: ignore[return-value]
 
 
 def cosh_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

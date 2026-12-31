@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[3]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(1.2599210498948732),
@@ -30,7 +30,7 @@ def cbrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded cubic root of binary32 value."""
-    return cbrt_vectorised(x)
+    return cbrt_vectorised(x)  # type: ignore[return-value]
 
 
 def cbrt_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

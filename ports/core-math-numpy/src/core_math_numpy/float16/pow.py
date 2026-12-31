@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(2.220446049250313e-16),
         numpy.float64(2.1862853408003084e-16),
@@ -86,7 +86,7 @@ lut_0: typing.Final[
 )
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.0),
         numpy.float64(0.015504186535965254),
@@ -156,7 +156,7 @@ lut: typing.Final[
 )
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(1.0108892860517005),
@@ -232,7 +232,7 @@ def isint(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
         return numpy.array(numpy.int32(1))
 
     return numpy.array(
-        numpy.uint32(
+        (
             (
                 (
                     (((v).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
@@ -259,7 +259,7 @@ def isint(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
                     ).view(numpy.int32)
                 )
             )
-        )
+        ).astype(numpy.int32, casting="safe")
     )
 
 
@@ -269,7 +269,7 @@ def isodd(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
         return numpy.array(numpy.int32(0))
 
     return numpy.array(
-        numpy.uint32(
+        (
             (
                 (
                     (((v).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
@@ -296,7 +296,7 @@ def isodd(v: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
                     ).view(numpy.int32)
                 )
             )
-        )
+        ).astype(numpy.int32, casting="safe")
     )
 
 
@@ -746,7 +746,7 @@ def pow(
     y: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded power function for binary16 value."""
-    return pow_vectorised(x, y)
+    return pow_vectorised(x, y)  # type: ignore[return-value]
 
 
 def pow_scalar(
@@ -851,7 +851,7 @@ def pow_scalar(
         ) == (numpy.int32(31744)):
             if (
                 (
-                    numpy.uint32(
+                    (
                         (
                             (
                                 ((vx).view(numpy.uint16)).astype(
@@ -861,7 +861,7 @@ def pow_scalar(
                             & (numpy.int32(32767))
                         )
                         < (numpy.int32(15360))
-                    )
+                    ).astype(numpy.int32, casting="safe")
                 )
                 ^ (
                     (((vy).view(numpy.uint16)).astype(numpy.int32, casting="safe"))

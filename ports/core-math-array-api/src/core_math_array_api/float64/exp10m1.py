@@ -2556,13 +2556,7 @@ def exp10m1_fast[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in exp10m1_fast\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def exp10m1_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
@@ -4119,13 +4113,7 @@ def exp10m1_accurate_tiny[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in exp10m1_accurate_tiny\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def exp10m1_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -4761,13 +4749,7 @@ def exp10m1_accurate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in exp10m1_accurate\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def exp10m1[Shape: tuple[int, ...], Device: utils.Device](
@@ -6514,10 +6496,4 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_exp10m1\n", end="")
-    raise RuntimeError()
+    return out

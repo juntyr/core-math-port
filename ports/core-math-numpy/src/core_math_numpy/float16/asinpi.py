@@ -18,7 +18,7 @@ def asinpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution arc-sine for binary16 value."""
-    return asinpi_vectorised(x)
+    return asinpi_vectorised(x)  # type: ignore[return-value]
 
 
 def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
@@ -74,7 +74,9 @@ def asinpi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]
     reduce: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    reduce = numpy.array(numpy.uint32((au) >= (numpy.uint32(1056964608))))
+    reduce = numpy.array(
+        ((au) >= (numpy.uint32(1056964608))).astype(numpy.int32, casting="safe")
+    )
     if (reduce) != (numpy.int32(0)):
         if (au) == (numpy.uint32(1058054144)):
             return numpy.array(

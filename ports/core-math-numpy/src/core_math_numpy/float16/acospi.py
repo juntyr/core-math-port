@@ -18,7 +18,7 @@ def acospi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded half-revolution arc-cosine for binary16 value."""
-    return acospi_vectorised(x)
+    return acospi_vectorised(x)  # type: ignore[return-value]
 
 
 def acospi_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

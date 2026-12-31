@@ -2785,10 +2785,4 @@ def exp10m1_impl[Shape: tuple[int, ...], Device: utils.Device](
             r_return=r_return,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_exp10m1f\n", end="")
-    raise RuntimeError()
+    return out

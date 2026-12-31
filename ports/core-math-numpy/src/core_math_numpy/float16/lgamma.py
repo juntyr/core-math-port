@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0_1_2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(0.9411764705882353),
@@ -38,7 +38,7 @@ lut_0_1_2: typing.Final[
 )
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(9.372730068330667e-18),
         numpy.float64(0.06062462181643487),
@@ -60,7 +60,7 @@ lut_0_1: typing.Final[
 )
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(-21.02242974712385),
         numpy.float64(-5.2778355372066486),
@@ -74,7 +74,7 @@ lut_0_1_2_3: typing.Final[
 )
 lut_0_1_2_3_4: typing.Final[
     numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(-41.71231062445876),
         numpy.float64(-8.19318858118602),
@@ -88,7 +88,7 @@ lut_0_1_2_3_4: typing.Final[
 )
 lut_0_1_2_3_4_5_6_7_8: typing.Final[
     numpy.ndarray[tuple[typing.Literal[7]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(-44.80915068895768),
         numpy.float64(-9.412835290371454),
@@ -101,7 +101,7 @@ lut_0_1_2_3_4_5_6_7_8: typing.Final[
 )
 lut_0_1_2_3_4_5_6_7_8_9: typing.Final[
     numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(-82.27591560063709),
         numpy.float64(-14.56281571764002),
@@ -293,7 +293,7 @@ def lgamma(
     numpy.ndarray[utils.S_co, numpy.dtype[numpy.int32]],
 ]:
     """Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value."""
-    return lgamma_vectorised(xf16)
+    return lgamma_vectorised(xf16)  # type: ignore[return-value]
 
 
 def lgamma_scalar(

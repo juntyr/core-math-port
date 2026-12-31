@@ -16,10 +16,10 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.array([numpy.float32(-1.4901161e-8), numpy.float32(2.9802322e-8)])
+] = numpy.concat([numpy.float32(-1.4901161e-8), numpy.float32(2.9802322e-8)])
 E: typing.Final[
     numpy.ndarray[tuple[typing.Literal[128]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(1.0054299011128027),
@@ -155,9 +155,9 @@ lut_0_1_2: typing.Final[
     numpy.ndarray[
         tuple[typing.Literal[2], typing.Literal[16]], numpy.dtype[numpy.float64]
     ]
-] = numpy.array(
+] = numpy.concat(
     [
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float64(0.8777023949849978),
                 numpy.float64(3.7),
@@ -177,7 +177,7 @@ lut_0_1_2: typing.Final[
                 numpy.float64(0.003590883161041724),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float64(4.304476145626969),
                 numpy.float64(2.95),
@@ -201,7 +201,7 @@ lut_0_1_2: typing.Final[
 )
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-] = numpy.array([numpy.float64(0.0), numpy.float64(2.0)])
+] = numpy.concat([numpy.float64(0.0), numpy.float64(2.0)])
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
@@ -209,7 +209,7 @@ def erfc(
     xf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded complementary error function for the binary16 format"""
-    return erfc_vectorised(xf16)
+    return erfc_vectorised(xf16)  # type: ignore[return-value]
 
 
 def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:
@@ -245,7 +245,9 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
         (), dtype=numpy.int64
     )
-    i = numpy.array(numpy.int64((at) > (numpy.uint32(1074073600))))
+    i = numpy.array(
+        ((at) > (numpy.uint32(1074073600))).astype(numpy.int64, casting="safe")
+    )
     if ((t).view(numpy.uint32)) > (numpy.uint32(3228911562)):
         if ((t).view(numpy.uint32)) >= (numpy.uint32(4286578688)):
             if ((t).view(numpy.uint32)) == (numpy.uint32(4286578688)):
@@ -400,11 +402,19 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
     z = numpy.array(
         (
             (axd)
-            - (((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+            - (
+                ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe"), :])[
+                    numpy.uintp(0)
+                ]
+            )
         )
         / (
             (axd)
-            + (((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)])
+            + (
+                ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe"), :])[
+                    numpy.uintp(1)
+                ]
+            )
         )
     )
     z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -420,7 +430,7 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
     )
     z8 = numpy.array((z4) * (z4))
     c_0: numpy.ndarray[tuple[int], numpy.dtype[numpy.float64]]
-    c_0 = ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(3) :]
+    c_0 = ((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(3) :]
     s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -456,7 +466,7 @@ def erfc_scalar(xf16: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16
         )
     )
     s = numpy.array(
-        (((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(2)])
+        (((lut_0_1_2)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(2)])
         + ((z) * (s))
     )
     r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(

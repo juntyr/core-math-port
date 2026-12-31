@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[18]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.4426950408889634),
         numpy.float64(2.0355273740931317e-17),
@@ -40,7 +40,7 @@ lut_0: typing.Final[
 )
 inv: typing.Final[
     numpy.ndarray[tuple[typing.Literal[46]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.40625),
         numpy.float64(1.375),
@@ -94,156 +94,156 @@ log2inv: typing.Final[
     numpy.ndarray[
         tuple[typing.Literal[46], typing.Literal[2]], numpy.dtype[numpy.float64]
     ]
-] = numpy.array(
+] = numpy.concat(
     [
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.4918530963296747), numpy.float64(1.0820682119194486e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.45943161863729726), numpy.float64(3.8053583859449705e-19)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.42626475470209796), numpy.float64(1.9932012137193316e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.3923174227787603), numpy.float64(1.6328502208352762e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.37503943134692475), numpy.float64(-1.099000777384843e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.33985000288462475), numpy.float64(2.0897960245560436e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.32192809488736235), numpy.float64(3.717019964142682e-19)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.28540221886224837), numpy.float64(2.726283638197372e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.2667865406949014), numpy.float64(1.148454798555715e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.22881869049588088), numpy.float64(5.967894054218645e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.20945336562894978), numpy.float64(1.747801539116594e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.16992500144231237), numpy.float64(1.0448980122780218e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float64(-0.14974711950468206),
                 numpy.float64(-3.3957331682262494e-18),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.12928301694496647), numpy.float64(1.147571414337692e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float64(-0.10852445677816905),
                 numpy.float64(-5.4046572138033075e-18),
             ]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.0874628412503394), numpy.float64(-6.765321226991275e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(-0.06608919045777244), numpy.float64(4.130247852756734e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [
                 numpy.float64(-0.044394119358453436),
                 numpy.float64(-1.3338680039226223e-18),
             ]
         ),
-        numpy.array([numpy.float64(0.0), numpy.float64(0.0)]),
-        numpy.array([numpy.float64(0.0), numpy.float64(0.0)]),
-        numpy.array(
+        numpy.concat([numpy.float64(0.0), numpy.float64(0.0)]),
+        numpy.concat([numpy.float64(0.0), numpy.float64(0.0)]),
+        numpy.concat(
             [numpy.float64(0.034215715337912955), numpy.float64(1.1151059892428047e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.057485494660760125), numpy.float64(1.1745696149950948e-19)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.08113676272540549), numpy.float64(7.610716771889941e-19)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.09310940439148147), numpy.float64(5.596192057804377e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.11735695063815874), numpy.float64(5.45905252946375e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.14201900487242788), numpy.float64(-4.898294009682521e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.16079621190305607), numpy.float64(-7.518564749957147e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.1798210375848123), numpy.float64(-7.144809625324702e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.19910010007969528), numpy.float64(-1.3263604826229526e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.2186402864753404), numpy.float64(7.522378350087652e-19)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.2384487675555207), numpy.float64(-7.16757233710703e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.25853301359885306), numpy.float64(-4.3007535189465375e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.2720795454368008), numpy.float64(2.476475356878588e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.29264086791911725), numpy.float64(-3.485682515565736e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.31349947281678164), numpy.float64(-2.4630201066282264e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.3275746580285044), numpy.float64(2.6214744450027748e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.34894830882107136), numpy.float64(2.32325257219613e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.37064337992039037), numpy.float64(1.0829515961374715e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.38529015588479176), numpy.float64(2.2208024293925304e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.4000871578128723), numpy.float64(2.4103897311490816e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.4150374992788438), numpy.float64(5.224490061390109e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.43014439166905216), numpy.float64(-3.494516357745965e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.4531055401123633), numpy.float64(2.1370790227232135e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.46861853948368787), numpy.float64(2.119503535530862e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.4843001617159575), numpy.float64(1.9794762178834054e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.5001541129167947), numpy.float64(-4.028869598543938e-17)]
         ),
     ]
 )
 exp2_T: typing.Final[
     numpy.ndarray[tuple[typing.Literal[33]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(-0.5),
         numpy.float64(-0.46875),
@@ -284,110 +284,110 @@ exp2_U: typing.Final[
     numpy.ndarray[
         tuple[typing.Literal[33], typing.Literal[2]], numpy.dtype[numpy.float64]
     ]
-] = numpy.array(
+] = numpy.concat(
     [
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.7071067811865476), numpy.float64(-4.833646656726457e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.7225904034885233), numpy.float64(-1.5118790674969937e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.7384130729697497), numpy.float64(-1.741997278446398e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.7545822137967114), numpy.float64(-5.082276638771475e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.7711054127039704), numpy.float64(3.9749174048488104e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.7879904225539432), numpy.float64(-5.068458235639152e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.8052451659746271), numpy.float64(1.2353596284898944e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.8228777390769825), numpy.float64(-5.062839956837386e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.8408964152537145), numpy.float64(4.099505010290748e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.859309649061239), numpy.float64(-9.256902091315555e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.8781260801866497), numpy.float64(1.4800703477244367e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.8973545375015536), numpy.float64(9.113729213956043e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.9170040432046712), numpy.float64(1.6415536121228136e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.93708381705515), numpy.float64(-3.061381706502071e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.9576032806985737), numpy.float64(-5.3099730280979813e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(0.9785720620877001), numpy.float64(4.480383895518334e-17)]
         ),
-        numpy.array([numpy.float64(1.0), numpy.float64(0.0)]),
-        numpy.array(
+        numpy.concat([numpy.float64(1.0), numpy.float64(0.0)]),
+        numpy.concat(
             [numpy.float64(1.0218971486541166), numpy.float64(5.109225028973444e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.0442737824274138), numpy.float64(8.551889705537965e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.0671404006768237), numpy.float64(-7.899853966841582e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.0905077326652577), numpy.float64(-3.046782079812471e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.1143867425958924), numpy.float64(1.0410278456845571e-16)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.1387886347566916), numpy.float64(8.912812676025408e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.1637248587775775), numpy.float64(3.8292048369240935e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.189207115002721), numpy.float64(3.982015231465646e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.215247359980469), numpy.float64(-7.712630692681488e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.241857812073484), numpy.float64(4.658027591836937e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.2690509571917332), numpy.float64(2.667932131342186e-18)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.2968395546510096), numpy.float64(2.5382502794888315e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.3252366431597413), numpy.float64(-2.8587312100388614e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.3542555469368927), numpy.float64(7.70094837980299e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.383909881963832), numpy.float64(-6.770511658794786e-17)]
         ),
-        numpy.array(
+        numpy.concat(
             [numpy.float64(1.4142135623730951), numpy.float64(-9.667293313452913e-17)]
         ),
     ]
 )
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[8]], numpy.dtype[numpy.uint32]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.uint32(0),
         numpy.uint32(4095),
@@ -401,7 +401,7 @@ lut_0_1_2_3: typing.Final[
 )
 lut_0_1_2_3_4: typing.Final[
     numpy.ndarray[tuple[typing.Literal[158]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(536870912.0),
         numpy.float64(268435456.0),
@@ -584,13 +584,13 @@ def is_signalingf(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.int32]:
         (((u).view(numpy.uint16)) ^ (numpy.uint16(512))).view(numpy.float16)
     )
     return numpy.array(
-        numpy.uint32(
+        (
             (
                 (((u).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
                 & (numpy.int32(32767))
             )
             > (numpy.int32(32256))
-        )
+        ).astype(numpy.int32, casting="safe")
     )
 
 
@@ -618,10 +618,10 @@ def isint(y: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.int32]:
             return numpy.array(numpy.int32(1))
 
         return numpy.array(
-            numpy.uint32(
+            (
                 (((wy).view(numpy.uint32)) << ((s).view(numpy.uint32)))
                 == (numpy.uint32(0))
-            )
+            ).astype(numpy.int32, casting="safe")
         )
 
     if (((wy).view(numpy.uint32)) << (numpy.uint32(1))) == (numpy.uint32(0)):
@@ -924,7 +924,11 @@ def _log2p1(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     e = numpy.array(
         (
             ((((v).view(numpy.uint64)) >> (numpy.uint64(52))) - (numpy.uint64(1023)))
-            + (numpy.uint64((m) >= (numpy.uint64(1865452045155277))))
+            + (
+                ((m) >= (numpy.uint64(1865452045155277))).astype(
+                    numpy.uint64, casting="safe"
+                )
+            )
         ).view(numpy.int64)
     )
     v = numpy.array(
@@ -965,7 +969,7 @@ def _log2p1(x: utils.Scalar[numpy.float64]) -> utils.Scalar[numpy.float64]:
     return numpy.array(
         ((e).astype(numpy.float64, casting="unsafe"))
         + (
-            (((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+            (((log2inv)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(0)])
             + (p)
         )
     )
@@ -1001,7 +1005,7 @@ def exp2_1(
     )
     r = numpy.array((r) - ((exp2_T)[(i).astype(numpy.uintp, casting="unsafe")]))
     v = numpy.array(
-        (((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)])
+        (((exp2_U)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(0)])
         * (q1(r))
     )
     err: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -1103,7 +1107,7 @@ def is_exact_or_midpoint(
 
         if (m) == (numpy.uint32(1)):
             return numpy.array(
-                numpy.uint32(
+                (
                     (
                         (numpy.float32(-24.0))
                         <= ((y) * ((e).astype(numpy.float32, casting="unsafe")))
@@ -1112,7 +1116,7 @@ def is_exact_or_midpoint(
                         ((y) * ((e).astype(numpy.float32, casting="unsafe")))
                         < (numpy.float32(16.0))
                     )
-                )
+                ).astype(numpy.int32, casting="safe")
             )
 
         if ((y) < (numpy.float32(0.0))) or ((numpy.float32(7.0)) < (y)):
@@ -1160,7 +1164,9 @@ def is_exact_or_midpoint(
         if (my) > (numpy.uint64(2048)):
             midpoint[()] = numpy.int32(1)
 
-        return numpy.array(numpy.uint32(((e) * (y_int)) >= (numpy.int32(-24))))
+        return numpy.array(
+            (((e) * (y_int)) >= (numpy.int32(-24))).astype(numpy.int32, casting="safe")
+        )
 
     n: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
         (), dtype=numpy.uint32
@@ -1245,7 +1251,9 @@ def is_exact_or_midpoint(
             )
 
         return numpy.array(
-            numpy.uint32((numpy.int32(-24)) <= (ez_0) < (numpy.int32(16)))
+            ((numpy.int32(-24)) <= (ez_0) < (numpy.int32(16))).astype(
+                numpy.int32, casting="safe"
+            )
         )
 
     while True:
@@ -1296,12 +1304,12 @@ def is_exact_or_midpoint(
         (numpy.int32(32))
         - ((utils.count_leading_zeros_uint32(numpy.array(my_0))).view(numpy.int32))
     )
-    midpoint[()] = numpy.uint32((my_0) >= (numpy.uint32(2048)))
+    midpoint[()] = ((my_0) >= (numpy.uint32(2048))).astype(numpy.int32, casting="safe")
     return numpy.array(
-        numpy.uint32(
+        (
             ((numpy.int32(-24)) <= ((e) * ((n).view(numpy.int32))))
             and ((((e) * ((n).view(numpy.int32))) + (t_0)) <= (numpy.int32(16)))
-        )
+        ).astype(numpy.int32, casting="safe")
     )
 
 
@@ -1371,10 +1379,10 @@ def exp2_2(
         qh,
         ql,
         numpy.array(
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
+            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(0)]
         ),
         numpy.array(
-            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
+            ((exp2_U)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(1)]
         ),
         qh,
         ql,
@@ -1511,7 +1519,11 @@ def log2p1_accurate(
     e = numpy.array(
         (
             ((((v).view(numpy.uint64)) >> (numpy.uint64(52))) - (numpy.uint64(1023)))
-            + (numpy.uint64((m) >= (numpy.uint64(1865452045155277))))
+            + (
+                ((m) >= (numpy.uint64(1865452045155277))).astype(
+                    numpy.uint64, casting="safe"
+                )
+            )
         ).view(numpy.int64)
     )
     h[()] = (h) * (
@@ -1558,11 +1570,11 @@ def log2p1_accurate(
         l,
         numpy.array((e).astype(numpy.float64, casting="unsafe")),
         numpy.array(
-            ((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(0)]
+            ((log2inv)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(0)]
         ),
     )
     l[()] = (l) + (
-        ((log2inv)[(i).astype(numpy.uintp, casting="unsafe")])[numpy.uintp(1)]
+        ((log2inv)[(i).astype(numpy.uintp, casting="unsafe"), :])[numpy.uintp(1)]
     )
     t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
@@ -1725,7 +1737,7 @@ def compound(
     yf16: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded compound function for binary16 values."""
-    return compound_vectorised(xf16, yf16)
+    return compound_vectorised(xf16, yf16)  # type: ignore[return-value]
 
 
 def compound_scalar(

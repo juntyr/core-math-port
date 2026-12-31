@@ -18,7 +18,7 @@ def sqrt(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float16]]:
     """Correctly-rounded square root function for binary16 value."""
-    return sqrt_vectorised(x)
+    return sqrt_vectorised(x)  # type: ignore[return-value]
 
 
 def sqrt_scalar(x: utils.Scalar[numpy.float16]) -> utils.Scalar[numpy.float16]:

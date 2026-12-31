@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[128]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(0.0),
         numpy.float64(0.049067674327418015),
@@ -155,7 +155,7 @@ def sinpi(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded sine of binary32 value for angles in half-revolutions"""
-    return sinpi_vectorised(x)
+    return sinpi_vectorised(x)  # type: ignore[return-value]
 
 
 def sinpi_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

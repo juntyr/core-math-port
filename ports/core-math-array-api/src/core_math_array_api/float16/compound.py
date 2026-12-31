@@ -495,7 +495,7 @@ def set_flag[Shape: tuple[int, ...], Device: utils.Device](
     device: Device,
     flag: utils.floating_exception,
 ) -> None:
-    pass
+    return None
 
 
 def is_signalingf[Shape: tuple[int, ...], Device: utils.Device](
@@ -774,13 +774,7 @@ def isint[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in isint\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def fast_two_sum[Shape: tuple[int, ...], Device: utils.Device](
@@ -1807,13 +1801,7 @@ def exp2_1[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in exp2_1\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
@@ -3905,13 +3893,7 @@ def is_exact_or_midpoint[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in is_exact_or_midpoint\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
@@ -4810,13 +4792,7 @@ def exp2_2[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in exp2_2\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def log2p1_accurate[Shape: tuple[int, ...], Device: utils.Device](
@@ -6745,13 +6721,7 @@ def as_compoundf_special_f16[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in as_compoundf_special_f16\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def compound[Shape: tuple[int, ...], Device: utils.Device](
@@ -7679,10 +7649,4 @@ def compound_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_compoundf16\n", end="")
-    raise RuntimeError()
+    return out

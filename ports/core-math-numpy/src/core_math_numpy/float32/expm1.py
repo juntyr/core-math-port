@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float64]]
-] = numpy.array(
+] = numpy.concat(
     [
         numpy.float64(1.0),
         numpy.float64(1.0218971486541166),
@@ -59,7 +59,7 @@ def expm1(
     x: numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]],
 ) -> numpy.ndarray[utils.S_co, numpy.dtype[numpy.float32]]:
     """Correctly-rounded exponential function biased by 1 for binary32 value."""
-    return expm1_vectorised(x)
+    return expm1_vectorised(x)  # type: ignore[return-value]
 
 
 def expm1_scalar(x: utils.Scalar[numpy.float32]) -> utils.Scalar[numpy.float32]:

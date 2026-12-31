@@ -4055,13 +4055,7 @@ def cr_sin_moderate[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_sin_moderate\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
@@ -4469,13 +4463,7 @@ def cr_sin_large[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_sin_large\n", end="")
-    raise RuntimeError()
+    return out
 
 
 def sin[Shape: tuple[int, ...], Device: utils.Device](
@@ -4842,10 +4830,4 @@ def sin_impl[Shape: tuple[int, ...], Device: utils.Device](
             shape=shape,
         )
 
-    r_return = xp.full(shape, True, dtype=xp.bool, device=device)
-    if xp.all(r_return):
-        return out
-
-    cond_noreturn = xp.full(shape, False, dtype=xp.bool, device=device)
-    print("not all control flow returned in cr_sin\n", end="")
-    raise RuntimeError()
+    return out
