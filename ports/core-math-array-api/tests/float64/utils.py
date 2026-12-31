@@ -7,7 +7,7 @@ from array_api.latest import ArrayNamespace
 from array_api_compat import array_namespace
 from tqdm import tqdm
 
-from core_math_array_api.utils import (
+from core_math_array_api._utils import (
     Device,
     DType,
     ShapedArray,

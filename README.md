@@ -1,16 +1,17 @@
 # core-math-port
 
 [![image](https://img.shields.io/github/actions/workflow/status/juntyr/core-math-port/ci.yml?branch=main)](https://github.com/juntyr/core-math-port/actions/workflows/ci.yml?query=branch%3Amain)
+[![image](https://readthedocs.org/projects/core-math-port/badge/?version=latest)](https://core-math-port.readthedocs.io/en/latest/?badge=latest)
 [![image](https://zenodo.org/badge/DOI/10.5281/zenodo.25038336.svg)](https://doi.org/10.5281/zenodo.25038336)
 
-Human-written automatic ports of [CORE-MATH], providing correctly-rounded math functions:
+Correctly-rounded math functions for Rust, NumPy, and the Python Array API using human-written automatic ports of [CORE-MATH]:
 
 - `core-math-rust`: [![image](https://img.shields.io/crates/v/core-math-rust)](https://crates.io/crates/core-math-rust)
   - Scalar
-- `core-math-numpy`: [![image](https://img.shields.io/pypi/v/core_math_numpy.svg)](https://pypi.python.org/pypi/core-math-numpy)
+- `core-math-numpy`: [![image](https://img.shields.io/pypi/v/core_math_numpy.svg)](https://pypi.org/project/core-math-numpy)
   - Externally vectorised using `numpy.vectorize` but internally scalar, i.e. no vectorised performance
-- `core-math-array-api`: [![image](https://img.shields.io/pypi/v/core_math_array_api.svg)](https://pypi.python.org/pypi/core-math-array-api)
-  - Internally vectorised
+- `core-math-array-api`: [![image](https://img.shields.io/pypi/v/core_math_array_api.svg)](https://pypi.org/project/core-math-array-api)
+  - Fully vectorised
 
 ## Related Projects
 

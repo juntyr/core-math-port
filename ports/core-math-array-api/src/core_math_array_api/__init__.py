@@ -1,11 +1,10 @@
 """
-Human-written automatic Python [array API] port of [CORE-MATH],
-providing correctly-rounded math functions.
+Correctly-rounded math functions for the [Array API] with a human-written
+automatic port of [CORE-MATH].
 
-The port uses `numpy.vectorize` but is internally scalar and does not achieve
-vectorised performance.
+The functions are fully vectorised.
 
-[array API]: https://data-apis.org/array-api/
+[Array API]: https://data-apis.org/array-api/
 [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
 """
 

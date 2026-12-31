@@ -1,0 +1,98 @@
+site_name: core-math-port
+site_author: Juniper Tyree
+site_url: !ENV READTHEDOCS_CANONICAL_URL
+repo_url: https://github.com/juntyr/core-math-port/
+edit_uri: blob/main/
+
+strict: true
+
+markdown_extensions:
+  - footnotes
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      use_pygments: true
+      noclasses: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.blocks.admonition
+  - pymdownx.blocks.details
+
+extra_javascript:
+  - js/katex.js
+  - https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/katex.min.js
+  - https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/contrib/auto-render.min.js
+
+extra_css:
+  - https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/katex.min.css
+
+theme:
+  name: readthedocs
+  custom_dir: docs/overrides
+  highlightjs: false
+  navigation_depth: 99
+
+nav:
+  - Home: index.md
+  - API Reference:
+      - core-math-rust: https://docs.rs/core-math-rust/latest/core_math_rust/
+  - Links:
+      - GitHub: https://github.com/juntyr/core-math-port
+      - Ports:
+          - core-math-rust: https://crates.io/crates/core-math-rust
+          - core-math-numpy: https://pypi.org/project/core-math-numpy/
+          - core-math-array-api: https://pypi.org/project/core-math-array-api
+
+plugins:
+  - exclude:
+      glob:
+        - hooks/*
+        - overrides/*
+  - search
+  - open-in-new-tab
+  - autorefs
+  - mkdocstrings-python-generator:
+      source_dirs:
+        - nav_heading: [API Reference]
+          base: ports/core-math-numpy/src
+          edit_uri: blob/main/ports/core-math-numpy/src/
+          ignore: ["_acos.py", "_acosh.py", "_acospi.py", "_asin.py", "_asinh.py", "_asinpi.py", "_atan.py", "_atan2.py", "_atan2pi.py", "_atanh.py", "_atanpi.py", "_cbrt.py", "_compound.py", "_cos.py", "_cosh.py", "_cospi.py", "_erf.py", "_erfc.py", "_exp.py", "_exp10.py", "_exp10m1.py", "_exp2.py", "_exp2m1.py", "_expm1.py", "_hypot.py", "_lgamma.py", "_log.py", "_log10.py", "_log10p1.py", "_log1p.py", "_log2.py", "_log2p1.py", "_pow.py", "_rsqrt.py", "_sin.py", "_sincos.py", "_sinh.py", "_sinpi.py", "_sqrt.py", "_tan.py", "_tanh.py", "_tanpi.py", "_tgamma.py", "_utils.py"]
+        - nav_heading: [API Reference]
+          base: ports/core-math-array-api/src
+          edit_uri: blob/main/ports/core-math-array-api/src/
+          ignore: ["_acos.py", "_acosh.py", "_acospi.py", "_asin.py", "_asinh.py", "_asinpi.py", "_atan.py", "_atan2.py", "_atan2pi.py", "_atanh.py", "_atanpi.py", "_cbrt.py", "_compound.py", "_cos.py", "_cosh.py", "_cospi.py", "_erf.py", "_erfc.py", "_exp.py", "_exp10.py", "_exp10m1.py", "_exp2.py", "_exp2m1.py", "_expm1.py", "_hypot.py", "_lgamma.py", "_log.py", "_log10.py", "_log10p1.py", "_log1p.py", "_log2.py", "_log2p1.py", "_pow.py", "_rsqrt.py", "_sin.py", "_sincos.py", "_sinh.py", "_sinpi.py", "_sqrt.py", "_tan.py", "_tanh.py", "_tanpi.py", "_tgamma.py", "_utils.py"]
+  - mkdocs-simple-hooks:
+      hooks:
+        on_nav: "docs.hooks.section_index:on_nav"
+        on_page_context: "docs.hooks.edit_uri:on_page_context"
+  - section-index
+  - mkdocstrings:
+      enable_inventory: true
+      handlers:
+        python:
+          options:
+            docstring_section_style: list
+            docstring_style: numpy
+            show_if_no_docstring: true
+            filters: ["!^_$", "!^_[^_]", "!^__", "^__init__$", "^__call__$"]
+            members_order: source
+            group_by_category: false
+            show_source: false
+            separate_signature: true
+            show_signature_annotations: true
+            signature_crossrefs: true
+            relative_crossrefs: true
+            show_root_toc_entry: true
+            merge_init_into_class: true
+            summary:
+              attributes: false
+              classes: true
+              functions: true
+              modules: true
+          inventories:
+            - https://docs.python.org/3.12/objects.inv
+            - https://numpy.org/doc/2.4/objects.inv
+            - https://typing-extensions.readthedocs.io/en/stable/objects.inv
+
+watch:
+  - docs
+  - ports

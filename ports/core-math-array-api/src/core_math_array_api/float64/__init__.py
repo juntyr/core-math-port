@@ -27,23 +27,23 @@ __all__ = [
     "tanpi",
 ]
 
-from .acos import acos
-from .asin import asin
-from .atan import atan
-from .atanpi import atanpi
-from .cos import cos
-from .cosh import cosh
-from .erf import erf
-from .erfc import erfc
-from .exp import exp
-from .exp2 import exp2
-from .exp2m1 import exp2m1
-from .exp10 import exp10
-from .exp10m1 import exp10m1
-from .expm1 import expm1
-from .hypot import hypot
-from .log1p import log1p
-from .sin import sin
-from .sinh import sinh
-from .tanh import tanh
-from .tanpi import tanpi
+from ._acos import acos
+from ._asin import asin
+from ._atan import atan
+from ._atanpi import atanpi
+from ._cos import cos
+from ._cosh import cosh
+from ._erf import erf
+from ._erfc import erfc
+from ._exp import exp
+from ._exp2 import exp2
+from ._exp2m1 import exp2m1
+from ._exp10 import exp10
+from ._exp10m1 import exp10m1
+from ._expm1 import expm1
+from ._hypot import hypot
+from ._log1p import log1p
+from ._sin import sin
+from ._sinh import sinh
+from ._tanh import tanh
+from ._tanpi import tanpi

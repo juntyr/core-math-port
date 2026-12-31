@@ -33,6 +33,7 @@ jobs:
             --enable-index-page \
             --generate-link-to-definition \
             --extern-html-root-url core-math=https://docs.rs/core-math/1.4.0/ \
+            --cfg docsrs \
             -Zunstable-options\
           " cargo doc \
             --all \

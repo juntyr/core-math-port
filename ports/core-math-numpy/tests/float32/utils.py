@@ -3,7 +3,7 @@ from typing import TypeVar
 
 import numpy
 
-from core_math_numpy.utils import extract_scalar, mul_add_float32
+from core_math_numpy._utils import extract_scalar, mul_add_float32
 
 S_co = TypeVar("S_co", bound=tuple[int, ...], covariant=True)
 
