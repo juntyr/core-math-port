@@ -1,7 +1,7 @@
 // Correctly-rounded sine for binary16 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/sin/sinf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/77ed3a4035cb519f18a78fbb58b381a7f78ddbf4/src/binary16/sin/sinf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

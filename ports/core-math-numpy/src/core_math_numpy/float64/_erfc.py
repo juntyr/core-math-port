@@ -1,7 +1,7 @@
 # Correctly-rounded complementary error function for the binary64 format
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/erfc/erfc.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/ea3793cc97ba1cc5afa5daa6bca55743dafa7131/src/binary64/erfc/erfc.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -4923,7 +4923,7 @@ lut_0_1_2_3_4: typing.Final[
             [
                 numpy.float64(-1.2480597312614749e-11),
                 numpy.float64(1.0000000000140827),
-                numpy.float64(-1.1102230246251564e-16),
+                numpy.float64(1.1102230246251564e-16),
             ],
             shape=(3,),
             dtype=numpy.float64,
@@ -6376,33 +6376,33 @@ def cr_erfc_accurate(x: _utils.Scalar[numpy.float64]) -> _utils.Scalar[numpy.flo
         (), dtype=numpy.float64
     )
     if (x) < (numpy.float64(0.0)):
-        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
-            (), dtype=numpy.int32
+        i: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+            (), dtype=numpy.uint32
         )
-        i = numpy.array(numpy.int32(0))
+        i = numpy.array(numpy.uint32(0))
         while True:
-            if (i) >= (numpy.int32(17)):
+            if (i) >= (numpy.uint32(17)):
                 break
 
             if (x) == (
-                ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="unsafe"), :])[
+                ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="safe"), :])[
                     numpy.uintp(0)
                 ]
             ):
                 return numpy.array(
                     (
-                        ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="unsafe"), :])[
+                        ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="safe"), :])[
                             numpy.uintp(1)
                         ]
                     )
                     + (
-                        ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="unsafe"), :])[
+                        ((lut_0_1_2_3_4)[(i).astype(numpy.uintp, casting="safe"), :])[
                             numpy.uintp(2)
                         ]
                     )
                 )
 
-            i = numpy.array((i) + (numpy.int32(1)))
+            i = numpy.array((i) + (numpy.uint32(1)))
 
         cr_erf_accurate(h, l, numpy.array(-(x)))
         fast_two_sum(h, t, numpy.array(numpy.float64(1.0)), h)

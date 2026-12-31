@@ -323,6 +323,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             "lgamma",  // see rust port
             "log10p1", // see rust port
             "log2p1",  // see rust port
+            "pow",     // TODO
             "sin",     // see rust port
             "sincos",  // see rust port
             "sinh",    // see rust port
@@ -2610,7 +2611,51 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
         }
         self.writer.write_str(" = ")?;
 
-        if let AnyExpression::U32(ExpressionU32::PostDecrement(name)) = &**expr {
+        if let AnyExpression::U32(ExpressionU32::PostIncrement(name)) = &**expr {
+            assert!(!out);
+
+            let cond = self.conditions.last().cloned();
+            if let Some(cond) = &cond {
+                self.writer.write_str("_utils._apply_where_else(xp, ")?;
+                self.write_identifier(cond)?;
+                self.writer.write_str(", lambda ")?;
+                self.write_identifier(name)?;
+                self.writer.write_str(": ")?;
+                self.write_identifier(name)?;
+                self.writer.write_str(" - 1, lambda ")?;
+                self.write_identifier(name)?;
+                self.writer.write_str(": ")?;
+                self.write_identifier(name)?;
+                self.writer.write_str(", ..., ")?;
+                self.write_identifier(name)?;
+                self.writer.write_char('=')?;
+            } else {
+                self.writer.write_char('(')?;
+            }
+
+            self.writer.write_char('(')?;
+            self.write_identifier(name)?;
+            self.writer.write_str(" := ")?;
+
+            if cond.is_some() {
+                self.writer.write_str("_utils._assign_pre_increment(xp, ")?;
+            }
+            self.write_identifier(name)?;
+            if let Some(cond) = &cond {
+                self.writer.write_str(", ")?;
+                self.write_identifier(cond)?;
+                self.writer.write_char(')')?;
+            } else {
+                self.writer.write_str(" + 1")?;
+            }
+            self.writer.write_char(')')?;
+
+            return if cond.is_some() {
+                self.writer.write_char(')')
+            } else {
+                self.writer.write_str(" - 1)")
+            };
+        } else if let AnyExpression::U32(ExpressionU32::PostDecrement(name)) = &**expr {
             assert!(!out);
 
             let cond = self.conditions.last().cloned();
@@ -3543,6 +3588,8 @@ impl<'a, T: fmt::Write> ArrayApiPort<'a, T> {
                 self.write_expression_u32(right)?;
                 self.writer.write_char(')')
             }
+            #[expect(clippy::unimplemented)]
+            ExpressionU32::PostIncrement(_) => unimplemented!("nested post increment"),
             #[expect(clippy::unimplemented)]
             ExpressionU32::PostDecrement(_) => unimplemented!("nested post decrement"),
             ExpressionU32::Multiply { left, right } => {

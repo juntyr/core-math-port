@@ -1,7 +1,7 @@
 # Correctly-rounded Euclidean distance function (hypot) for binary64 values.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/a0fce681ad2f73dcf4876a375ada09e0519dbf70/src/binary64/hypot/hypot.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/1f0aa4c472cacf2460e4d4f40f5a5e6cb7fa0ba8/src/binary64/hypot/hypot.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -374,8 +374,6 @@ def hypot_scalar(
 ) -> _utils.Scalar[numpy.float64]:
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
-    flag: None = None
-    flag = get_flags()  # type: ignore[func-returns-value]
     xi: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )
@@ -455,6 +453,8 @@ def hypot_scalar(
 
         ex = numpy.array((xd).view(numpy.uint64))
         if ((ex) >> (numpy.uint64(52))) == (numpy.uint64(0)):
+            flag: None = None
+            flag = get_flags()  # type: ignore[func-returns-value]
             return numpy.array(as_hypot_denorm(ex, ey, flag))
 
         nz: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
@@ -601,7 +601,9 @@ def hypot_scalar(
         (((mid) == (numpy.uint64(0))) or ((midm) == (numpy.uint64(0))))
         or ((aidr) < (numpy.uint64(4156822456062967808)))
     ) or ((aidr) > (numpy.uint64(4368491638549380992))):
-        thd = numpy.array(as_hypot_hard(x, y, flag))
+        flag_0: None = None
+        flag_0 = get_flags()  # type: ignore[func-returns-value]
+        thd = numpy.array(as_hypot_hard(x, y, flag_0))
 
     thd = numpy.array(
         (((thd).view(numpy.uint64)) - ((off).view(numpy.uint64))).view(numpy.float64)

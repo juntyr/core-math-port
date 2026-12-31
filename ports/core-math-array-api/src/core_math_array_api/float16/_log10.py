@@ -1,7 +1,7 @@
 # Correctly-rounded radix-10 logarithm function for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/log10/log10f16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/a7efb970ffc10507f3b73b8a5352b19510ec8181/src/binary16/log10/log10f16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -2186,17 +2186,24 @@ def log10_impl[Shape: tuple[int, ...], Device: _utils.Device](
                         (xp.astype(u, xp.int32))
                         == (xp.full(shape, 32768, dtype=xp.int32, device=device)),
                     ),
-                    xp.full(
-                        shape, float("-inf"), dtype=_utils._float16(xp), device=device
-                    ),
-                    (x)
-                    + (
-                        xp.full(
-                            shape,
-                            float("nan"),
-                            dtype=_utils._float16(xp),
-                            device=device,
-                        )
+                    (xp.full(shape, 1.0, dtype=_utils._float16(xp), device=device))
+                    / (x),
+                    xp.where(
+                        _utils._cast_bool(
+                            xp,
+                            (xp.astype(u, xp.int32))
+                            >= (xp.full(shape, 65024, dtype=xp.int32, device=device)),
+                        ),
+                        x,
+                        (x)
+                        + (
+                            xp.full(
+                                shape,
+                                float("nan"),
+                                dtype=_utils._float16(xp),
+                                device=device,
+                            )
+                        ),
                     ),
                 ),
                 out,
@@ -2322,11 +2329,30 @@ def log10_impl[Shape: tuple[int, ...], Device: _utils.Device](
             out = _utils._apply_where_with_out(
                 xp,
                 cond_0_1,
-                lambda shape, i2: xp.astype(
-                    _utils._index_array(
-                        xp,
-                        _utils.Constant.eval(xp, device, clut),
-                        xp.astype(i2, xp.uint64),
+                lambda shape, i2, x: xp.astype(
+                    xp.where(
+                        _utils._cast_bool(
+                            xp,
+                            (xp.astype(i2, xp.int32))
+                            == (xp.full(shape, 0, dtype=xp.int32, device=device)),
+                        ),
+                        xp.astype(
+                            (
+                                xp.full(
+                                    shape,
+                                    -1.0,
+                                    dtype=_utils._float16(xp),
+                                    device=device,
+                                )
+                            )
+                            / (x),
+                            xp.float32,
+                        ),
+                        _utils._index_array(
+                            xp,
+                            _utils.Constant.eval(xp, device, clut),
+                            xp.astype(i2, xp.uint64),
+                        ),
                     ),
                     _utils._float16(xp),
                 ),
@@ -2334,6 +2360,7 @@ def log10_impl[Shape: tuple[int, ...], Device: _utils.Device](
                 ...,
                 shape=shape,
                 i2=i2,
+                x=x,
             )
             r_return = _utils._apply_where_with_out(
                 xp,

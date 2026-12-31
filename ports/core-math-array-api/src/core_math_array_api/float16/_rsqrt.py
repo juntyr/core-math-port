@@ -1,7 +1,7 @@
 # Correctly-rounded reciprocal square root function for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/rsqrt/rsqrtf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/3f71caa09a8a232eccf5748b46fe5fb51f54f0a6/src/binary16/rsqrt/rsqrtf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -2316,10 +2316,18 @@ def rsqrt_impl[Shape: tuple[int, ...], Device: _utils.Device](
                 xp,
                 cond_0_1,
                 lambda shape, i2: xp.astype(
-                    _utils._index_array(
-                        xp,
-                        _utils.Constant.eval(xp, device, clut),
-                        xp.astype(i2, xp.uint64),
+                    xp.where(
+                        _utils._cast_bool(
+                            xp,
+                            (xp.astype(i2, xp.int32))
+                            == (xp.full(shape, 0, dtype=xp.int32, device=device)),
+                        ),
+                        xp.full(shape, float("inf"), dtype=xp.float32, device=device),
+                        _utils._index_array(
+                            xp,
+                            _utils.Constant.eval(xp, device, clut),
+                            xp.astype(i2, xp.uint64),
+                        ),
                     ),
                     _utils._float16(xp),
                 ),

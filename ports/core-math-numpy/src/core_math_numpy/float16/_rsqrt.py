@@ -1,7 +1,7 @@
 # Correctly-rounded reciprocal square root function for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/rsqrt/rsqrtf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/3f71caa09a8a232eccf5748b46fe5fb51f54f0a6/src/binary16/rsqrt/rsqrtf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -2170,9 +2170,11 @@ def rsqrt_scalar(x: _utils.Scalar[numpy.float16]) -> _utils.Scalar[numpy.float16
 
     if ((i1).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
         return numpy.array(
-            ((T3)[(i2).astype(numpy.uintp, casting="safe")]).astype(
-                numpy.float16, casting="unsafe"
-            )
+            (
+                (numpy.float32(numpy.inf))
+                if (((i2).astype(numpy.int32, casting="safe")) == (numpy.int32(0)))
+                else ((T3)[(i2).astype(numpy.uintp, casting="safe")])
+            ).astype(numpy.float16, casting="unsafe")
         )
 
     return numpy.array(

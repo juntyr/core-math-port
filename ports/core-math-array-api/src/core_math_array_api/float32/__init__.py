@@ -33,7 +33,6 @@ __all__ = [
     "log1p",
     "log2",
     "log10",
-    "pow",
     "rsqrt",
     "sinpi",
     "tanh",
@@ -68,7 +67,6 @@ from ._log import log
 from ._log1p import log1p
 from ._log2 import log2
 from ._log10 import log10
-from ._pow import pow
 from ._rsqrt import rsqrt
 from ._sinpi import sinpi
 from ._tanh import tanh

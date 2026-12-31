@@ -1,7 +1,7 @@
 # Correctly-rounded cosine for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/cos/cosf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/a7efb970ffc10507f3b73b8a5352b19510ec8181/src/binary16/cos/cosf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -8381,6 +8381,15 @@ def cos_impl[Shape: tuple[int, ...], Device: _utils.Device](
             shape=shape,
             i1=i1,
             i2=i2,
+        )
+        cond_noreturn = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, r_return: ~(r_return),
+            cond_noreturn,
+            ...,
+            shape=shape,
+            r_return=r_return,
         )
         out = _utils._apply_where_with_out(
             xp,

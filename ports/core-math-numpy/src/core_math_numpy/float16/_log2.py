@@ -1,7 +1,7 @@
 # Correctly-rounded binary logarithm function for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/log2/log2f16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/a7efb970ffc10507f3b73b8a5352b19510ec8181/src/binary16/log2/log2f16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -2158,9 +2158,13 @@ def log2_scalar(x: _utils.Scalar[numpy.float16]) -> _utils.Scalar[numpy.float16]
         numpy.int32(0)
     ):
         return numpy.array(
-            (numpy.float16(-numpy.inf))
+            ((numpy.float16(1.0)) / (x))
             if (((u).astype(numpy.int32, casting="safe")) == (numpy.int32(32768)))
-            else ((x) + (numpy.uint16(31745).view(numpy.float16)))
+            else (
+                (x)
+                if (((u).astype(numpy.int32, casting="safe")) >= (numpy.int32(65024)))
+                else ((x) + (numpy.uint16(31745).view(numpy.float16)))
+            )
         )
 
     if (((u).astype(numpy.int32, casting="safe")) >> (numpy.int32(10))) == (
@@ -2170,9 +2174,11 @@ def log2_scalar(x: _utils.Scalar[numpy.float16]) -> _utils.Scalar[numpy.float16]
 
     if ((i1).astype(numpy.int32, casting="safe")) == (numpy.int32(0)):
         return numpy.array(
-            ((T3)[(i2).astype(numpy.uintp, casting="safe")]).astype(
-                numpy.float16, casting="unsafe"
-            )
+            (
+                (((numpy.float16(-1.0)) / (x)).astype(numpy.float32, casting="safe"))
+                if (((i2).astype(numpy.int32, casting="safe")) == (numpy.int32(0)))
+                else ((T3)[(i2).astype(numpy.uintp, casting="safe")])
+            ).astype(numpy.float16, casting="unsafe")
         )
 
     return numpy.array(

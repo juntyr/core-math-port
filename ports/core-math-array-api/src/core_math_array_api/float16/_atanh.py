@@ -1,7 +1,7 @@
 # Correctly-rounded hyperbolic arc-tangent for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/atanh/atanhf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/f9e4dfcd7275fdc758678dc235205c93c9410977/src/binary16/atanh/atanhf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -1127,17 +1127,20 @@ def atanh_impl[Shape: tuple[int, ...], Device: _utils.Device](
                 out = _utils._apply_where_with_out(
                     xp,
                     cond_0,
-                    lambda shape, au, u: xp.astype(
-                        xp.where(
-                            _utils._cast_bool(xp, (au) == (u)),
-                            xp.full(
-                                shape, float("inf"), dtype=xp.float32, device=device
-                            ),
-                            xp.full(
-                                shape, float("-inf"), dtype=xp.float32, device=device
-                            ),
+                    lambda shape, au, u: xp.where(
+                        _utils._cast_bool(xp, (au) == (u)),
+                        xp.full(
+                            shape,
+                            float("inf"),
+                            dtype=_utils._float16(xp),
+                            device=device,
                         ),
-                        _utils._float16(xp),
+                        xp.full(
+                            shape,
+                            float("-inf"),
+                            dtype=_utils._float16(xp),
+                            device=device,
+                        ),
                     ),
                     out,
                     ...,

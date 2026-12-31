@@ -1,7 +1,7 @@
 // Correctly-rounded tangent for binary16 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/tan/tanf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/3f71caa09a8a232eccf5748b46fe5fb51f54f0a6/src/binary16/tan/tanf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT

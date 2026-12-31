@@ -1,7 +1,7 @@
 # Correctly-rounded cosine function for binary64 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/1fdc53360d9e1d72bb1d3126c5faff6d6a1944df/src/binary64/cos/cos.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/e47f6991d5504025b5f533109c4bf0d82a02e905/src/binary64/cos/cos.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -2526,7 +2526,7 @@ def reduce_large_acc[Shape: tuple[int, ...], Device: _utils.Device](
     )
     i = (xp.full(shape, -1, dtype=xp.int32, device=device)) + (
         ((e) - (xp.full(shape, 947, dtype=xp.int32, device=device)))
-        // (xp.full(shape, 64, dtype=xp.int32, device=device))
+        >> (xp.full(shape, 6, dtype=xp.int32, device=device))
     )
     f: _utils.ShapedArray[Shape, Device, _utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
@@ -4093,8 +4093,8 @@ def reduce_large[Shape: tuple[int, ...], Device: _utils.Device](
     i: _utils.ShapedArray[Shape, Device, _utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device
     )
-    i = ((e) - (xp.full(shape, 1011, dtype=xp.int32, device=device))) // (
-        xp.full(shape, 64, dtype=xp.int32, device=device)
+    i = ((e) - (xp.full(shape, 1011, dtype=xp.int32, device=device))) >> (
+        xp.full(shape, 6, dtype=xp.int32, device=device)
     )
     f: _utils.ShapedArray[Shape, Device, _utils.int32] = xp.zeros(
         shape, dtype=xp.int32, device=device

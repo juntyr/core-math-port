@@ -1,7 +1,7 @@
 // Correctly-rounded natural exponential function for binary16 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/exp/expf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/a9715c2dc65e32c7ecfdacdaea6701c2041cb576/src/binary16/exp/expf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -4111,6 +4111,9 @@ const T2: &[f32; 2048] = &[
 pub fn exp(x: f16) -> f16 {
     let mut v: f16 = 0_f16;
     v = x;
+    if ((i32::from(f16::to_bits(v))) & (32767_i32)) > (31744_i32) {
+        return (x) + (x);
+    }
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
     let mut i1: u16 = 0_u16;

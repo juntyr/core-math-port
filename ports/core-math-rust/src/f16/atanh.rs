@@ -1,7 +1,7 @@
 // Correctly-rounded hyperbolic arc-tangent for binary16 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/atanh/atanhf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/f9e4dfcd7275fdc758678dc235205c93c9410977/src/binary16/atanh/atanhf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -1044,11 +1044,11 @@ pub fn atanh(x: f16) -> f16 {
     au = (u) & (2147483647_u32);
     if (au) >= (1065353216_u32) {
         if (au) == (1065353216_u32) {
-            return (if (au) == (u) {
-                f32::INFINITY
+            return if (au) == (u) {
+                f16::INFINITY
             } else {
-                f32::NEG_INFINITY
-            }) as f16;
+                f16::NEG_INFINITY
+            };
         }
         if (au) > (2139095040_u32) {
             return (x) + (x);

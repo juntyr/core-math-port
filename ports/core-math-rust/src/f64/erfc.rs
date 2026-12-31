@@ -1,7 +1,7 @@
 // Correctly-rounded complementary error function for the binary64 format
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/erfc/erfc.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/ea3793cc97ba1cc5afa5daa6bca55743dafa7131/src/binary64/erfc/erfc.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -3552,7 +3552,7 @@ const LUT_0_1_2_3_4: &[[f64; 3]; 17] = &[
     [
         -1.2480597312614749e-11_f64,
         1.0000000000140827_f64,
-        -1.1102230246251564e-16_f64,
+        1.1102230246251564e-16_f64,
     ],
     [
         -4.207877064611988e-10_f64,
@@ -4286,17 +4286,17 @@ fn cr_erfc_accurate(x: f64) -> f64 {
     let mut t: f64 = 0_f64;
     if (x) < (0.0_f64) {
         {
-            let mut i: i32 = 0_i32;
-            i = 0_i32;
+            let mut i: u32 = 0_u32;
+            i = 0_u32;
             loop {
-                if (i) >= (17_i32) {
+                if (i) >= (17_u32) {
                     break;
                 }
                 if (x) == ((&(LUT_0_1_2_3_4)[(i) as usize])[0_usize]) {
                     return ((&(LUT_0_1_2_3_4)[(i) as usize])[1_usize])
                         + ((&(LUT_0_1_2_3_4)[(i) as usize])[2_usize]);
                 }
-                i += 1_i32;
+                i = u32::wrapping_add(i, 1_u32);
             }
         }
         let _: () = cr_erf_accurate(-(x), &mut h, &mut l);

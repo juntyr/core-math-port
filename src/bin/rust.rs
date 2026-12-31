@@ -341,6 +341,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             "lgamma",  // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log10p1", // struct {b32u32_u x; float f, df;} tb[] = {...};
             "log2p1",  // struct {b32u32_u x; float f, df;} tb[] = {...};
+            "pow",     // fexcept_t value
             // struct {union{float arg; uint32_t uarg;}; float rh, rl;} st[] = {...};
             "sin", // ^^^
             // struct {union{float arg; uint32_t uarg;}; float sh, sl, ch, cl;} st[] = {...};
@@ -2684,6 +2685,13 @@ impl RustPort {
                 writer.write_str(", ")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionU32::PostIncrement(name) => {
+                writer.write_str("{ ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(" += 1; ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(" - 1 }")
             }
             ExpressionU32::PostDecrement(name) => {
                 writer.write_str("{ ")?;

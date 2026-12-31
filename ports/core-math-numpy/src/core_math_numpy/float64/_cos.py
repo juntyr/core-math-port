@@ -1,7 +1,7 @@
 # Correctly-rounded cosine function for binary64 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/1fdc53360d9e1d72bb1d3126c5faff6d6a1944df/src/binary64/cos/cos.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/e47f6991d5504025b5f533109c4bf0d82a02e905/src/binary64/cos/cos.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -3651,7 +3651,7 @@ def reduce_large_acc(
         (), dtype=numpy.int32
     )
     i = numpy.array(
-        (numpy.int32(-1)) + (((e) - (numpy.int32(947))) // (numpy.int32(64)))
+        (numpy.int32(-1)) + (((e) - (numpy.int32(947))) >> (numpy.int32(6)))
     )
     f: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
@@ -4265,7 +4265,7 @@ def reduce_large(
     i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )
-    i = numpy.array(((e) - (numpy.int32(1011))) // (numpy.int32(64)))
+    i = numpy.array(((e) - (numpy.int32(1011))) >> (numpy.int32(6)))
     f: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
         (), dtype=numpy.int32
     )

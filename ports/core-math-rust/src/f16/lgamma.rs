@@ -1,7 +1,7 @@
 // Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/lgamma/lgammaf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/a7efb970ffc10507f3b73b8a5352b19510ec8181/src/binary16/lgamma/lgammaf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -152,7 +152,7 @@ fn lgamma_impl(xf16: f16, signgam: &mut i32) -> f16 {
     if crate::utils::unlikely((f32::to_bits(t)) >= (2139095040_u32)) {
         if (f32::to_bits(t)) == (2139095040_u32) {
             *signgam = 1_i32;
-            return f16::INFINITY;
+            return (xf16) * (xf16);
         }
         return ((x) + (x)) as f16;
     }

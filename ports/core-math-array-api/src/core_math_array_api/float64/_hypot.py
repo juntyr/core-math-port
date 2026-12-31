@@ -1,7 +1,7 @@
 # Correctly-rounded Euclidean distance function (hypot) for binary64 values.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/a0fce681ad2f73dcf4876a375ada09e0519dbf70/src/binary64/hypot/hypot.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/1f0aa4c472cacf2460e4d4f40f5a5e6cb7fa0ba8/src/binary64/hypot/hypot.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -1327,14 +1327,6 @@ def hypot_impl[Shape: tuple[int, ...], Device: _utils.Device](
     out: _utils.ShapedArray[Shape, Device, _utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
-    flag: _utils.ShapedArray[Shape, Device, _utils.floating_exception] = xp.zeros(
-        shape, dtype=xp.uint8, device=device
-    )
-    impure: _utils.ShapedArray[Shape, Device, _utils.floating_exception] = xp.zeros(
-        shape, dtype=xp.uint8, device=device
-    )
-    impure = get_flags(xp, shape, device)
-    flag = impure
     xi: _utils.ShapedArray[Shape, Device, _utils.float64] = xp.zeros(
         shape, dtype=xp.float64, device=device
     )
@@ -1770,6 +1762,29 @@ def hypot_impl[Shape: tuple[int, ...], Device: _utils.Device](
                 ex=ex,
             )
             if xp.any(cond_0_0_1):
+                flag: _utils.ShapedArray[Shape, Device, _utils.floating_exception] = (
+                    xp.zeros(shape, dtype=xp.uint8, device=device)
+                )
+                impure: _utils.ShapedArray[Shape, Device, _utils.floating_exception] = (
+                    xp.zeros(shape, dtype=xp.uint8, device=device)
+                )
+                impure = _utils._apply_where_with_out(
+                    xp,
+                    cond_0_0_1,
+                    lambda shape: get_flags(xp, shape, device),
+                    impure,
+                    ...,
+                    shape=shape,
+                )
+                flag = _utils._apply_where_with_out(
+                    xp,
+                    cond_0_0_1,
+                    lambda shape, impure: impure,
+                    flag,
+                    ...,
+                    shape=shape,
+                    impure=impure,
+                )
                 impure_0: _utils.ShapedArray[Shape, Device, _utils.float64] = xp.zeros(
                     shape, dtype=xp.float64, device=device
                 )
@@ -2415,28 +2430,53 @@ def hypot_impl[Shape: tuple[int, ...], Device: _utils.Device](
             aidr=aidr,
         )
         if xp.any(cond_0_1_2_3):
-            impure_0_1_2: _utils.ShapedArray[Shape, Device, _utils.float64] = xp.zeros(
-                shape, dtype=xp.float64, device=device
+            flag_0: _utils.ShapedArray[Shape, Device, _utils.floating_exception] = (
+                xp.zeros(shape, dtype=xp.uint8, device=device)
             )
+            impure_0_1_2: _utils.ShapedArray[
+                Shape, Device, _utils.floating_exception
+            ] = xp.zeros(shape, dtype=xp.uint8, device=device)
             impure_0_1_2 = _utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3,
-                lambda shape, x, y, flag: as_hypot_hard(xp, shape, device, x, y, flag),
+                lambda shape: get_flags(xp, shape, device),
                 impure_0_1_2,
+                ...,
+                shape=shape,
+            )
+            flag_0 = _utils._apply_where_with_out(
+                xp,
+                cond_0_1_2_3,
+                lambda shape, impure_0_1_2: impure_0_1_2,
+                flag_0,
+                ...,
+                shape=shape,
+                impure_0_1_2=impure_0_1_2,
+            )
+            impure_0_1_2_3: _utils.ShapedArray[Shape, Device, _utils.float64] = (
+                xp.zeros(shape, dtype=xp.float64, device=device)
+            )
+            impure_0_1_2_3 = _utils._apply_where_with_out(
+                xp,
+                cond_0_1_2_3,
+                lambda shape, x, y, flag_0: as_hypot_hard(
+                    xp, shape, device, x, y, flag_0
+                ),
+                impure_0_1_2_3,
                 ...,
                 shape=shape,
                 x=x,
                 y=y,
-                flag=flag,
+                flag_0=flag_0,
             )
             thd = _utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3,
-                lambda shape, impure_0_1_2: impure_0_1_2,
+                lambda shape, impure_0_1_2_3: impure_0_1_2_3,
                 thd,
                 ...,
                 shape=shape,
-                impure_0_1_2=impure_0_1_2,
+                impure_0_1_2_3=impure_0_1_2_3,
             )
 
         cond_noreturn = _utils._apply_where_with_out(
@@ -2480,25 +2520,25 @@ def hypot_impl[Shape: tuple[int, ...], Device: _utils.Device](
             thd=thd,
         )
         if xp.any(cond_0_1_2_3_4):
-            impure_0_1_2_3: _utils.ShapedArray[Shape, Device, _utils.float64] = (
+            impure_0_1_2_3_4: _utils.ShapedArray[Shape, Device, _utils.float64] = (
                 xp.zeros(shape, dtype=xp.float64, device=device)
             )
-            impure_0_1_2_3 = _utils._apply_where_with_out(
+            impure_0_1_2_3_4 = _utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3_4,
                 lambda shape: as_hypot_overflow(xp, shape, device),
-                impure_0_1_2_3,
+                impure_0_1_2_3_4,
                 ...,
                 shape=shape,
             )
             out = _utils._apply_where_with_out(
                 xp,
                 cond_0_1_2_3_4,
-                lambda shape, impure_0_1_2_3: impure_0_1_2_3,
+                lambda shape, impure_0_1_2_3_4: impure_0_1_2_3_4,
                 out,
                 ...,
                 shape=shape,
-                impure_0_1_2_3=impure_0_1_2_3,
+                impure_0_1_2_3_4=impure_0_1_2_3_4,
             )
             r_return = _utils._apply_where_with_out(
                 xp,

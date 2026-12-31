@@ -59,8 +59,6 @@ mod log1p;
 pub use log1p::log1p;
 mod log2;
 pub use log2::log2;
-mod pow;
-pub use pow::pow;
 mod rsqrt;
 pub use rsqrt::rsqrt;
 mod sinpi;

@@ -1,7 +1,7 @@
 # Correctly-rounded natural exponential function for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/exp/expf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/a9715c2dc65e32c7ecfdacdaea6701c2041cb576/src/binary16/exp/expf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -3067,37 +3067,37 @@ T2: typing.Final[
         numpy.float32(3.4028235e38),
         numpy.float32(3.4028235e38),
         numpy.float32(numpy.inf),
-        numpy.uint32(2139103232).view(numpy.float32),
-        numpy.uint32(2139111424).view(numpy.float32),
-        numpy.uint32(2139119616).view(numpy.float32),
-        numpy.uint32(2139127808).view(numpy.float32),
-        numpy.uint32(2139136000).view(numpy.float32),
-        numpy.uint32(2139144192).view(numpy.float32),
-        numpy.uint32(2139152384).view(numpy.float32),
-        numpy.uint32(2139160576).view(numpy.float32),
-        numpy.uint32(2139168768).view(numpy.float32),
-        numpy.uint32(2139176960).view(numpy.float32),
-        numpy.uint32(2139185152).view(numpy.float32),
-        numpy.uint32(2139193344).view(numpy.float32),
-        numpy.uint32(2139201536).view(numpy.float32),
-        numpy.uint32(2139209728).view(numpy.float32),
-        numpy.uint32(2139217920).view(numpy.float32),
-        numpy.uint32(2139226112).view(numpy.float32),
-        numpy.uint32(2139234304).view(numpy.float32),
-        numpy.uint32(2139242496).view(numpy.float32),
-        numpy.uint32(2139250688).view(numpy.float32),
-        numpy.uint32(2139258880).view(numpy.float32),
-        numpy.uint32(2139267072).view(numpy.float32),
-        numpy.uint32(2139275264).view(numpy.float32),
-        numpy.uint32(2139283456).view(numpy.float32),
-        numpy.uint32(2139291648).view(numpy.float32),
-        numpy.uint32(2139299840).view(numpy.float32),
-        numpy.uint32(2139308032).view(numpy.float32),
-        numpy.uint32(2139316224).view(numpy.float32),
-        numpy.uint32(2139324416).view(numpy.float32),
-        numpy.uint32(2139332608).view(numpy.float32),
-        numpy.uint32(2139340800).view(numpy.float32),
-        numpy.uint32(2139348992).view(numpy.float32),
+        numpy.uint32(2143297536).view(numpy.float32),
+        numpy.uint32(2143305728).view(numpy.float32),
+        numpy.uint32(2143313920).view(numpy.float32),
+        numpy.uint32(2143322112).view(numpy.float32),
+        numpy.uint32(2143330304).view(numpy.float32),
+        numpy.uint32(2143338496).view(numpy.float32),
+        numpy.uint32(2143346688).view(numpy.float32),
+        numpy.uint32(2143354880).view(numpy.float32),
+        numpy.uint32(2143363072).view(numpy.float32),
+        numpy.uint32(2143371264).view(numpy.float32),
+        numpy.uint32(2143379456).view(numpy.float32),
+        numpy.uint32(2143387648).view(numpy.float32),
+        numpy.uint32(2143395840).view(numpy.float32),
+        numpy.uint32(2143404032).view(numpy.float32),
+        numpy.uint32(2143412224).view(numpy.float32),
+        numpy.uint32(2143420416).view(numpy.float32),
+        numpy.uint32(2143428608).view(numpy.float32),
+        numpy.uint32(2143436800).view(numpy.float32),
+        numpy.uint32(2143444992).view(numpy.float32),
+        numpy.uint32(2143453184).view(numpy.float32),
+        numpy.uint32(2143461376).view(numpy.float32),
+        numpy.uint32(2143469568).view(numpy.float32),
+        numpy.uint32(2143477760).view(numpy.float32),
+        numpy.uint32(2143485952).view(numpy.float32),
+        numpy.uint32(2143494144).view(numpy.float32),
+        numpy.uint32(2143502336).view(numpy.float32),
+        numpy.uint32(2143510528).view(numpy.float32),
+        numpy.uint32(2143518720).view(numpy.float32),
+        numpy.uint32(2143526912).view(numpy.float32),
+        numpy.uint32(2143535104).view(numpy.float32),
+        numpy.uint32(2143543296).view(numpy.float32),
         numpy.float32(1.0),
         numpy.float32(0.99999994),
         numpy.float32(0.9999999),
@@ -4142,6 +4142,12 @@ def exp_scalar(x: _utils.Scalar[numpy.float16]) -> _utils.Scalar[numpy.float16]:
         (), dtype=numpy.float16
     )
     v = numpy.array(x)
+    if (
+        (((v).view(numpy.uint16)).astype(numpy.int32, casting="safe"))
+        & (numpy.int32(32767))
+    ) > (numpy.int32(31744)):
+        return numpy.array((x) + (x))
+
     u: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint16]] = numpy.zeros(
         (), dtype=numpy.uint16
     )

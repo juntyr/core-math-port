@@ -1,7 +1,7 @@
 // Correctly-rounded compound function for binary32 values.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/b9ba9cb981822af418b95611d8e2d02d09edbb9c/src/binary32/compound/compoundf.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/9147dc00803ec75171c8365820862e128ea1724e/src/binary32/compound/compoundf.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -589,7 +589,9 @@ fn is_exact_or_midpoint(x: f32, y: f32, midpoint: &mut i32) -> i32 {
         ((f32::to_bits(v)) << (1_u32)) >> (24_u32),
         150_u32,
     ));
-    if !((-76_i32)..=30_i32).contains(&(e)) {
+    if (!((-76_i32)..30_i32).contains(&(e)) || ((x) == (1.110223e-16_f32)))
+        || ((x) == (-1.110223e-16_f32))
+    {
         return 0_i32;
     }
     let mut vd: f64 = 0_f64;
@@ -885,6 +887,28 @@ fn log2p1_accurate(x: f64, h: &mut f64, l: &mut f64) {
     *l += (t) + (pl);
 }
 fn accurate_path(x: f32, y: f32, exact: i32, flag: ()) -> f64 {
+    let mut ax: f32 = 0_f32;
+    ax = x;
+    if ((x) >= (1.2089258e24_f32)) && (((f32::to_bits(ax)) & (8388607_u32)) == (0_u32)) {
+        let mut e: i32 = 0_i32;
+        e = u32::cast_signed(u32::wrapping_sub((f32::to_bits(ax)) >> (23_u32), 127_u32));
+        let mut f: i32 = 0_i32;
+        f = (((e) as f32) * (y)) as i32;
+        if (((f64::from(f)) == ((f64::from(e)) * (f64::from(y)))) && ((-149_i32) <= (f)))
+            && ((f) <= (127_i32))
+        {
+            let mut ret: f64 = 0_f64;
+            ret = f64::from_bits((((f) + (1023_i32)) as u64) << (52_u64));
+            let mut retf: f32 = 0_f32;
+            retf = ((ret)
+                * (if (y) > (0.0_f32) {
+                    1.0000000149011612_f64
+                } else {
+                    0.9999999850988388_f64
+                })) as f32;
+            return f64::from(retf);
+        }
+    }
     let mut h: f64 = 0_f64;
     let mut l: f64 = 0_f64;
     let _: () = log2p1_accurate(f64::from(x), &mut h, &mut l);

@@ -1,7 +1,7 @@
 # Correctly-rounded logarithm of the absolute value of the gamma function for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/lgamma/lgammaf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/a7efb970ffc10507f3b73b8a5352b19510ec8181/src/binary16/lgamma/lgammaf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -654,12 +654,11 @@ def lgamma_impl[Shape: tuple[int, ...], Device: _utils.Device](
                 out = _utils._apply_where_with_out(
                     xp,
                     cond_0,
-                    lambda shape: xp.full(
-                        shape, float("inf"), dtype=_utils._float16(xp), device=device
-                    ),
+                    lambda shape, xf16: (xf16) * (xf16),
                     out,
                     ...,
                     shape=shape,
+                    xf16=xf16,
                 )
                 r_return = _utils._apply_where_with_out(
                     xp,

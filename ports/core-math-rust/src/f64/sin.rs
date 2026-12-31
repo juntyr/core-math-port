@@ -1,7 +1,7 @@
 // Correctly-rounded sine function for binary64 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/1fdc53360d9e1d72bb1d3126c5faff6d6a1944df/src/binary64/sin/sin.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/e47f6991d5504025b5f533109c4bf0d82a02e905/src/binary64/sin/sin.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -1793,7 +1793,7 @@ fn reduce_large(x: f64, r: &mut f64) -> u64 {
     let mut m: u64 = 0_u64;
     m = (4503599627370496_u64) | ((f64::to_bits(t)) & (4503599627370495_u64));
     let mut i: i32 = 0_i32;
-    i = ((e) - (1011_i32)) / (64_i32);
+    i = ((e) - (1011_i32)) >> (6_i32);
     let mut f: i32 = 0_i32;
     f = ((e) - (1011_i32)) & (63_i32);
     let mut V0: u64 = 0_u64;
@@ -1844,7 +1844,7 @@ fn reduce_large_acc(x: f64, r: &mut u128, neg: &mut i32) -> u64 {
     let mut m: u64 = 0_u64;
     m = (4503599627370496_u64) | ((f64::to_bits(t)) & (4503599627370495_u64));
     let mut i: i32 = 0_i32;
-    i = (-1_i32) + (((e) - (947_i32)) / (64_i32));
+    i = (-1_i32) + (((e) - (947_i32)) >> (6_i32));
     let mut f: i32 = 0_i32;
     f = ((e) - (1011_i32)) & (63_i32);
     let mut V0: u64 = 0_u64;

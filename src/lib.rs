@@ -4377,7 +4377,10 @@ impl TypedExpression for ExpressionU32 {
     #[expect(clippy::too_many_lines)] // FIXME
     fn constant_fold(self) -> Self {
         match self {
-            Self::Constant(_) | Self::Identifier(_) | Self::PostDecrement(_) => self,
+            Self::Constant(_)
+            | Self::Identifier(_)
+            | Self::PostIncrement(_)
+            | Self::PostDecrement(_) => self,
             Self::U32FromBool(expr) => match expr.constant_fold() {
                 ExpressionBool::Constant(value) => Self::Constant(u32::from(value)),
                 expr => Self::U32FromBool(Box::new(expr)),
@@ -4618,14 +4621,16 @@ impl TypedExpression for ExpressionU32 {
                 r#else,
             } => condition.purity().min(then.purity()).min(r#else.purity()),
             Self::Index { table, index } => table.purity().min(index.purity()),
-            Self::PostDecrement(_) | Self::FunctionCall { .. } => Purity::Impure,
+            Self::PostIncrement(_) | Self::PostDecrement(_) | Self::FunctionCall { .. } => {
+                Purity::Impure
+            }
         }
     }
 
     fn variables<'a>(&'a self, set: &mut VecSet<&'a str>) {
         match self {
             Self::Constant(_) => (),
-            Self::Identifier(name) | Self::PostDecrement(name) => {
+            Self::Identifier(name) | Self::PostIncrement(name) | Self::PostDecrement(name) => {
                 set.insert(name.as_str());
             }
             Self::U32FromBool(expr) => expr.variables(set),
@@ -10688,6 +10693,9 @@ impl AnyExpression {
         let expr = Self::parse(expr, variables, functions)?;
 
         match expr {
+            Self::U32(ExpressionU32::Identifier(name)) => {
+                Some(Self::U32(ExpressionU32::PostIncrement(name)))
+            }
             Self::I32(ExpressionI32::Identifier(name)) => {
                 Some(Self::I32(ExpressionI32::PostIncrement(name)))
             }
@@ -11041,6 +11049,7 @@ impl AnyExpression {
             }
             "__builtin_nanf" => Self::parse_nan_f32(arguments),
             "__builtin_ldexp" => Self::parse_load_exponent_f64(arguments, variables, functions),
+            "__builtin_isless" => Self::parse_isless(arguments, variables, functions),
             "fetestexcept" => Self::parse_fetestexcept(arguments, variables, functions),
             "feclearexcept" => Self::parse_feclearexcept(arguments, variables, functions),
             "fegetexceptflag" => Self::parse_fegetexceptflag(arguments, variables, functions),
@@ -11445,6 +11454,19 @@ impl AnyExpression {
         }))
     }
 
+    fn parse_isless(
+        args: &[Node<Expression>],
+        variables: &VecMap<String, Type>,
+        functions: &VecMap<String, Function>,
+    ) -> Option<Self> {
+        let [x, y] = args else {
+            return None;
+        };
+        Some(Self::Bool(ExpressionBool::Less(Comparison::parse(
+            x, y, variables, functions,
+        )?)))
+    }
+
     const fn parse_fetestexcept(
         args: &[Node<Expression>],
         _variables: &VecMap<String, Type>,
@@ -11771,6 +11793,7 @@ pub enum ExpressionU32 {
         left: Box<Self>,
         right: Box<Self>,
     },
+    PostIncrement(String),
     PostDecrement(String),
     Multiply {
         left: Box<Self>,
@@ -13552,6 +13575,10 @@ impl Comparison {
                 left: Box::new(ExpressionF32::I32AsF32(Box::new(lhs))),
                 right: Box::new(rhs),
             }),
+            (AnyExpression::I32(lhs), AnyExpression::F64(rhs)) => Some(Self::F64 {
+                left: Box::new(ExpressionF64::F64FromI32(Box::new(lhs))),
+                right: Box::new(rhs),
+            }),
             (AnyExpression::I32(lhs), AnyExpression::U16(rhs)) => Some(Self::I32 {
                 left: Box::new(lhs),
                 right: Box::new(ExpressionI32::I32FromU16(Box::new(rhs))),
@@ -14019,6 +14046,26 @@ impl VariableDeclaration {
             [
                 Node {
                     node: DeclarationSpecifier::TypeSpecifier(ty),
+                    ..
+                },
+            ]
+            | [
+                Node {
+                    node:
+                        DeclarationSpecifier::TypeSpecifier(
+                            ty @ Node {
+                                node: TypeSpecifier::Unsigned,
+                                ..
+                            },
+                        ),
+                    ..
+                },
+                Node {
+                    node:
+                        DeclarationSpecifier::TypeSpecifier(Node {
+                            node: TypeSpecifier::Int,
+                            ..
+                        }),
                     ..
                 },
             ]
@@ -16709,6 +16756,7 @@ pub trait Mapper: Sized {
             ExpressionU32::Subtract { left, right } => {
                 self.map_expression_u32_subtract(*left, *right)
             }
+            ExpressionU32::PostIncrement(name) => self.map_expression_u32_post_increment(name),
             ExpressionU32::PostDecrement(name) => self.map_expression_u32_post_decrement(name),
             ExpressionU32::Multiply { left, right } => {
                 self.map_expression_u32_multiply(*left, *right)
@@ -16856,6 +16904,10 @@ pub trait Mapper: Sized {
             left: Box::new(self.map_expression_u32(left)),
             right: Box::new(self.map_expression_u32(right)),
         }
+    }
+
+    fn map_expression_u32_post_increment(&mut self, name: String) -> ExpressionU32 {
+        ExpressionU32::PostIncrement(self.map_any_identifier(name))
     }
 
     fn map_expression_u32_post_decrement(&mut self, name: String) -> ExpressionU32 {
@@ -22493,6 +22545,11 @@ impl Mapper for LiftImpureExpressions {
         }
     }
 
+    fn map_expression_u32_post_increment(&mut self, name: String) -> ExpressionU32 {
+        let name = self.map_any_identifier(name);
+        self.add_to_prefix(ExpressionU32::PostIncrement(name))
+    }
+
     fn map_expression_u32_post_decrement(&mut self, name: String) -> ExpressionU32 {
         let name = self.map_any_identifier(name);
         self.add_to_prefix(ExpressionU32::PostDecrement(name))
@@ -25142,6 +25199,23 @@ impl Mapper for ConstantFolder {
     }
 
     // pre/post in/de-crement have side-effects that need to be preserved
+    fn map_expression_u32_post_increment(&mut self, name: String) -> ExpressionU32 {
+        let name = self.map_any_identifier(name);
+        match self.resolve_variable(&name) {
+            None => {
+                self.assign_variable(name.clone(), None);
+                ExpressionU32::PostIncrement(name)
+            }
+            Some(ConstantExpression::U32(x)) => {
+                let x = *x;
+                self.assign_variable(name.clone(), Some(ConstantExpression::U32(x + 1)));
+                ExpressionU32::PostIncrement(name)
+            }
+            #[expect(clippy::unreachable)]
+            Some(_) => unreachable!(),
+        }
+    }
+
     fn map_expression_u32_post_decrement(&mut self, name: String) -> ExpressionU32 {
         let name = self.map_any_identifier(name);
         match self.resolve_variable(&name) {

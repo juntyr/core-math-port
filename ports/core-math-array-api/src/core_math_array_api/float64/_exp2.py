@@ -1,7 +1,7 @@
 # Correctly rounded exp2 function for binary64 values.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/7b70fd3d58466fb737558798cdf7fc6609d9ee7c/src/binary64/exp2/exp2.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/9282073a8afa58d4c56bd950b05df4721af47afe/src/binary64/exp2/exp2.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT

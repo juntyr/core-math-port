@@ -1,7 +1,7 @@
 // Correctly-rounded reciprocal square root function for binary16 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/rsqrt/rsqrtf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/3f71caa09a8a232eccf5748b46fe5fb51f54f0a6/src/binary16/rsqrt/rsqrtf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -2114,7 +2114,11 @@ pub fn rsqrt(x: f16) -> f16 {
         return (1.0_f16) / (x);
     }
     if (i32::from(i1)) == (0_i32) {
-        return ((T3)[usize::from(i2)]) as f16;
+        return (if (i32::from(i2)) == (0_i32) {
+            f32::INFINITY
+        } else {
+            (T3)[usize::from(i2)]
+        }) as f16;
     }
     return (((T1)[usize::from(i1)]) * ((T2)[usize::from(i2)])) as f16;
 }

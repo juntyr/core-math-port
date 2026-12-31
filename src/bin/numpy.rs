@@ -297,6 +297,7 @@ fn port_f32(core_math_path: &Path, port_path: &Path) {
             "lgamma",  // see rust port
             "log10p1", // see rust port
             "log2p1",  // see rust port
+            "pow",     // TODO
             "sin",     // see rust port
             "sincos",  // see rust port
             "sinh",    // see rust port
@@ -3272,6 +3273,13 @@ impl NumPyPort {
                 writer.write_str(") - (")?;
                 Self::write_expression_u32(right, writer)?;
                 writer.write_char(')')
+            }
+            ExpressionU32::PostIncrement(name) => {
+                writer.write_str("((")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(" := ")?;
+                Self::write_identifier(name, writer)?;
+                writer.write_str(" + 1) - 1)")
             }
             ExpressionU32::PostDecrement(name) => {
                 writer.write_str("((")?;

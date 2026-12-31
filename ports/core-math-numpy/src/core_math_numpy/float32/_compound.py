@@ -1,7 +1,7 @@
 # Correctly-rounded compound function for binary32 values.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/b9ba9cb981822af418b95611d8e2d02d09edbb9c/src/binary32/compound/compoundf.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/9147dc00803ec75171c8365820862e128ea1724e/src/binary32/compound/compoundf.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -1297,7 +1297,10 @@ def is_exact_or_midpoint(
             - (numpy.uint32(150))
         ).view(numpy.int32)
     )
-    if ((e) < (numpy.int32(-76))) or ((numpy.int32(30)) < (e)):
+    if (
+        (((e) < (numpy.int32(-76))) or ((numpy.int32(30)) <= (e)))
+        or ((x) == (numpy.float32(1.110223e-16)))
+    ) or ((x) == (numpy.float32(-1.110223e-16))):
         return numpy.array(numpy.int32(0))
 
     vd: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
@@ -1849,6 +1852,63 @@ def accurate_path(
     x = numpy.array(x, copy=True)
     y = numpy.array(y, copy=True)
     exact = numpy.array(exact, copy=True)
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
+    )
+    ax = numpy.array(x)
+    if ((x) >= (numpy.float32(1.2089258e24))) and (
+        (((ax).view(numpy.uint32)) & (numpy.uint32(8388607))) == (numpy.uint32(0))
+    ):
+        e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
+        )
+        e = numpy.array(
+            (
+                (((ax).view(numpy.uint32)) >> (numpy.uint32(23))) - (numpy.uint32(127))
+            ).view(numpy.int32)
+        )
+        f: numpy.ndarray[tuple[()], numpy.dtype[numpy.int32]] = numpy.zeros(
+            (), dtype=numpy.int32
+        )
+        f = numpy.array(
+            (((e).astype(numpy.float32, casting="unsafe")) * (y)).astype(
+                numpy.int32, casting="unsafe"
+            )
+        )
+        if (
+            (
+                ((f).astype(numpy.float64, casting="safe"))
+                == (
+                    ((e).astype(numpy.float64, casting="safe"))
+                    * ((y).astype(numpy.float64, casting="safe"))
+                )
+            )
+            and ((numpy.int32(-149)) <= (f))
+        ) and ((f) <= (numpy.int32(127))):
+            ret: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
+            )
+            ret = numpy.array(
+                (
+                    (((f) + (numpy.int32(1023))).astype(numpy.uint64, casting="unsafe"))
+                    << (numpy.uint64(52))
+                ).view(numpy.float64)
+            )
+            retf: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+                (), dtype=numpy.float32
+            )
+            retf = numpy.array(
+                (
+                    (ret)
+                    * (
+                        (numpy.float64(1.0000000149011612))
+                        if ((y) > (numpy.float32(0.0)))
+                        else (numpy.float64(0.9999999850988388))
+                    )
+                ).astype(numpy.float32, casting="unsafe")
+            )
+            return numpy.array((retf).astype(numpy.float64, casting="safe"))
+
     h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
         (), dtype=numpy.float64
     )

@@ -1,7 +1,7 @@
 # Correctly-rounded natural exponential function for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/exp/expf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/a9715c2dc65e32c7ecfdacdaea6701c2041cb576/src/binary16/exp/expf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -4145,49 +4145,165 @@ def exp_impl[Shape: tuple[int, ...], Device: _utils.Device](
         shape, dtype=_utils._float16(xp), device=device
     )
     v = x
-    u: _utils.ShapedArray[Shape, Device, _utils.uint16] = xp.zeros(
-        shape, dtype=xp.uint16, device=device
+    r_return: _utils.ShapedArray[Shape, Device, _utils.bool] = xp.zeros(
+        shape, dtype=xp.bool, device=device
     )
-    u = _utils._view_float16_as_uint16(xp, v)
-    i1: _utils.ShapedArray[Shape, Device, _utils.uint16] = xp.zeros(
-        shape, dtype=xp.uint16, device=device
+    r_return = xp.full(shape, False, dtype=xp.bool, device=device)
+    cond_noreturn: _utils.ShapedArray[Shape, Device, _utils.bool] = xp.zeros(
+        shape, dtype=xp.bool, device=device
     )
-    i1 = xp.astype(
-        (xp.astype(u, xp.int32)) >> (xp.full(shape, 5, dtype=xp.int32, device=device)),
-        xp.uint16,
-    )
-    i2: _utils.ShapedArray[Shape, Device, _utils.uint16] = xp.zeros(
-        shape, dtype=xp.uint16, device=device
-    )
-    i2 = xp.astype(
-        (
-            (
-                (xp.astype(u, xp.int32))
-                >> (xp.full(shape, 10, dtype=xp.int32, device=device))
-            )
-            << (xp.full(shape, 5, dtype=xp.int32, device=device))
+    cond_noreturn = xp.full(shape, True, dtype=xp.bool, device=device)
+    if xp.any(cond_noreturn):
+        cond: _utils.ShapedArray[Shape, Device, _utils.bool] = xp.zeros(
+            shape, dtype=xp.bool, device=device
         )
-        | (
-            (xp.astype(u, xp.int32))
-            & (xp.full(shape, 31, dtype=xp.int32, device=device))
-        ),
-        xp.uint16,
-    )
-    out = xp.astype(
-        (
-            _utils._index_array(
-                xp, _utils.Constant.eval(xp, device, clut), xp.astype(i1, xp.uint64)
-            )
-        )
-        * (
-            _utils._index_array(
+        cond = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, v: _utils._cast_bool(
                 xp,
-                _utils.Constant.eval(xp, device, clut),
-                (xp.full(shape, 2048, dtype=xp.uint64, device=device))
-                + (xp.astype(i2, xp.uint64)),
+                (
+                    (xp.astype(_utils._view_float16_as_uint16(xp, v), xp.int32))
+                    & (xp.full(shape, 32767, dtype=xp.int32, device=device))
+                )
+                > (xp.full(shape, 31744, dtype=xp.int32, device=device)),
+            ),
+            cond,
+            ...,
+            shape=shape,
+            v=v,
+        )
+        if xp.any(cond):
+            out = _utils._apply_where_with_out(
+                xp, cond, lambda shape, x: (x) + (x), out, ..., shape=shape, x=x
             )
-        ),
-        _utils._float16(xp),
-    )
-    return out
+            r_return = _utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
+                r_return,
+                ...,
+                shape=shape,
+            )
+            if xp.all(r_return):
+                return out
+
+            cond = _utils._apply_where_with_out(
+                xp,
+                cond,
+                lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
+                cond,
+                ...,
+                shape=shape,
+            )
+
+        cond_noreturn = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, r_return: ~(r_return),
+            cond_noreturn,
+            ...,
+            shape=shape,
+            r_return=r_return,
+        )
+        u: _utils.ShapedArray[Shape, Device, _utils.uint16] = xp.zeros(
+            shape, dtype=xp.uint16, device=device
+        )
+        u = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, v: _utils._view_float16_as_uint16(xp, v),
+            u,
+            ...,
+            shape=shape,
+            v=v,
+        )
+        i1: _utils.ShapedArray[Shape, Device, _utils.uint16] = xp.zeros(
+            shape, dtype=xp.uint16, device=device
+        )
+        i1 = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, u: xp.astype(
+                (xp.astype(u, xp.int32))
+                >> (xp.full(shape, 5, dtype=xp.int32, device=device)),
+                xp.uint16,
+            ),
+            i1,
+            ...,
+            shape=shape,
+            u=u,
+        )
+        i2: _utils.ShapedArray[Shape, Device, _utils.uint16] = xp.zeros(
+            shape, dtype=xp.uint16, device=device
+        )
+        i2 = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, u: xp.astype(
+                (
+                    (
+                        (xp.astype(u, xp.int32))
+                        >> (xp.full(shape, 10, dtype=xp.int32, device=device))
+                    )
+                    << (xp.full(shape, 5, dtype=xp.int32, device=device))
+                )
+                | (
+                    (xp.astype(u, xp.int32))
+                    & (xp.full(shape, 31, dtype=xp.int32, device=device))
+                ),
+                xp.uint16,
+            ),
+            i2,
+            ...,
+            shape=shape,
+            u=u,
+        )
+        out = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape, i1, i2: xp.astype(
+                (
+                    _utils._index_array(
+                        xp,
+                        _utils.Constant.eval(xp, device, clut),
+                        xp.astype(i1, xp.uint64),
+                    )
+                )
+                * (
+                    _utils._index_array(
+                        xp,
+                        _utils.Constant.eval(xp, device, clut),
+                        (xp.full(shape, 2048, dtype=xp.uint64, device=device))
+                        + (xp.astype(i2, xp.uint64)),
+                    )
+                ),
+                _utils._float16(xp),
+            ),
+            out,
+            ...,
+            shape=shape,
+            i1=i1,
+            i2=i2,
+        )
+        r_return = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape: xp.full(shape, True, dtype=xp.bool, device=device),
+            r_return,
+            ...,
+            shape=shape,
+        )
+        if xp.all(r_return):
+            return out
+
+        cond_noreturn = _utils._apply_where_with_out(
+            xp,
+            cond_noreturn,
+            lambda shape: xp.full(shape, False, dtype=xp.bool, device=device),
+            cond_noreturn,
+            ...,
+            shape=shape,
+        )
+
     return out

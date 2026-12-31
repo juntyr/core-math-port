@@ -1,7 +1,7 @@
 # Correctly-rounded hyperbolic arc-tangent for binary16 value.
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/atanh/atanhf16.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/f9e4dfcd7275fdc758678dc235205c93c9410977/src/binary16/atanh/atanhf16.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -1078,11 +1078,9 @@ def atanh_scalar(x: _utils.Scalar[numpy.float16]) -> _utils.Scalar[numpy.float16
     if (au) >= (numpy.uint32(1065353216)):
         if (au) == (numpy.uint32(1065353216)):
             return numpy.array(
-                (
-                    (numpy.float32(numpy.inf))
-                    if ((au) == (u))
-                    else (numpy.float32(-numpy.inf))
-                ).astype(numpy.float16, casting="unsafe")
+                (numpy.float16(numpy.inf))
+                if ((au) == (u))
+                else (numpy.float16(-numpy.inf))
             )
 
         if (au) > (numpy.uint32(2139095040)):

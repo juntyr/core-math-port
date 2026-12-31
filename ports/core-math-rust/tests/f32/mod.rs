@@ -30,7 +30,6 @@ mod log;
 mod log10;
 mod log1p;
 mod log2;
-mod pow;
 mod rsqrt;
 mod sinpi;
 mod tanh;

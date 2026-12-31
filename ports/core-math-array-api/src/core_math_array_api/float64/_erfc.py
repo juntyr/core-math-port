@@ -1,7 +1,7 @@
 # Correctly-rounded complementary error function for the binary64 format
 #
 # Automatically ported from
-# https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary64/erfc/erfc.c
+# https://gitlab.inria.fr/core-math/core-math/-/blob/ea3793cc97ba1cc5afa5daa6bca55743dafa7131/src/binary64/erfc/erfc.c
 # using https://github.com/juntyr/core-math-port.
 #
 # DO NOT EDIT
@@ -3896,9 +3896,7 @@ clut: typing.Final[_utils.Constant[tuple[typing.Literal[3388]], _utils.float64]]
                     shape, -1.2480597312614749e-11, dtype=xp.float64, device=device
                 ),
                 xp.full(shape, 1.0000000000140827, dtype=xp.float64, device=device),
-                xp.full(
-                    shape, -1.1102230246251564e-16, dtype=xp.float64, device=device
-                ),
+                xp.full(shape, 1.1102230246251564e-16, dtype=xp.float64, device=device),
                 xp.full(shape, -4.207877064611988e-10, dtype=xp.float64, device=device),
                 xp.full(shape, 1.000000000474808, dtype=xp.float64, device=device),
                 xp.full(shape, 1.1102230246251564e-16, dtype=xp.float64, device=device),
@@ -10127,13 +10125,13 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: _utils.Device](
             cond=cond,
         )
         if xp.any(cond_0):
-            i: _utils.ShapedArray[Shape, Device, _utils.int32] = xp.zeros(
-                shape, dtype=xp.int32, device=device
+            i: _utils.ShapedArray[Shape, Device, _utils.uint32] = xp.zeros(
+                shape, dtype=xp.uint32, device=device
             )
             i = _utils._apply_where_with_out(
                 xp,
                 cond_0,
-                lambda shape: xp.full(shape, 0, dtype=xp.int32, device=device),
+                lambda shape: xp.full(shape, 0, dtype=xp.uint32, device=device),
                 i,
                 ...,
                 shape=shape,
@@ -10170,7 +10168,7 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: _utils.Device](
                         cond_nobreak,
                         lambda shape, i: _utils._cast_bool(
                             xp,
-                            (i) >= (xp.full(shape, 17, dtype=xp.int32, device=device)),
+                            (i) >= (xp.full(shape, 17, dtype=xp.uint32, device=device)),
                         ),
                         cond_0_1,
                         ...,
@@ -10370,7 +10368,7 @@ def cr_erfc_accurate[Shape: tuple[int, ...], Device: _utils.Device](
                         xp,
                         cond_nobreak,
                         lambda shape, i: (
-                            (i) + (xp.full(shape, 1, dtype=xp.int32, device=device))
+                            (i) + (xp.full(shape, 1, dtype=xp.uint32, device=device))
                         ),
                         i,
                         ...,

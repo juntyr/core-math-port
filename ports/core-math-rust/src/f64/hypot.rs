@@ -1,7 +1,7 @@
 // Correctly-rounded Euclidean distance function (hypot) for binary64 values.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/a0fce681ad2f73dcf4876a375ada09e0519dbf70/src/binary64/hypot/hypot.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/1f0aa4c472cacf2460e4d4f40f5a5e6cb7fa0ba8/src/binary64/hypot/hypot.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -178,8 +178,6 @@ const fn as_hypot_overflow() -> f64 {
 /// Correctly-rounded Euclidean distance function (hypot) for binary64 values.
 #[must_use]
 pub fn hypot(mut x: f64, mut y: f64) -> f64 {
-    let mut flag: () = ();
-    flag = get_flags();
     let mut xi: f64 = 0_f64;
     xi = x;
     let mut yi: f64 = 0_f64;
@@ -226,6 +224,8 @@ pub fn hypot(mut x: f64, mut y: f64) -> f64 {
         }
         ex = f64::to_bits(xd);
         if crate::utils::unlikely(((ex) >> (52_u64)) == (0_u64)) {
+            let mut flag: () = ();
+            flag = get_flags();
             return as_hypot_denorm(ex, ey, flag);
         }
         let mut nz: i32 = 0_i32;
@@ -296,6 +296,8 @@ pub fn hypot(mut x: f64, mut y: f64) -> f64 {
         ((((mid) == (0_u64)) || ((midm) == (0_u64))) || ((aidr) < (4156822456062967808_u64)))
             || ((aidr) > (4368491638549380992_u64)),
     ) {
+        let mut flag: () = ();
+        flag = get_flags();
         thd = as_hypot_hard(x, y, flag);
     }
     thd = f64::from_bits(u64::wrapping_sub(

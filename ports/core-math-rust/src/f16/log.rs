@@ -1,7 +1,7 @@
 // Correctly-rounded logarithm function for binary16 value.
 //
 // Automatically ported from
-// https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary16/log/logf16.c
+// https://gitlab.inria.fr/core-math/core-math/-/blob/0df08cd2c6b3028091ef19916549ac034fac991f/src/binary16/log/logf16.c
 // using https://github.com/juntyr/core-math-port.
 //
 // DO NOT EDIT
@@ -2105,16 +2105,24 @@ pub fn log(x: f16) -> f16 {
     i2 = ((i32::from(u)) & (1023_i32)) as u16;
     if ((i32::from(u)) >> (15_i32)) != (0_i32) {
         return if (i32::from(u)) == (32768_i32) {
-            f16::NEG_INFINITY
+            (1.0_f16) / (x)
         } else {
-            (x) + (f16::NAN)
+            if (i32::from(u)) >= (65024_i32) {
+                x
+            } else {
+                (x) + (f16::NAN)
+            }
         };
     }
     if ((i32::from(u)) >> (10_i32)) == (31_i32) {
         return (f16::INFINITY) + (x);
     }
     if (i32::from(i1)) == (0_i32) {
-        return ((T3)[usize::from(i2)]) as f16;
+        return (if (i32::from(i2)) == (0_i32) {
+            f32::from((-1.0_f16) / (x))
+        } else {
+            (T3)[usize::from(i2)]
+        }) as f16;
     }
     return (((T1)[usize::from(i1)]) + ((T2)[usize::from(i2)])) as f16;
 }
