@@ -18,9 +18,9 @@ lut: typing.Final[
     numpy.ndarray[
         tuple[typing.Literal[16], typing.Literal[8]], numpy.dtype[numpy.float64]
     ]
-] = numpy.concat(
+] = utils.stack_into(
     [
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.31830988618379064),
                 numpy.float64(0.05305164769736625),
@@ -30,9 +30,11 @@ lut: typing.Final[
                 numpy.float64(0.007127294943345352),
                 numpy.float64(0.0054123088854984595),
                 numpy.float64(0.0054941925043860435),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999999998995076),
                 numpy.float64(-0.06830988526542055),
@@ -42,9 +44,11 @@ lut: typing.Final[
                 numpy.float64(-0.007652978565306432),
                 numpy.float64(0.005335533266464206),
                 numpy.float64(-0.0026333050557125395),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999999952078344),
                 numpy.float64(-0.06830986073948833),
@@ -54,9 +58,11 @@ lut: typing.Final[
                 numpy.float64(-0.007393236218625197),
                 numpy.float64(0.004642228742710111),
                 numpy.float64(-0.001826894552556536),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999999483623414),
                 numpy.float64(-0.06830969111395047),
@@ -66,9 +72,11 @@ lut: typing.Final[
                 numpy.float64(-0.007004045811776552),
                 numpy.float64(0.00394774332469213),
                 numpy.float64(-0.00129186689983247),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.499999972035478),
                 numpy.float64(-0.0683090629285235),
@@ -78,9 +86,11 @@ lut: typing.Final[
                 numpy.float64(-0.0065337733449434485),
                 numpy.float64(0.003318343434143512),
                 numpy.float64(-0.0009293620753800756),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.4999998982483317),
                 numpy.float64(-0.06830742580615927),
@@ -90,9 +100,11 @@ lut: typing.Final[
                 numpy.float64(-0.006025242185043103),
                 numpy.float64(0.002774074164502572),
                 numpy.float64(-0.0006790543452815604),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999971401979315),
                 numpy.float64(-0.06830400771647019),
@@ -102,9 +114,11 @@ lut: typing.Final[
                 numpy.float64(-0.005509998564443676),
                 numpy.float64(0.002314724387438669),
                 numpy.float64(-0.0005032260093581129),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.4999993288811753),
                 numpy.float64(-0.06829787058456117),
@@ -114,9 +128,11 @@ lut: typing.Final[
                 numpy.float64(-0.005008988611530038),
                 numpy.float64(0.001932016650266531),
                 numpy.float64(-0.0003777698015384437),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999862054189037),
                 numpy.float64(-0.06828798201035122),
@@ -126,9 +142,11 @@ lut: typing.Final[
                 numpy.float64(-0.004534905112928049),
                 numpy.float64(0.0016152454388246105),
                 numpy.float64(-0.00028696596361868227),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999743715562245),
                 numpy.float64(-0.0682732854890257),
@@ -138,9 +156,11 @@ lut: typing.Final[
                 numpy.float64(-0.00409455631822447),
                 numpy.float64(0.001353776823971926),
                 numpy.float64(-0.00022037480993851409),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999560172579033),
                 numpy.float64(-0.06825275950876084),
@@ -150,9 +170,11 @@ lut: typing.Final[
                 numpy.float64(-0.0036907838870853128),
                 numpy.float64(0.0011380495632999778),
                 numpy.float64(-0.00017094592147442263),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49999291770384074),
                 numpy.float64(-0.06822546192844604),
@@ -162,9 +184,11 @@ lut: typing.Final[
                 numpy.float64(-0.003323878775111286),
                 numpy.float64(0.0009598741584255129),
                 numpy.float64(-0.00013384370789719762),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.49998917500047757),
                 numpy.float64(-0.06819055970415733),
@@ -174,9 +198,11 @@ lut: typing.Final[
                 numpy.float64(-0.0029925745075133816),
                 numpy.float64(0.00081241793688122),
                 numpy.float64(-0.00010570399192569352),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.4999841558466798),
                 numpy.float64(-0.06814734587118984),
@@ -186,9 +212,11 @@ lut: typing.Final[
                 numpy.float64(-0.0026947204203676355),
                 numpy.float64(0.0006900639292580665),
                 numpy.float64(-8.415513850335474e-5),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.4999776401448277),
                 numpy.float64(-0.06809524636661032),
@@ -198,9 +226,11 @@ lut: typing.Final[
                 numpy.float64(-0.0024277253159630096),
                 numpy.float64(0.0005882324316513122),
                 numpy.float64(-6.750456758710982e-5),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.4999694101123286),
                 numpy.float64(-0.06803381928269747),
@@ -210,13 +240,22 @@ lut: typing.Final[
                 numpy.float64(-0.002188841583759408),
                 numpy.float64(0.0005032052395692806),
                 numpy.float64(-5.453042765077486e-5),
-            ]
+            ],
+            shape=(8,),
+            dtype=numpy.float64,
         ),
-    ]
+    ],
+    shape=(
+        16,
+        8,
+    ),
+    dtype=numpy.float64,
 )
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-] = numpy.concat([numpy.float64(0.0), numpy.float64(1.0)])
+] = utils.stack_into(
+    [numpy.float64(0.0), numpy.float64(1.0)], shape=(2,), dtype=numpy.float64
+)
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")

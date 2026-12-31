@@ -18,9 +18,9 @@ P: typing.Final[
     numpy.ndarray[
         tuple[typing.Literal[16], typing.Literal[6]], numpy.dtype[numpy.float32]
     ]
-] = numpy.concat(
+] = utils.stack_into(
     [
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(1.5686651),
                 numpy.float32(-0.20406784),
@@ -28,9 +28,11 @@ P: typing.Final[
                 numpy.float32(-0.019848116),
                 numpy.float32(0.0039678975),
                 numpy.float32(-0.0003663957),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(1.5574642),
                 numpy.float32(-0.17789198),
@@ -38,9 +40,11 @@ P: typing.Final[
                 numpy.float32(-0.007475457),
                 numpy.float32(0.0008365489),
                 numpy.float32(-4.1387022e-5),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(1.520742),
                 numpy.float32(-0.13373023),
@@ -48,9 +52,11 @@ P: typing.Final[
                 numpy.float32(-0.0019345833),
                 numpy.float32(0.000115111645),
                 numpy.float32(-2.9588675e-6),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(1.443163),
                 numpy.float32(-0.0860724),
@@ -58,9 +64,11 @@ P: typing.Final[
                 numpy.float32(-0.00037417497),
                 numpy.float32(1.1520231e-5),
                 numpy.float32(-1.5130117e-7),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(1.323024),
                 numpy.float32(-0.04863008),
@@ -68,9 +76,11 @@ P: typing.Final[
                 numpy.float32(-5.8952905e-5),
                 numpy.float32(9.258334e-7),
                 numpy.float32(-6.157236e-9),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(2.2129352),
                 numpy.float32(0.11073285),
@@ -78,9 +88,11 @@ P: typing.Final[
                 numpy.float32(3.4845594e-5),
                 numpy.float32(-2.787925e-7),
                 numpy.float32(9.407374e-10),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(2.9083622),
                 numpy.float32(0.055276874),
@@ -88,9 +100,11 @@ P: typing.Final[
                 numpy.float32(4.341555e-6),
                 numpy.float32(-1.735847e-8),
                 numpy.float32(2.927299e-11),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(3.6022618),
                 numpy.float32(0.027622402),
@@ -98,9 +112,11 @@ P: typing.Final[
                 numpy.float32(5.419646e-7),
                 numpy.float32(-1.0831095e-9),
                 numpy.float32(9.130078e-13),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(4.295682),
                 numpy.float32(0.013807999),
@@ -108,9 +124,11 @@ P: typing.Final[
                 numpy.float32(6.770567e-8),
                 numpy.float32(-6.7643925e-11),
                 numpy.float32(2.8506104e-14),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(4.9890437),
                 numpy.float32(0.0069025666),
@@ -118,9 +136,11 @@ P: typing.Final[
                 numpy.float32(8.458124e-9),
                 numpy.float32(-4.224395e-12),
                 numpy.float32(8.899422e-16),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(5.68227),
                 numpy.float32(0.0034510333),
@@ -128,9 +148,11 @@ P: typing.Final[
                 numpy.float32(1.0570521e-9),
                 numpy.float32(-2.6395745e-13),
                 numpy.float32(2.7802083e-17),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(6.3755193),
                 numpy.float32(0.0017253407),
@@ -138,9 +160,11 @@ P: typing.Final[
                 numpy.float32(1.3209145e-10),
                 numpy.float32(-1.6490656e-14),
                 numpy.float32(8.683833e-19),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(7.0687494),
                 numpy.float32(0.0008625986),
@@ -148,9 +172,11 @@ P: typing.Final[
                 numpy.float32(1.6507322e-11),
                 numpy.float32(-1.030326e-15),
                 numpy.float32(2.712589e-20),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(7.762014),
                 numpy.float32(0.00043124807),
@@ -158,9 +184,11 @@ P: typing.Final[
                 numpy.float32(2.0626662e-12),
                 numpy.float32(-6.4364015e-17),
                 numpy.float32(8.471657e-22),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(8.455221),
                 numpy.float32(0.00021561106),
@@ -168,9 +196,11 @@ P: typing.Final[
                 numpy.float32(2.5778706e-13),
                 numpy.float32(-4.0217985e-18),
                 numpy.float32(2.6466192e-23),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float32(9.148413),
                 numpy.float32(0.00010780076),
@@ -178,9 +208,16 @@ P: typing.Final[
                 numpy.float32(3.2219226e-14),
                 numpy.float32(-2.5131986e-19),
                 numpy.float32(8.2689613e-25),
-            ]
+            ],
+            shape=(6,),
+            dtype=numpy.float32,
         ),
-    ]
+    ],
+    shape=(
+        16,
+        6,
+    ),
+    dtype=numpy.float32,
 )
 
 

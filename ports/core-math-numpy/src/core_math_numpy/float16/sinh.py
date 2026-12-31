@@ -16,7 +16,7 @@ from .. import utils
 
 S1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(0.0),
         numpy.float32(1.9073489e-6),
@@ -2066,11 +2066,13 @@ S1: typing.Final[
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 C2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(1.0000001),
         numpy.float32(1.0000001),
@@ -4120,11 +4122,13 @@ C2: typing.Final[
         numpy.uint32(2139095041).view(numpy.float32),
         numpy.uint32(2139095041).view(numpy.float32),
         numpy.uint32(2139095041).view(numpy.float32),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 C1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(1.0000001),
         numpy.float32(1.0000001),
@@ -6174,11 +6178,13 @@ C1: typing.Final[
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 S2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(0.0),
         numpy.float32(5.960465e-8),
@@ -8228,7 +8234,9 @@ S2: typing.Final[
         numpy.uint32(2139095041).view(numpy.float32),
         numpy.uint32(2139095041).view(numpy.float32),
         numpy.uint32(2139095041).view(numpy.float32),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 
 

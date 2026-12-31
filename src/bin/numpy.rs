@@ -2046,6 +2046,14 @@ impl NumPyPort {
         }
     }
 
+    fn write_shape_tuple(shape: &[usize], writer: &mut impl fmt::Write) -> fmt::Result {
+        writer.write_char('(')?;
+        for s in shape {
+            writer.write_fmt(format_args!("{s},"))?;
+        }
+        writer.write_char(')')
+    }
+
     fn write_array_u16(
         #[expect(clippy::needless_pass_by_value)] array: ArrayView<u16, IxDyn>,
         writer: &mut impl fmt::Write,
@@ -2056,15 +2064,18 @@ impl NumPyPort {
             return Self::write_u16(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils._stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_u16(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::U16, writer)?;
+        writer.write_char(')')
     }
 
     fn write_array_u32(
@@ -2077,15 +2088,18 @@ impl NumPyPort {
             return Self::write_u32(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_u32(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::U32, writer)?;
+        writer.write_char(')')
     }
 
     fn write_array_i32(
@@ -2098,15 +2112,18 @@ impl NumPyPort {
             return Self::write_i32(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_i32(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::I32, writer)?;
+        writer.write_char(')')
     }
 
     fn write_array_u64(
@@ -2119,15 +2136,18 @@ impl NumPyPort {
             return Self::write_u64(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_u64(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::U64, writer)?;
+        writer.write_char(')')
     }
 
     fn write_array_u128(
@@ -2140,15 +2160,18 @@ impl NumPyPort {
             return Self::write_u128(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_u128(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::U128, writer)?;
+        writer.write_char(')')
     }
 
     fn write_array_f16(
@@ -2161,15 +2184,18 @@ impl NumPyPort {
             return Self::write_f16(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_f16(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::F16, writer)?;
+        writer.write_char(')')
     }
 
     fn write_array_f32(
@@ -2182,15 +2208,18 @@ impl NumPyPort {
             return Self::write_f32(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_f32(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::F32, writer)?;
+        writer.write_char(')')
     }
 
     fn write_array_f64(
@@ -2203,15 +2232,18 @@ impl NumPyPort {
             return Self::write_f64(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.concat([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_array_f64(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::F64, writer)?;
+        writer.write_char(')')
     }
 
     fn write_dynamic_array_f64(
@@ -2224,15 +2256,18 @@ impl NumPyPort {
             return Self::write_expression_f64(scalar.into_scalar(), writer);
         }
 
-        writer.write_str("numpy.array([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
             }
             Self::write_dynamic_array_f64(array, writer)?;
         }
-        writer.write_str("])")?;
-        Ok(())
+        writer.write_str("], shape=")?;
+        Self::write_shape_tuple(array.shape(), writer)?;
+        writer.write_str(", dtype=")?;
+        Self::write_type(&Type::F64, writer)?;
+        writer.write_char(')')
     }
 
     fn write_identifier(name: &str, writer: &mut impl fmt::Write) -> fmt::Result {

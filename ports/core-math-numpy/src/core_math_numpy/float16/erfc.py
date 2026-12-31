@@ -16,10 +16,14 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
-] = numpy.concat([numpy.float32(-1.4901161e-8), numpy.float32(2.9802322e-8)])
+] = utils.stack_into(
+    [numpy.float32(-1.4901161e-8), numpy.float32(2.9802322e-8)],
+    shape=(2,),
+    dtype=numpy.float32,
+)
 E: typing.Final[
     numpy.ndarray[tuple[typing.Literal[128]], numpy.dtype[numpy.float64]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float64(1.0),
         numpy.float64(1.0054299011128027),
@@ -149,15 +153,17 @@ E: typing.Final[
         numpy.float64(1.9677712232331759),
         numpy.float64(1.978456026387951),
         numpy.float64(1.9891988469672663),
-    ]
+    ],
+    shape=(128,),
+    dtype=numpy.float64,
 )
 lut_0_1_2: typing.Final[
     numpy.ndarray[
         tuple[typing.Literal[2], typing.Literal[16]], numpy.dtype[numpy.float64]
     ]
-] = numpy.concat(
+] = utils.stack_into(
     [
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(0.8777023949849978),
                 numpy.float64(3.7),
@@ -175,9 +181,11 @@ lut_0_1_2: typing.Final[
                 numpy.float64(-0.016107485379421634),
                 numpy.float64(0.0011106794945719596),
                 numpy.float64(0.003590883161041724),
-            ]
+            ],
+            shape=(16,),
+            dtype=numpy.float64,
         ),
-        numpy.concat(
+        utils.stack_into(
             [
                 numpy.float64(4.304476145626969),
                 numpy.float64(2.95),
@@ -195,13 +203,22 @@ lut_0_1_2: typing.Final[
                 numpy.float64(-2.13078125377227e-6),
                 numpy.float64(-2.1255636530549933e-7),
                 numpy.float64(2.2754647679221864e-7),
-            ]
+            ],
+            shape=(16,),
+            dtype=numpy.float64,
         ),
-    ]
+    ],
+    shape=(
+        2,
+        16,
+    ),
+    dtype=numpy.float64,
 )
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-] = numpy.concat([numpy.float64(0.0), numpy.float64(2.0)])
+] = utils.stack_into(
+    [numpy.float64(0.0), numpy.float64(2.0)], shape=(2,), dtype=numpy.float64
+)
 
 
 @numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")

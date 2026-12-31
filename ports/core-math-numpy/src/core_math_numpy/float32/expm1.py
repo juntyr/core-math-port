@@ -16,7 +16,7 @@ from .. import utils
 
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float64]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float64(1.0),
         numpy.float64(1.0218971486541166),
@@ -50,7 +50,9 @@ lut_0_1: typing.Final[
         numpy.float64(1.8741676341103),
         numpy.float64(1.9152065613971474),
         numpy.float64(1.9571441241754002),
-    ]
+    ],
+    shape=(32,),
+    dtype=numpy.float64,
 )
 
 

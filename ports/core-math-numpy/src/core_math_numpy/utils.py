@@ -3,7 +3,9 @@ from typing import TYPE_CHECKING, Final, TypeAlias, TypeVar
 import numpy
 
 S_co = TypeVar("S_co", bound=tuple[int, ...], covariant=True)
+S_in = TypeVar("S_in", bound=tuple[int, ...])
 T_co = TypeVar("T_co", bound=numpy.generic, covariant=True)
+T_in = TypeVar("T_in", bound=numpy.generic)
 
 
 Scalar: TypeAlias = numpy.ndarray[tuple[()], numpy.dtype[T_co]]
@@ -566,3 +568,14 @@ def uint128_multiply(a: Scalar[uint128], b: Scalar[uint128]) -> Scalar[uint128]:
     low_low = _uint128_low(low_low_full)
 
     return uint128_from_high_low(numpy.array(low_high), low_low)
+
+
+def stack_into(
+    arrays: list[numpy.ndarray[S_co, numpy.dtype[T_in]]]
+    | tuple[numpy.ndarray[S_co, numpy.dtype[T_in]], ...]
+    | list[T_in]
+    | tuple[T_in, ...],
+    shape: S_in,
+    dtype: type[T_in],
+) -> numpy.ndarray[S_in, numpy.dtype[T_in]]:
+    return numpy.stack(arrays, out=numpy.empty(shape, dtype=dtype))

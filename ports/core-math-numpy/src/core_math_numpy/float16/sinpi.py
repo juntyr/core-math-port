@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
-] = numpy.concat(
+] = utils._stack_into(
     [
         numpy.uint16(1023),
         numpy.uint16(511),
@@ -34,11 +34,13 @@ lut: typing.Final[
         numpy.uint16(0),
         numpy.uint16(0),
         numpy.uint16(0),
-    ]
+    ],
+    shape=(16,),
+    dtype=numpy.uint16,
 )
 S1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(0.0),
         numpy.float32(5.9921126e-6),
@@ -2088,11 +2090,13 @@ S1: typing.Final[
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 C2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -4142,11 +4146,13 @@ C2: typing.Final[
         numpy.float32(0.0),
         numpy.float32(0.0),
         numpy.float32(0.0),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 C1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(1.0),
         numpy.float32(1.0),
@@ -6196,11 +6202,13 @@ C1: typing.Final[
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
         numpy.uint32(2143289344).view(numpy.float32),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 S2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2048]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(0.0),
         numpy.float32(1.8725352e-7),
@@ -8250,7 +8258,9 @@ S2: typing.Final[
         numpy.float32(0.0),
         numpy.float32(0.0),
         numpy.float32(0.0),
-    ]
+    ],
+    shape=(2048,),
+    dtype=numpy.float32,
 )
 
 

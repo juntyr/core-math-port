@@ -16,7 +16,7 @@ from .. import utils
 
 T3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(-numpy.inf),
         numpy.float32(-7.22472),
@@ -1042,11 +1042,13 @@ T3: typing.Final[
         numpy.float32(-4.215694),
         numpy.float32(-4.215269),
         numpy.float32(-4.214844),
-    ]
+    ],
+    shape=(1024,),
+    dtype=numpy.float32,
 )
 T1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(0.0),
         numpy.float32(-4.21442),
@@ -1080,11 +1082,13 @@ T1: typing.Final[
         numpy.float32(4.21442),
         numpy.float32(4.51545),
         numpy.float32(0.0),
-    ]
+    ],
+    shape=(32,),
+    dtype=numpy.float32,
 )
 T2: typing.Final[
     numpy.ndarray[tuple[typing.Literal[1024]], numpy.dtype[numpy.float32]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float32(0.0),
         numpy.float32(0.00042390876),
@@ -2110,7 +2114,9 @@ T2: typing.Final[
         numpy.float32(0.30039334),
         numpy.float32(0.30060568),
         numpy.float32(0.3008179),
-    ]
+    ],
+    shape=(1024,),
+    dtype=numpy.float32,
 )
 
 

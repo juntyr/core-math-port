@@ -16,10 +16,12 @@ from .. import utils
 
 lut_0_1_2_3: typing.Final[
     numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float64]]
-] = numpy.concat([numpy.float64(1.0), numpy.float64(-1.0)])
+] = utils.stack_into(
+    [numpy.float64(1.0), numpy.float64(-1.0)], shape=(2,), dtype=numpy.float64
+)
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float64(0.9922480620443821),
         numpy.float64(0.9770992361009121),
@@ -85,11 +87,13 @@ lut: typing.Final[
         numpy.float64(0.5099601596593857),
         numpy.float64(0.5059288535267115),
         numpy.float64(0.5019607841968536),
-    ]
+    ],
+    shape=(64,),
+    dtype=numpy.float64,
 )
 lut_0: typing.Final[
     numpy.ndarray[tuple[typing.Literal[64]], numpy.dtype[numpy.float64]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float64(0.0038910702064755593),
         numpy.float64(0.011583529917253579),
@@ -155,11 +159,13 @@ lut_0: typing.Final[
         numpy.float64(0.33671133731504505),
         numpy.float64(0.34067961262950625),
         numpy.float64(0.3446166407358198),
-    ]
+    ],
+    shape=(64,),
+    dtype=numpy.float64,
 )
 lut_0_1: typing.Final[
     numpy.ndarray[tuple[typing.Literal[24]], numpy.dtype[numpy.float64]]
-] = numpy.concat(
+] = utils.stack_into(
     [
         numpy.float64(0.34657359016697264),
         numpy.float64(0.6931471804469453),
@@ -185,7 +191,9 @@ lut_0_1: typing.Final[
         numpy.float64(7.624618986046398),
         numpy.float64(7.971192576326371),
         numpy.float64(8.317766166606344),
-    ]
+    ],
+    shape=(24,),
+    dtype=numpy.float64,
 )
 
 

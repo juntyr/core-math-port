@@ -742,44 +742,16 @@ def mul_add_float64[S: tuple[int, ...], D: Device](
     ab, ab_err = _mul_with_error_float64(xp, a * bias, b)
     abc, abc_err = _add_with_error_float64(xp, ab, c * bias)
 
-    # (c-e): odd-round the intermediate error result
-    err = _odd_rounded_add_float64(xp, ab_err, abc_err)
-
-    # (c-e): multiply the smallest-representable normalised value by our avoid-
-    # subnormal bias; any (biased) value below this will go subnormal
-    subnorm_threshold = (
-        _exp2_const_float64(xp, test_result.device, -1022) * avoid_subnormal_bias
-    )
-
-    # (c-d): half of subnorm_threshold; any value between subnorm_threshold and
-    # one_bit_subnormal_threshold will only lose a single bit of precision
-    # when the bias is removed, which requires some extra care
-    one_bit_subnormal_threshold = subnorm_threshold * 0.5
-
-    # (c-d)
-    final_sum, final_sum_err = _add_with_error_float64(xp, abc, err)
-
-    # (c): split into halves
-    rh, rl = _split_float64(xp, final_sum)
-
-    # (c): add the error term into the LOW part of our split value
-    rl = _odd_rounded_add_float64(xp, rl, final_sum_err)
-
-    # (c): divide out the bias from both halves (which will cause rl to
-    # round to its final, correctly-rounded value) then sum them
-    # together (which is perfectly representable)
-    rh /= bias
-    rl /= bias
-
-    # (d): for more-than-one-bit subnormals, we do an odd-rounded addition
-    # of the error term and then divide out the bias, doing full
-    # rounding just once
-    final_sum = _round_to_odd_float64(xp, final_sum, final_sum_err)
-
-    return xp.where(
-        # check for infinity or NaN
-        ~xp.isfinite(abc),
-        xp.where(
+    def a_b(
+        a: ShapedArray[S, D, float64],
+        b: ShapedArray[S, D, float64],
+        c: ShapedArray[S, D, float64],
+        bias: ShapedArray[S, D, float64],
+        abc: ShapedArray[S, D, float64],
+        ab_err: ShapedArray[S, D, float64],
+        abc_err: ShapedArray[S, D, float64],
+    ) -> ShapedArray[S, D, float64]:
+        return xp.where(
             xp.isinf(c) & xp.isfinite(a) & xp.isfinite(b),
             # handle the case of "a multiply of two finite values hit infinity
             # even *with* the bias, but c is the opposite infinity" case and
@@ -787,18 +759,115 @@ def mul_add_float64[S: tuple[int, ...], D: Device](
             c,  # (a)
             # otherwise just return the infinity or Nan directly
             abc,  # (b)
-        ),
-        xp.where(
-            (bias == avoid_subnormal_bias) & (xp.abs(abc) < subnorm_threshold),
-            xp.where(
+        )
+
+    def c_d_e(
+        a: ShapedArray[S, D, float64],
+        b: ShapedArray[S, D, float64],
+        c: ShapedArray[S, D, float64],
+        bias: ShapedArray[S, D, float64],
+        abc: ShapedArray[S, D, float64],
+        ab_err: ShapedArray[S, D, float64],
+        abc_err: ShapedArray[S, D, float64],
+    ) -> ShapedArray[S, D, float64]:
+        # (c-e): odd-round the intermediate error result
+        err = _odd_rounded_add_float64(xp, ab_err, abc_err)
+
+        # (c-e): multiply the smallest-representable normalised value by our avoid-
+        # subnormal bias; any (biased) value below this will go subnormal
+        subnorm_threshold = (
+            _exp2_const_float64(xp, test_result.device, -1022) * avoid_subnormal_bias
+        )
+
+        def c_d(
+            bias: ShapedArray[S, D, float64],
+            abc: ShapedArray[S, D, float64],
+            err: ShapedArray[S, D, float64],
+        ) -> ShapedArray[S, D, float64]:
+            # (c-d)
+            final_sum, final_sum_err = _add_with_error_float64(xp, abc, err)
+
+            # (c-d): half of subnorm_threshold; any value between subnorm_threshold and
+            # one_bit_subnormal_threshold will only lose a single bit of precision
+            # when the bias is removed, which requires some extra care
+            one_bit_subnormal_threshold = subnorm_threshold * 0.5
+
+            def c_(
+                bias: ShapedArray[S, D, float64],
+                final_sum: ShapedArray[S, D, float64],
+                final_sum_err: ShapedArray[S, D, float64],
+            ) -> ShapedArray[S, D, float64]:
+                # (c): split into halves
+                rh, rl = _split_float64(xp, final_sum)
+
+                # (c): add the error term into the LOW part of our split value
+                rl = _odd_rounded_add_float64(xp, rl, final_sum_err)
+
+                # (c): divide out the bias from both halves (which will cause rl to
+                # round to its final, correctly-rounded value) then sum them
+                # together (which is perfectly representable)
+                rh /= bias
+                rl /= bias
+
+                return rh + rl  # (c)
+
+            def d_(
+                bias: ShapedArray[S, D, float64],
+                final_sum: ShapedArray[S, D, float64],
+                final_sum_err: ShapedArray[S, D, float64],
+            ) -> ShapedArray[S, D, float64]:
+                # (d): for more-than-one-bit subnormals, we do an odd-rounded addition
+                # of the error term and then divide out the bias, doing full
+                # rounding just once
+                final_sum = _round_to_odd_float64(xp, final_sum, final_sum_err)
+
+                return final_sum / bias  # (d)
+
+            return _apply_where_else(
+                xp,
                 xp.abs(final_sum) >= one_bit_subnormal_threshold,
-                rh + rl,  # (c)
-                final_sum / bias,  # (d)
-            ),
-            # not subnormal, so we can calculate our final result normally and un-
+                c_,
+                d_,
+                ...,
+                bias=bias,
+                final_sum=final_sum,
+                final_sum_err=final_sum_err,
+            )
+
+        def e_(
+            bias: ShapedArray[S, D, float64],
+            abc: ShapedArray[S, D, float64],
+            err: ShapedArray[S, D, float64],
+        ) -> ShapedArray[S, D, float64]:
+            # (e): not subnormal, so we can calculate our final result normally and un-
             # bias the result
-            (abc + err) / bias,  # (e)
-        ),
+            return (abc + err) / bias  # (e)
+
+        return _apply_where_else(
+            xp,
+            (bias == avoid_subnormal_bias) & (xp.abs(abc) < subnorm_threshold),  # type: ignore[operator]
+            c_d,
+            e_,
+            ...,
+            bias=bias,
+            abc=abc,
+            err=err,
+        )
+
+    return _apply_where_else(
+        xp,
+        # check for infinity or NaN
+        xp.isfinite(abc),
+        c_d_e,
+        a_b,
+        ...,
+        a=a,
+        b=b,
+        c=c,
+        bias=bias,
+        abc=abc,
+        ab_err=ab_err,
+        abc_err=abc_err,
     )
 
 
