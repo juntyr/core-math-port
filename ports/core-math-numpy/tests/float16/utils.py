@@ -3,7 +3,7 @@ from typing import TypeVar
 
 import numpy
 
-from core_math_numpy.utils import extract_scalar, mul_add_float16
+from core_math_numpy._utils import extract_scalar, mul_add_float16
 
 S_co = TypeVar("S_co", bound=tuple[int, ...], covariant=True)
 
@@ -43,7 +43,7 @@ def samples_float16() -> numpy.ndarray[tuple[int], numpy.dtype[numpy.float16]]:
     return numpy.array(xs)
 
 
-def _range_around_float16(x: numpy.float16, n: int, out: list[numpy.float16]):
+def _range_around_float16(x: numpy.float16, n: int, out: list[numpy.float16]) -> None:
     spacing_up = numpy.nextafter(x, numpy.float16(numpy.inf)) - x
     for i in range(n):
         out.append(

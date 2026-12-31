@@ -7,7 +7,7 @@ repository = { workspace = true }
 license = "MIT"
 rust-version = { workspace = true }
 
-description = "Human-written automatic Rust port of CORE-MATH, providing correctly-rounded math functions"
+description = "Correctly-rounded math functions for Rust with a human-written automatic port of CORE-MATH"
 readme = "README.md"
 categories = ["mathematics", "science"]
 keywords = ["core-math", "floating-point", "correctly-rounded", "rust", "port"]
@@ -24,3 +24,7 @@ libm = { workspace = true, features = ["unstable-public-internals", "unstable-fl
 
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

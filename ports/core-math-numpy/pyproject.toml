@@ -9,7 +9,7 @@ dependencies = ["numpy~=2.4"]
 requires-python = ">=3.11"
 authors = [{ name = "Juniper Tyree", email = "juniper.tyree@helsinki.fi" }]
 maintainers = [{ name = "Juniper Tyree", email = "juniper.tyree@helsinki.fi" }]
-description = "Human-written automatic NumPy port of CORE-MATH, providing correctly-rounded math functions"
+description = "Correctly-rounded math functions for NumPy with a human-written automatic port of CORE-MATH"
 readme = "README.md"
 license = "MIT"
 keywords = ["core-math", "floating-point", "correctly-rounded", "numpy", "port"]
@@ -41,7 +41,7 @@ where = ["src"]
 
 [tool.ruff.lint]
 # fixes that cannot be applied automatically
-ignore = ["F841", "SIM102", "RUF034", "UP031"]
+ignore = ["F841", "SIM102", "UP031"]
 
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib", "--strict-markers"]

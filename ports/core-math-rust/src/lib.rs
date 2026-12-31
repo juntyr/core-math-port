@@ -1,8 +1,9 @@
-//! Human-written automatic Rust port of [CORE-MATH],
-//! providing correctly-rounded math functions.
+//! Correctly-rounded math functions for Rust with a human-written automatic
+//! port of [CORE-MATH].
 //!
 //! [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
 
+#![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(feature = "f16", feature(f16))]
 #![cfg_attr(feature = "f16", feature(f32_from_f16))]
 #![cfg_attr(feature = "likely", feature(likely_unlikely))]

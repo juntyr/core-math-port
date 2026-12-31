@@ -6,12 +6,10 @@
 //
 // DO NOT EDIT
 
-const P0: &[f32; 3] = &[1.0_f32, 0.1665927_f32, 0.07895797_f32];
-const P1: &[f32; 4] = &[1.0_f32, 0.1668241_f32, 0.07166894_f32, 0.0646708_f32];
 /// Correctly-rounded arc-sine for binary16 value.
 #[must_use]
 pub fn asin(x: f16) -> f16 {
-    let mut v: f32 = 0.0_f32;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -30,12 +28,12 @@ pub fn asin(x: f16) -> f16 {
         }
         return f16::NAN;
     }
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut tt: f32 = 0.0_f32;
-    let mut c1: f32 = 0.0_f32;
-    let mut c5: f32 = 0.0_f32;
-    let mut y: f32 = 0.0_f32;
+    let mut tt: f32 = 0_f32;
+    let mut c1: f32 = 0_f32;
+    let mut c5: f32 = 0_f32;
+    let mut y: f32 = 0_f32;
     let mut reduce: i32 = 0_i32;
     reduce = i32::from((au) >= (1056964608_u32));
     if (reduce) != (0_i32) {
@@ -43,7 +41,7 @@ pub fn asin(x: f16) -> f16 {
             t = -(t);
         }
         t = f32::sqrt(((1.0_f32) - (t)) * (0.5_f32));
-        let mut w: f32 = 0.0_f32;
+        let mut w: f32 = 0_f32;
         w = t;
         au = (f32::to_bits(w)) & (2147483647_u32);
     }
@@ -80,7 +78,7 @@ pub fn asin(x: f16) -> f16 {
                 -0.122375526_f32
             }) as f16;
         }
-        c1 = f32::mul_add((P0)[2_usize], tt, (P0)[1_usize]);
+        c1 = f32::mul_add(0.07895797_f32, tt, 0.1665927_f32);
         y = f32::mul_add(c1, (tt) * (t), t);
     } else {
         if (au) == (1051869184_u32) {
@@ -104,8 +102,8 @@ pub fn asin(x: f16) -> f16 {
                 -0.48925757_f32
             }) as f16;
         }
-        c5 = f32::mul_add((P1)[3_usize], tt, (P1)[2_usize]);
-        c1 = f32::mul_add((P1)[1_usize], tt, (P1)[0_usize]);
+        c5 = f32::mul_add(0.0646708_f32, tt, 0.07166894_f32);
+        c1 = f32::mul_add(0.1668241_f32, tt, 1.0_f32);
         y = f32::mul_add(c5, (tt) * (tt), c1);
         y *= t;
     }

@@ -1,0 +1,474 @@
+# Correctly-rounded base-10 exponent function biased by 1 for binary32 value.
+#
+# Automatically ported from
+# https://gitlab.inria.fr/core-math/core-math/-/blob/8ea8ea35c518d06b72de4cf1d528e7a2d16f104c/src/binary32/exp10m1/exp10m1f.c
+# using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+__all__ = ["exp10m1"]
+
+import typing
+
+import numpy
+
+from .. import _utils
+
+lut_0: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.float64]]
+] = _utils.stack_into(
+    [
+        numpy.float64(1.0),
+        numpy.float64(1.0442737824274138),
+        numpy.float64(1.0905077326652577),
+        numpy.float64(1.1387886347566916),
+        numpy.float64(1.189207115002721),
+        numpy.float64(1.241857812073484),
+        numpy.float64(1.2968395546510096),
+        numpy.float64(1.3542555469368927),
+        numpy.float64(1.4142135623730951),
+        numpy.float64(1.4768261459394993),
+        numpy.float64(1.5422108254079405),
+        numpy.float64(1.6104903319492543),
+        numpy.float64(1.681792830507429),
+        numpy.float64(1.7562521603732995),
+        numpy.float64(1.8340080864093424),
+        numpy.float64(1.9152065613971474),
+    ],
+    shape=(16,),
+    dtype=numpy.float64,
+)
+
+
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
+def exp10m1(
+    x: numpy.ndarray[_utils.S_co, numpy.dtype[numpy.float32]],
+) -> numpy.ndarray[_utils.S_co, numpy.dtype[numpy.float32]]:
+    """Correctly-rounded base-10 exponent function biased by 1 for binary32 value."""
+    return exp10m1_vectorised(x)  # type: ignore[return-value]
+
+
+def exp10m1_scalar(x: _utils.Scalar[numpy.float32]) -> _utils.Scalar[numpy.float32]:
+    x = numpy.array(x, copy=True)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
+    )
+    t = numpy.array(x)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    z = numpy.array((x).astype(numpy.float64, casting="safe"))
+    ux: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
+    )
+    ux = numpy.array((t).view(numpy.uint32))
+    ax: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
+    )
+    ax = numpy.array((ux) & (numpy.uint32(2147483647)))
+    if (ux) > (numpy.uint32(3237008113)):
+        if (ax) > (numpy.uint32(2139095040)):
+            return numpy.array((x) + (x))
+
+        return numpy.array(numpy.float32(-1.0))
+    else:
+        if (ax) > (numpy.uint32(1109008538)):
+            if (ax) >= (numpy.uint32(2139095040)):
+                return numpy.array((x) + (x))
+
+            return numpy.array(numpy.float32(numpy.inf))
+        else:
+            if (ax) < (numpy.uint32(1032439300)):
+                z2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                z2 = numpy.array((z) * (z))
+                r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                if (ax) < (numpy.uint32(1024860923)):
+                    if (ax) < (numpy.uint32(1015772835)):
+                        if (ax) < (numpy.uint32(1003285764)):
+                            if (ax) < (numpy.uint32(986657771)):
+                                if (ax) < (numpy.uint32(962238059)):
+                                    if (ax) < (numpy.uint32(922634827)):
+                                        if (ax) < (numpy.uint32(843087673)):
+                                            if (ax) < (numpy.uint32(610163673)):
+                                                r = numpy.array(
+                                                    numpy.float64(2.302585092994046)
+                                                )
+                                            else:
+                                                if (ux) == (numpy.uint32(748243835)):
+                                                    return numpy.array(
+                                                        numpy.float32(1.0032137e-11)
+                                                    )
+
+                                                r = numpy.array(
+                                                    (numpy.float64(2.302585092994046))
+                                                    + (
+                                                        (z)
+                                                        * (
+                                                            numpy.float64(
+                                                                2.650949055239199
+                                                            )
+                                                        )
+                                                    )
+                                                )
+
+                                        else:
+                                            if (ux) == (numpy.uint32(3069845851)):
+                                                return numpy.array(
+                                                    numpy.float32(-1.716439e-5)
+                                                )
+
+                                            r = numpy.array(
+                                                (numpy.float64(2.302585092994046))
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        (
+                                                            numpy.float64(
+                                                                2.6509490552896504
+                                                            )
+                                                        )
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                numpy.float64(
+                                                                    2.034678592293455
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+
+                                    else:
+                                        r = numpy.array(
+                                            (
+                                                (numpy.float64(2.3025850929940455))
+                                                + (
+                                                    (z)
+                                                    * (numpy.float64(2.650949055239199))
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    (numpy.float64(2.034678615732987))
+                                                    + (
+                                                        (z)
+                                                        * (
+                                                            numpy.float64(
+                                                                1.1712551489193503
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+
+                                else:
+                                    r = numpy.array(
+                                        (
+                                            (numpy.float64(2.302585092994046))
+                                            + ((z) * (numpy.float64(2.650949055238795)))
+                                        )
+                                        + (
+                                            (z2)
+                                            * (
+                                                (numpy.float64(2.034678592293874))
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        (
+                                                            numpy.float64(
+                                                                1.1712557955234444
+                                                            )
+                                                        )
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                numpy.float64(
+                                                                    0.5393829294086526
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+
+                            else:
+                                r = numpy.array(
+                                    (
+                                        (numpy.float64(2.302585092994046))
+                                        + ((z) * (numpy.float64(2.6509490552391983)))
+                                    )
+                                    + (
+                                        (z2)
+                                        * (
+                                            (
+                                                (numpy.float64(2.0346785922348913))
+                                                + (
+                                                    (z)
+                                                    * (numpy.float64(1.171255148951638))
+                                                )
+                                            )
+                                            + (
+                                                (z2)
+                                                * (
+                                                    (numpy.float64(0.5393869237082198))
+                                                    + (
+                                                        (z)
+                                                        * (
+                                                            numpy.float64(
+                                                                0.20699584816918598
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+
+                        else:
+                            r = numpy.array(
+                                (
+                                    (numpy.float64(2.302585092994046))
+                                    + ((z) * (numpy.float64(2.650949055239251)))
+                                )
+                                + (
+                                    (z2)
+                                    * (
+                                        (
+                                            (numpy.float64(2.0346785922933694))
+                                            + (
+                                                (z)
+                                                * (numpy.float64(1.1712551474718793))
+                                            )
+                                        )
+                                        + (
+                                            (z2)
+                                            * (
+                                                (numpy.float64(0.5393829299326581))
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        (
+                                                            numpy.float64(
+                                                                0.20700578860031116
+                                                            )
+                                                        )
+                                                        + (
+                                                            (z)
+                                                            * (
+                                                                numpy.float64(
+                                                                    0.06808936498242465
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+
+                    else:
+                        r = numpy.array(
+                            (
+                                (
+                                    (numpy.float64(2.3025850929940455))
+                                    + ((z) * (numpy.float64(2.6509490552391997)))
+                                )
+                                + (
+                                    (z2)
+                                    * (
+                                        (numpy.float64(2.0346785922965154))
+                                        + ((z) * (numpy.float64(1.1712551489080671)))
+                                    )
+                                )
+                            )
+                            + (
+                                ((z2) * (z2))
+                                * (
+                                    (
+                                        (numpy.float64(0.5393829178836791))
+                                        + ((z) * (numpy.float64(0.20699585338612078)))
+                                    )
+                                    + (
+                                        (z2)
+                                        * (
+                                            (numpy.float64(0.0681028377687012))
+                                            + (
+                                                (z)
+                                                * (numpy.float64(0.01959769448346071))
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+
+                else:
+                    r = numpy.array(
+                        (
+                            (
+                                (numpy.float64(2.3025850929940455))
+                                + ((z) * (numpy.float64(2.650949055239182)))
+                            )
+                            + (
+                                (z2)
+                                * (
+                                    (numpy.float64(2.0346785922935298))
+                                    + ((z) * (numpy.float64(1.1712551489623777)))
+                                )
+                            )
+                        )
+                        + (
+                            ((z2) * (z2))
+                            * (
+                                (
+                                    (numpy.float64(0.5393829291431032))
+                                    + ((z) * (numpy.float64(0.20699580881200672)))
+                                )
+                                + (
+                                    (z2)
+                                    * (
+                                        (numpy.float64(0.06808937899251749))
+                                        + (
+                                            (z)
+                                            * (
+                                                (numpy.float64(0.019609449708105794))
+                                                + (
+                                                    (z)
+                                                    * (
+                                                        numpy.float64(
+                                                            0.005013928912273835
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+
+                r = numpy.array((r) * (z))
+                return numpy.array((r).astype(numpy.float32, casting="unsafe"))
+            else:
+                if ((ux) << (numpy.uint32(11))) == (numpy.uint32(0)):
+                    k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = (
+                        numpy.zeros((), dtype=numpy.uint32)
+                    )
+                    k = numpy.array(((ux) >> (numpy.uint32(21))) - (numpy.uint32(508)))
+                    if (k) <= (numpy.uint32(11)):
+                        if (k) == (numpy.uint32(0)):
+                            return numpy.array(numpy.float32(9.0))
+
+                        if (k) == (numpy.uint32(4)):
+                            return numpy.array(numpy.float32(99.0))
+
+                        if (k) == (numpy.uint32(6)):
+                            return numpy.array(numpy.float32(999.0))
+
+                        if (k) == (numpy.uint32(8)):
+                            return numpy.array(numpy.float32(9999.0))
+
+                        if (k) == (numpy.uint32(9)):
+                            return numpy.array(numpy.float32(99999.0))
+
+                        if (k) == (numpy.uint32(10)):
+                            return numpy.array(numpy.float32(999999.0))
+
+                        if (k) == (numpy.uint32(11)):
+                            return numpy.array(numpy.float32(9999999.0))
+
+                a: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                a = numpy.array((numpy.float64(53.15084946155548)) * (z))
+                ia: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                ia = numpy.array(numpy.floor(a))
+                h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                h = numpy.array(
+                    ((a) - (ia)) + ((numpy.float64(5.664231660889386e-8)) * (z))
+                )
+                i: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+                    (), dtype=numpy.int64
+                )
+                i = numpy.array((ia).astype(numpy.int64, casting="unsafe"))
+                j: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+                    (), dtype=numpy.int64
+                )
+                j = numpy.array((i) & (numpy.int64(15)))
+                e: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+                    (), dtype=numpy.int64
+                )
+                e = numpy.array((i) - (j))
+                e = numpy.array((e) >> (numpy.int64(4)))
+                s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                s = numpy.array((lut_0)[(j).astype(numpy.uintp, casting="unsafe")])
+                su: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                su = numpy.array(
+                    (
+                        (((e) + (numpy.int64(1023))) << (numpy.int64(52))).view(
+                            numpy.uint64
+                        )
+                    ).view(numpy.float64)
+                )
+                s = numpy.array((s) * (su))
+                h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                h2 = numpy.array((h) * (h))
+                c0: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                c0 = numpy.array(
+                    (numpy.float64(0.043321698784995886))
+                    + ((h) * (numpy.float64(0.0009383847928200837)))
+                )
+                c2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                c2 = numpy.array(
+                    (numpy.float64(1.3550807712983854e-5))
+                    + ((h) * (numpy.float64(1.4676119301623784e-7)))
+                )
+                c4: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                c4 = numpy.array(
+                    (numpy.float64(1.271309415715539e-9))
+                    + ((h) * (numpy.float64(9.382438953978075e-12)))
+                )
+                c0 = numpy.array((c0) + ((h2) * ((c2) + ((h2) * (c4)))))
+                w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                    (), dtype=numpy.float64
+                )
+                w = numpy.array((s) * (h))
+                return numpy.array(
+                    (((s) - (numpy.float64(1.0))) + ((w) * (c0))).astype(
+                        numpy.float32, casting="unsafe"
+                    )
+                )
+
+
+exp10m1_vectorised = numpy.vectorize(
+    exp10m1_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+)

@@ -139,7 +139,7 @@ const P: &[[f32; 6]; 16] = &[
 /// Correctly-rounded hyperbolic arc-cosine for binary16 value.
 #[must_use]
 pub fn acosh(x: f16) -> f16 {
-    let mut v: f32 = 0.0_f32;
+    let mut v: f32 = 0_f32;
     v = f32::from(x);
     let mut u: u32 = 0_u32;
     u = f32::to_bits(v);
@@ -159,19 +159,19 @@ pub fn acosh(x: f16) -> f16 {
     }
     let mut i: i32 = 0_i32;
     i = u32::cast_signed(u32::wrapping_sub((au) >> (23_u32), 127_u32));
-    let mut t: f32 = 0.0_f32;
+    let mut t: f32 = 0_f32;
     t = v;
-    let mut tt: f32 = 0.0_f32;
+    let mut tt: f32 = 0_f32;
     tt = (t) * (t);
     let p: &[f32; 6] = &(P)[(i) as usize];
-    let mut c4: f32 = 0.0_f32;
+    let mut c4: f32 = 0_f32;
     c4 = f32::mul_add((p)[5_usize], t, (p)[4_usize]);
-    let mut c2: f32 = 0.0_f32;
+    let mut c2: f32 = 0_f32;
     c2 = f32::mul_add((p)[3_usize], t, (p)[2_usize]);
     c2 = f32::mul_add(c4, tt, c2);
-    let mut c0: f32 = 0.0_f32;
+    let mut c0: f32 = 0_f32;
     c0 = f32::mul_add((p)[1_usize], t, (p)[0_usize]);
-    let mut y: f32 = 0.0_f32;
+    let mut y: f32 = 0_f32;
     y = f32::mul_add(c2, tt, c0);
     if (i) < (5_i32) {
         y *= f32::sqrt((t) - (1.0_f32));

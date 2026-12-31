@@ -473,7 +473,8 @@ impl PyO3NumPyPort {
                             unimplemented!("out parameter name is reserved");
                         }
                         match ty {
-                            ty @ (Type::F16
+                            ty @ (Type::Bool
+                            | Type::F16
                             | Type::F32
                             | Type::F64
                             | Type::U16
@@ -481,7 +482,8 @@ impl PyO3NumPyPort {
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128) => {
+                            | Type::U128
+                            | Type::Usize) => {
                                 reference_param.get_or_insert(name.as_str());
                                 writer.write_str(", ")?;
                                 Self::write_identifier(name, writer)?;
@@ -519,7 +521,8 @@ impl PyO3NumPyPort {
                     writer.write_str(", ")?;
                 }
                 match *ty {
-                    ty @ (Type::F16
+                    ty @ (Type::Bool
+                    | Type::F16
                     | Type::F32
                     | Type::F64
                     | Type::U16
@@ -527,7 +530,8 @@ impl PyO3NumPyPort {
                     | Type::I32
                     | Type::U64
                     | Type::I64
-                    | Type::U128) => {
+                    | Type::U128
+                    | Type::Usize) => {
                         writer.write_str("numpy::pyo3::Bound<'py, numpy::PyArrayDyn<")?;
                         Self::write_type(ty, writer)?;
                         writer.write_str(">>")?;
@@ -585,7 +589,8 @@ impl PyO3NumPyPort {
                             writer.write_str(".and(")?;
                         }
                         match ty {
-                            Type::F16
+                            Type::Bool
+                            | Type::F16
                             | Type::F32
                             | Type::F64
                             | Type::U16
@@ -593,7 +598,8 @@ impl PyO3NumPyPort {
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128 => {
+                            | Type::U128
+                            | Type::Usize => {
                                 Self::write_identifier(name, writer)?;
                                 writer.write_str(".as_array()")?;
                             }
@@ -610,7 +616,8 @@ impl PyO3NumPyPort {
                                 unimplemented!("unsupported exported function parameter type")
                             }
                             Type::Out(ty) => match &**ty {
-                                Type::F16
+                                Type::Bool
+                                | Type::F16
                                 | Type::F32
                                 | Type::F64
                                 | Type::U16
@@ -618,7 +625,8 @@ impl PyO3NumPyPort {
                                 | Type::I32
                                 | Type::U64
                                 | Type::I64
-                                | Type::U128 => {
+                                | Type::U128
+                                | Type::Usize => {
                                     writer.write_str("numpy::PyArrayMethods::readwrite(&")?;
                                     Self::write_identifier(name, writer)?;
                                     writer.write_str(").as_array_mut()")?;
@@ -694,14 +702,16 @@ impl PyO3NumPyPort {
                                 writer.write_str(".to_bits())")?;
                                 i += 1;
                             }
-                            Type::F32
+                            Type::Bool
+                            | Type::F32
                             | Type::F64
                             | Type::U16
                             | Type::U32
                             | Type::I32
                             | Type::U64
                             | Type::I64
-                            | Type::U128 => {
+                            | Type::U128
+                            | Type::Usize => {
                                 if i > 0 {
                                     writer.write_str(", ")?;
                                 }
@@ -759,6 +769,7 @@ impl PyO3NumPyPort {
 
     fn write_type(ty: &Type, writer: &mut impl fmt::Write) -> fmt::Result {
         match ty {
+            Type::Bool => writer.write_str("bool"),
             Type::F16 => writer.write_str("half::f16"),
             Type::F32 => writer.write_str("f32"),
             Type::F64 => writer.write_str("f64"),
@@ -768,6 +779,7 @@ impl PyO3NumPyPort {
             Type::U64 => writer.write_str("u64"),
             Type::I64 => writer.write_str("i64"),
             Type::U128 => writer.write_str("u128"),
+            Type::Usize => writer.write_str("usize"),
             #[expect(clippy::unimplemented)]
             Type::ArrayU16 { .. }
             | Type::ArrayU32 { .. }

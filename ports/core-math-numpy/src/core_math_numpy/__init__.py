@@ -1,9 +1,9 @@
 """
-Human-written automatic NumPy port of [CORE-MATH],
-providing correctly-rounded math functions.
+Correctly-rounded math functions for NumPy with a human-written
+automatic port of [CORE-MATH].
 
-The port uses `numpy.vectorize` but is internally scalar and does not achieve
-vectorised performance.
+The functions are externally vectorised with `numpy.vectorize` but are
+internally scalar and so do not achieve vectorised performance.
 
 [CORE-MATH]: https://core-math.gitlabpages.inria.fr/
 """

@@ -1,0 +1,297 @@
+# Correctly-rounded 10^x function for binary32 value.
+#
+# Automatically ported from
+# https://gitlab.inria.fr/core-math/core-math/-/blob/ac1993d82a2f83eadc045cb587fa8428c9ebaa16/src/binary32/exp10/exp10f.c
+# using https://github.com/juntyr/core-math-port.
+#
+# DO NOT EDIT
+
+__all__ = ["exp10"]
+
+import typing
+
+import numpy
+
+from .. import _utils
+
+lut_0_1_2_3: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[2]], numpy.dtype[numpy.float32]]
+] = _utils.stack_into(
+    [numpy.float32(numpy.inf), numpy.float32(0.0)], shape=(2,), dtype=numpy.float32
+)
+lut_0_1_2: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[10]], numpy.dtype[numpy.float32]]
+] = _utils.stack_into(
+    [
+        numpy.float32(10.0),
+        numpy.float32(100.0),
+        numpy.float32(1000.0),
+        numpy.float32(10000.0),
+        numpy.float32(100000.0),
+        numpy.float32(1000000.0),
+        numpy.float32(10000000.0),
+        numpy.float32(100000000.0),
+        numpy.float32(1000000000.0),
+        numpy.float32(10000000000.0),
+    ],
+    shape=(10,),
+    dtype=numpy.float32,
+)
+lut_0_1: typing.Final[
+    numpy.ndarray[tuple[typing.Literal[32]], numpy.dtype[numpy.uint64]]
+] = _utils.stack_into(
+    [
+        numpy.uint64(4607182418800017408),
+        numpy.uint64(4607281034790536564),
+        numpy.uint64(4607381810190059791),
+        numpy.uint64(4607484792283487057),
+        numpy.uint64(4607590029391122811),
+        numpy.uint64(4607697570891348394),
+        numpy.uint64(4607807467243790904),
+        numpy.uint64(4607919770012999393),
+        numpy.uint64(4608034531892639509),
+        numpy.uint64(4608151806730217931),
+        numpy.uint64(4608271649552348194),
+        numpy.uint64(4608394116590569773),
+        numpy.uint64(4608519265307732519),
+        numpy.uint64(4608647154424958850),
+        numpy.uint64(4608777843949196329),
+        numpy.uint64(4608911395201373573),
+        numpy.uint64(4609047870845172685),
+        numpy.uint64(4609187334916431732),
+        numpy.uint64(4609329852853191047),
+        numpy.uint64(4609475491526397459),
+        numpy.uint64(4609624319271280859),
+        numpy.uint64(4609776405919417829),
+        numpy.uint64(4609931822831497360),
+        numpy.uint64(4610090642930804061),
+        numpy.uint64(4610252940737434541),
+        numpy.uint64(4610418792403263047),
+        numpy.uint64(4610588275747672732),
+        numpy.uint64(4610761470294069353),
+        numpy.uint64(4610938457307194503),
+        numpy.uint64(4611119319831255903),
+        numpy.uint64(4611304142728892634),
+        numpy.uint64(4611493012720993600),
+    ],
+    shape=(32,),
+    dtype=numpy.uint64,
+)
+
+
+@numpy.errstate(divide="ignore", over="ignore", under="ignore", invalid="ignore")
+def exp10(
+    x: numpy.ndarray[_utils.S_co, numpy.dtype[numpy.float32]],
+) -> numpy.ndarray[_utils.S_co, numpy.dtype[numpy.float32]]:
+    """Correctly-rounded 10^x function for binary32 value."""
+    return exp10_vectorised(x)  # type: ignore[return-value]
+
+
+def exp10_scalar(x: _utils.Scalar[numpy.float32]) -> _utils.Scalar[numpy.float32]:
+    x = numpy.array(x, copy=True)
+    t: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
+    )
+    t = numpy.array(x)
+    z: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    z = numpy.array((x).astype(numpy.float64, casting="safe"))
+    ux: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+        (), dtype=numpy.uint32
+    )
+    ux = numpy.array(((t).view(numpy.uint32)) << (numpy.uint32(1)))
+    if ((ux) > (numpy.uint32(2218017076))) or ((ux) < (numpy.uint32(1924002246))):
+        if (ux) < (numpy.uint32(1924002246)):
+            return numpy.array(
+                (
+                    (numpy.float64(1.0))
+                    + (
+                        (z)
+                        * (
+                            (numpy.float64(2.302585092994046))
+                            + (
+                                (z)
+                                * (
+                                    (numpy.float64(2.650949055239199))
+                                    + ((z) * (numpy.float64(2.034678592293476)))
+                                )
+                            )
+                        )
+                    )
+                ).astype(numpy.float32, casting="unsafe")
+            )
+
+        if (ux) >= (numpy.uint32(4278190080)):
+            if (ux) > (numpy.uint32(4278190080)):
+                return numpy.array((x) + (x))
+
+            return numpy.array(
+                (lut_0_1_2_3)[
+                    (((t).view(numpy.uint32)) >> (numpy.uint32(31))).astype(
+                        numpy.uintp, casting="safe"
+                    )
+                ]
+            )
+
+        if ((t).view(numpy.uint32)) > (numpy.uint32(3258149364)):
+            y: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+                (), dtype=numpy.float64
+            )
+            y = numpy.array(
+                (numpy.float64(1.401298464324817e-45))
+                + (
+                    ((z) + (numpy.float64(44.8534693539332)))
+                    * (numpy.float64(2.3275063689815626e-45))
+                )
+            )
+            y = numpy.array(numpy.fmax(y, numpy.float64(3.503246160812043e-46)))
+            r: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+                (), dtype=numpy.float32
+            )
+            r = numpy.array((y).astype(numpy.float32, casting="unsafe"))
+            return numpy.array(r)
+
+        if ((t).view(numpy.uint32)) < (numpy.uint32(2147483648)):
+            return numpy.array(numpy.float32(numpy.inf))
+
+    if (((t).view(numpy.uint32)) << (numpy.uint32(12))) == (numpy.uint32(0)):
+        k: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+            (), dtype=numpy.uint32
+        )
+        k = numpy.array(
+            (((t).view(numpy.uint32)) >> (numpy.uint32(20))) - (numpy.uint32(1016))
+        )
+        if (k) <= (numpy.uint32(26)):
+            bt: numpy.ndarray[tuple[()], numpy.dtype[numpy.uint32]] = numpy.zeros(
+                (), dtype=numpy.uint32
+            )
+            bt = numpy.array((numpy.uint32(1)) << (k))
+            if ((bt) & (numpy.uint32(123015425))) != (numpy.uint32(0)):
+                return numpy.array(
+                    (lut_0_1_2)[
+                        (
+                            (
+                                numpy.bitwise_count(
+                                    (numpy.uint32(123015425))
+                                    & ((bt) - (numpy.uint32(1)))
+                                ).astype(numpy.uint32, casting="safe")
+                            ).view(numpy.int32)
+                        ).astype(numpy.uintp, casting="unsafe")
+                    ]
+                )
+
+    a: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    a = numpy.array((numpy.float64(106.30169903639559)) * (z))
+    ia: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    ia = numpy.array(numpy.rint(a))
+    h: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    h = numpy.array((a) - (ia))
+    ja: numpy.ndarray[tuple[()], numpy.dtype[numpy.int64]] = numpy.zeros(
+        (), dtype=numpy.int64
+    )
+    ja = numpy.array((ia).astype(numpy.int64, casting="unsafe"))
+    sv: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    sv = numpy.array(
+        (
+            (
+                (lut_0_1)[
+                    ((ja) & (numpy.int64(31))).astype(numpy.uintp, casting="unsafe")
+                ]
+            )
+            + ((((ja) >> (numpy.int64(5))).view(numpy.uint64)) << (numpy.uint64(52)))
+        ).view(numpy.float64)
+    )
+    h2: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    h2 = numpy.array((h) * (h))
+    r_0_1: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+        (), dtype=numpy.float64
+    )
+    r_0_1 = numpy.array(
+        (
+            ((numpy.float64(1.0)) + ((h) * (numpy.float64(0.021660849391257477))))
+            + (
+                (h2)
+                * (
+                    (numpy.float64(0.0002345984913513542))
+                    + ((h) * (numpy.float64(1.6938658699950235e-6)))
+                )
+            )
+        )
+        * (sv)
+    )
+    ub: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
+    )
+    ub = numpy.array((r_0_1).astype(numpy.float32, casting="unsafe"))
+    lb: numpy.ndarray[tuple[()], numpy.dtype[numpy.float32]] = numpy.zeros(
+        (), dtype=numpy.float32
+    )
+    lb = numpy.array(
+        ((r_0_1) - ((r_0_1) * (numpy.float64(1.45e-10)))).astype(
+            numpy.float32, casting="unsafe"
+        )
+    )
+    if (ub) != (lb):
+        h = numpy.array(
+            (
+                ((numpy.float64(3.3219280913472176)) * (z))
+                - ((ia) * (numpy.float64(0.03125)))
+            )
+            + ((numpy.float64(3.5401447880558664e-9)) * (z))
+        )
+        s: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
+        )
+        s = numpy.array(sv)
+        h2 = numpy.array((h) * (h))
+        w: numpy.ndarray[tuple[()], numpy.dtype[numpy.float64]] = numpy.zeros(
+            (), dtype=numpy.float64
+        )
+        w = numpy.array((s) * (h))
+        r_0_1 = numpy.array(
+            (s)
+            + (
+                (w)
+                * (
+                    (
+                        (numpy.float64(0.6931471805599453))
+                        + ((h) * (numpy.float64(0.24022650695910072)))
+                    )
+                    + (
+                        (h2)
+                        * (
+                            (
+                                (numpy.float64(0.05550410866402609))
+                                + ((h) * (numpy.float64(0.009618129107500536)))
+                            )
+                            + (
+                                (h2)
+                                * (
+                                    (numpy.float64(0.001333362331326638))
+                                    + ((h) * (numpy.float64(0.00015403602972146417)))
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+        ub = numpy.array((r_0_1).astype(numpy.float32, casting="unsafe"))
+
+    return numpy.array(ub)
+
+
+exp10_vectorised = numpy.vectorize(
+    exp10_scalar, otypes=[numpy.dtype(numpy.float32)], signature="()->()"
+)

@@ -4109,13 +4109,13 @@ const T2: &[f32; 2048] = &[
 /// Correctly-rounded base-10 exponential biased by 1 for binary16 value.
 #[must_use]
 pub fn exp10m1(x: f16) -> f16 {
-    let mut v: f16 = 0.0_f16;
+    let mut v: f16 = 0_f16;
     v = x;
     let mut u: u16 = 0_u16;
     u = f16::to_bits(v);
     let mut au: u16 = 0_u16;
     au = ((i32::from(u)) & (32767_i32)) as u16;
-    let mut res: f32 = 0.0_f32;
+    let mut res: f32 = 0_f32;
     if (i32::from(au)) < (9216_i32) {
         match i32::from(u) {
             34647_i32 => {
@@ -4138,11 +4138,11 @@ pub fn exp10m1(x: f16) -> f16 {
             }
             _ => (),
         }
-        let mut t: f32 = 0.0_f32;
+        let mut t: f32 = 0_f32;
         t = f32::from(x);
-        let mut c: f32 = 0.0_f32;
+        let mut c: f32 = 0_f32;
         c = (2.3025851_f32) * (t);
-        let mut d: f32 = 0.0_f32;
+        let mut d: f32 = 0_f32;
         d = f32::mul_add(c, (0.33333334_f32) * (c), c);
         res = f32::mul_add(d, (0.5_f32) * (c), c);
         return (res) as f16;
