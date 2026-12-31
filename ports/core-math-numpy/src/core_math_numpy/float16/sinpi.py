@@ -16,7 +16,7 @@ from .. import utils
 
 lut: typing.Final[
     numpy.ndarray[tuple[typing.Literal[16]], numpy.dtype[numpy.uint16]]
-] = utils._stack_into(
+] = utils.stack_into(
     [
         numpy.uint16(1023),
         numpy.uint16(511),

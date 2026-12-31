@@ -2064,7 +2064,7 @@ impl NumPyPort {
             return Self::write_u16(*scalar.into_scalar(), writer);
         }
 
-        writer.write_str("utils._stack_into([")?;
+        writer.write_str("utils.stack_into([")?;
         for (i, array) in array.axis_iter(Axis(0)).enumerate() {
             if i > 0 {
                 writer.write_str(", ")?;
